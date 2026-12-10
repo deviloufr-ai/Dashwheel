@@ -89,4 +89,13 @@ class VehicleTrackerTest {
         // (The one that left is kept a while, not seen: the one seen is a new number.)
         assertTrue(seen.filter { it.fresh }.none { it.id == first })
     }
+
+    @Test
+    fun aCarAlsoNamedATruckInTheSameBoxIsOneVehicle() {
+        val t = VehicleTracker()
+        var seen: List<Detection> = emptyList()
+        for (i in 0..4) seen = t.update(listOf(car(0.5f, score = 0.73f), car(0.5f, score = 0.6f, kind = VehicleKind.TRUCK)), i * 100L)
+        assertEquals(1, seen.size)
+        assertEquals(VehicleKind.CAR, seen.single().kind)
+    }
 }

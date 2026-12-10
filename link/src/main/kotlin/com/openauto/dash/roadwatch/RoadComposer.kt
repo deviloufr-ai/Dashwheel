@@ -313,7 +313,10 @@ class RoadComposer {
                 // tell on a roundabout, nor of one that stands. 13 of 14 such vehicles in the recorded drives were told right.
                 if (sideOn == true && rgb != null) boxes[p.id]?.takeIf { it.fresh }?.let { tails[p.id] = (tails[p.id] ?: 0f) + redLeft(it.box, rgb) }
                 val noseRight = tails[p.id]?.let { if (it >= TAIL_SURE) true else if (it <= -TAIL_SURE) false else null }
-                val turn = boxes[p.id]?.let { oncoming.turn(p.id, kind, it.box.width / (it.box.height * aspect) * kind.heightM, side, p.aheadM, now, sideOn, noseRight) } ?: 0f
+                val turned = boxes[p.id]?.let { oncoming.turn(p.id, kind, it.box.width / (it.box.height * aspect) * kind.heightM, side, p.aheadM, now, sideOn, noseRight) } ?: 0f
+                // The vehicle ahead drives the car's way in its lane: turned little at most (one turning off). On the road
+                // (2026-12-10) it was drawn side-on across the lane on 12 % of its frames, a van's wide tail read as a side.
+                val turn = if (leads) turned.coerceIn(-LEAD_TURN, LEAD_TURN) else turned
                 // Its distance was read off its width as a tail's: turned, it shows more, and is that much further.
                 val wider = if (leads) 1f else Turned.wider(kind, turn)
                 val ahead = p.aheadM * wider
@@ -528,6 +531,8 @@ class RoadComposer {
         const val LEAD_KEPT_MS = 500L
         /** A vehicle's place aside is read off the lane's lines nearer than this, m; further, by its bearing. */
         const val LINED_WITHIN_M = 35f
+        /** The vehicle ahead is drawn turned no more than this, radians. */
+        const val LEAD_TURN = 0.3f
         const val DRIVES_KEPT_MS = 1_000L
         const val COMES_KEPT_MS = 1_000L
         /** A place across the road read this long ago counts a third as much, and one read nearer than this no more than there. */

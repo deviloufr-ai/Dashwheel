@@ -56,7 +56,10 @@ class VehicleTracker {
      * this frame, down to its lowest score: those seen on two frames, where
      * they are now, with a steady [Detection.id] each.
      */
-    fun update(found: List<Detection>, now: Long): List<Detection> {
+    fun update(seen: List<Detection>, now: Long): List<Detection> {
+        // One vehicle the detector names twice in one box (a car at 0.73 and a truck at 0.31, clip 20261210-155257): the
+        // surer name alone. Followed as two, the doubtful one was drawn wide and side-on beside the car ahead.
+        val found = seen.filter { d -> seen.none { o -> o.kind != d.kind && o.score > d.score && o.box.iou(d.box) > SAME_BOX } }
         tracks.removeAll { now - it.seenAt > LOST_MS }
         val taken = BooleanArray(found.size)
         val matched = HashSet<Track>()
@@ -105,6 +108,8 @@ class VehicleTracker {
     }
 
     companion object {
+        /** Two boxes overlapping this much on one frame are one vehicle, whatever the detector named each. */
+        const val SAME_BOX = 0.8f
         /** A box this sure starts a vehicle; a less sure one only goes on with a vehicle already seen. */
         const val HIGH = 0.4f
         /** The least sure box worth having from the detector: below this they are noise on any frame. */
