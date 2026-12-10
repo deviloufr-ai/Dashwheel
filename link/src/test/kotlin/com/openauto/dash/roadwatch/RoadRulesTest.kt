@@ -62,6 +62,18 @@ class RoadRulesTest {
     }
 
     @Test
+    fun noLaneWarningFromOneLineNorFromLinesReadAnew() {
+        // One line seen: where the lane's other side is, is a guess.
+        val one = RoadRules()
+        var t = 0L
+        listOf(0f, 0f, 0.05f, 0.10f, 0.15f, 0.20f, 0.24f, 0.26f, 0.27f, 0.28f).forEach { assertNull(one.update(RoadScene(offset = it, lines = 1), 100f, false, t)); t += 100 }
+        // The reading jumps a tenth of a lane in a frame (a seam in the tarmac taken for the line), then stays.
+        val jump = RoadRules()
+        t = 0L
+        listOf(0f, 0f, 0.14f, 0.17f, 0.18f, 0.30f, 0.31f, 0.31f).forEach { assertNull(jump.update(RoadScene(offset = it, lines = 2), 100f, false, t)); t += 100 }
+    }
+
+    @Test
     fun aWheelOnTheLineIsToldOnce() {
         val r = RoadRules()
         var t = 0L

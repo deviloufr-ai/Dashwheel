@@ -47,7 +47,7 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
     private var closeUntil = 0L
     private var closeNextAt = 0L
 
-    private class Offset(val at: Long, val value: Float)
+    private class Offset(val at: Long, val value: Float, val lines: Int)
     private val offsets = ArrayDeque<Offset>()
     private var laneSide: RoadWarning? = null
     private var laneUntil = 0L
@@ -193,7 +193,10 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
             laneSide = null
             return
         }
-        offsets.addLast(Offset(now, offset))
+        // The car moves across its lane at a metre a second or so: faster, the lines were read anew (a barrier's foot, a
+        // seam in the tarmac, an exit's edge taken for a line), and what looks like a drift is that.
+        offsets.lastOrNull()?.let { if (abs(offset - it.value) > MAX_ACROSS_PER_S * (now - it.at).coerceAtLeast(50L) / 1000f) offsets.clear() }
+        offsets.addLast(Offset(now, offset, scene.lines))
         while (offsets.size > 1 && now - offsets.first().at > DRIFT_WINDOW_MS) offsets.removeFirst()
         if (abs(offset) < REARM_OFFSET) {
             leftArmed = true
@@ -208,9 +211,10 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
         val first = offsets.first()
         val drifting = now - first.at >= DRIFT_MIN_MS && abs(offset) - abs(first.value) >= DRIFT
         val signalled = now - indicatedAt < INDICATOR_GRACE_MS
-        // Over the line in the last few scenes running, not in one: a single frame's misreading is not a drift.
-        val overRight = offsets.size >= LINE_SCENES && offsets.takeLast(LINE_SCENES).all { it.value >= LINE_OFFSET }
-        val overLeft = offsets.size >= LINE_SCENES && offsets.takeLast(LINE_SCENES).all { it.value <= -LINE_OFFSET }
+        // Over the line in the last few scenes running, not in one: a single frame's misreading is not a drift. And with
+        // both lines seen: from one alone the lane's other side is a guess, wrong on a bend (2026-12-10).
+        val overRight = offsets.size >= LINE_SCENES && offsets.takeLast(LINE_SCENES).all { it.value >= LINE_OFFSET && it.lines >= 2 }
+        val overLeft = offsets.size >= LINE_SCENES && offsets.takeLast(LINE_SCENES).all { it.value <= -LINE_OFFSET && it.lines >= 2 }
         if (!drifting || signalled) return
         if (overRight && rightArmed) {
             rightArmed = false
@@ -294,6 +298,8 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
         const val DRIFT = 0.03f
         const val DRIFT_MIN_MS = 300L
         const val DRIFT_WINDOW_MS = 600L
+        /** The car's place in its lane moves no faster than this, lanes a second (some 2 m/s): more is the lines read anew. */
+        const val MAX_ACROSS_PER_S = 0.6f
         const val LANE_SHOW_MS = 2_500L
         /** An indicator just turned off: the lane change is still under way. */
         const val INDICATOR_GRACE_MS = 2_000L

@@ -38,6 +38,7 @@ object ClipServer {
     private const val KEY_KEY = "key"
     private const val READ_TIMEOUT_MS = 30_000
     private const val MAX_HEADERS = 50
+    private const val MAX_REQUEST_BYTES = 16 * 1024
     private val FILES = setOf("clip.mp4", "clip.json", ClipInfo.ROAD_FILE)
 
     private val _on = MutableStateFlow(false)
@@ -106,7 +107,13 @@ object ClipServer {
             // The phone's Wi-Fi, hotspot or mobile network never get an answer, not even a refusal.
             if (!onTailnet(s.localAddress)) return@runCatching
             s.soTimeout = READ_TIMEOUT_MS
-            val input = s.getInputStream().bufferedReader(Charsets.ISO_8859_1)
+            // No more of a request is read than a fetch's few lines need: a line without end would fill the phone's memory.
+            var left = MAX_REQUEST_BYTES
+            val capped = object : java.io.FilterInputStream(s.getInputStream()) {
+                override fun read(): Int = if (left <= 0) -1 else super.read().also { left-- }
+                override fun read(b: ByteArray, off: Int, len: Int): Int = if (left <= 0) -1 else super.read(b, off, minOf(len, left)).also { if (it > 0) left -= it }
+            }
+            val input = capped.bufferedReader(Charsets.ISO_8859_1)
             val line = input.readLine() ?: return@runCatching
             var range: String? = null
             for (i in 0 until MAX_HEADERS) {
