@@ -80,6 +80,13 @@ object DebugLog {
      */
     private const val STACKS = "dumpsys activity activities | grep -E 'Display #|Stack #|\\* Task|\\* Hist|mActivityType|activityType=' | head -n 80"
 
+    /**
+     * Who took the sound, ducked or muted it, and when (issue #191): Android's audio service keeps
+     * its last focus requests, player starts and stops and volume changes, each with its app and time.
+     * Only the last few dozen: the log is to be sent right after the sound misbehaved.
+     */
+    private const val SOUND = "dumpsys audio | head -n 600"
+
     /** Whether storage is encrypted per file: then only apps that can run locked are Home at the first start. */
     private const val ENCRYPTION = "echo \$(getprop ro.crypto.type) \$(getprop ro.crypto.state)"
 
@@ -202,6 +209,7 @@ object DebugLog {
         // go first, the short sections that matter most last, where they are kept.
         fenced("Saved snapshots", snapshots.ifBlank { "none" }) + fenced("Log now", sh(LOGCAT)) +
             fenced("Screens opened", sh(SCREENS).ifBlank { "none" }) + fenced("Screens held", sh(STACKS).ifBlank { "none" }) +
+            fenced("Sound", sh(SOUND).ifBlank { "none" }) +
             fenced("Event log (kept across reboots)", events.takeLast(REPORT_EVENTS_CHARS).ifBlank { "empty" }) +
             // What grew over the days, and why the app's processes ended (Android 11 and later).
             fenced("Resource trend", ResourceWatch.trend(events).ifBlank { "none yet" }) +
