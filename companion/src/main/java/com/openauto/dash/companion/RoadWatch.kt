@@ -855,7 +855,8 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
         // The street's lamps, benches and plants, OpenStreetMap's asked for as the car goes.
         StreetProps.need(app, lat, lon)
         val props = StreetProps.around(lat, lon, PROPS_M).first
-        val on = map.around(lat, lon, heading, props = props)
+        val plant = StreetProps.plantTrees(lat, lon)
+        val on = map.around(lat, lon, heading, props = props, plantGreens = plant)
         // Off the road: slow, and further from any road than the GPS can be wrong, for a moment. Back on it as soon as the car is near one.
         val far = on == null || on.away > on.halfWidth + OFF_ROAD_M + (at.takeIf { it.hasAccuracy() }?.accuracy ?: OFF_ROAD_M)
         if (far && (speedKmh ?: 0f) < OFF_ROAD_KMH) {
@@ -866,7 +867,7 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
             if (!far) offRoad = false
         }
         RoadStats.noMap = if (on == null && !offRoad) "no road matches, heading " + (heading?.let { kotlin.math.round(it).toInt() } ?: "unknown") else null
-        if (offRoad) return map.around(lat, lon, heading, off = true, props = props)
+        if (offRoad) return map.around(lat, lon, heading, off = true, props = props, plantGreens = plant)
         // On a bend the map's line is often gentler than the road: near the car, the curve it is driving.
         val mps = (speedKmh ?: 0f) / 3.6f
         val rate = PhoneHeading.yawRate

@@ -68,4 +68,11 @@
     <string name="road_yolox_m">Najlepszy wykrywacz (YOLOX-M), 101 MB: znajduje odległe i częściowo zasłonięte pojazdy. Najlepiej pobrać przez Wi-Fi.</string>
     <string name="road_npu_get">Pobierz</string>
     <string name="road_npu_remove">Usuń</string>
+    <string name="road_props">Pokaż lub ukryj to, co stoi przy drodze</string>
+    <string name="road_props_trees">Drzewa</string>
+    <string name="road_props_greenery">Krzewy, żywopłoty i kwiaty</string>
+    <string name="road_props_poles">Słupy energetyczne</string>
+    <string name="road_props_street">Latarnie i ławki</string>
+    <string name="road_props_walls">Mury i ogrodzenia</string>
+    <string name="road_props_survey">Zmierzone laserem (Francja: ok. 1,5 MB na km, jednorazowo)</string>
 </resources>

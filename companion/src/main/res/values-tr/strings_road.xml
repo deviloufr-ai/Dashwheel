@@ -68,4 +68,11 @@
     <string name="road_yolox_m">En iyi bulucu (YOLOX-M), 101 MB: uzak ve yarı gizli araçları bulur. Wi-Fi ile indirmek daha iyi.</string>
     <string name="road_npu_get">İndir</string>
     <string name="road_npu_remove">Kaldır</string>
+    <string name="road_props">Yol kenarındakileri göster veya gizle</string>
+    <string name="road_props_trees">Ağaçlar</string>
+    <string name="road_props_greenery">Çalılar, çitler ve çiçekler</string>
+    <string name="road_props_poles">Elektrik direkleri</string>
+    <string name="road_props_street">Lambalar ve banklar</string>
+    <string name="road_props_walls">Duvarlar ve çitler</string>
+    <string name="road_props_survey">Lazerle ölçülmüş (Fransa: km başına yaklaşık 1,5 MB, bir kez)</string>
 </resources>

@@ -68,4 +68,11 @@
     <string name="road_yolox_m">Mejor buscador (YOLOX-M), 101 MB: encuentra vehículos lejanos y medio ocultos. Mejor descargarlo con Wi-Fi.</string>
     <string name="road_npu_get">Descargar</string>
     <string name="road_npu_remove">Quitar</string>
+    <string name="road_props">Mostrar u ocultar lo que hay junto a la carretera</string>
+    <string name="road_props_trees">Árboles</string>
+    <string name="road_props_greenery">Arbustos, setos y flores</string>
+    <string name="road_props_poles">Postes eléctricos</string>
+    <string name="road_props_street">Farolas y bancos</string>
+    <string name="road_props_walls">Muros y vallas</string>
+    <string name="road_props_survey">Medido por láser (Francia: unos 1,5 MB por km, una vez)</string>
 </resources>

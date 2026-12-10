@@ -309,8 +309,8 @@ object Props {
         return odd
     }
 
-    /** A point of OpenStreetMap's: a [kind] at ([lat], [lon]), facing [turnDeg] when it says so. */
-    data class Point(val kind: String, val lat: Double, val lon: Double, val turnDeg: Double = 0.0, val lenM: Double = 0.0, val colour: Int = 0)
+    /** A point of OpenStreetMap's: a [kind] at ([lat], [lon]), facing [turnDeg] when it says so; [heightM] when measured. */
+    data class Point(val kind: String, val lat: Double, val lon: Double, val turnDeg: Double = 0.0, val lenM: Double = 0.0, val colour: Int = 0, val heightM: Double = 0.0)
 
     /** A line or outline of OpenStreetMap's: [kind], its points ([lat], [lon] in pairs). */
     data class Outline(val kind: String, val latLon: List<Double>)

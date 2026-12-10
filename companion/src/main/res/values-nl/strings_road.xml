@@ -68,4 +68,11 @@
     <string name="road_yolox_m">Beste zoeker (YOLOX-M), 101 MB: vindt verre en half verborgen voertuigen. Liefst via wifi ophalen.</string>
     <string name="road_npu_get">Ophalen</string>
     <string name="road_npu_remove">Verwijderen</string>
+    <string name="road_props">Tonen of verbergen wat langs de weg staat</string>
+    <string name="road_props_trees">Bomen</string>
+    <string name="road_props_greenery">Struiken, hagen en bloemen</string>
+    <string name="road_props_poles">Elektriciteitspalen</string>
+    <string name="road_props_street">Lantaarns en bankjes</string>
+    <string name="road_props_walls">Muren en hekken</string>
+    <string name="road_props_survey">Met laser gemeten (Frankrijk: ongeveer 1,5 MB per km, eenmalig)</string>
 </resources>

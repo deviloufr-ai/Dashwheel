@@ -212,7 +212,7 @@ class RoadMap(val roads: List<MapRoad>, val buildings: List<MapBuilding>, val gr
      * taken as it comes). Null when no road is near enough to be the car's. [props]: the street's lamps, benches and
      * plants known about it ([Props.Point]), placed with trees spread over the map's woods and parks.
      */
-    fun around(lat: Double, lon: Double, bearingDeg: Float?, off: Boolean = false, props: List<Props.Point> = emptyList()): Surroundings? {
+    fun around(lat: Double, lon: Double, bearingDeg: Float?, off: Boolean = false, props: List<Props.Point> = emptyList(), plantGreens: Boolean = true): Surroundings? {
         val x0 = worldX(lon)
         val y0 = worldY(lat)
         val scale = EARTH_M * cos(Math.toRadians(lat))
@@ -375,9 +375,10 @@ class RoadMap(val roads: List<MapRoad>, val buildings: List<MapBuilding>, val gr
         for (p in props) {
             val wx = worldX(p.lon); val wy = worldY(p.lat)
             val x = carX(wx, wy); val z = carZ(wx, wy)
-            if (keep(x, z)) spots += hypot(x, z) to PropSpot(p.kind, round(x), round(z), round((p.turnDeg - roadDeg).toFloat()), seedOf(wx, wy), round(p.lenM.toFloat()), p.colour)
+            if (keep(x, z)) spots += hypot(x, z) to PropSpot(p.kind, round(x), round(z), round((p.turnDeg - roadDeg).toFloat()), seedOf(wx, wy), round(p.lenM.toFloat()), p.colour, round(p.heightM.toFloat()))
         }
-        if (greens.isNotEmpty()) {
+        // Not where the trees were measured ([plantGreens] false), nor when trees are not to be shown.
+        if (plantGreens && greens.isNotEmpty()) {
             val k = EARTH_M * cos(Math.toRadians(kotlin.math.round(lat)))
             fun metres(xs: DoubleArray, ys: DoubleArray) = xs.indices.flatMap { listOf(xs[it] * k, -ys[it] * k) }
             val roofs = Props.Footprints(buildings.filter { near(it.xs, it.ys) }.map { metres(it.xs, it.ys) })

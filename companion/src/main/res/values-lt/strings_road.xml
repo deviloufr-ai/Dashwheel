@@ -68,4 +68,11 @@
     <string name="road_yolox_m">Geriausias ieškiklis (YOLOX-M), 101 MB: randa tolimas ir pusiau paslėptas transporto priemones. Geriau siųsti per Wi-Fi.</string>
     <string name="road_npu_get">Atsisiųsti</string>
     <string name="road_npu_remove">Pašalinti</string>
+    <string name="road_props">Rodyti arba slėpti tai, kas stovi prie kelio</string>
+    <string name="road_props_trees">Medžiai</string>
+    <string name="road_props_greenery">Krūmai, gyvatvorės ir gėlės</string>
+    <string name="road_props_poles">Elektros stulpai</string>
+    <string name="road_props_street">Žibintai ir suolai</string>
+    <string name="road_props_walls">Sienos ir tvoros</string>
+    <string name="road_props_survey">Išmatuota lazeriu (Prancūzija: apie 1,5 MB kilometrui, vieną kartą)</string>
 </resources>

@@ -29,8 +29,11 @@ internal object StreetProps {
     private val worker = Executors.newSingleThreadExecutor()
 
     private val _version = MutableStateFlow(0)
-    /** Bumped when props are added: the map draws them again. */
+    /** Bumped when props are added, or what is shown changes: the map draws them again. */
     val version: StateFlow<Int> = _version
+
+    /** Something to draw again: the survey's props came, or the driver changed what is shown ([PropChoice]). */
+    fun changed() { _version.value++ }
 
     @Synchronized
     fun load(context: Context) {
@@ -50,6 +53,8 @@ internal object StreetProps {
     /** OpenStreetMap's squares about ([lat], [lon]): from the phone's own copy, or asked of Overpass, one at a time. */
     fun need(context: Context, lat: Double, lon: Double) {
         load(context)
+        PropChoice.load(context)
+        if (PropGroup.SURVEY in PropChoice.shown.value) LidarTiles.need(context, lat, lon)
         for (dy in -1..1) for (dx in -1..1) {
             val key = key(lat + dy * SQUARE_DEG, lon + dx * SQUARE_DEG)
             synchronized(this) {
@@ -111,8 +116,21 @@ internal object StreetProps {
      * it: OpenStreetMap's (its walls, fences and hedges as stretches, its tree rows as trees), and Gemini's where
      * OpenStreetMap has none of that kind within [OSM_FIRST_M] (or none of that kind in the square at all).
      */
-    @Synchronized
     fun around(lat: Double, lon: Double, radiusM: Double): Pair<List<Props.Point>, List<Props.Outline>> {
+        val shown = PropChoice.shown.value
+        val (points, outlines) = mapped(lat, lon, radiusM)
+        // Where the laser survey measured the square, its trees, hedges, walls and shrubs, not the map's guesses.
+        val surveyed = PropGroup.SURVEY in shown && LidarTiles.covers(lat, lon)
+        val measured = if (surveyed) LidarTiles.around(lat, lon, radiusM) else emptyList()
+        val kept = points.filter { !surveyed || it.kind !in SURVEYED || !LidarTiles.covers(it.lat, it.lon) } + measured
+        return kept.filter { PropGroup.of(it.kind) in shown } to outlines.filter { PropGroup.of(it.kind) in shown }
+    }
+
+    /** Whether to spread trees over woods and parks about ([lat], [lon]): trees shown, and none measured there. */
+    fun plantTrees(lat: Double, lon: Double): Boolean = PropChoice.shown.value.let { PropGroup.TREES in it && !(PropGroup.SURVEY in it && LidarTiles.covers(lat, lon)) }
+
+    @Synchronized
+    private fun mapped(lat: Double, lon: Double, radiusM: Double): Pair<List<Props.Point>, List<Props.Outline>> {
         val near = (-1..1).flatMap { dy -> (-1..1).mapNotNull { dx -> squares[key(lat + dy * SQUARE_DEG, lon + dx * SQUARE_DEG)] } }
         val k = 111_320.0 * kotlin.math.cos(Math.toRadians(lat))
         val lined = near.flatMap { it.outlines }.filter { it.kind in Props.LINES || it.kind == Props.TREE_ROW }.flatMap { o ->
@@ -143,4 +161,46 @@ internal object StreetProps {
     /** Gemini's are left out where OpenStreetMap has one of the same kind this close. */
     private const val OSM_FIRST_M = 15.0
     private const val TREE_ROW_M = 8.0
+    /** What the survey measures, left out of the map's where it has measured. */
+    private val SURVEYED = setOf(Props.TREE, Props.SHRUB, Props.HEDGE, Props.WALL)
+}
+
+/** What can be shown on Road watch's 3D views, or left off; [SURVEY] is whether France's laser survey is asked. */
+internal enum class PropGroup {
+    TREES, GREENERY, POLES, STREET, WALLS, SURVEY;
+
+    companion object {
+        fun of(kind: String): PropGroup = when (kind) {
+            Props.TREE, Props.CONIFER, Props.TREE_ROW, Props.FOREST -> TREES
+            Props.SHRUB, Props.HEDGE, Props.FLOWERS, Props.FLOWERBED, Props.SHRUBBERY -> GREENERY
+            Props.UTILITY_POLE -> POLES
+            Props.WALL, Props.FENCE -> WALLS
+            else -> STREET
+        }
+    }
+}
+
+/** The driver's choice of what Road watch's 3D views show beside the road ([PropGroup]): all of it at first. */
+internal object PropChoice {
+    private const val PREFS = "road_props"
+    private const val KEY = "hidden"
+    private val _shown = MutableStateFlow(PropGroup.entries.toSet())
+    val shown: StateFlow<Set<PropGroup>> = _shown
+    private var loaded = false
+
+    @Synchronized
+    fun load(context: Context) {
+        if (loaded) return
+        loaded = true
+        val hidden = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(KEY, emptySet()).orEmpty()
+        _shown.value = PropGroup.entries.filter { it.name !in hidden }.toSet()
+    }
+
+    fun set(context: Context, group: PropGroup, on: Boolean) {
+        load(context)
+        _shown.value = if (on) _shown.value + group else _shown.value - group
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putStringSet(KEY, PropGroup.entries.filter { it !in _shown.value }.map { it.name }.toSet()).apply()
+        StreetProps.changed()
+    }
 }

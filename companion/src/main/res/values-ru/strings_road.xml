@@ -68,4 +68,11 @@
     <string name="road_yolox_m">Лучший поиск (YOLOX-M), 101 МБ: находит дальние и наполовину скрытые машины. Лучше скачивать по Wi-Fi.</string>
     <string name="road_npu_get">Скачать</string>
     <string name="road_npu_remove">Удалить</string>
+    <string name="road_props">Показать или скрыть то, что стоит у дороги</string>
+    <string name="road_props_trees">Деревья</string>
+    <string name="road_props_greenery">Кусты, живые изгороди и цветы</string>
+    <string name="road_props_poles">Столбы ЛЭП</string>
+    <string name="road_props_street">Фонари и скамейки</string>
+    <string name="road_props_walls">Стены и заборы</string>
+    <string name="road_props_survey">Измерено лазером (Франция: около 1,5 МБ на км, один раз)</string>
 </resources>

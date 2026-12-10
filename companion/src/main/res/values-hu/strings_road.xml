@@ -68,4 +68,11 @@
     <string name="road_yolox_m">Legjobb kereső (YOLOX-M), 101 MB: a távoli és félig takart járműveket is megtalálja. Inkább Wi-Fin töltsd le.</string>
     <string name="road_npu_get">Letöltés</string>
     <string name="road_npu_remove">Törlés</string>
+    <string name="road_props">Az út menti tárgyak megjelenítése vagy elrejtése</string>
+    <string name="road_props_trees">Fák</string>
+    <string name="road_props_greenery">Bokrok, sövények és virágok</string>
+    <string name="road_props_poles">Villanyoszlopok</string>
+    <string name="road_props_street">Lámpák és padok</string>
+    <string name="road_props_walls">Falak és kerítések</string>
+    <string name="road_props_survey">Lézerrel mérve (Franciaország: kb. 1,5 MB/km, egyszer)</string>
 </resources>
