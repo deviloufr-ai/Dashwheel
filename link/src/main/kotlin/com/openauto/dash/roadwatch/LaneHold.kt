@@ -3,15 +3,21 @@ package com.openauto.dash.roadwatch
 import kotlin.math.abs
 
 /**
- * The last word on where a drawn vehicle stands aside, the same for every screen. [RoadComposer] puts each vehicle in
- * a lane's middle or at the kerb, frame by frame, and that word shakes far off: over 8 clips (2026-12-09, YOLOX-M)
- * one in 260 drawn vehicle-frames went a lane over and back within 1.5 s, the car ahead most of all, and parked cars
- * stepped a lane's width as the road's lane count was learned. Here a vehicle keeps its place until the new one has
- * held a while (longer for one that stands), and one the tracker lost and found again under a new number keeps it too.
+ * The last word on how a drawn vehicle is shown, the same for every screen. [RoadComposer] puts each vehicle in a
+ * lane's middle or at the kerb, facing the car or not, frame by frame, and that word shakes: over 8 clips (2026-12-09,
+ * YOLOX-M), per 1000 drawn vehicle-frames, 2 went a lane over and back within 1.5 s, 3 turned round and back, and 2
+ * near ones vanished to come back under a new number. Here a vehicle keeps its place and way round until the new one
+ * has held a while, keeps its number and shape when the tracker renumbers it, is drawn on through a missed frame, and
+ * far off is drawn only once its place has settled a little. After: 0.3 hops, 0.5 turns, 0.1 vanishings; drawn in the
+ * wrong place 13.2 % -> 12.0 % (over all 26 clips with the older boxes 14.3 % -> 12.4 %).
  */
 class LaneHold {
-    private class Held(var x: Float, var z: Float, var wanted: Float, var since: Long, var seen: Long) {
+    private class Held(var x: Float, var since: Long, var seen: Long, var last: Thing, val shown: Int) {
         val born = seen
+        var kind = last.kind
+        var kindSince = seen
+        var oncoming = last.oncoming
+        var oncomingSince = seen
     }
 
     private val held = HashMap<Int, Held>()
@@ -22,35 +28,68 @@ class LaneHold {
         val out = things.map { t ->
             if (!t.kind.vehicle || t.id == 0) return@map t
             val h = held[t.id] ?: held.entries.firstOrNull { (id, o) ->
-                // Lost and found again: where a vehicle was a moment ago and is no more.
-                id !in ids && now - o.seen < RELINK_MS && abs(o.x - t.x) < RoadPicture.LANE_M * 0.6f && abs(o.z - t.z) < 0.2f * t.z + 2f
-            }?.let { held.remove(it.key) } ?: Held(t.x, t.z, t.x, now, now)
+                // Lost and found again: where a vehicle was a moment ago and is no more. Over 8 clips 3 in 4 of the near
+                // vehicles that vanished came back so, a frame later, under a new number.
+                id !in ids && now - o.seen < RELINK_MS && abs(o.x - t.x) < RoadPicture.LANE_M * 0.6f && abs(o.last.z - t.z) < 0.2f * t.z + 2f
+            }?.let { held.remove(it.key) } ?: Held(t.x, now, now, t, shownFor(t.id))
             held[t.id] = h
-            h.z = t.z
             h.seen = now
-            // New, its place is still being worked out (whether it stands, which side): followed.
-            if (abs(t.x - h.x) < MOVED_M || now - h.born < SETTLE_MS) { h.x = t.x; h.wanted = t.x; h.since = now }
-            else {
-                if (abs(t.x - h.wanted) >= MOVED_M) { h.wanted = t.x; h.since = now }
-                if (now - h.since >= if (stands(t.id)) STANDING_MS else MOVING_MS) h.x = t.x
-            }
-            t.copy(x = h.x)
-        }
+            h.last = t
+            if (abs(t.x - h.x) < MOVED_M) { h.x = t.x; h.since = now }
+            // Timed from when it left its place, not from its last new word: one that flickers between two new places (a
+            // lane's middle and the next) still moves once it has been away long enough. A new one, its place still being
+            // worked out (whether it stands, which side), waits less.
+            else if (now - h.since >= if (now - h.born < SETTLE_MS) SETTLING_MS else if (stands(t.id)) STANDING_MS else MOVING_MS) { h.x = t.x; h.since = now }
+            // A car seen as a van for a frame or two keeps its shape.
+            if (t.kind == h.kind || now - h.born < SETTLE_MS) h.kindSince = now
+            else if (now - h.kindSince >= KIND_MS) { h.kind = t.kind; h.kindSince = now }
+            // Nor does it turn round for a frame or two: over 8 clips one in 340 drawn vehicle-frames faced the other way and back.
+            if (t.oncoming == h.oncoming) h.oncomingSince = now
+            else if (now - h.oncomingSince >= if (now - h.born < SETTLE_MS) SETTLING_MS else TURN_MS) { h.oncoming = t.oncoming; h.oncomingSince = now }
+            // Far off and new, it is not drawn yet: its first words on where it is shake most, and a car drawn a lane off
+            // for a moment that far away tells the driver nothing.
+            if (now - h.born < APPEAR_MS && t.z > APPEAR_BEYOND_M) null
+            else t.copy(x = h.x, id = h.shown, kind = h.kind, oncoming = h.oncoming)
+        }.filterNotNull()
+        // Missed by the detector for a frame: drawn on where it was, rather than gone and back.
+        val missed = held.entries.filter { (id, h) -> id !in ids && now - h.seen <= COAST_MS && (now - h.born >= APPEAR_MS || h.last.z <= APPEAR_BEYOND_M) }.map { (_, h) -> h.last.copy(x = h.x, id = h.shown, kind = h.kind, oncoming = h.oncoming) }
         held.entries.removeAll { now - it.value.seen > RELINK_MS }
-        return out
+        return out + missed
     }
+
+    private var spare = SPARE_IDS
+
+    /**
+     * The number a vehicle is drawn under: the first the tracker gave it, kept when the tracker gives it a new one. One
+     * whose number another carries on (taken for lost, it came back) gets a number of its own: two cars drawn as one
+     * swapped places on every frame.
+     */
+    private fun shownFor(id: Int) = if (held.values.none { it.shown == id }) id else ++spare
 
     fun reset() = held.clear()
 
     companion object {
         /** Less than this aside is the same place (lanes are 3.5 m apart): followed at once. */
         const val MOVED_M = 1f
-        /** A new place is drawn once held this long, ms: a lane change shows a second late, a hop not at all. */
-        const val MOVING_MS = 1_000L
+        /** A new place is drawn once held this long, ms: a lane change shows late, a hop not at all. */
+        const val MOVING_MS = 1_500L
         const val STANDING_MS = 2_500L
         /** A vehicle unseen this long is forgotten; one found near where it was within it is the same. */
         const val RELINK_MS = 1_000L
-        /** For this long after it is first drawn, a vehicle's place is followed at once. */
+        /** For this long after it is first drawn, a vehicle's place and way round are still being worked out. */
         const val SETTLE_MS = 1_500L
+        /** While new, a new place or way round is drawn once held this long, ms. */
+        const val SETTLING_MS = 300L
+        /** A new kind is drawn once seen this long, ms. */
+        const val KIND_MS = 1_000L
+        /** Numbers of its own start above the tracker's. */
+        const val SPARE_IDS = 1_000_000
+        /** A new vehicle further than this, m, is drawn once it has been followed this long, ms. */
+        const val APPEAR_BEYOND_M = 30f
+        const val APPEAR_MS = 1_000L
+        /** It is drawn turned round once seen so this long, ms. */
+        const val TURN_MS = 700L
+        /** One unseen for up to this long, ms, is drawn on where it was (the phone reads a frame each 70 to 120 ms). */
+        const val COAST_MS = 250L
     }
 }

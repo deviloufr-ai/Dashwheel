@@ -17,10 +17,11 @@ class LaneHoldTest {
         // A frame a lane over, then back: never drawn there.
         assertEquals(0f, hold.update(listOf(car(1, 3.5f)), o + 100, { false })[0].x, 0f)
         assertEquals(0f, hold.update(listOf(car(1, 0f)), o + 200, { false })[0].x, 0f)
-        // Over there for good: drawn there once it held a second.
+        // Over there for good: drawn there once it has been away a while.
+        val m = LaneHold.MOVING_MS
         assertEquals(0f, hold.update(listOf(car(1, 3.5f)), o + 300, { false })[0].x, 0f)
-        assertEquals(0f, hold.update(listOf(car(1, 3.5f)), o + 1_200, { false })[0].x, 0f)
-        assertEquals(3.5f, hold.update(listOf(car(1, 3.5f)), o + 1_300, { false })[0].x, 0f)
+        assertEquals(0f, hold.update(listOf(car(1, 3.5f)), o + 100 + m, { false })[0].x, 0f)
+        assertEquals(3.5f, hold.update(listOf(car(1, 3.5f)), o + 300 + m, { false })[0].x, 0f)
     }
 
     @Test
@@ -33,6 +34,34 @@ class LaneHoldTest {
         assertEquals(8.2f, hold.update(listOf(car(1, 8.2f)), o + 2_600, { true })[0].x, 0f)
         // Lost, found again as 2 a lane over: keeps its place.
         hold.update(listOf(car(3, 0f, 50f)), o + 2_700, { false })
-        assertEquals(8.2f, hold.update(listOf(car(2, 6.5f)), o + 2_800, { true })[0].x, 0f)
+        val found = hold.update(listOf(car(2, 6.5f)), o + 2_800, { true })[0]
+        assertEquals(8.2f, found.x, 0f)
+        assertEquals(1, found.id)
+        // And 1 is back: two cars, two numbers.
+        val both = hold.update(listOf(car(2, 6.5f), car(1, 0f, 80f)), o + 2_900, { true }).map { it.id }
+        assertEquals(both.size, both.toSet().size)
+    }
+
+    @Test
+    fun aVehicleMissedForAFrameIsDrawnOnAndKeepsItsShape() {
+        val hold = LaneHold()
+        val o = LaneHold.SETTLE_MS
+        hold.settled(0f, false)
+        // Missed for a frame: still drawn, where it was.
+        assertEquals(listOf(1), hold.update(emptyList(), o + 100, { false }).map { it.id })
+        // Gone for longer: no more.
+        assertEquals(emptyList<Int>(), hold.update(emptyList(), o + 400, { false }).map { it.id })
+        // Seen as a van for a frame: still drawn a car.
+        val again = LaneHold()
+        again.settled(0f, false)
+        assertEquals(ThingKind.CAR, again.update(listOf(car(1, 0f).copy(kind = ThingKind.VAN)), o + 100, { false })[0].kind)
+    }
+
+    @Test
+    fun aNewOneFarOffIsDrawnOnceSettledANearOneAtOnce() {
+        val hold = LaneHold()
+        val far = LaneHold.APPEAR_BEYOND_M + 20f
+        assertEquals(listOf(2), hold.update(listOf(car(1, 0f, far), car(2, 0f, 10f)), 0, { false }).map { it.id })
+        assertEquals(listOf(1, 2), hold.update(listOf(car(1, 0f, far), car(2, 0f, 10f)), LaneHold.APPEAR_MS, { false }).map { it.id })
     }
 }
