@@ -3,6 +3,7 @@ package com.openauto.dash.roadwatch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.tan
 
@@ -82,6 +83,18 @@ class LeadTrackerTest {
         // A lane drawn narrow to the left: the car straight ahead is outside it.
         val lane = LaneState(LaneLine(-0.3f, 0.4f), LaneLine(0.3f, 0.45f))
         assertNull(LeadTracker().update(listOf(car(15f)), lane, band, 0.5f, 0))
+    }
+
+    @Test
+    fun aPhoneMountedAsideStillSeesTheCarStraightAhead() {
+        // The lane's middle meets the bonnet at 0.69 of the width; far off it runs to straight ahead, the frame's middle.
+        val far = Box(0.49f, band.horizonY + 0.02f, 0.51f, band.horizonY + 0.04f)
+        assertEquals(true, inLane(far, noLane, band, 0.69f, 60f))
+        val near = Box(0.64f, 0.8f, 0.74f, 0.9f)
+        assertEquals(true, inLane(near, noLane, band, 0.69f, 60f))
+        // And a far car at the frame's middle is drawn in the car's lane, not 17 m aside as before.
+        val at = GroundPlace.of(far, ThingKind.CAR, band, noLane, 0.69f, 60f, 0.75f)
+        assertTrue("${at.x} m aside at ${at.z} m", kotlin.math.abs(at.x) < RoadPicture.LANE_M / 2)
     }
 
     @Test

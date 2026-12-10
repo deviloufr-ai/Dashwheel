@@ -201,7 +201,8 @@ class RoadComposer {
         val lane = GroundPlace.trusted(band, seen, aspect)
         val l = lane.left
         val r = lane.right
-        val seen = if (l != null && r != null) Surroundings.meet(l, r)?.let { (it - carX) * 2 * half } else null
+        // From straight ahead, not carX: a phone mounted aside read a steady bend on a straight road.
+        val seen = if (l != null && r != null) Surroundings.meet(l, r)?.let { (it - RoadBand.AHEAD_X) * 2 * half } else null
         lean += ((seen ?: 0f) - lean) * if (seen != null) LEAN_EASE else LEAN_EASE / 4
         if (fresh != null) {
             mapHeld = fresh
