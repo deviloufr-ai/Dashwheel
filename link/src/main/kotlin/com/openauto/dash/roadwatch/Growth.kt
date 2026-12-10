@@ -33,9 +33,13 @@ class Growth {
         val w = box.width * wPx * INNER
         val h = box.height * hPx * INNER
         if (w < MIN_PX || h < MIN_PX) return null
-        val read = { x: Float, y: Float -> bilinear(grey, wPx, hPx, x, y) }
         val kept = shots.getOrPut(id) { ArrayDeque() }
         val then = kept.filter { now - it.at >= MIN_GAP_MS }.minByOrNull { abs(now - it.at - gapMs) }
+        // The frame about the vehicle read once into an array: read through [grey] at every sample, each number boxed, a
+        // frame's matching took most of a phone's frame. Wider than any look the fit takes; past it, [grey] again.
+        val rx = 1.5f * max(w, (then?.w ?: 0f) * 1.3f) + 8f
+        val ry = 1.5f * max(h, (then?.h ?: 0f) * 1.3f) + 8f
+        val read = Grid(grey, wPx, hPx, (cx - rx).toInt(), (cy - ry).toInt(), (cx + rx).toInt() + 2, (cy + ry).toInt() + 2)
         val grown = then?.let { fit(it, cx, cy, h, read) }?.let { Grown(it, (now - then.at) / 1000f) }
         val nx = (w.toInt() / 2 * 2).coerceIn(8, CELLS)
         val ny = (h.toInt() / 2 * 2).coerceIn(8, CELLS)
@@ -46,7 +50,7 @@ class Growth {
     fun reset() = shots.clear()
 
     /** The size now over the size at [then], the vehicle's middle now about ([cx], [cy]) and its picture [h] high; null on a poor fit. */
-    private fun fit(then: Shot, cx: Float, cy: Float, h: Float, read: (Float, Float) -> Float): Float? {
+    private fun fit(then: Shot, cx: Float, cy: Float, h: Float, read: Grid): Float? {
         // Roughly first, about what the boxes say, on a picture half as fine; then exactly (Gauss-Newton on size and place).
         val hx = then.nx / 2
         val hy = then.ny / 2
@@ -56,12 +60,18 @@ class Growth {
         val reach = max(3f, 0.15f * then.w * s0 / INNER)
         var best = Float.MAX_VALUE
         val p = floatArrayOf(s0, 0f, 0f)
-        for (i in -4..4) for (jx in -2..2) for (jy in -2..2) {
-            val s = s0 * (1f + 0.03f * i)
-            val e = patch(read, cx + jx * reach / 2, cy + jy * reach / 2, then.w * s, then.h * s, hx, hy)?.let { off(it, small) } ?: continue
-            if (e < best) { best = e; p[0] = s; p[1] = jx * reach / 2; p[2] = jy * reach / 2 }
+        // The place at the boxes' size, then the size at that place: 34 looks where every pair of them took 225.
+        for (jx in -2..2) for (jy in -2..2) {
+            val e = patch(read, cx + jx * reach / 2, cy + jy * reach / 2, then.w * s0, then.h * s0, hx, hy)?.let { off(it, small) } ?: continue
+            if (e < best) { best = e; p[1] = jx * reach / 2; p[2] = jy * reach / 2 }
         }
         if (best == Float.MAX_VALUE) return null
+        for (i in -4..4) {
+            if (i == 0) continue
+            val s = s0 * (1f + 0.03f * i)
+            val e = patch(read, cx + p[1], cy + p[2], then.w * s, then.h * s, hx, hy)?.let { off(it, small) } ?: continue
+            if (e < best) { best = e; p[0] = s }
+        }
         val at = { q: FloatArray -> patch(read, cx + q[1], cy + q[2], then.w * q[0], then.h * q[0], then.nx, then.ny)?.also { for (i in it.indices) it[i] -= then.patch[i] } }
         var e = at(p) ?: return null
         val step = floatArrayOf(0.004f, 0.3f, 0.3f)
@@ -113,25 +123,40 @@ class Growth {
     }
 
     /** The picture about ([cx], [cy]), [w] x [h] pixels, as [nx] x [ny] cells, each the mean of what it covers; [unit]. */
-    private fun patch(read: (Float, Float) -> Float, cx: Float, cy: Float, w: Float, h: Float, nx: Int, ny: Int): FloatArray? {
+    private fun patch(read: Grid, cx: Float, cy: Float, w: Float, h: Float, nx: Int, ny: Int): FloatArray? {
         val k = ceil(max(w / nx, h / ny)).toInt().coerceIn(1, 3)
         val out = FloatArray(nx * ny)
         for (y in 0 until ny * k) {
             val fy = cy + ((y + 0.5f) / (ny * k) - 0.5f) * h
-            for (x in 0 until nx * k) out[y / k * nx + x / k] += read(cx + ((x + 0.5f) / (nx * k) - 0.5f) * w, fy)
+            for (x in 0 until nx * k) out[y / k * nx + x / k] += read.bilinear(cx + ((x + 0.5f) / (nx * k) - 0.5f) * w, fy)
         }
         for (i in out.indices) out[i] /= (k * k).toFloat()
         return unit(out)
     }
 
-    private fun bilinear(grey: (Int, Int) -> Int, w: Int, h: Int, fx: Float, fy: Float): Float {
-        val x = fx.coerceIn(0f, w - 1.001f)
-        val y = fy.coerceIn(0f, h - 1.001f)
-        val x0 = x.toInt()
-        val y0 = y.toInt()
-        val ax = x - x0
-        val ay = y - y0
-        return (grey(x0, y0) * (1 - ax) + grey(x0 + 1, y0) * ax) * (1 - ay) + (grey(x0, y0 + 1) * (1 - ax) + grey(x0 + 1, y0 + 1) * ax) * ay
+    /** The frame's brightness ([grey], [w] x [h]) with its pixels [x0]..[x1) x [y0]..[y1) read once. */
+    private class Grid(private val grey: (Int, Int) -> Int, private val w: Int, private val h: Int, x0: Int, y0: Int, x1: Int, y1: Int) {
+        private val left = x0.coerceIn(0, w - 1)
+        private val top = y0.coerceIn(0, h - 1)
+        private val across = x1.coerceIn(left + 1, w) - left
+        private val down = y1.coerceIn(top + 1, h) - top
+        private val px = IntArray(across * down) { i -> grey(left + i % across, top + i / across) }
+
+        private fun at(x: Int, y: Int): Int {
+            val u = x - left
+            val v = y - top
+            return if (u in 0 until across && v in 0 until down) px[v * across + u] else grey(x, y)
+        }
+
+        fun bilinear(fx: Float, fy: Float): Float {
+            val x = fx.coerceIn(0f, w - 1.001f)
+            val y = fy.coerceIn(0f, h - 1.001f)
+            val x0 = x.toInt()
+            val y0 = y.toInt()
+            val ax = x - x0
+            val ay = y - y0
+            return (at(x0, y0) * (1 - ax) + at(x0 + 1, y0) * ax) * (1 - ay) + (at(x0, y0 + 1) * (1 - ax) + at(x0 + 1, y0 + 1) * ax) * ay
+        }
     }
 
     private companion object {
