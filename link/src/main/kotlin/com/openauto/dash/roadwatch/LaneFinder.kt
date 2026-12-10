@@ -3,6 +3,7 @@ package com.openauto.dash.roadwatch
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
+import kotlin.math.pow
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -368,6 +369,7 @@ class LaneTracker(carX: Float = 0.5f) {
 
     /** Since when the pair seen makes a lane much wider than the one learned, ms; -1 while it does not. */
     private var wideSince = -1L
+    private var updatedAt = 0L
 
     private class Side {
         var line: LaneLine? = null
@@ -377,8 +379,11 @@ class LaneTracker(carX: Float = 0.5f) {
         var since = 0L
         var pending: LaneLine? = null
         var pendingHits = 0
+        /** How long the pending line has been seen, ms: the frames it was seen in, each for the time since the one before. */
+        var pendingMs = 0L
+        var pendingAt = 0L
 
-        fun update(seen: LaneLine?, now: Long) {
+        fun update(seen: LaneLine?, now: Long, frames: Float) {
             val current = line
             when {
                 seen == null -> if (current != null && now - seenAt > COAST_MS) {
@@ -386,9 +391,11 @@ class LaneTracker(carX: Float = 0.5f) {
                     hits = 0
                 }
                 current == null || abs(seen.bottomX - current.bottomX) < JUMP && abs(seen.topX - current.topX) < JUMP -> {
+                    // By time, not by frame: a phone that reads fewer frames as it warms follows the line as fast.
+                    val smooth = 1f - (1f - SMOOTH).pow(frames)
                     line = if (current == null) seen else LaneLine(
-                        current.bottomX + SMOOTH * (seen.bottomX - current.bottomX),
-                        current.topX + SMOOTH * (seen.topX - current.topX)
+                        current.bottomX + smooth * (seen.bottomX - current.bottomX),
+                        current.topX + smooth * (seen.topX - current.topX)
                     )
                     if (current == null) {
                         hits = 0
@@ -401,11 +408,12 @@ class LaneTracker(carX: Float = 0.5f) {
                 }
                 else -> {
                     val p = pending
-                    if (p != null && abs(seen.bottomX - p.bottomX) < JUMP) pendingHits++ else pendingHits = 1
+                    if (p != null && abs(seen.bottomX - p.bottomX) < JUMP) { pendingHits++; pendingMs += (now - pendingAt).coerceAtMost(SEEN_MS) } else { pendingHits = 1; pendingMs = 0L }
+                    pendingAt = now
                     pending = seen
                     // A line elsewhere is believed only once it has stayed a while: a lane change takes
                     // seconds, while the road's edge standing in for a dashed line's gap lasts a few frames.
-                    if (pendingHits >= CONFIRM_JUMP) {
+                    if (pendingHits >= CONFIRM && pendingMs >= CONFIRM_JUMP_MS) {
                         line = seen
                         hits = CONFIRM
                         seenAt = now
@@ -429,8 +437,11 @@ class LaneTracker(carX: Float = 0.5f) {
      * usually is, a little.
      */
     fun update(sighting: LaneSighting, now: Long, learn: Boolean = false): LaneState {
-        left.update(sighting.left, now)
-        right.update(sighting.right, now)
+        // What is learned a little each frame is learned as fast at any frame rate: counted in frames of 10 a second.
+        val frames = (now - updatedAt).coerceIn(30L, 400L) / 100f
+        updatedAt = now
+        left.update(sighting.left, now, frames)
+        right.update(sighting.right, now, frames)
         var l = left.confirmed
         var r = right.confirmed
         // Each side is followed on its own, so the pair is checked here too: lines that cross before the
@@ -446,7 +457,7 @@ class LaneTracker(carX: Float = 0.5f) {
         }
         if (l != null && r != null) {
             val width = r.bottomX - l.bottomX
-            laneWidth = if (laneWidth == 0f) width else laneWidth + WIDTH_SMOOTH * (width - laneWidth)
+            laneWidth = if (laneWidth == 0f) width else laneWidth + WIDTH_SMOOTH * frames * (width - laneWidth)
         }
         val centre = when {
             l != null && r != null -> (l.bottomX + r.bottomX) / 2
@@ -457,7 +468,7 @@ class LaneTracker(carX: Float = 0.5f) {
         // Only near the lane's middle: learning while the car straddles a line, changing lanes, drags its place along with
         // the line, which then never passes under the car to the other side.
         if (learn && l != null && r != null && centre != null && abs(carX - centre) <= LEARN_OFFSET * laneWidth) {
-            carX = (carX + LEARN * (centre - carX)).coerceIn(MIN_CAR_X, MAX_CAR_X)
+            carX = (carX + LEARN * frames * (centre - carX)).coerceIn(MIN_CAR_X, MAX_CAR_X)
         }
         val offset = if (centre != null && laneWidth > 0f) (carX - centre) / laneWidth else null
         return LaneState(l, r, offset)
@@ -476,8 +487,11 @@ class LaneTracker(carX: Float = 0.5f) {
         const val JUMP = 0.08f
         /** Frames running a new line must be seen in. */
         const val CONFIRM = 3
-        /** Frames running a line that jumped aside must be seen in before it replaces the one followed. */
-        const val CONFIRM_JUMP = 8
+        /** How long a line that jumped aside must be seen before it replaces the one followed, ms (8 frames at 10 a second). */
+        const val CONFIRM_JUMP_MS = 700L
+        /** A frame the line was seen in counts for no longer than this, ms: frames it was missed in between do not count. */
+        const val SEEN_MS = 170L
+        /** How far a line seen moves towards where it is read, in a frame of 10 a second. */
         const val SMOOTH = 0.5f
         /** The pair's tops this far the wrong way round: they crossed before the horizon. */
         const val CROSS = 0.06f

@@ -7,10 +7,10 @@ class RoadMinutesTest {
     private fun RoadMinutes.at(now: Long) = add(now) { RoadMinute(now, 6, 100f, 170f, true, 0) }
 
     @Test
-    fun `reads every second frame of thirty while cool, fewer as the phone heats`() {
+    fun `reads every third frame of thirty, fewer once the phone is hot`() {
         // The camera's frames come 33 ms apart: how many go by between two that are read.
         fun everyNth(heat: Int) = generateSequence(33L) { it + 33 }.first { it >= paceGapMs(heat) } / 33
-        assertEquals(listOf(2L, 2L, 3L, 5L, 5L), listOf(0, 1, 2, 3, 6).map(::everyNth))
+        assertEquals(listOf(3L, 3L, 3L, 5L, 5L), listOf(0, 1, 2, 3, 6).map(::everyNth))
     }
 
     @Test

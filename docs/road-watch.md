@@ -144,9 +144,30 @@ When the road between the horizon and the bonnet has been darker than 50 of 255 
 
 Over the 38 recorded drives replayed at the phone's rate the collision warning came six times, each time for a car parked at the kerb or at the outside of a bend the car had yet to steer into, at 31 to 41 km/h and about 2 s away: where a driver steers round it. Under 50 km/h the early warning (2.4 s) is now kept for a vehicle that was seen to drive ahead, the one that can brake; what has only ever stood is warned of at 1.5 s. Five of the six are gone; the sixth (11:42 clip, a car half on the pavement passed within a metre) comes 0.8 s later. From 50 km/h nothing changed: a standing queue's tail is warned of at 2.4 s. The cost: in town, a vehicle already standing in the car's way when first seen is warned of 0.9 s later than before. The lane model's lines in place of the brightness finder's were tried again the same day on 26 clips: both lines 37 % of the frames against 34 %, better on some drives and worse on others, one more false collision and lane warning each; it stays off the phone.
 
+### Lane warnings from misread lines (2026-12-10)
+
+Of the seven lane warnings over the same 38 drives, three came with one line seen (a slip road's bend, a country bend: the other side of the lane was a guess) and one from a seam in the tarmac taken for the right line between two frames. A warning now needs both lines over its three scenes, and a place in the lane that moves faster than 0.6 of a lane a second (some 2 m/s) starts the drift's count afresh. Three are left, each a line truly crossed with no indicator on: back to the right lane after overtaking, onto an exit before indicating, along the centre line past an exit. The cost: no lane warning on a road with a line on one side only. The two too-close warnings were both true (0.55 s and 0.8 s behind at 105 and 88 km/h).
+
 ### No more frames than the road needs (2026-12-10)
 
-`RoadWatch.read` lets a frame go unless 60 ms have passed since the last one read (`paceGapMs`): 15 a second on a cool phone, 10 from a moderate thermal status, 6 from severe. On the NPU it read 28 a second, and an S25 went from cool to severely hot in five minutes. The clips are scored at 10 a second, where vehicles are placed no worse than at the film's 30. The screen's own picture and the drawing between frames are not slowed. Not measured on a phone yet: `GET /roadwatch` (`fps`, `minutes[].heat`) on the next drive says what it saves.
+`RoadWatch.read` lets a frame go unless 95 ms have passed since the last one read (`paceGapMs`): 10 a second, 6 from a severe thermal status (15 a second on a cool phone until the same day's replay below). On the NPU it read 28 a second, and an S25 went from cool to severely hot in five minutes. The clips are scored at 10 a second, where vehicles are placed no worse than at the film's 30. The screen's own picture and the drawing between frames are not slowed. Not measured on a phone yet: `GET /roadwatch` (`fps`, `minutes[].heat`) on the next drive says what it saves.
+
+### Ten frames a second, and time counted in ms (2026-12-10)
+
+The 38 clips replayed at 15, 10 and 6 frames a second (`STRIDE=2`, `3`, `5`), before any change:
+
+| | 15 a second | 10 | 6 |
+|---|---|---|---|
+| Vehicles drawn in the wrong place | 20.8 % | 14.8 % | 18.6 % |
+| The wrong way round | 3.9 % | 2.9 % | 5.9 % |
+| False collision warnings | 2 | 1 | 3 |
+| The four lines really crossed, warned of | 4 | 3 | 1 |
+
+The road is drawn best at the rate it was tuned at, so a cool phone reads 10 a second too, not 15. What counted frames now counts time: the collision warning (met for 90 ms, was two frames), the lane warning (over the line for 160 ms, was three scenes), and `LaneTracker` (a line that jumped is believed after 700 ms seen, was eight frames; its smoothing and what it learns go by the time between frames). At 10 a second nothing changes (the same warnings, the same vehicles drawn in the same places); at 6 the false collisions go from 3 to 1 and the crossings warned of from 1 to 2.
+
+One false collision was a rule's slip, at any rate: a car far ahead for 0.7 s, then a parked one taken as the lead, its closing speed unknown for a second, counted together as one vehicle "followed for 1.5 s", and the parked car was warned of early (clip 20261130-162724 at 29 s). A lead with no closing speed yet starts its time anew.
+
+Still by the frame: `VehicleTracker`, `RoadComposer` and `LaneHold`'s share of the 15-a-second loss was not looked for; at 10 a second it does not show.
 
 ## The lane model
 
@@ -188,8 +209,8 @@ On the drive above, from 0.4, 0.5 and 0.7: the brightness finder ends at 0.60, 0
 
 | Warning | When |
 |---|---|
-| Collision | Closing at 2 m/s or more, and 2.4 s or less to impact from 50 km/h, or from 30 km/h behind a vehicle that was driving (neared at under half the car's speed for 1.5 s, within the last 3 s); 1.5 s otherwise from 8 km/h. Two frames running. Closing faster than the car drives is ignored as a jumpy box. A box reaching below the bonnet or filling three quarters of the height is not a vehicle ahead (a finger over the lens while the phone is moved set one off). |
-| Lane | From 60 km/h, a wheel on the line (offset 0.22 of the lane) and still drifting out, no indicator in the last 2 s. Once per side until the car is back in the middle. A line that would make the lane 1.5 times as wide as the one learned (a junction's far edge) is left out unless the lane stays that wide for 3 s. |
+| Collision | Closing at 2 m/s or more, and 2.4 s or less to impact from 50 km/h, or from 30 km/h behind a vehicle that was driving (neared at under half the car's speed for 1.5 s, within the last 3 s); 1.5 s otherwise from 8 km/h. For 90 ms running (two frames). Closing faster than the car drives is ignored as a jumpy box. A box reaching below the bonnet or filling three quarters of the height is not a vehicle ahead (a finger over the lens while the phone is moved set one off). |
+| Lane | From 60 km/h, a wheel on the line (offset 0.22 of the lane) for 160 ms and still drifting out, both lines seen, no indicator in the last 2 s. A place in the lane that moves faster than 0.6 of a lane a second is the lines read anew, not a drift. Once per side until the car is back in the middle. A line that would make the lane 1.5 times as wide as the one learned (a junction's far edge) is left out unless the lane stays that wide for 3 s. |
 | Too close | From 50 km/h, under 0.8 s behind for 3 s. At most every 30 s. |
 | Traffic moving | Stopped 3 s or more behind a vehicle within 12 m, which then moves 4 m away. Once per stop. |
 

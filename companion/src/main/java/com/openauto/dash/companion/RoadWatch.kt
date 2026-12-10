@@ -1012,13 +1012,13 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
 }
 
 /**
- * The least time between two frames Road watch reads, ms, by the phone's thermal status [heat]: 15 a second while cool
- * (every second one of a camera's 30), 10 once warm, 6 once severely hot. Every time constant is in ms and tuned on
- * clips replayed at 10 a second, where vehicles were placed better than at the film's 30 (3.1 % wrong against 4.5 %,
- * 2026-12-05); read as fast as the NPU allows (28 a second), an S25 went severely hot in five minutes and fell to 6.
+ * The least time between two frames Road watch reads, ms, by the phone's thermal status [heat]: 10 a second (every
+ * third one of a camera's 30), 6 once severely hot. The road is drawn best at 10, the rate it was tuned at: over 38
+ * clips vehicles were drawn in the wrong place in 14.8 % of their frames at 10 a second, 20.8 % at 15 and 18.6 % at 6
+ * (2026-12-10); read as fast as the NPU allows (28 a second), an S25 went severely hot in five minutes and fell to 6.
  * A little under the frames' own spacing, so a frame a few ms early is not the one let go.
  */
-internal fun paceGapMs(heat: Int): Long = if (heat >= PowerManager.THERMAL_STATUS_SEVERE) 155L else if (heat >= PowerManager.THERMAL_STATUS_MODERATE) 95L else 60L
+internal fun paceGapMs(heat: Int): Long = if (heat >= PowerManager.THERMAL_STATUS_SEVERE) 155L else 95L
 
 /** How Road watch last ran, for the driver's computer ([ClipServer], GET /roadwatch): its speed and where the model ran. */
 object RoadStats {

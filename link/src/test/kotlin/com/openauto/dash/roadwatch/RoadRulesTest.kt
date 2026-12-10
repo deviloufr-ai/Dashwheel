@@ -45,6 +45,32 @@ class RoadRulesTest {
     }
 
     @Test
+    fun aParkedCarTakenAsTheLeadAfterAnotherIsNotOneThatDroveAhead() {
+        // A car far ahead for 0.7 s, then a parked one nearer by, its closing speed not yet known for a second (clip
+        // 20261130-162724 at 29 s): the two together are not one vehicle followed for 1.5 s.
+        val r = RoadRules()
+        var t = 0L
+        repeat(7) { r.update(RoadScene(leadM = 54f, closingMps = 0f), 40f, false, t); t += 100 }
+        repeat(10) { r.update(RoadScene(leadM = 30f), 40f, false, t); t += 100 }
+        repeat(5) { assertNull(r.update(RoadScene(leadM = 22f, closingMps = 11f, ttcS = 2f), 40f, false, t)); t += 100 }
+    }
+
+    @Test
+    fun warningsCountTimeNotFrames() {
+        // 15 frames a second: two frames 66 ms apart are not yet a fifth of a second.
+        val fast = RoadRules()
+        val hit = RoadScene(leadM = 15f, closingMps = 11f, ttcS = 1.4f)
+        assertNull(fast.update(hit, 40f, false, 0))
+        assertNull(fast.update(hit, 40f, false, 66))
+        assertEquals(RoadWarning.COLLISION, fast.update(hit, 40f, false, 132))
+        // 6 a second (a hot phone): over the line in two scenes running is already a third of a second.
+        val slow = RoadRules()
+        var t = 0L
+        listOf(0f, 0f, 0.08f, 0.16f, 0.24f).forEach { assertNull(slow.update(RoadScene(offset = it, lines = 2), 100f, false, t)); t += 166 }
+        assertEquals(RoadWarning.LANE_RIGHT, slow.update(RoadScene(offset = 0.27f, lines = 2), 100f, false, t))
+    }
+
+    @Test
     fun inTownOnlyWhenItIsReallyClose() {
         val r = RoadRules()
         val town = RoadScene(leadM = 8f, closingMps = 4f, ttcS = 2f)
@@ -59,6 +85,18 @@ class RoadRulesTest {
         val r = RoadRules()
         val phantom = RoadScene(leadM = 20f, closingMps = 15f, ttcS = 1.3f)
         repeat(5) { assertNull(r.update(phantom, 20f, false, it * 100L)) }
+    }
+
+    @Test
+    fun noLaneWarningFromOneLineNorFromLinesReadAnew() {
+        // One line seen: where the lane's other side is, is a guess.
+        val one = RoadRules()
+        var t = 0L
+        listOf(0f, 0f, 0.05f, 0.10f, 0.15f, 0.20f, 0.24f, 0.26f, 0.27f, 0.28f).forEach { assertNull(one.update(RoadScene(offset = it, lines = 1), 100f, false, t)); t += 100 }
+        // The reading jumps a tenth of a lane in a frame (a seam in the tarmac taken for the line), then stays.
+        val jump = RoadRules()
+        t = 0L
+        listOf(0f, 0f, 0.14f, 0.17f, 0.18f, 0.30f, 0.31f, 0.31f).forEach { assertNull(jump.update(RoadScene(offset = it, lines = 2), 100f, false, t)); t += 100 }
     }
 
     @Test
