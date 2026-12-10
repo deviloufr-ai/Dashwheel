@@ -37,7 +37,7 @@ enum class RoadWarning {
  * while Road watch runs: they are what it is for.
  */
 class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
-    private var collisionHits = 0
+    private var collisionSince = -1L
     private var collisionUntil = 0L
     /** Since when the vehicle ahead has been one that drives (nears at under half the car's speed), and when it last was. */
     private var followingSince = -1L
@@ -47,7 +47,9 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
     private var closeUntil = 0L
     private var closeNextAt = 0L
 
-    private class Offset(val at: Long, val value: Float, val lines: Int)
+    private class Offset(val at: Long, val value: Float)
+    private var overSide = 0
+    private var overSince = 0L
     private val offsets = ArrayDeque<Offset>()
     private var laneSide: RoadWarning? = null
     private var laneUntil = 0L
@@ -102,7 +104,7 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
 
     /** Road watch stopped: nothing stands, and nothing half-counted carries over. */
     fun clear() {
-        collisionHits = 0
+        collisionSince = -1L
         collisionUntil = 0L
         followingSince = -1L
         followedAt = Long.MIN_VALUE / 2
@@ -110,6 +112,7 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
         closeUntil = 0L
         closeNextAt = 0L
         offsets.clear()
+        overSide = 0
         laneSide = null
         laneUntil = 0L
         leftArmed = true
@@ -157,10 +160,8 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
         val closing = scene.closingMps
         // A vehicle that drives ahead, for a while: it can brake. What has only ever stood (parked at the kerb, at the
         // outside of a bend the car has yet to steer into) is neared at the car's own speed from its first sighting.
-        if (scene.leadM == null) followingSince = -1L
-        else if (closing != null) {
-            if (closing < kmh / 3.6f * DRIVES_SHARE) { if (followingSince < 0) followingSince = now } else followingSince = -1L
-        }
+        // (No closing speed yet: another vehicle than the one followed, just taken as the lead. Its time starts anew.)
+        if (closing != null && closing < kmh / 3.6f * DRIVES_SHARE) { if (followingSince < 0) followingSince = now } else followingSince = -1L
         if (followingSince >= 0 && now - followingSince >= FOLLOWED_FOR_MS) followedAt = now
         val early = kmh >= FAST_KMH || now - followedAt <= FOLLOWED_HOLD_MS
         val met = ttc != null && closing != null &&
@@ -168,8 +169,8 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
             // Closing faster than the car drives: the boxes jumped, not the car ahead reversing.
             closing <= kmh / 3.6f + CLOSING_SLACK_MPS &&
             (kmh >= COLLISION_KMH && early && ttc <= COLLISION_TTC_S || kmh >= TOWN_KMH && ttc <= TOWN_TTC_S)
-        collisionHits = if (met) collisionHits + 1 else 0
-        if (collisionHits >= COLLISION_FRAMES) collisionUntil = now + COLLISION_HOLD_MS
+        if (!met) collisionSince = -1L else if (collisionSince < 0) collisionSince = now
+        if (collisionSince >= 0 && now - collisionSince >= COLLISION_FOR_MS) collisionUntil = now + COLLISION_HOLD_MS
     }
 
     private fun tooClose(scene: RoadScene, kmh: Float, now: Long) {
@@ -190,13 +191,14 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
         val offset = scene.offset
         if (!lanes || kmh < LANE_KMH || offset == null || scene.lines == 0) {
             offsets.clear()
+            overSide = 0
             laneSide = null
             return
         }
         // The car moves across its lane at a metre a second or so: faster, the lines were read anew (a barrier's foot, a
         // seam in the tarmac, an exit's edge taken for a line), and what looks like a drift is that.
-        offsets.lastOrNull()?.let { if (abs(offset - it.value) > MAX_ACROSS_PER_S * (now - it.at).coerceAtLeast(50L) / 1000f) offsets.clear() }
-        offsets.addLast(Offset(now, offset, scene.lines))
+        offsets.lastOrNull()?.let { if (abs(offset - it.value) > MAX_ACROSS_PER_S * (now - it.at).coerceAtLeast(50L) / 1000f) { offsets.clear(); overSide = 0 } }
+        offsets.addLast(Offset(now, offset))
         while (offsets.size > 1 && now - offsets.first().at > DRIFT_WINDOW_MS) offsets.removeFirst()
         if (abs(offset) < REARM_OFFSET) {
             leftArmed = true
@@ -213,8 +215,10 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
         val signalled = now - indicatedAt < INDICATOR_GRACE_MS
         // Over the line in the last few scenes running, not in one: a single frame's misreading is not a drift. And with
         // both lines seen: from one alone the lane's other side is a guess, wrong on a bend (2026-12-10).
-        val overRight = offsets.size >= LINE_SCENES && offsets.takeLast(LINE_SCENES).all { it.value >= LINE_OFFSET && it.lines >= 2 }
-        val overLeft = offsets.size >= LINE_SCENES && offsets.takeLast(LINE_SCENES).all { it.value <= -LINE_OFFSET && it.lines >= 2 }
+        val side = if (scene.lines < 2) 0 else if (offset >= LINE_OFFSET) 1 else if (offset <= -LINE_OFFSET) -1 else 0
+        if (side != overSide) { overSide = side; overSince = now }
+        val overRight = side > 0 && now - overSince >= LINE_FOR_MS
+        val overLeft = side < 0 && now - overSince >= LINE_FOR_MS
         if (!drifting || signalled) return
         if (overRight && rightArmed) {
             rightArmed = false
@@ -277,8 +281,8 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
         const val FOLLOWED_FOR_MS = 1_500L
         const val FOLLOWED_HOLD_MS = 3_000L
         const val TOWN_TTC_S = 1.5f
-        /** Frames running (about a fifth of a second): one bad box doesn't sound the alarm. */
-        const val COLLISION_FRAMES = 2
+        /** Met for this long, ms (two frames at 10 a second, three at 15): one bad box doesn't sound the alarm. */
+        const val COLLISION_FOR_MS = 90L
         const val COLLISION_HOLD_MS = 2_000L
 
         const val CLOSE_KMH = 50f
@@ -290,8 +294,8 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
         const val LANE_KMH = 60f
         /** A wheel on the line, for a car of usual width in a usual lane. */
         const val LINE_OFFSET = 0.22f
-        /** Scenes running (about a third of a second) the car must be over the line for. */
-        const val LINE_SCENES = 3
+        /** How long the car must be over the line, ms (three scenes at 10 a second, two at 6). */
+        const val LINE_FOR_MS = 160L
         const val BACK_OFFSET = 0.15f
         const val REARM_OFFSET = 0.12f
         /** Moving out by this much over the last half second: drifting, not driving along the line. */

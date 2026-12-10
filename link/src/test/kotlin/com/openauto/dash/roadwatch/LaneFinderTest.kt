@@ -142,6 +142,16 @@ class LaneFinderTest {
     }
 
     @Test
+    fun aJumpIsBelievedAfterTheSameTimeAtSixFramesASecond() {
+        val t = LaneTracker()
+        repeat(3) { t.update(LaneSighting(LaneLine(0.15f, 0.47f), LaneLine(0.85f, 0.53f)), it * 166L) }
+        val jumped = LaneSighting(LaneLine(0.30f, 0.48f), LaneLine(0.85f, 0.53f))
+        // 0.83 s, not the 1.2 s that eight frames take a hot phone.
+        repeat(5) { assertNear(0.15f, t.update(jumped, 500 + it * 166L).left?.bottomX) }
+        assertNear(0.30f, t.update(jumped, 500 + 5 * 166L).left?.bottomX)
+    }
+
+    @Test
     fun theRoadsFarEdgeIsNotTheLanesLineInADashesGap() {
         // The lane's left line dashed at 0.15 (dashedLeft dashes the first line listed), the road's solid
         // edge far out at -0.55: the edge has more points than the dashes and must still not be taken for them.
