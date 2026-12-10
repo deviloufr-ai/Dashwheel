@@ -273,7 +273,7 @@ class LeadTracker(var hfovDeg: Float = 66f, var aspect: Float = 0.75f) {
 /**
  * Whether [box] stands in the car's lane: its middle between the lane's two
  * lines at its bottom row, or, without both lines, in a corridor as wide as
- * a lane in front of [carX].
+ * a lane about the lane's middle there ([RoadBand.middle]).
  */
 internal fun inLane(box: Box, lane: LaneState, band: RoadBand, carX: Float, hfovDeg: Float = REFERENCE_HFOV): Boolean {
     val y = box.bottom
@@ -284,7 +284,7 @@ internal fun inLane(box: Box, lane: LaneState, band: RoadBand, carX: Float, hfov
         return box.centerX in l.xAt(s)..r.xAt(s)
     }
     val half = widthShare(CORRIDOR_HALF, hfovDeg) * band.depth(y)
-    return abs(box.centerX - carX) <= half
+    return abs(box.centerX - band.middle(y, carX)) <= half
 }
 
 /** Half a lane at the bonnet's row, as a share of the frame's width at [REFERENCE_HFOV]. */

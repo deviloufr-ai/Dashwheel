@@ -167,7 +167,7 @@ object GroundPlace {
         val middle = if (l != null && r != null) {
             val s = band.s(if (onRoad) box.bottom else band.topY).coerceIn(0f, 1f)
             (l.xAt(s) + r.xAt(s)) / 2
-        } else carX
+        } else band.middle(if (onRoad) box.bottom else band.topY, carX)
         return Placed((box.centerX - middle) * z / focal, z, sure)
     }
 

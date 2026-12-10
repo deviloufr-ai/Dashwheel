@@ -130,8 +130,17 @@ data class RoadBand(val horizonY: Float = 0.5f, val bonnetY: Float = 0.92f) {
     /** How far row [y] is below the horizon, the bonnet's row being 1: a lane is that much of its width at the bonnet. */
     fun depth(y: Float): Float = ((y - horizonY) / (bonnetY - horizonY)).coerceAtLeast(0f)
 
+    /**
+     * The car's lane's middle at row [y], its lines unseen: [carX] at the bonnet, running to straight ahead at the horizon,
+     * as the lines would. A phone mounted aside of the lane's middle (carX 0.69 on 2026-12-10) put a car 40 m ahead
+     * 10 m aside when [carX] was taken as straight ahead at every row.
+     * shortcut: straight ahead is the frame's middle (the phone facing along the car); learn it from the lines' crossing if mounts turn.
+     */
+    fun middle(y: Float, carX: Float): Float = AHEAD_X + depth(y) * (carX - AHEAD_X)
+
     companion object {
         const val TOP_GAP = 0.04f
+        const val AHEAD_X = 0.5f
     }
 }
 

@@ -50,7 +50,8 @@ object DrawnRoad {
                 val ahead = if (isLead) lead!!.distanceM
                 else if (drop > 0.01f && cut(d.box, across)) minOf(byWidth, GroundPlace.CAMERA_HEIGHT_M / (2 * half * drop))
                 else byWidth
-                PlacedVehicle(d.id, d.kind, ahead, ahead * 2 * half * (d.box.centerX - carX), isLead)
+                // From the car's lane's middle at its row (RoadBand.middle), not from carX: a phone mounted aside put a parked car on the right 16 m left.
+                PlacedVehicle(d.id, d.kind, ahead, ahead * 2 * half * (d.box.centerX - band.middle(d.box.bottom, carX)), isLead)
             }
             // The vehicle ahead is drawn however near: queued close behind it, the car drew none ahead.
             .map { if (it.lead) it.copy(aheadM = it.aheadM.coerceAtLeast(NEAR_M)) else it }
