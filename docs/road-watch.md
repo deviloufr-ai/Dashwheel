@@ -163,7 +163,7 @@ The 38 clips replayed at 15, 10 and 6 frames a second (`STRIDE=2`, `3`, `5`), be
 | False collision warnings | 2 | 1 | 3 |
 | The four lines really crossed, warned of | 4 | 3 | 1 |
 
-The road is drawn best at the rate it was tuned at, so a cool phone reads 10 a second too, not 15. What counted frames now counts time: the collision warning (met for 90 ms, was two frames), the lane warning (over the line for 160 ms, was three scenes), and `LaneTracker` (a line that jumped is believed after 700 ms seen, was eight frames; its smoothing and what it learns go by the time between frames). At 10 a second nothing changes, to the vehicle; at 6 the false collisions go from 3 to 1 and the crossings warned of from 1 to 2.
+The road is drawn best at the rate it was tuned at, so a cool phone reads 10 a second too, not 15. What counted frames now counts time: the collision warning (met for 90 ms, was two frames), the lane warning (over the line for 160 ms, was three scenes), and `LaneTracker` (a line that jumped is believed after 700 ms seen, was eight frames; its smoothing and what it learns go by the time between frames). At 10 a second nothing changes (the same warnings, the same vehicles drawn in the same places); at 6 the false collisions go from 3 to 1 and the crossings warned of from 1 to 2.
 
 One false collision was a rule's slip, at any rate: a car far ahead for 0.7 s, then a parked one taken as the lead, its closing speed unknown for a second, counted together as one vehicle "followed for 1.5 s", and the parked car was warned of early (clip 20261130-162724 at 29 s). A lead with no closing speed yet starts its time anew.
 
