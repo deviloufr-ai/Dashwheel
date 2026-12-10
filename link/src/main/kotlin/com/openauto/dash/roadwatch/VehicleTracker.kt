@@ -99,7 +99,7 @@ class VehicleTracker {
         if (iou >= MATCH_IOU) return iou
         val inside = a.centerX in b.left..b.right && (a.top + a.bottom) / 2 in b.top..b.bottom &&
             b.centerX in a.left..a.right && (b.top + b.bottom) / 2 in a.top..a.bottom
-        return if (inside) max(iou, MATCH_IOU) else 0f
+        return if (inside || a.near(b)) max(iou, MATCH_IOU) else 0f
     }
 
     companion object {

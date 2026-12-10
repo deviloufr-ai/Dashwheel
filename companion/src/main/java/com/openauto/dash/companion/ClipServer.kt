@@ -115,10 +115,16 @@ object ClipServer {
                 if (header.startsWith("range:", ignoreCase = true)) range = header.substringAfter(':').trim()
             }
             val out = s.getOutputStream().buffered()
-            when (val r = route(line, range, key, dir, signs)) {
+            when (val r = route(line, range, key, dir, signs, DrawnLog.files(context))) {
                 is Route.Listing -> {
                     val body = JSONArray(r.clips.map { JSONObject().put("name", it.name).put("bytes", File(it, "clip.mp4").length()) })
                         .toString().toByteArray()
+                    head(out, "200 OK", "application/json", body.size.toLong())
+                    out.write(body)
+                }
+                is Route.FarLook -> {
+                    r.every?.let { DrawnLog.setFarEvery(context, it) }
+                    val body = JSONObject().put("farEvery", DrawnLog.farEvery).toString().toByteArray()
                     head(out, "200 OK", "application/json", body.size.toLong())
                     out.write(body)
                 }
@@ -138,6 +144,7 @@ object ClipServer {
                     val type = when {
                         r.file.name.endsWith(".json") -> "application/json"
                         r.file.name.endsWith(".png") -> "image/png"
+                        r.file.name.endsWith(".csv") -> "text/csv"
                         else -> "video/mp4"
                     }
                     if (r.from > 0) {
@@ -165,11 +172,13 @@ object ClipServer {
         data object Cameras : Route
         data object RoadWatch : Route
         data class Signs(val faces: List<File>) : Route
+        /** [every]: the far look on every frame or not, null to only ask. */
+        data class FarLook(val every: Boolean?) : Route
         data class Send(val file: File, val from: Long) : Route
         data class Refused(val status: String) : Route
     }
 
-    internal fun route(requestLine: String, range: String?, key: String, dir: File, signs: File? = null): Route {
+    internal fun route(requestLine: String, range: String?, key: String, dir: File, signs: File? = null, drawn: List<File> = emptyList()): Route {
         val parts = requestLine.split(' ')
         if (parts.size < 2 || parts[0] != "GET") return Route.Refused("405 Method Not Allowed")
         val path = parts[1].substringBefore('?')
@@ -179,6 +188,16 @@ object ClipServer {
         }
         if (path == "/cameras") return Route.Cameras
         if (path == "/roadwatch") return Route.RoadWatch
+        if (path == "/farlook") {
+            val every = parts[1].substringAfter('?', "").split('&').firstOrNull { it.startsWith("every=") }?.removePrefix("every=")
+            return Route.FarLook(when (every) { "1" -> true; "0" -> false; else -> null })
+        }
+        // DrawnLog's files: a name from the listing, never a path.
+        if (path == "/drawn") return Route.Signs(drawn)
+        if (path.startsWith("/drawn/")) {
+            val file = drawn.firstOrNull { it.name == path.removePrefix("/drawn/") } ?: return Route.Refused("404 Not Found")
+            return Route.Send(file, 0)
+        }
         if (signs != null && (path == "/signs" || path.startsWith("/signs/"))) {
             // The faces Road watch tried to read; a name from the listing, never a path.
             val faces = signs.listFiles { f -> f.isFile && f.name.endsWith(".png") }?.sortedBy { it.name } ?: emptyList()
