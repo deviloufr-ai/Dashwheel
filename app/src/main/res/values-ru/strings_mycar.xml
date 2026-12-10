@@ -40,4 +40,23 @@
     <string name="mycar_doors_3d">3D</string>
     <string name="mycar_doors_top_hint">Ваша машина сверху, двери открываются на ней</string>
     <string name="mycar_doors_3d_hint">Ваша машина в 3D поворачивается к открытому и открывает его</string>
+    <!-- The 3D car's staging (Car3DLook.kt) -->
+    <string name="car3d_look_title">3D-автомобиль</string>
+    <string name="car3d_size">Размер: %1$d%%</string>
+    <string name="car3d_floor_title">Пол</string>
+    <string name="car3d_floor_none">Нет</string>
+    <string name="car3d_floor_none_hint">Машина висит в воздухе, как раньше</string>
+    <string name="car3d_floor_shadow">Тень</string>
+    <string name="car3d_floor_shadow_hint">Мягкая тень под машиной</string>
+    <string name="car3d_floor_matte">Матовый</string>
+    <string name="car3d_floor_matte_hint">Пол в цвет фона, тающий к краям, и тень</string>
+    <string name="car3d_floor_mirror">Глянец</string>
+    <string name="car3d_floor_mirror_hint">Глянцевый пол с отражением машины. Машина рисуется дважды: больше нагрузка на видеочип</string>
+    <string name="car3d_backdrop_title">Фон</string>
+    <string name="car3d_backdrop_classic">Как было</string>
+    <string name="car3d_backdrop_studio">Студия</string>
+    <string name="car3d_backdrop_night">Ночь</string>
+    <string name="car3d_backdrop_dusk">Закат</string>
+    <string name="car3d_backdrop_horizon">Горизонт</string>
+    <string name="car3d_backdrop_light">Светлый</string>
 </resources>

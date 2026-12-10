@@ -40,4 +40,23 @@
     <string name="mycar_doors_3d">3D</string>
     <string name="mycar_doors_top_hint">La tua auto vista dall\'alto, con le porte che si aprono</string>
     <string name="mycar_doors_3d_hint">La tua auto in 3D si gira verso ciò che è aperto e lo apre</string>
+    <!-- The 3D car's staging (Car3DLook.kt) -->
+    <string name="car3d_look_title">Auto in 3D</string>
+    <string name="car3d_size">Dimensione: %1$d%%</string>
+    <string name="car3d_floor_title">Pavimento</string>
+    <string name="car3d_floor_none">Nessuno</string>
+    <string name="car3d_floor_none_hint">L\'auto è sospesa, come prima</string>
+    <string name="car3d_floor_shadow">Ombra</string>
+    <string name="car3d_floor_shadow_hint">Un\'ombra morbida sotto l\'auto</string>
+    <string name="car3d_floor_matte">Opaco</string>
+    <string name="car3d_floor_matte_hint">Un pavimento del colore dello sfondo, che sfuma, con l\'ombra</string>
+    <string name="car3d_floor_mirror">Lucido</string>
+    <string name="car3d_floor_mirror_hint">Un pavimento lucido in cui l\'auto si riflette. L\'auto è disegnata due volte: più carico per il chip grafico</string>
+    <string name="car3d_backdrop_title">Sfondo</string>
+    <string name="car3d_backdrop_classic">Classico</string>
+    <string name="car3d_backdrop_studio">Studio</string>
+    <string name="car3d_backdrop_night">Notte</string>
+    <string name="car3d_backdrop_dusk">Crepuscolo</string>
+    <string name="car3d_backdrop_horizon">Orizzonte</string>
+    <string name="car3d_backdrop_light">Chiaro</string>
 </resources>

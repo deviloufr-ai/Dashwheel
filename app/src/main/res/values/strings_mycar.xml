@@ -40,4 +40,23 @@
     <string name="mycar_doors_3d">3D</string>
     <string name="mycar_doors_top_hint">Your car seen from above, the doors opening on it</string>
     <string name="mycar_doors_3d_hint">Your 3D car turns to what is open and opens it</string>
+    <!-- The 3D car's staging (Car3DLook.kt) -->
+    <string name="car3d_look_title">3D car</string>
+    <string name="car3d_size">Size: %1$d%%</string>
+    <string name="car3d_floor_title">Floor</string>
+    <string name="car3d_floor_none">None</string>
+    <string name="car3d_floor_none_hint">The car floats, as before</string>
+    <string name="car3d_floor_shadow">Shadow</string>
+    <string name="car3d_floor_shadow_hint">A soft shadow under the car</string>
+    <string name="car3d_floor_matte">Matte</string>
+    <string name="car3d_floor_matte_hint">A floor in the background\'s colour, fading out, with the shadow</string>
+    <string name="car3d_floor_mirror">Glossy</string>
+    <string name="car3d_floor_mirror_hint">A glossy floor the car is mirrored in. Draws the car twice: heavier on the GPU</string>
+    <string name="car3d_backdrop_title">Background</string>
+    <string name="car3d_backdrop_classic">Classic</string>
+    <string name="car3d_backdrop_studio">Studio</string>
+    <string name="car3d_backdrop_night">Night</string>
+    <string name="car3d_backdrop_dusk">Dusk</string>
+    <string name="car3d_backdrop_horizon">Horizon</string>
+    <string name="car3d_backdrop_light">Light</string>
 </resources>

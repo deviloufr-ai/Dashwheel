@@ -40,4 +40,23 @@
     <string name="mycar_doors_3d">3D</string>
     <string name="mycar_doors_top_hint">Aracınız üstten, kapılar üzerinde açılır</string>
     <string name="mycar_doors_3d_hint">3D aracınız açık olana döner ve onu açar</string>
+    <!-- The 3D car's staging (Car3DLook.kt) -->
+    <string name="car3d_look_title">3D araç</string>
+    <string name="car3d_size">Boyut: %%%1$d</string>
+    <string name="car3d_floor_title">Zemin</string>
+    <string name="car3d_floor_none">Yok</string>
+    <string name="car3d_floor_none_hint">Araç eskisi gibi havada durur</string>
+    <string name="car3d_floor_shadow">Gölge</string>
+    <string name="car3d_floor_shadow_hint">Aracın altında yumuşak bir gölge</string>
+    <string name="car3d_floor_matte">Mat</string>
+    <string name="car3d_floor_matte_hint">Arka planın renginde, kenarlara doğru solan bir zemin ve gölge</string>
+    <string name="car3d_floor_mirror">Parlak</string>
+    <string name="car3d_floor_mirror_hint">Aracın yansıdığı parlak bir zemin. Araç iki kez çizilir: grafik yongasına daha fazla yük</string>
+    <string name="car3d_backdrop_title">Arka plan</string>
+    <string name="car3d_backdrop_classic">Klasik</string>
+    <string name="car3d_backdrop_studio">Stüdyo</string>
+    <string name="car3d_backdrop_night">Gece</string>
+    <string name="car3d_backdrop_dusk">Alacakaranlık</string>
+    <string name="car3d_backdrop_horizon">Ufuk</string>
+    <string name="car3d_backdrop_light">Açık</string>
 </resources>

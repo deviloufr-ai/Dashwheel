@@ -203,6 +203,7 @@ internal fun MyCarLookSheet(onDismiss: () -> Unit) {
                     onChoose = { MyCarLook.setDoorView(context, it) }
                 )
                 SwitchHint(stringResource(view.hintRes))
+                Car3DLookSettings()
             }
             Text(stringResource(R.string.mycar_where), color = DashColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
         }
