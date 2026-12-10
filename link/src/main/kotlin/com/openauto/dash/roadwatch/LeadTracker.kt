@@ -61,6 +61,18 @@ data class Box(val left: Float, val top: Float, val right: Float, val bottom: Fl
         val inter = w * h
         return inter / (width * height + other.width * other.height - inter)
     }
+
+    /**
+     * [other] is this box's vehicle seen again a little off: about as big, its middle within a box across and down
+     * (a car in the next lane is about two of its widths aside). A far car's tiny box from the far look and from the main one
+     * barely overlap, and it was drawn twice.
+     */
+    fun near(other: Box): Boolean {
+        val w = max(width, other.width)
+        val h = max(height, other.height)
+        return min(width, other.width) * 2 > w && abs(centerX - other.centerX) < w &&
+            abs((top + bottom) / 2 - (other.top + other.bottom) / 2) < h
+    }
 }
 
 /**

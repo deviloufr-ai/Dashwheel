@@ -77,4 +77,13 @@ class VehicleTrackerTest {
         val seen = t.update(listOf(car(0.506f, w = 0.012f)), 100)
         assertEquals(1, seen.size)
     }
+
+    @Test
+    fun aFarCarTheFarLookPlacesALittleAsideKeepsItsNumber() {
+        val t = VehicleTracker()
+        // A far car, 0.012 wide; every other frame the far look puts it 0.009 to the right: one vehicle, not two.
+        var seen: List<Detection> = emptyList()
+        for (i in 0..7) seen = t.update(listOf(car(0.5f + if (i % 2 == 1) 0.009f else 0f, y = 0.45f, w = 0.012f)), i * 100L)
+        assertEquals(1, seen.size)
+    }
 }

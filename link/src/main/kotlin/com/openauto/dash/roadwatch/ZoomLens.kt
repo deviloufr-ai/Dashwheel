@@ -12,7 +12,7 @@ object ZoomLens {
      * vehicle comes from the main look whole.
      */
     fun merge(main: List<Detection>, far: List<Detection>): List<Detection> =
-        far + main.filter { m -> far.none { f -> overlap(m.box, f.box) > SAME } }
+        far + main.filter { m -> far.none { f -> overlap(m.box, f.box) > SAME || m.box.near(f.box) } }
 
     /** Shared area over both boxes' (over the smaller one's alone, a far car seen inside a near car's box would take the near car away). */
     private fun overlap(a: Box, b: Box): Float {
