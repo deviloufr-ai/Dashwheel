@@ -99,7 +99,9 @@ class VehicleTracker {
         if (iou >= MATCH_IOU) return iou
         val inside = a.centerX in b.left..b.right && (a.top + a.bottom) / 2 in b.top..b.bottom &&
             b.centerX in a.left..a.right && (b.top + b.bottom) / 2 in a.top..a.bottom
-        return if (inside || a.near(b)) max(iou, MATCH_IOU) else 0f
+        // Not Box.near here: a box a car's width aside matched, and at 6 to 10 frames a second a car took its neighbour's
+        // number and place (replayed clips: wrong place 11.6 -> 15.6 %, a tenth of the cars lost). ZoomLens.merge keeps it.
+        return if (inside) max(iou, MATCH_IOU) else 0f
     }
 
     companion object {
