@@ -239,7 +239,7 @@ object CarPower {
         DebugLog.note(context, "ignition off, ${speedKmhNow() ?: "?"} km/h, ${Vehicle.bus.now(K.BATTERY_VOLTS) ?: "?"} V")
         ResourceWatch.noteNow(context, "ignition off")
         DebugLog.snapshot(context, "ignition off")
-        HiddenDisplay.carStopped()
+        PipAnchor.carStopped()
         EmbeddedApp.carStopped(context)
         MediaResume.carStopped(context)
         // What the drive counted is written now: the unit may kill the app within seconds.
