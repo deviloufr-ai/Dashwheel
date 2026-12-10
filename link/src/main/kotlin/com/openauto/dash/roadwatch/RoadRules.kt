@@ -39,6 +39,9 @@ enum class RoadWarning {
 class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
     private var collisionHits = 0
     private var collisionUntil = 0L
+    /** Since when the vehicle ahead has been one that drives (nears at under half the car's speed), and when it last was. */
+    private var followingSince = -1L
+    private var followedAt = Long.MIN_VALUE / 2
 
     private var closeSince = -1L
     private var closeUntil = 0L
@@ -101,6 +104,8 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
     fun clear() {
         collisionHits = 0
         collisionUntil = 0L
+        followingSince = -1L
+        followedAt = Long.MIN_VALUE / 2
         closeSince = -1L
         closeUntil = 0L
         closeNextAt = 0L
@@ -150,11 +155,19 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
     private fun collision(scene: RoadScene, kmh: Float, now: Long) {
         val ttc = scene.ttcS
         val closing = scene.closingMps
+        // A vehicle that drives ahead, for a while: it can brake. What has only ever stood (parked at the kerb, at the
+        // outside of a bend the car has yet to steer into) is neared at the car's own speed from its first sighting.
+        if (scene.leadM == null) followingSince = -1L
+        else if (closing != null) {
+            if (closing < kmh / 3.6f * DRIVES_SHARE) { if (followingSince < 0) followingSince = now } else followingSince = -1L
+        }
+        if (followingSince >= 0 && now - followingSince >= FOLLOWED_FOR_MS) followedAt = now
+        val early = kmh >= FAST_KMH || now - followedAt <= FOLLOWED_HOLD_MS
         val met = ttc != null && closing != null &&
             closing >= MIN_CLOSING_MPS &&
             // Closing faster than the car drives: the boxes jumped, not the car ahead reversing.
             closing <= kmh / 3.6f + CLOSING_SLACK_MPS &&
-            (kmh >= COLLISION_KMH && ttc <= COLLISION_TTC_S || kmh >= TOWN_KMH && ttc <= TOWN_TTC_S)
+            (kmh >= COLLISION_KMH && early && ttc <= COLLISION_TTC_S || kmh >= TOWN_KMH && ttc <= TOWN_TTC_S)
         collisionHits = if (met) collisionHits + 1 else 0
         if (collisionHits >= COLLISION_FRAMES) collisionUntil = now + COLLISION_HOLD_MS
     }
@@ -249,6 +262,16 @@ class RoadRules(var lanes: Boolean = true, var movedOff: Boolean = true) {
         const val COLLISION_KMH = 30f
         const val COLLISION_TTC_S = 2.4f
         const val TOWN_KMH = 8f
+        /**
+         * Under this, the early warning ([COLLISION_TTC_S]) is only for a vehicle that drove ahead: in town a driver
+         * steers round a parked car some 2 s before it, and all six collision warnings of 38 recorded drives were
+         * that (2026-12-10). From here on up, a standing queue's tail is warned of early too.
+         */
+        const val FAST_KMH = 50f
+        /** Nearing at under this share of the car's speed for [FOLLOWED_FOR_MS]: a vehicle that drives; held [FOLLOWED_HOLD_MS] after. */
+        const val DRIVES_SHARE = 0.5f
+        const val FOLLOWED_FOR_MS = 1_500L
+        const val FOLLOWED_HOLD_MS = 3_000L
         const val TOWN_TTC_S = 1.5f
         /** Frames running (about a fifth of a second): one bad box doesn't sound the alarm. */
         const val COLLISION_FRAMES = 2

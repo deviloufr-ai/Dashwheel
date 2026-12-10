@@ -140,6 +140,14 @@ The same drive fired "the car ahead moved off" twice at 0 km/h from a single fra
 
 When the road between the horizon and the bonnet has been darker than 50 of 255 for 5 s, the camera is told to expose half a stop less (CameraX exposure compensation), so oncoming headlights don't open the exposure and wash out the car ahead's lights and the lane's lines; over 80 for 5 s, back to normal. Not yet tried on the road.
 
+### Parked cars in town (2026-12-10)
+
+Over the 38 recorded drives replayed at the phone's rate the collision warning came six times, each time for a car parked at the kerb or at the outside of a bend the car had yet to steer into, at 31 to 41 km/h and about 2 s away: where a driver steers round it. Under 50 km/h the early warning (2.4 s) is now kept for a vehicle that was seen to drive ahead, the one that can brake; what has only ever stood is warned of at 1.5 s. Five of the six are gone; the sixth (11:42 clip, a car half on the pavement passed within a metre) comes 0.8 s later. From 50 km/h nothing changed: a standing queue's tail is warned of at 2.4 s. The cost: in town, a vehicle already standing in the car's way when first seen is warned of 0.9 s later than before. The lane model's lines in place of the brightness finder's were tried again the same day on 26 clips: both lines 37 % of the frames against 34 %, better on some drives and worse on others, one more false collision and lane warning each; it stays off the phone.
+
+### No more frames than the road needs (2026-12-10)
+
+`RoadWatch.read` lets a frame go unless 60 ms have passed since the last one read (`paceGapMs`): 15 a second on a cool phone, 10 from a moderate thermal status, 6 from severe. On the NPU it read 28 a second, and an S25 went from cool to severely hot in five minutes. The clips are scored at 10 a second, where vehicles are placed no worse than at the film's 30. The screen's own picture and the drawing between frames are not slowed. Not measured on a phone yet: `GET /roadwatch` (`fps`, `minutes[].heat`) on the next drive says what it saves.
+
 ## The lane model
 
 The idea is [YOLOPv2](https://github.com/CAIC-AD/YOLOPv2)'s (arXiv 2208.11434, MIT): one network that gives the vehicle boxes, the drivable area and the lane lines of a frame, trained on BDD100K's 100,000 drives. Its released model, taken apart on 2026-10-24: 38.95 M parameters; a YOLOv7 backbone (E-ELAN blocks, SPPCSPC) and FPN/PAN neck feeding three heads; the vehicle head (YOLOv7's `IDetect`, 3 anchors at strides 8/16/32) on the PAN's three outputs, the drivable-area head (upsampling, 2-class softmax) on the FPN at 1/16, the lane head (SE attention, transposed convolutions, one sigmoid channel) on the FPN at 1/8. Input 640 x 384; 72 GFLOPs a frame (18 at 320 x 192), 274 ms on four desktop cores. Too heavy for a phone that is also filming, and the vehicles are already found by EfficientDet-Lite0.
@@ -180,7 +188,7 @@ On the drive above, from 0.4, 0.5 and 0.7: the brightness finder ends at 0.60, 0
 
 | Warning | When |
 |---|---|
-| Collision | Closing at 2 m/s or more, and 2.4 s or less to impact from 30 km/h (1.5 s from 8 km/h), two frames running. Closing faster than the car drives is ignored as a jumpy box. A box reaching below the bonnet or filling three quarters of the height is not a vehicle ahead (a finger over the lens while the phone is moved set one off). |
+| Collision | Closing at 2 m/s or more, and 2.4 s or less to impact from 50 km/h, or from 30 km/h behind a vehicle that was driving (neared at under half the car's speed for 1.5 s, within the last 3 s); 1.5 s otherwise from 8 km/h. Two frames running. Closing faster than the car drives is ignored as a jumpy box. A box reaching below the bonnet or filling three quarters of the height is not a vehicle ahead (a finger over the lens while the phone is moved set one off). |
 | Lane | From 60 km/h, a wheel on the line (offset 0.22 of the lane) and still drifting out, no indicator in the last 2 s. Once per side until the car is back in the middle. A line that would make the lane 1.5 times as wide as the one learned (a junction's far edge) is left out unless the lane stays that wide for 3 s. |
 | Too close | From 50 km/h, under 0.8 s behind for 3 s. At most every 30 s. |
 | Traffic moving | Stopped 3 s or more behind a vehicle within 12 m, which then moves 4 m away. Once per stop. |
