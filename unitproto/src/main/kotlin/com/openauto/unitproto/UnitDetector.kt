@@ -1,6 +1,7 @@
 package com.openauto.unitproto
 
 import com.openauto.unitproto.hcn.HcnProtocol
+import com.openauto.unitproto.hla.HlaProtocol
 
 /**
  * What the detector may ask of the unit. Implemented on Android over
@@ -161,6 +162,11 @@ object UnitDetector {
             file("/system/etc/reglink_autorun_whitelist.txt", strong = true),
             propIn("ro.board.platform", setOf("mt6580", "mt8127", "mt6765", "mt6761"), strong = false),
             prop("persist.duraspeed.support", strong = false)
+        ),
+        UnitFamily.HLA to listOf(
+            // The board's own model, any screen size: audi_hla1920x720.
+            Rule("build", "model", strong = true) { p -> p.model.takeIf { it.startsWith(HlaProtocol.MODEL_PREFIX, ignoreCase = true) } },
+            pkg(HlaProtocol.LAUNCHER_PACKAGE, strong = true)
         ),
         UnitFamily.NWD to listOf(
             prop("persist.nwd.launcher.default", strong = true),
