@@ -40,4 +40,23 @@
     <string name="mycar_doors_3d">3D</string>
     <string name="mycar_doors_top_hint">Jūsų automobilis iš viršaus, ant jo atsidaro durys</string>
     <string name="mycar_doors_3d_hint">Jūsų 3D automobilis pasisuka į tai, kas atidaryta, ir tai atidaro</string>
+    <!-- The 3D car's staging (Car3DLook.kt) -->
+    <string name="car3d_look_title">3D automobilis</string>
+    <string name="car3d_size">Dydis: %1$d%%</string>
+    <string name="car3d_floor_title">Grindys</string>
+    <string name="car3d_floor_none">Nėra</string>
+    <string name="car3d_floor_none_hint">Automobilis kybo, kaip anksčiau</string>
+    <string name="car3d_floor_shadow">Šešėlis</string>
+    <string name="car3d_floor_shadow_hint">Švelnus šešėlis po automobiliu</string>
+    <string name="car3d_floor_matte">Matinės</string>
+    <string name="car3d_floor_matte_hint">Fono spalvos grindys, nykstančios kraštuose, su šešėliu</string>
+    <string name="car3d_floor_mirror">Blizgios</string>
+    <string name="car3d_floor_mirror_hint">Blizgios grindys, kuriose atsispindi automobilis. Automobilis piešiamas du kartus: didesnė apkrova vaizdo lustui</string>
+    <string name="car3d_backdrop_title">Fonas</string>
+    <string name="car3d_backdrop_classic">Klasikinis</string>
+    <string name="car3d_backdrop_studio">Studija</string>
+    <string name="car3d_backdrop_night">Naktis</string>
+    <string name="car3d_backdrop_dusk">Sutemos</string>
+    <string name="car3d_backdrop_horizon">Horizontas</string>
+    <string name="car3d_backdrop_light">Šviesus</string>
 </resources>

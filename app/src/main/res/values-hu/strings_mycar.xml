@@ -40,4 +40,23 @@
     <string name="mycar_doors_3d">3D</string>
     <string name="mycar_doors_top_hint">Az autód felülről, rajta nyílnak az ajtók</string>
     <string name="mycar_doors_3d_hint">A 3D-s autód a nyitott rész felé fordul és kinyitja</string>
+    <!-- The 3D car's staging (Car3DLook.kt) -->
+    <string name="car3d_look_title">3D autó</string>
+    <string name="car3d_size">Méret: %1$d%%</string>
+    <string name="car3d_floor_title">Padló</string>
+    <string name="car3d_floor_none">Nincs</string>
+    <string name="car3d_floor_none_hint">Az autó lebeg, mint eddig</string>
+    <string name="car3d_floor_shadow">Árnyék</string>
+    <string name="car3d_floor_shadow_hint">Lágy árnyék az autó alatt</string>
+    <string name="car3d_floor_matte">Matt</string>
+    <string name="car3d_floor_matte_hint">A háttér színével egyező, elhalványuló padló, árnyékkal</string>
+    <string name="car3d_floor_mirror">Fényes</string>
+    <string name="car3d_floor_mirror_hint">Fényes padló, amelyben az autó tükröződik. Az autó kétszer rajzolódik ki: nagyobb terhelés a grafikus chipnek</string>
+    <string name="car3d_backdrop_title">Háttér</string>
+    <string name="car3d_backdrop_classic">Klasszikus</string>
+    <string name="car3d_backdrop_studio">Stúdió</string>
+    <string name="car3d_backdrop_night">Éjszaka</string>
+    <string name="car3d_backdrop_dusk">Alkony</string>
+    <string name="car3d_backdrop_horizon">Horizont</string>
+    <string name="car3d_backdrop_light">Világos</string>
 </resources>

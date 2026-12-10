@@ -40,4 +40,23 @@
     <string name="mycar_doors_3d">3D</string>
     <string name="mycar_doors_top_hint">Twój samochód widziany z góry, drzwi otwierają się na nim</string>
     <string name="mycar_doors_3d_hint">Twój samochód w 3D obraca się do tego, co otwarte, i to otwiera</string>
+    <!-- The 3D car's staging (Car3DLook.kt) -->
+    <string name="car3d_look_title">Auto 3D</string>
+    <string name="car3d_size">Rozmiar: %1$d%%</string>
+    <string name="car3d_floor_title">Podłoga</string>
+    <string name="car3d_floor_none">Brak</string>
+    <string name="car3d_floor_none_hint">Auto unosi się, jak dotąd</string>
+    <string name="car3d_floor_shadow">Cień</string>
+    <string name="car3d_floor_shadow_hint">Miękki cień pod autem</string>
+    <string name="car3d_floor_matte">Matowa</string>
+    <string name="car3d_floor_matte_hint">Podłoga w kolorze tła, zanikająca, z cieniem</string>
+    <string name="car3d_floor_mirror">Błyszcząca</string>
+    <string name="car3d_floor_mirror_hint">Błyszcząca podłoga, w której odbija się auto. Auto jest rysowane dwa razy: większe obciążenie układu graficznego</string>
+    <string name="car3d_backdrop_title">Tło</string>
+    <string name="car3d_backdrop_classic">Klasyczne</string>
+    <string name="car3d_backdrop_studio">Studio</string>
+    <string name="car3d_backdrop_night">Noc</string>
+    <string name="car3d_backdrop_dusk">Zmierzch</string>
+    <string name="car3d_backdrop_horizon">Horyzont</string>
+    <string name="car3d_backdrop_light">Jasne</string>
 </resources>
