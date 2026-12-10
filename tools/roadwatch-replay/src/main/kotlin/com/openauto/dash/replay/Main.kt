@@ -107,7 +107,7 @@ fun main(args: Array<String>) {
     session.faces = o["faces"]?.let { f -> File(f).readLines().filter { it.isNotBlank() }.map { it.split(",") }.groupBy({ it[0].toLong() }) { it[1].toInt() to floatArrayOf(it[2].toFloat(), it[3].toFloat(), it[4].toFloat()) }.mapValues { it.value.toMap() } }
     val trace = o["trace"]?.let { File(it).bufferedWriter() }
     if (trace != null) session.trace = { trace.appendLine(it) }
-    val sheets = o["sheets"]?.let { Sheets(File(it), look = if (o["look"] == "night") com.openauto.dash.roadwatch.RoadLook.NIGHT else com.openauto.dash.roadwatch.RoadLook.DAY, solid = o["style"] == "solid", hud = o["style"] == "hud").also { s -> s.bonnetY = band.bonnetY } }
+    val sheets = o["sheets"]?.let { Sheets(File(it), look = if (o["look"] == "night") com.openauto.dash.roadwatch.RoadLook.NIGHT else com.openauto.dash.roadwatch.RoadLook.DAY, solid = o["style"] == "solid", hud = o["style"] == "hud", seat = o["style"] == "seat").also { s -> s.bonnetY = band.bonnetY; s.hfovDeg = hfov } }
     val detections = o["detections"]?.let { readDetections(File(it)) } ?: emptyMap()
     val lanes = o["lanes"]?.let { readLanes(File(it)) }
     val outlines = o["outlines"]?.let { readOutlines(File(it)) } ?: emptyMap()
