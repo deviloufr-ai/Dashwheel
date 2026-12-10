@@ -1,5 +1,7 @@
 package com.openauto.dash
 
+import android.widget.Toast
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,6 +55,7 @@ internal fun familyName(family: UnitFamily): String = stringResource(
         UnitFamily.ALLWINNER -> R.string.unit_family_allwinner
         UnitFamily.NWD -> R.string.unit_family_nwd
         UnitFamily.HCN -> R.string.unit_family_hcn
+        UnitFamily.AINAVI -> R.string.unit_family_ainavi
         UnitFamily.GENERIC, UnitFamily.UNKNOWN -> R.string.unit_family_generic
     }
 )
@@ -87,8 +90,11 @@ internal fun HeadUnitSheet(onDismiss: () -> Unit) {
         actions = {
             if (changed) {
                 SheetButton(stringResource(R.string.unit_restart)) {
-                    UnitPlatform.setOverride(context, pending)
-                    UnitPlatform.restart(context)
+                    if (UnitPlatform.setOverride(context, pending)) {
+                        UnitPlatform.restart(context)
+                    } else {
+                        Toast.makeText(context, R.string.unit_save_failed, Toast.LENGTH_LONG).show()
+                    }
                 }
             }
             SheetButton(stringResource(R.string.ai_done), primary = !changed, onClick = onDismiss)
@@ -108,6 +114,11 @@ internal fun HeadUnitSheet(onDismiss: () -> Unit) {
             ChoiceLine(familyName(f), pending == f) { pending = f }
         }
         if (changed) Text(stringResource(R.string.unit_restart_hint), color = DashColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
+
+        if (family == UnitFamily.AINAVI) {
+            val diagnostic by com.openauto.dash.unit.ChoicewayService.diagnostics.collectAsState()
+            Text(diagnostic.summary(), color = DashColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
+        }
 
         val caps = adapter.caps.claimed.filter { capName(it) != null }.sortedBy { it.ordinal }
         if (caps.isNotEmpty()) {
