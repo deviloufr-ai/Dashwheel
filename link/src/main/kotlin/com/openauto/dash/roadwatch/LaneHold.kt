@@ -22,8 +22,11 @@ class LaneHold {
 
     private val held = HashMap<Int, Held>()
 
-    /** [things] as composed at [now] (ms); [stands]: whether a vehicle stands still on the road (parked, queued). */
-    fun update(things: List<Thing>, now: Long, stands: (Int) -> Boolean): List<Thing> {
+    /**
+     * [things] as composed at [now] (ms); [stands]: whether a vehicle stands still on the road (parked, queued).
+     * [comes]: those seen to come towards the car; such a one is gone in a second or two, and waits no longer than a new one.
+     */
+    fun update(things: List<Thing>, now: Long, stands: (Int) -> Boolean, comes: Set<Int> = emptySet()): List<Thing> {
         val ids = things.mapTo(HashSet()) { it.id }
         val out = things.map { t ->
             if (!t.kind.vehicle || t.id == 0) return@map t
@@ -39,13 +42,13 @@ class LaneHold {
             // Timed from when it left its place, not from its last new word: one that flickers between two new places (a
             // lane's middle and the next) still moves once it has been away long enough. A new one, its place still being
             // worked out (whether it stands, which side), waits less.
-            else if (now - h.since >= if (now - h.born < SETTLE_MS) SETTLING_MS else if (stands(t.id)) STANDING_MS else MOVING_MS) { h.x = t.x; h.since = now }
+            else if (now - h.since >= if (now - h.born < SETTLE_MS || t.id in comes) SETTLING_MS else if (stands(t.id)) STANDING_MS else MOVING_MS) { h.x = t.x; h.since = now }
             // A car seen as a van for a frame or two keeps its shape.
             if (t.kind == h.kind || now - h.born < SETTLE_MS) h.kindSince = now
             else if (now - h.kindSince >= KIND_MS) { h.kind = t.kind; h.kindSince = now }
             // Nor does it turn round for a frame or two: over 8 clips one in 340 drawn vehicle-frames faced the other way and back.
             if (t.oncoming == h.oncoming) h.oncomingSince = now
-            else if (now - h.oncomingSince >= if (now - h.born < SETTLE_MS) SETTLING_MS else TURN_MS) { h.oncoming = t.oncoming; h.oncomingSince = now }
+            else if (now - h.oncomingSince >= if (now - h.born < SETTLE_MS || t.id in comes) SETTLING_MS else TURN_MS) { h.oncoming = t.oncoming; h.oncomingSince = now }
             // Far off and new, it is not drawn yet: its first words on where it is shake most, and a car drawn a lane off
             // for a moment that far away tells the driver nothing.
             if (now - h.born < APPEAR_MS && t.z > APPEAR_BEYOND_M) null

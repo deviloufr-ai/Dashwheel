@@ -411,7 +411,7 @@ class RoadComposer {
         val left = laneCounts.held(-1, laneLearner.lanes(-1).let { if (two) 1 else it }, now)
         val right = laneCounts.held(1, laneLearner.lanes(1).let { if (two) 0 else it }, now)
         return drawn.copy(
-            things = laneHold.update(drawn.things.map { inLane(it, left, right, two, oneWay, comes, ownMps, offRoad) }, now) { oncoming.stands(it, ownMps) },
+            things = laneHold.update(drawn.things.map { inLane(it, left, right, two, oneWay, comes, ownMps, offRoad) }, now, { oncoming.stands(it, ownMps) }, comes),
             lanesLeft = left, lanesRight = right, lanesLearned = true, leftSolid = read && solidL > SOLID, rightSolid = read && solidR > SOLID
         )
     }

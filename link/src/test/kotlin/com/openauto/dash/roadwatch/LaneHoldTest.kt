@@ -64,4 +64,13 @@ class LaneHoldTest {
         assertEquals(listOf(2), hold.update(listOf(car(1, 0f, far), car(2, 0f, 10f)), 0, { false }).map { it.id })
         assertEquals(listOf(1, 2), hold.update(listOf(car(1, 0f, far), car(2, 0f, 10f)), LaneHold.APPEAR_MS, { false }).map { it.id })
     }
+
+    @Test
+    fun oneSeenToComeTakesItsLaneAtOnce() {
+        val hold = LaneHold().apply { settled(-6.4f, false) }
+        val o = LaneHold.SETTLE_MS
+        // Drawn at the kerb until it was told to come: gone in a second or two, it does not wait a lane change out.
+        hold.update(listOf(car(1, -3.5f)), o + 100, { false }, setOf(1))
+        assertEquals(-3.5f, hold.update(listOf(car(1, -3.5f)), o + 100 + LaneHold.SETTLING_MS, { false }, setOf(1))[0].x, 0f)
+    }
 }
