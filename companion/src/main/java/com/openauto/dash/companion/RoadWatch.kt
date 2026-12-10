@@ -575,7 +575,7 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
         val beforeSigns = SystemClock.elapsedRealtimeNanos()
         // A round red sign big enough to read: the biggest one goes to the reader. Once one is seen, every
         // frame is looked at for a while: at 80 km/h a sign is big enough to read for under a second.
-        // The sign that ends a limit needs no reading: seen, it goes to the reader's count straight away.
+        // The sign that ends a limit has no number to read: the classifier says whether a spot is one ([SignReader.sawEnds]).
         if ((frameCount++ % SIGN_EVERY == 0L || now < signBurstUntil) && signBusy.compareAndSet(false, true)) {
             // The camera takes the frame back when this one returns: the signs' thread reads a copy.
             val copy = signFrame?.takeIf { it.capacity() == buffer.capacity() } ?: ByteBuffer.allocateDirect(buffer.capacity()).also { signFrame = it }
@@ -588,9 +588,11 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
                     runCatching {
                         val spots = SignFinder.find(copy, w, h, rowStride, rotation, bottom)
                             .filter { it.kind == SignKind.END || it.sidePx >= SignFinder.MIN_SIDE_PX }
-                        if (spots.isNotEmpty()) signBurstUntil = now + SIGN_BURST_MS
-                        spots.filter { it.kind == SignKind.LIMIT }.maxByOrNull { it.sidePx }?.let { signs.read(copy, w, h, rowStride, rotation, it) }
-                        if (spots.any { it.kind == SignKind.END }) signs.sawEnd()
+                        val limit = spots.filter { it.kind == SignKind.LIMIT }.maxByOrNull { it.sidePx }
+                        limit?.let { signs.read(copy, w, h, rowStride, rotation, it) }
+                        val ended = signs.sawEnds(copy, w, h, rowStride, rotation, spots.filter { it.kind == SignKind.END })
+                        // (Not for every end spot the finder has: it has a dozen on any frame, and the burst never ended.)
+                        if (limit != null || ended) signBurstUntil = now + SIGN_BURST_MS
                     }
                     signBusy.set(false)
                 }

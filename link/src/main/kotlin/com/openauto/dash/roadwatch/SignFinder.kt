@@ -1,6 +1,7 @@
 package com.openauto.dash.roadwatch
 
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -77,14 +78,27 @@ object SignFinder {
         val red = s.red
         val light = s.light
         val luma = s.luma
-        for (gy in 0 until gh) for (gx in 0 until gw) {
-            val i = Upright.index(gx * STEP, gy * STEP, width, height, rowStride, rotation)
-            val r = rgba.get(i).toInt() and 0xFF
-            val g = rgba.get(i + 1).toInt() and 0xFF
-            val b = rgba.get(i + 2).toInt() and 0xFF
-            red[gy * gw + gx] = isRed(r, g, b)
-            light[gy * gw + gx] = isLight(r, g, b)
-            luma[gy * gw + gx] = lumaOf(r, g, b).toByte()
+        // A pixel's four bytes in one read, and a row's place in the frame found once, as in [Luma.fromRgba].
+        val bigEndian = rgba.order() == ByteOrder.BIG_ENDIAN
+        var c = 0
+        for (gy in 0 until gh) {
+            val base = Upright.index(0, gy * STEP, width, height, rowStride, rotation)
+            val step = (Upright.index(1, gy * STEP, width, height, rowStride, rotation) - base) * STEP
+            for (gx in 0 until gw) {
+                val p = rgba.getInt(base + gx * step)
+                val r: Int
+                val g: Int
+                val b: Int
+                if (bigEndian) {
+                    r = p ushr 24; g = (p ushr 16) and 0xFF; b = (p ushr 8) and 0xFF
+                } else {
+                    r = p and 0xFF; g = (p ushr 8) and 0xFF; b = (p ushr 16) and 0xFF
+                }
+                red[c] = isRed(r, g, b)
+                light[c] = isLight(r, g, b)
+                luma[c] = lumaOf(r, g, b).toByte()
+                c++
+            }
         }
         val limits = rings(s, red, light, gw, gh, uw, uh)
         return limits + ends(s, Frame(rgba, width, height, rowStride, rotation, uw, uh), red, light, luma, gw, gh, limits)
@@ -104,12 +118,15 @@ object SignFinder {
         var ink = BooleanArray(0)
         var bar = BooleanArray(0)
         var seen = BooleanArray(0)
+        var nearLight = BooleanArray(0)
+        var columns = IntArray(0)
         var stack = IntArray(0)
 
         fun fit(n: Int): Scratch {
             if (red.size < n) {
                 red = BooleanArray(n); light = BooleanArray(n); luma = ByteArray(n)
                 ink = BooleanArray(n); bar = BooleanArray(n); seen = BooleanArray(n); stack = IntArray(n)
+                nearLight = BooleanArray(n)
             }
             return this
         }
@@ -198,8 +215,10 @@ object SignFinder {
         val minRun = MIN_END_SIDE_PX / STEP / 2
         val bar = s.bar
         val seen = s.seen
+        val near = lightNearby(s, light, gw, gh)
         for (dir in intArrayOf(1, -1)) {
-            for (i in 0 until n) bar[i] = ink[i] && isBarCell(i % gw, i / gw, dir, light, luma, gw, gh)
+            // Most dark cells are the road, a wall, a hedge: no face near them, so no bar's cell (most of a frame's time went here).
+            for (y in 0 until gh) for (x in 0 until gw) { val i = y * gw + x; bar[i] = ink[i] && near[i] && isBarCell(x, y, dir, light, luma, gw, gh) }
             seen.fill(false, 0, n)
             for (start in 0 until n) {
                 if (!bar[start] || seen[start]) continue
@@ -249,6 +268,30 @@ object SignFinder {
         return out
     }
 
+    /** For each cell, whether a light one lies within [BAR_REACH] cells of it, across and down: [isBarCell] looks no further. */
+    private fun lightNearby(s: Scratch, light: BooleanArray, gw: Int, gh: Int): BooleanArray {
+        val near = s.nearLight
+        if (s.columns.size < gw) s.columns = IntArray(gw)
+        val columns = s.columns
+        columns.fill(0, 0, gw)
+        // How many light cells each column has in the rows y - reach..y + reach, kept as y goes down; then a run of them along the row.
+        for (y in 0 until min(BAR_REACH, gh)) for (x in 0 until gw) if (light[y * gw + x]) columns[x]++
+        for (y in 0 until gh) {
+            val enters = y + BAR_REACH
+            if (enters < gh) for (x in 0 until gw) if (light[enters * gw + x]) columns[x]++
+            val leaves = y - BAR_REACH - 1
+            if (leaves >= 0) for (x in 0 until gw) if (light[leaves * gw + x]) columns[x]--
+            var run = 0
+            for (x in 0 until min(BAR_REACH, gw)) run += columns[x]
+            for (x in 0 until gw) {
+                if (x + BAR_REACH < gw) run += columns[x + BAR_REACH]
+                if (x - BAR_REACH - 1 >= 0) run -= columns[x - BAR_REACH - 1]
+                near[y * gw + x] = run > 0
+            }
+        }
+        return near
+    }
+
     /**
      * The dark cell ([x], [y]) has a light cell much lighter than it within
      * [BAR_REACH] cells on both sides across the diagonal [dir]: a bar's cell,
@@ -256,15 +299,16 @@ object SignFinder {
      */
     private fun isBarCell(x: Int, y: Int, dir: Int, light: BooleanArray, luma: ByteArray, gw: Int, gh: Int): Boolean {
         val l = luma[y * gw + x].toInt() and 0xFF
+        // Across a diagonal (dir, 1) is (1, -dir). One side first: most dark cells have no face on it, and the other need not be looked at.
         var one = false
-        var other = false
         for (k in 1..BAR_REACH) {
-            // Across a diagonal (dir, 1) is (1, -dir).
             val ax = x + k; val ay = y - dir * k
+            if (ax < gw && ay in 0 until gh && light[ay * gw + ax] && (luma[ay * gw + ax].toInt() and 0xFF) * BAR_SHADE > l) { one = true; break }
+        }
+        if (!one) return false
+        for (k in 1..BAR_REACH) {
             val bx = x - k; val by = y + dir * k
-            if (!one && ax < gw && ay in 0 until gh && light[ay * gw + ax] && (luma[ay * gw + ax].toInt() and 0xFF) * BAR_SHADE > l) one = true
-            if (!other && bx >= 0 && by in 0 until gh && light[by * gw + bx] && (luma[by * gw + bx].toInt() and 0xFF) * BAR_SHADE > l) other = true
-            if (one && other) return true
+            if (bx >= 0 && by in 0 until gh && light[by * gw + bx] && (luma[by * gw + bx].toInt() and 0xFF) * BAR_SHADE > l) return true
         }
         return false
     }
