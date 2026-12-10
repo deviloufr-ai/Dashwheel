@@ -505,7 +505,7 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
             if (trial == Trial.NPU) {
                 // The NPU kept when quicker than the processor ever was (41 ms on a cool S25); else the chip and the processor timed.
                 RoadStats.npuMs = vehicles.runMs
-                if (vehicles.runMs <= NPU_KEEP_MS) trial = Trial.DONE
+                if (vehicles.runMs <= (if (vehicles.big) BIG_KEEP_MS else NPU_KEEP_MS)) trial = Trial.DONE
                 else if (vehicles.big) {
                     // YOLOX-M too slow on this phone: YOLOX-S on the NPU, timed the same way.
                     vehicles.close()
@@ -959,6 +959,8 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
         const val TRIAL_FRAMES = 40
         /** The NPU is kept when the finder takes no longer than this there. */
         const val NPU_KEEP_MS = 30f
+        /** YOLOX-M is kept only this quick: at 21 ms a frame (S25) the phone went from cool to severely hot in five minutes, 28 frames a second to 6 (2026-12-10). */
+        const val BIG_KEEP_MS = 10f
         /** A zoom lens's frame older than this is not the road the main picture shows. */
         const val ZOOM_FRESH_MS = 200L
         /** The phone's screen shows a sign's limit for this far, as the car does. */
