@@ -36,9 +36,12 @@ class Growth {
         val kept = shots.getOrPut(id) { ArrayDeque() }
         val then = kept.filter { now - it.at >= MIN_GAP_MS }.minByOrNull { abs(now - it.at - gapMs) }
         // The frame about the vehicle read once into an array: read through [grey] at every sample, each number boxed, a
-        // frame's matching took most of a phone's frame. Wider than any look the fit takes; past it, [grey] again.
-        val rx = 1.5f * max(w, (then?.w ?: 0f) * 1.3f) + 8f
-        val ry = 1.5f * max(h, (then?.h ?: 0f) * 1.3f) + 8f
+        // frame's matching took most of a phone's frame. As wide as the looks the fit nearly always takes (the old
+        // picture at the boxes' size and an eighth more, moved by its reach and half again); past it, [grey] again.
+        val s0 = then?.let { (h / it.h).coerceIn(0.6f, 1.8f) } ?: 0f
+        val reach = then?.let { 1.5f * max(3f, 0.15f * it.w * s0 / INNER) } ?: 0f
+        val rx = max(w / 2, reach + 0.6f * (then?.w ?: 0f) * s0) + 3f
+        val ry = max(h / 2, reach + 0.6f * (then?.h ?: 0f) * s0) + 3f
         val read = Grid(grey, wPx, hPx, (cx - rx).toInt(), (cy - ry).toInt(), (cx + rx).toInt() + 2, (cy + ry).toInt() + 2)
         val grown = then?.let { fit(it, cx, cy, h, read) }?.let { Grown(it, (now - then.at) / 1000f) }
         val nx = (w.toInt() / 2 * 2).coerceIn(8, CELLS)
@@ -126,10 +129,7 @@ class Growth {
     private fun patch(read: Grid, cx: Float, cy: Float, w: Float, h: Float, nx: Int, ny: Int): FloatArray? {
         val k = ceil(max(w / nx, h / ny)).toInt().coerceIn(1, 3)
         val out = FloatArray(nx * ny)
-        for (y in 0 until ny * k) {
-            val fy = cy + ((y + 0.5f) / (ny * k) - 0.5f) * h
-            for (x in 0 until nx * k) out[y / k * nx + x / k] += read.bilinear(cx + ((x + 0.5f) / (nx * k) - 0.5f) * w, fy)
-        }
+        read.sum(cx, cy, w, h, nx, ny, k, out)
         for (i in out.indices) out[i] /= (k * k).toFloat()
         return unit(out)
     }
@@ -148,14 +148,39 @@ class Growth {
             return if (u in 0 until across && v in 0 until down) px[v * across + u] else grey(x, y)
         }
 
-        fun bilinear(fx: Float, fy: Float): Float {
-            val x = fx.coerceIn(0f, w - 1.001f)
-            val y = fy.coerceIn(0f, h - 1.001f)
-            val x0 = x.toInt()
-            val y0 = y.toInt()
-            val ax = x - x0
-            val ay = y - y0
-            return (at(x0, y0) * (1 - ax) + at(x0 + 1, y0) * ax) * (1 - ay) + (at(x0, y0 + 1) * (1 - ax) + at(x0 + 1, y0 + 1) * ax) * ay
+        /**
+         * Into [out], [nx] x [ny] cells, the picture about ([cx], [cy]), [w] x [h] pixels: each cell the sum of [k] x [k]
+         * looks between the pixels. A column's place is found once for all its rows, and a look inside what was read
+         * goes straight to it: one at a time through [at], this was three quarters of a frame's own work.
+         */
+        fun sum(cx: Float, cy: Float, w: Float, h: Float, nx: Int, ny: Int, k: Int, out: FloatArray) {
+            val n = nx * k
+            val us = IntArray(n)
+            val axs = FloatArray(n)
+            for (i in 0 until n) {
+                val x = (cx + ((i + 0.5f) / n - 0.5f) * w).coerceIn(0f, this.w - 1.001f)
+                us[i] = x.toInt() - left
+                axs[i] = x - x.toInt()
+            }
+            for (j in 0 until ny * k) {
+                val y = (cy + ((j + 0.5f) / (ny * k) - 0.5f) * h).coerceIn(0f, this.h - 1.001f)
+                val y0 = y.toInt()
+                val ay = y - y0
+                val v = y0 - top
+                val inside = v >= 0 && v + 1 < down
+                val o = j / k * nx
+                for (i in 0 until n) {
+                    val u = us[i]
+                    val ax = axs[i]
+                    out[o + i / k] += if (inside && u >= 0 && u + 1 < across) {
+                        val q = v * across + u
+                        (px[q] * (1 - ax) + px[q + 1] * ax) * (1 - ay) + (px[q + across] * (1 - ax) + px[q + across + 1] * ax) * ay
+                    } else {
+                        val x0 = u + left
+                        (at(x0, y0) * (1 - ax) + at(x0 + 1, y0) * ax) * (1 - ay) + (at(x0, y0 + 1) * (1 - ax) + at(x0 + 1, y0 + 1) * ax) * ay
+                    }
+                }
+            }
         }
     }
 
