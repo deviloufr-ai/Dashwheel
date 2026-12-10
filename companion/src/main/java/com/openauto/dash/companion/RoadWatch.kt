@@ -167,6 +167,7 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
     private var signFrame: ByteBuffer? = null
     /** How long each part of a frame takes, ms (running averages): for the speed report. */
     private val took = FloatArray(5)
+    private val drawParts = FloatArray(5)
     /** The detector looks at the horizon closely every other frame; the tracker carries each vehicle over the frames a look misses it. */
     private var horizonLook = false
     private var farLook = false
@@ -642,6 +643,8 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
         // The 3D road, while the car's Experimental features are on: the vehicles where the drawn road puts them, what stands
         // beside them put on the road in metres, a traffic light's lit lamp read off the frame, and the map under it all.
         val beforeDrawing = SystemClock.elapsedRealtimeNanos()
+        // Where the drawing's time goes (RoadStats.drawParts): the map, its buildings, the facing model, the composer.
+        var atMap = beforeDrawing; var atBuildings = beforeDrawing; var atFaces = beforeDrawing; var atComposed = beforeDrawing
         val movedM = (speed ?: 0f) / 3.6f * ((now - frameAt).coerceIn(0L, 500L) / 1000f)
         travelledM = (travelledM + movedM) % 9_000f
         // A sign's limit holds as far as the car holds it (SpeedLimit.SIGN_HOLD_M there): further on it is another road's.
@@ -672,6 +675,7 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
             place = carried(speed, now)
             val mapNow = mapAround(speed, now)
             drawnMap = mapNow
+            atMap = SystemClock.elapsedRealtimeNanos()
             // The 3D map's buildings: now and then, by day and on the move, the street ahead for the car's Gemini to describe,
             // with where each map building shows on the photo, so each takes its own description.
             place?.let { p ->
@@ -724,6 +728,7 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
             // (The live style: none of the map is drawn, the road bends as the lane's lines lean.)
             }.let { composer.steadied(it.takeUnless { live }, lane, band, aspect, lanes.carX, Math.tan(Math.toRadians(hfov / 2.0)).toFloat(), speed, now) }
             // The road's lanes, with or without lines on it: where vehicles were seen to drive, remembered by stretch of road.
+            atBuildings = SystemClock.elapsedRealtimeNanos()
             val heading = bearing
             val cell = if (desk || heading == null) null else fix?.let { RoadLanes.key(it.latitude, it.longitude, heading) }
             if (cell != null && cell != lanesCell) {
@@ -736,6 +741,7 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
             }
             // Which end each vehicle shows, by the facing network (none while it will not load: the lamps' word then).
             val faces = runCatching { (facer ?: VehicleFacing(app).also { facer = it }).read(buffer, w, h, rowStride, rotation, found.orEmpty()) }.getOrNull()
+            atFaces = SystemClock.elapsedRealtimeNanos()
             val drawn = composer.compose(
                 found.orEmpty(), placed, seen, band, lane, lanes.carX, hfov, aspect, across,
                 (speed ?: 0f) / 3.6f, ownMps, mapNow, around, offRoad, warning, travelledM, now, sighting.leftSupport, sighting.rightSupport,
@@ -749,6 +755,7 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
                 faces = faces?.let { f -> { id -> f[id] } }
             )
             if (cell != null) RoadLanes.learned(cell, laneLearner.lanes(-1), laneLearner.lanes(1))
+            atComposed = SystemClock.elapsedRealtimeNanos()
             drawn
         }
         // To the recorder, for a clip to hold the drawing beside the video.
@@ -767,6 +774,11 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
         val done = SystemClock.elapsedRealtimeNanos()
         val parts = floatArrayOf((beforeSigns - beforeVehicles) / 1e6f, (beforeLane - beforeSigns) / 1e6f, (beforeDrawing - beforeLane) / 1e6f, (done - started) / 1e6f, (done - beforeDrawing) / 1e6f)
         for (k in took.indices) took[k] = if (took[k] == 0f) parts[k] else took[k] * 0.9f + parts[k] * 0.1f
+        if (atComposed > beforeDrawing) {
+            val draw = floatArrayOf((atMap - beforeDrawing) / 1e6f, (atBuildings - atMap) / 1e6f, (atFaces - atBuildings) / 1e6f, (atComposed - atFaces) / 1e6f, (done - atComposed) / 1e6f)
+            for (k in drawParts.indices) drawParts[k] = if (drawParts[k] == 0f) draw[k] else drawParts[k] * 0.9f + draw[k] * 0.1f
+            RoadStats.drawParts = drawParts.copyOf()
+        }
         frames++
         if (now - framesSince >= 1_000L) {
             fps = frames
@@ -1027,6 +1039,8 @@ object RoadStats {
     }
 
     /** [heat]: the phone's thermal status, read once a minute. */
+    @Volatile var drawParts = FloatArray(5)
+
     fun update(fps: Int, detector: RoadDetector?, took: FloatArray, heat: () -> Int) {
         this.fps = fps
         runMs = detector?.runMs ?: 0f
@@ -1052,6 +1066,9 @@ object RoadStats {
         .put("frameMs", took[3].toDouble())
         // The 3D road, its map and what is sent to the car; [laneMs] is the lane, the horizon and the warnings alone.
         .put("drawMs", took[4].toDouble())
+        // drawMs split: the map around the car, its buildings (photos, colours) and the bend, the facing model, the composer, then the recorder, the log and what is sent.
+        .put("drawParts", org.json.JSONObject().put("mapMs", drawParts[0].toDouble()).put("buildingsMs", drawParts[1].toDouble())
+            .put("facesMs", drawParts[2].toDouble()).put("composeMs", drawParts[3].toDouble()).put("sendMs", drawParts[4].toDouble()))
         .put("trialGpuMs", gpuMs.toDouble())
         .put("trialCpuMs", cpuMs.toDouble())
         .put("zoom", zoom.toDouble())
