@@ -22,8 +22,10 @@ import java.util.concurrent.atomic.AtomicBoolean
  * under a millisecond), then, when that isn't sure, by ML Kit's text
  * recognizer on the phone, no network. One sign at a time: while one is
  * being read, the next waits for a later frame. What it reads goes to
- * [RoadSigns], believed once read twice ([SignConfirm]). An end sign needs
- * no reading: seen twice ([sawEnd], or the classifier's word), it ends the limit.
+ * [RoadSigns], believed once read twice ([SignConfirm]). An end sign has
+ * no number to read, but the classifier must say it is one ([sawEnds]): on
+ * 70 frames of ordinary roads the finder took 860 windows, panes and gables
+ * for end signs, 12 a frame, and the classifier let 4 through (2026-12-10).
  */
 class SignReader(context: Context, private val dir: File) {
     private val client = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
@@ -59,8 +61,27 @@ class SignReader(context: Context, private val dir: File) {
             .addOnCompleteListener { busy.set(false) }
     }
 
-    /** The finder saw the sign that ends a limit on this frame; twice within a few seconds is believed. */
-    fun sawEnd() {
+    /**
+     * The end signs the finder saw on this frame ([ends], the biggest first looked at): true when the classifier is
+     * sure one is. Without the classifier none is believed.
+     */
+    fun sawEnds(rgba: ByteBuffer, width: Int, height: Int, rowStride: Int, rotation: Int, ends: List<SignSpot>): Boolean {
+        val classifier = classifier ?: return false
+        for (spot in ends.sortedByDescending { it.sidePx }.take(MAX_ENDS)) {
+            val bitmap = middle(rgba, width, height, rowStride, rotation, spot)
+            val reading = runCatching { classifier.read(bitmap) }.getOrNull()
+            if (reading != null && reading.label == "end" && reading.sure >= SignClassifier.SURE) {
+                keep(bitmap, "cend")
+                sawEnd()
+                return true
+            }
+            bitmap.recycle()
+        }
+        return false
+    }
+
+    /** The sign that ends a limit was seen on this frame; twice within a few seconds is believed. */
+    private fun sawEnd() {
         synchronized(confirm) { confirm.read(SignConfirm.END, SystemClock.elapsedRealtime()) }?.let { RoadSigns.ended() }
     }
 
@@ -115,6 +136,8 @@ class SignReader(context: Context, private val dir: File) {
         fun dir(context: Context): File = File(context.cacheDir, "road_signs")
 
         private const val KEPT = 120
+        /** No more end spots than this are looked at on a frame: a real one is among the biggest. */
+        private const val MAX_ENDS = 8
         private const val READ_SIDE = 160
         /** The face inside the ring, a share of the sign's width: the number with a little white round it. */
         private const val FACE = 0.74f

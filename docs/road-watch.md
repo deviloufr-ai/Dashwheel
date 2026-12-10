@@ -114,6 +114,10 @@ A 90 struck through a few kilometres after the 90 means the limit is over, and u
 
 Seen on two frames within 3 s (`SignConfirm.END`, the same rule as a number read twice), the phone drops the limit it had, shows the struck-through sign for 4 s where the limit was, and tells the car (`RoadScene.signEnd`, true for 2 s). The car's `SpeedLimit` drops the sign's limit and goes back to the map's from there. A car too old to know the field keeps the limit for its 2 km, as before.
 
+On a drive's frames the finder alone is not enough (2026-12-10): on 70 frames of six recorded drives it found 860 end signs, 12 a frame, in 60 of the 70: window panes, cars' rear windows, gables. Seen twice in 3 s an end was believed, so a limit read was ended seconds later, and every spot restarted the 1.5 s of looking at every frame, so the finder ran on all of them. An end spot now goes to `SignClassifier` (`SignReader.sawEnds`, the 8 biggest of a frame): of the 860 it calls 4 an end (in 3 frames, each 4 s from the next), and only its word counts, and only it or a red ring restarts the looking. No real end sign is in the recorded drives, so that one is still found is not shown.
+
+The finder itself costs half as much for the same answer (13.9 to 7.5 ms on a 1920 x 1440 frame on the PC, the same spots on 70 frames each way up): a pixel's bytes in one read, and a dark cell is tested for a bar only with a light cell within reach, one side before the other.
+
 Judged on drawn signs only so far (`SignFinderTest`: black and grey ink, against the sky and against a grey wall, rising and falling bars, 37° and 53°, with and without the number; a twig, a big 7 in a red ring); not yet on a drive. `roadreplay --signs dir` writes the end signs it finds beside the red rings (`end` in `signs.csv` and the file names), to look at.
 
 Road watch analyses the picture at 1280 x 960 since 2026-10-26, against 640 x 480 before. At 640, a 30 or a 90 was only readable in the last moments before the car passed it.
