@@ -228,7 +228,7 @@ class RoadComposer {
         band: RoadBand, seenLane: LaneState, carX: Float, hfov: Float, aspect: Float, across: Float,
         speedMps: Float, ownMps: Float, map: Surroundings?, around: Surroundings?, offRoad: Boolean,
         warning: RoadWarning?, travelledM: Float, now: Long, leftSupport: Float = 0f, rightSupport: Float = 0f,
-        rgb: ((Float, Float) -> Int)? = null, grey: ((Int, Int) -> Int)? = null, greyW: Int = 0, greyH: Int = 0,
+        rgb: ((Float, Float) -> Int)? = null, grey: Grey? = null, greyW: Int = 0, greyH: Int = 0,
         faces: ((Int) -> FloatArray?)? = null
     ): RoadPicture {
         val boxes = found.associateBy { it.id }

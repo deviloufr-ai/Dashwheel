@@ -12,6 +12,9 @@ import kotlin.math.sqrt
  * in that moment; the picture does not. Over 26 recorded drives a vehicle that comes, 40 to 60 m off, was told so
  * on 88 % of its sightings this way and on 73 % by its box's width; a standing one on 72 % and 45 %.
  */
+/** A frame's brightness at a pixel, 0..255. Not a plain function: those box each number, and a near vehicle asks 300,000 times a frame. */
+fun interface Grey { fun at(x: Int, y: Int): Int }
+
 class Growth {
     private class Shot(val at: Long, val cx: Float, val cy: Float, val w: Float, val h: Float, val nx: Int, val ny: Int, val patch: FloatArray)
 
@@ -25,7 +28,7 @@ class Growth {
      * [grey]: how it has grown since about [gapMs] ago. Null when it was not followed then, is too small, shows
      * nothing to hold on to, or fits its old picture badly (hidden behind another, turned).
      */
-    fun update(id: Int, box: Box, now: Long, gapMs: Long, wPx: Int, hPx: Int, grey: (Int, Int) -> Int): Grown? {
+    fun update(id: Int, box: Box, now: Long, gapMs: Long, wPx: Int, hPx: Int, grey: Grey): Grown? {
         shots.values.forEach { q -> while (q.isNotEmpty() && now - q.first().at > KEPT_MS) q.removeFirst() }
         shots.values.removeAll { it.isEmpty() }
         val cx = box.centerX * wPx
@@ -135,17 +138,17 @@ class Growth {
     }
 
     /** The frame's brightness ([grey], [w] x [h]) with its pixels [x0]..[x1) x [y0]..[y1) read once. */
-    private class Grid(private val grey: (Int, Int) -> Int, private val w: Int, private val h: Int, x0: Int, y0: Int, x1: Int, y1: Int) {
+    private class Grid(private val grey: Grey, private val w: Int, private val h: Int, x0: Int, y0: Int, x1: Int, y1: Int) {
         private val left = x0.coerceIn(0, w - 1)
         private val top = y0.coerceIn(0, h - 1)
         private val across = x1.coerceIn(left + 1, w) - left
         private val down = y1.coerceIn(top + 1, h) - top
-        private val px = IntArray(across * down) { i -> grey(left + i % across, top + i / across) }
+        private val px = IntArray(across * down) { i -> grey.at(left + i % across, top + i / across) }
 
         private fun at(x: Int, y: Int): Int {
             val u = x - left
             val v = y - top
-            return if (u in 0 until across && v in 0 until down) px[v * across + u] else grey(x, y)
+            return if (u in 0 until across && v in 0 until down) px[v * across + u] else grey.at(x, y)
         }
 
         /**

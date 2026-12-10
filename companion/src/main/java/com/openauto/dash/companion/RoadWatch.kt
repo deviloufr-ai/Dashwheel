@@ -21,6 +21,7 @@ import com.openauto.dash.link.RoadScene
 import com.openauto.dash.link.RoadSketch
 import com.openauto.dash.roadwatch.DrawnRoad
 import com.openauto.dash.roadwatch.GroundPlace
+import com.openauto.dash.roadwatch.Grey
 import com.openauto.dash.roadwatch.LightColour
 import com.openauto.dash.roadwatch.RoadPicture
 import com.openauto.dash.roadwatch.Seen
@@ -757,7 +758,7 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
                     ((buffer.get(i).toInt() and 255) shl 16) or ((buffer.get(i + 1).toInt() and 255) shl 8) or (buffer.get(i + 2).toInt() and 255)
                 },
                 // The frame's brightness (its green) at a pixel, for how each vehicle's picture grows.
-                grey = { x, y -> buffer.get(Upright.index(x, y, w, h, rowStride, rotation) + 1).toInt() and 255 }, greyW = uprightW, greyH = uprightH,
+                grey = Grey { x, y -> buffer.get(Upright.index(x, y, w, h, rowStride, rotation) + 1).toInt() and 255 }, greyW = uprightW, greyH = uprightH,
                 faces = faces?.let { f -> { id -> f[id] } }
             )
             if (cell != null) RoadLanes.learned(cell, laneLearner.lanes(-1), laneLearner.lanes(1))

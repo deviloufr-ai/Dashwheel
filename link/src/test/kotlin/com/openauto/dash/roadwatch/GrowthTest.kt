@@ -8,7 +8,7 @@ import kotlin.math.sin
 /** How much a vehicle's picture has grown, read off the frame. */
 class GrowthTest {
     /** A patterned thing about (640, 360), [scale] times its size, moved [dx] pixels right. */
-    private fun frame(scale: Float, dx: Float): (Int, Int) -> Int = { x, y ->
+    private fun frame(scale: Float, dx: Float) = Grey { x, y ->
         val u = (x - 640f - dx) / scale
         val v = (y - 360f) / scale
         (128 + 60 * sin(u * 0.45f) * sin(v * 0.6f) + 40 * sin(u * 0.17f + v * 0.23f)).toInt()

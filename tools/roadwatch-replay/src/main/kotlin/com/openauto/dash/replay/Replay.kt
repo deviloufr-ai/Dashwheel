@@ -98,7 +98,7 @@ class ReplaySession(
     var growth = true
     /** The facing network's word on each vehicle (facing_look.py): by the frame's time, by the vehicle's id. */
     var faces: Map<Long, Map<Int, FloatArray>>? = null
-    private var grey: ((Int, Int) -> Int)? = null
+    private var grey: com.openauto.dash.roadwatch.Grey? = null
     private var greyW = 0
     private var greyH = 0
     private var frameAt = 0L
@@ -117,7 +117,7 @@ class ReplaySession(
     ): FrameResult {
         leads.aspect = height.toFloat() / width
         val luma = Luma.fromRgba(rgba, width, height, rowStride, 0, lumaWidth)
-        grey = { x, y -> rgba.get((y * rowStride) + x * 4 + 1).toInt() and 255 }
+        grey = com.openauto.dash.roadwatch.Grey { x, y -> rgba.get((y * rowStride) + x * 4 + 1).toInt() and 255 }
         greyW = width
         greyH = height
         return frame(index, timeMs, luma, detections, telemetry, lanes?.let { SeenRoad.fromModel(it.chances, it.w, it.h, it.top, it.height, luma.w, luma.h) }, beside, recorded = map) { fx, fy ->
