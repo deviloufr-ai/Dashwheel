@@ -517,11 +517,11 @@ class RoadComposer {
         const val LEAD_HOLD = 0.9f
         /** A vehicle is drawn as the one ahead once it has been so this long, and this long after it last was. */
         const val LEAD_AFTER_MS = 150L
-        /** Without the lane's lines, the vehicle ahead is within this of the road's middle as the map bends it, and this share of its distance more. */
         /** One that stands, never the vehicle ahead, is parked once this many lanes right of the car's lane's middle. */
         const val PARKED_FROM = 0.15f
+        /** Without the lane's lines, the vehicle ahead is within this of the road's middle as the map bends it, and this share of its distance more (3 % took up cars parked at the kerb 90 m off). */
         const val LEAD_WITHIN_M = 1.5f
-        const val LEAD_WITHIN_SHARE = 0.03f
+        const val LEAD_WITHIN_SHARE = 0.015f
         const val LEAD_KEPT_MS = 500L
         const val DRIVES_KEPT_MS = 1_000L
         const val COMES_KEPT_MS = 1_000L

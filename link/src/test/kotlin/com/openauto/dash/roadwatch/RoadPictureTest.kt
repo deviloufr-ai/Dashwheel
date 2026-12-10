@@ -620,7 +620,7 @@ class RoadPictureTest {
             val car = Detection(box, VehicleKind.CAR, 0.8f, id = 3)
             val placed = DrawnRoad.place(listOf(car), Lead(box, VehicleKind.CAR, z), band, 0.5f, 60f)
             val c = RoadComposer()
-            return listOf(0L, 300L).map { c.compose(listOf(car), placed, emptyList(), band, LaneState(), 0.5f, 60f, 0.5625f, 0.75f, 10f, 10f, null, null, false, null, 0f, it) }.last().things.single().x
+            return listOf(0L, 300L, 1_000L, 2_000L).map { c.compose(listOf(car), placed, emptyList(), band, LaneState(), 0.5f, 60f, 0.5625f, 0.75f, 10f, 10f, null, null, false, null, 0f, it) }.last().things.single().x
         }
         // Parked at the kerb, 5 m on and nearly out of the picture: beside the car's path. Far ahead, a little off the
         // picture's middle: in the lane, as before.
@@ -660,8 +660,9 @@ class RoadPictureTest {
         val car = Detection(Box(0.3f, 0.47f, 0.34f, 0.5f), VehicleKind.CAR, 0.8f, id = 7)
         val placed = DrawnRoad.place(listOf(car), null, band, 0.5f, 60f)
         fun last(rgb: (Float, Float) -> Int) = RoadComposer().let { c ->
-            (0..5).map { c.compose(listOf(car), placed, emptyList(), band, LaneState(), 0.5f, 60f, 0.5625f, 0.75f, 20f, 20f, null, null, false, null, 0f, it * 100L, rgb = rgb) }.last().things.single()
+            (0..20).map { c.compose(listOf(car), placed, emptyList(), band, LaneState(), 0.5f, 60f, 0.5625f, 0.75f, 20f, 20f, null, null, false, null, 0f, it * 100L, rgb = rgb) }.last().things.single()
         }
+        // (Over a second: a new vehicle far off is drawn after a second, turned round once it has seemed so a moment.)
         // By dusk, standing still in the picture: two white lamps on a dark car are its front, two red ones its tail.
         val lampAt = { x: Float, y: Float -> y in 0.482f..0.49f && (x < 0.31f || x > 0.33f) }
         assertTrue(last { x, y -> if (lampAt(x, y)) 0xFFFFF0 else 0x202830 }.oncoming)
@@ -677,7 +678,7 @@ class RoadPictureTest {
         val ahead = Detection(Box(0.48f, 0.47f, 0.52f, 0.5f), VehicleKind.CAR, 0.8f, id = 8)
         fun last(map: Surroundings?) = RoadComposer().let { c ->
             val placed = DrawnRoad.place(listOf(left, ahead), null, band, 0.5f, 60f)
-            (0..5).map { c.compose(listOf(left, ahead), placed, emptyList(), band, LaneState(), 0.5f, 60f, 0.5625f, 0.75f, 20f, 20f, map, map, false, null, 0f, it * 100L) }.last().things.associate { it.id to it.oncoming }
+            (0..20).map { c.compose(listOf(left, ahead), placed, emptyList(), band, LaneState(), 0.5f, 60f, 0.5625f, 0.75f, 20f, 20f, map, map, false, null, 0f, it * 100L) }.last().things.associate { it.id to it.oncoming }
         }
         // From the first, with no telling yet how fast it nears. The one ahead does not.
         assertEquals(mapOf(7 to true, 8 to false), last(Surroundings(halfWidth = 3.5f)))
