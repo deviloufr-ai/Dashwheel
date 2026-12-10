@@ -40,19 +40,27 @@ object Props {
     const val SHRUBBERY = "shrubbery"
     const val HEDGE = "hedge"
     const val TREE_ROW = "tree_row"
+    /** From the laser survey (IGN LiDAR HD): a needle tree, a cone the year round, and a utility pole (power or phone line). */
+    const val CONIFER = "conifer"
+    const val UTILITY_POLE = "pole"
     /** A wood or park with [FOREST_TREES] trees or more about the car: one canopy over its outline, not tree by tree. */
     const val FOREST = "forest"
     const val FOREST_TREES = 10
 
-    /** One extruded shape: [ring] (metres east, north, in pairs) raised from [base] to [top] metres, of [colour] (RGB); [glow], a lamp's pool of light on the ground. */
-    data class Part(val ring: List<Float>, val base: Float, val top: Float, val colour: Int, val glow: Boolean = false)
+    /**
+     * One extruded shape: [ring] (metres east, north, in pairs) raised from [base] to [top] metres, of [colour] (RGB); [glow], a lamp's pool of light on the ground;
+     * [opacity] under 1 for a winter tree's twigs, seen through.
+     */
+    data class Part(val ring: List<Float>, val base: Float, val top: Float, val colour: Int, val glow: Boolean = false, val opacity: Float = 1f)
 
     /**
      * A prop of [kind] standing at the origin, turned to face [turnDeg] (clockwise from north: a bench's seat and a
      * lamp's arm face that way), its size and shade by [seed]; a lamp lit at [night]. A wall, fence or hedge ([LINES])
      * runs [lenM] across the way it faces, of [colour] (RGB) when it was seen, else its usual one.
+     * [heightM], where it was measured (the laser survey): a tree's, a pole's, a hedge's or a wall's top, and a tree's
+     * crown [lenM] across. [month] (1 to 12, 0 not known: summer) dresses a leafy tree for its season.
      */
-    fun parts(kind: String, turnDeg: Double, seed: Int, night: Boolean, lenM: Float = 0f, colour: Int = 0): List<Part> {
+    fun parts(kind: String, turnDeg: Double, seed: Int, night: Boolean, lenM: Float = 0f, colour: Int = 0, heightM: Float = 0f, month: Int = 0): List<Part> {
         val len = if (lenM > 0f) lenM else 2f
         val s = 0.8f + (abs(seed) % 5) * 0.12f
         val t = Math.toRadians(turnDeg)
@@ -61,7 +69,7 @@ object Props {
         fun box(w: Float, d: Float, a: Float = 0f, b: Float = 0f) =
             listOf(-w / 2 to -d / 2, w / 2 to -d / 2, w / 2 to d / 2, -w / 2 to d / 2).flatMap { (x, y) -> turned(a + x, b + y) }
         return when (kind) {
-            TREE -> {
+            TREE -> if (heightM > 0f) tree(heightM, if (lenM > 0f) lenM / 2 else heightM * 0.3f, seed, month) else {
                 val green = GREENS[abs(seed / 5) % GREENS.size]
                 listOf(
                     Part(circle(0.18f * s, 6), 0f, 2.4f * s, TRUNK),
@@ -85,16 +93,29 @@ object Props {
             )
             SHRUB -> listOf(Part(circle(0.9f * s), 0f, 1.2f * s, SHRUB_GREEN), Part(circle(0.55f * s), 1.2f * s, 1.5f * s, lighter(SHRUB_GREEN)))
             FLOWERS -> listOf(Part(circle(0.6f), 0f, 0.18f, SHRUB_GREEN), Part(circle(0.45f), 0.18f, 0.38f, BLOOMS[abs(seed) % BLOOMS.size]))
+            CONIFER -> conifer(if (heightM > 0f) heightM else 9f * s, if (lenM > 0f) lenM / 2 else 1.8f * s)
+            UTILITY_POLE -> {
+                val h = if (heightM > 0f) heightM else 9f
+                // Concrete or wood by its seed; as thick as a lamp's, a pixel at the map's distance otherwise. Its arm across the line.
+                val pole = if (abs(seed) % 3 == 0) WOOD_POLE else CONCRETE
+                listOf(Part(circle(0.17f, 6), 0f, h, pole), Part(box(1.4f, 0.12f), h - 0.6f, h - 0.48f, POLE))
+            }
             WALL -> {
                 val stone = if (colour != 0) colour else STONE
-                listOf(Part(box(len, 0.3f), 0f, 1.8f, stone), Part(box(len + 0.05f, 0.4f), 1.8f, 1.9f, lighter(stone)))
+                val h = if (heightM > 0f) heightM - 0.1f else 1.8f
+                listOf(Part(box(len, 0.3f), 0f, h, stone), Part(box(len + 0.05f, 0.4f), h, h + 0.1f, lighter(stone)))
             }
             FENCE -> {
                 val posts = (len / 2.5f).toInt().coerceAtLeast(1)
                 listOf(Part(box(len, 0.05f), 0.05f, 1.5f, if (colour != 0) colour else FENCE_GREEN)) +
                     (0..posts).map { k -> Part(box(0.08f, 0.08f, a = -len / 2 + len * k / posts), 0f, 1.55f, POLE) }
             }
-            HEDGE -> listOf(Part(box(len, 0.9f), 0f, 1.6f, HEDGE_GREEN), Part(box(maxOf(len - 0.2f, 0.2f), 0.6f), 1.6f, 1.85f, lighter(HEDGE_GREEN)))
+            HEDGE -> {
+                val h = if (heightM > 0f) heightM - 0.25f else 1.6f
+                // A tall hedge is a thick one.
+                val w = (h * 0.3f).coerceIn(0.9f, 1.8f)
+                listOf(Part(box(len, w), 0f, h, HEDGE_GREEN), Part(box(maxOf(len - 0.2f, 0.2f), w - 0.3f), h, h + 0.25f, lighter(HEDGE_GREEN)))
+            }
             else -> emptyList()
         }
     }
@@ -288,8 +309,8 @@ object Props {
         return odd
     }
 
-    /** A point of OpenStreetMap's: a [kind] at ([lat], [lon]), facing [turnDeg] when it says so. */
-    data class Point(val kind: String, val lat: Double, val lon: Double, val turnDeg: Double = 0.0, val lenM: Double = 0.0, val colour: Int = 0)
+    /** A point of OpenStreetMap's: a [kind] at ([lat], [lon]), facing [turnDeg] when it says so; [heightM] when measured. */
+    data class Point(val kind: String, val lat: Double, val lon: Double, val turnDeg: Double = 0.0, val lenM: Double = 0.0, val colour: Int = 0, val heightM: Double = 0.0)
 
     /** A line or outline of OpenStreetMap's: [kind], its points ([lat], [lon] in pairs). */
     data class Outline(val kind: String, val latLon: List<Double>)
@@ -343,6 +364,87 @@ object Props {
             ");out geom;"
     }
 
+    /** The month whose season it is at latitude [lat] in calendar month [month]: south of the equator, six months on. */
+    fun seasonMonth(month: Int, lat: Double): Int = if (lat < 0) (month + 5) % 12 + 1 else month
+
+    /** How a leafy tree looks in [month]: leaves (null: bare), and whether it is in blossom. */
+    internal fun leaves(month: Int, seed: Int): Int? {
+        val k = abs(seed)
+        return when (month) {
+            12, 1, 2 -> null
+            3 -> if (k % 3 == 0) SPRING_GREEN else null
+            4 -> if (k % 5 == 0) BLOSSOM else SPRING_GREEN
+            5 -> SPRING_GREEN
+            9 -> if (k % 4 == 0) AUTUMN[k / 4 % AUTUMN.size] else GREENS[k / 5 % GREENS.size]
+            10 -> AUTUMN[k % AUTUMN.size]
+            11 -> if (k % 2 == 0) AUTUMN[k / 2 % AUTUMN.size] else null
+            else -> GREENS[k / 5 % GREENS.size]
+        }
+    }
+
+    /** A leafy tree [h] high with its crown [r] round, as the laser measured it: a trunk, a crown of four tiers, bare twigs in winter. */
+    private fun tree(h: Float, r0: Float, seed: Int, month: Int): List<Part> {
+        val r = r0.coerceIn(0.8f, h * 0.7f)
+        val base = (h * 0.32f).coerceIn(1.6f, 6f)
+        val trunk = Part(circle((h * 0.022f).coerceIn(0.12f, 0.35f), 6), 0f, base + (h - base) * 0.35f, TRUNK)
+        val span = h - base
+        val tiers = listOf(0f to 0.7f, 0.25f to 1f, 0.6f to 0.85f, 0.85f to 0.5f)
+        val leaf = leaves(month, seed)
+        if (leaf == null) {
+            // Bare: the main limbs climbing into the crown, and the twigs one faint haze, seen through, the crown's shape.
+            val limbs = (0 until 4).map { i ->
+                val a = Math.toRadians(i * 90.0 + abs(seed) % 90)
+                Part(circle(0.07f, 4).chunked(2).flatMap { (e, n) -> listOf(e + (r * 0.35f * cos(a)).toFloat(), n + (r * 0.35f * sin(a)).toFloat()) }, base, base + span * 0.75f, TRUNK)
+            }
+            val twigs = listOf(0f to 0.8f, 0.45f to 1f).mapIndexed { i, (f, w) -> Part(circle(r * w), base + span * f, if (i == 0) base + span * 0.45f else h, TWIGS, opacity = 0.26f) }
+            return listOf(trunk) + limbs + twigs
+        }
+        return listOf(trunk) + tiers.mapIndexed { i, (f, w) ->
+            Part(circle(r * w), base + span * f, base + span * (tiers.getOrNull(i + 1)?.first ?: 1f), if (i >= 2) lighter(leaf) else leaf)
+        }
+    }
+
+    /** A flat shape standing upright: [outline] as (across, up) pairs in metres, of [colour] (RGB), seen through under 1. */
+    data class Flat(val outline: List<Float>, val colour: Int, val opacity: Float = 1f)
+
+    /**
+     * A tree of [kind] ([TREE] or [CONIFER], sized as [parts] sizes it) as two flat shapes, its trunk and its crown, to
+     * stand facing the eye: far off a tree's sides cannot be told, and it is a tenth of the drawing. Null for other kinds.
+     */
+    fun outline(kind: String, seed: Int, lenM: Float = 0f, heightM: Float = 0f, month: Int = 0): List<Flat>? {
+        val s = 0.8f + (abs(seed) % 5) * 0.12f
+        fun ellipse(cy: Float, rx: Float, ry: Float, n: Int = 12) = (0 until n).flatMap { i ->
+            val a = 2 * Math.PI * i / n; listOf((rx * cos(a)).toFloat(), cy + (ry * sin(a)).toFloat())
+        }
+        fun trunk(w: Float, top: Float) = Flat(listOf(-w, 0f, w, 0f, w, top, -w, top), TRUNK)
+        return when (kind) {
+            TREE -> {
+                val h = if (heightM > 0f) heightM else 7.3f * s
+                val r = (if (heightM > 0f && lenM > 0f) lenM / 2 else if (heightM > 0f) h * 0.3f else 2.1f * s).coerceIn(0.8f, h * 0.7f)
+                val base = if (heightM > 0f) (h * 0.32f).coerceIn(1.6f, 6f) else 2.2f * s
+                val leaf = if (heightM > 0f) leaves(month, seed) else GREENS[abs(seed / 5) % GREENS.size]
+                listOf(trunk((h * 0.022f).coerceIn(0.12f, 0.35f), base + (h - base) * 0.4f),
+                    Flat(ellipse((base + h) / 2, r, (h - base) / 2), leaf ?: TWIGS, if (leaf == null) 0.3f else 1f))
+            }
+            CONIFER -> {
+                val h = if (heightM > 0f) heightM else 9f * s
+                val r = (if (lenM > 0f) lenM / 2 else 1.8f * s).coerceIn(0.6f, h * 0.4f)
+                listOf(trunk(0.15f, h * 0.12f), Flat(listOf(-r - 0.15f, h * 0.12f, r + 0.15f, h * 0.12f, 0f, h), NEEDLES))
+            }
+            else -> null
+        }
+    }
+
+    /** A needle tree [h] high, [r] round at its foot: a short trunk under a cone of tiers, green the year round. */
+    private fun conifer(h: Float, r0: Float): List<Part> {
+        val r = r0.coerceIn(0.6f, h * 0.4f)
+        val base = h * 0.12f
+        val n = 5
+        return listOf(Part(circle(0.15f, 6), 0f, base, TRUNK)) + (0 until n).map { i ->
+            Part(circle(r * (1f - i / n.toFloat()) + 0.15f), base + (h - base) * i / n, base + (h - base) * (i + 1) / n, if (i >= 3) lighter(NEEDLES) else NEEDLES)
+        }
+    }
+
     private fun circle(r: Float, n: Int = 8): List<Float> =
         (0 until n).flatMap { i -> val a = 2 * Math.PI * i / n; listOf((r * cos(a)).toFloat(), (r * sin(a)).toFloat()) }
 
@@ -375,6 +477,13 @@ object Props {
     private const val FENCE_GREEN = 0x3E5A44
     /** A wall is drawn in stretches this long at most, so the nearest of it is kept and the far end can go. */
     private const val SEGMENT_M = 8.0
+    private const val CONCRETE = 0xA3A39C
+    private const val WOOD_POLE = 0x6E5640
+    private const val TWIGS = 0x5E5248
+    private const val NEEDLES = 0x2F5A3A
+    private const val SPRING_GREEN = 0x8DBF5A
+    private const val BLOSSOM = 0xF0D6DF
+    private val AUTUMN = listOf(0xD9A13B, 0xC8732E, 0xB5452B, 0xC9B23A)
     private val GREENS = listOf(0x4F8A3C, 0x5E9440, 0x3F7A3A, 0x6A9A45)
     private val BLOOMS = listOf(0xE0457B, 0xD8343A, 0xF2C230, 0x9B59B6, 0xF28C38)
 }

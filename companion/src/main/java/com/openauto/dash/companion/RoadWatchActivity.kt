@@ -71,9 +71,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BrightnessHigh
 import androidx.compose.material.icons.filled.BrightnessLow
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Park
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -1043,11 +1047,43 @@ private fun RoadControls(
                     Icon(Icons.Filled.DirectionsCar, contentDescription = stringResource(R.string.road_own_car), modifier = Modifier.alpha(if (car) 1f else 0.35f))
                 }
             }
+            if (shown == RoadViewKind.SCENE || shown == RoadViewKind.SEAT || shown == RoadViewKind.MAP) PropsMenu()
             FilledTonalIconButton(onClick = onPlace) { Icon(Icons.Filled.Straighten, contentDescription = stringResource(R.string.road_place_button)) }
             FilledTonalIconButton(onClick = { setDimmed(!dimmed) }) {
                 Icon(if (dimmed) Icons.Filled.BrightnessHigh else Icons.Filled.BrightnessLow, contentDescription = stringResource(if (dimmed) R.string.road_bright else R.string.road_dim))
             }
             FilledIconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.road_stop)) }
+        }
+    }
+}
+
+/** What the 3D views show beside the road ([PropGroup]): each kind ticked or not, and whether the laser survey is asked. */
+@Composable
+private fun PropsMenu() {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { PropChoice.load(context) }
+    val shown by PropChoice.shown.collectAsState()
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FilledTonalIconButton(onClick = { open = true }) { Icon(Icons.Filled.Park, contentDescription = stringResource(R.string.road_props)) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            PropGroup.entries.forEach { g ->
+                val on = g in shown
+                DropdownMenuItem(
+                    text = {
+                        Text(stringResource(when (g) {
+                            PropGroup.TREES -> R.string.road_props_trees
+                            PropGroup.GREENERY -> R.string.road_props_greenery
+                            PropGroup.POLES -> R.string.road_props_poles
+                            PropGroup.STREET -> R.string.road_props_street
+                            PropGroup.WALLS -> R.string.road_props_walls
+                            PropGroup.SURVEY -> R.string.road_props_survey
+                        }))
+                    },
+                    leadingIcon = { Checkbox(checked = on, onCheckedChange = null) },
+                    onClick = { PropChoice.set(context, g, !on) }
+                )
+            }
         }
     }
 }

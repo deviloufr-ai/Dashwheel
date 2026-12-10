@@ -69,4 +69,11 @@
     <string name="road_yolox_m">Best finder (YOLOX-M), 101 MB: finds far and half-hidden vehicles. Best fetched on Wi-Fi.</string>
     <string name="road_npu_get">Get</string>
     <string name="road_npu_remove">Remove</string>
+    <string name="road_props">Show or hide what stands beside the road</string>
+    <string name="road_props_trees">Trees</string>
+    <string name="road_props_greenery">Bushes, hedges and flowers</string>
+    <string name="road_props_poles">Utility poles</string>
+    <string name="road_props_street">Lamps and benches</string>
+    <string name="road_props_walls">Walls and fences</string>
+    <string name="road_props_survey">Measured by laser (France: about 1.5 MB a km, once)</string>
 </resources>

@@ -68,4 +68,11 @@
     <string name="road_yolox_m">Rilevatore migliore (YOLOX-M), 101 MB: trova veicoli lontani e semi-nascosti. Meglio scaricarlo con il Wi-Fi.</string>
     <string name="road_npu_get">Scarica</string>
     <string name="road_npu_remove">Rimuovi</string>
+    <string name="road_props">Mostra o nascondi ciò che sta a lato della strada</string>
+    <string name="road_props_trees">Alberi</string>
+    <string name="road_props_greenery">Cespugli, siepi e fiori</string>
+    <string name="road_props_poles">Pali della luce</string>
+    <string name="road_props_street">Lampioni e panchine</string>
+    <string name="road_props_walls">Muri e recinzioni</string>
+    <string name="road_props_survey">Misurato con il laser (Francia: circa 1,5 MB al km, una volta)</string>
 </resources>

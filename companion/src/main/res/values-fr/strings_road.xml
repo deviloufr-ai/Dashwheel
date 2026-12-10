@@ -68,4 +68,11 @@
     <string name="road_yolox_m">Meilleur détecteur (YOLOX-M), 101 Mo : trouve les véhicules lointains et à moitié cachés. À télécharger de préférence en Wi-Fi.</string>
     <string name="road_npu_get">Télécharger</string>
     <string name="road_npu_remove">Supprimer</string>
+    <string name="road_props">Afficher ou masquer ce qui borde la route</string>
+    <string name="road_props_trees">Arbres</string>
+    <string name="road_props_greenery">Buissons, haies et fleurs</string>
+    <string name="road_props_poles">Poteaux électriques</string>
+    <string name="road_props_street">Lampadaires et bancs</string>
+    <string name="road_props_walls">Murs et clôtures</string>
+    <string name="road_props_survey">Mesuré au laser (France : environ 1,5 Mo par km, une fois)</string>
 </resources>

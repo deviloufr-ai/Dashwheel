@@ -368,13 +368,14 @@ private fun refreshProps(style: Style, lat: Double, lon: Double, dark: Boolean, 
             if (glow) addBooleanProperty("glow", true)
         }
         val out = ArrayList<Feature>()
-        fun prop(kind: String, e: Double, n: Double, turn: Double, len: Double = 0.0, colour: Int = 0) {
+        val month = Props.seasonMonth(java.util.Calendar.getInstance().get(java.util.Calendar.MONTH) + 1, lat)
+        fun prop(kind: String, e: Double, n: Double, turn: Double, len: Double = 0.0, colour: Int = 0, height: Double = 0.0) {
             val seed = (e * 7.0 + n * 13.0).toInt()
-            for (p in Props.parts(kind, turn, seed, dark, len.toFloat(), colour)) out += polygon(p.ring.chunked(2).flatMap { (a, b) -> listOf(e + a, n + b) }, p.base, p.top, p.colour, p.glow)
+            for (p in Props.parts(kind, turn, seed, dark, len.toFloat(), colour, height.toFloat(), month)) out += polygon(p.ring.chunked(2).flatMap { (a, b) -> listOf(e + a, n + b) }, p.base, p.top, p.colour, p.glow)
         }
         val (points, outlines) = StreetProps.around(lat, lon, PROPS_RADIUS_M)
         // None on the car's road as drawn.
-        for (p in points) if (own?.on(p.lat, p.lon) != true) prop(p.kind, east(p.lon), north(p.lat), p.turnDeg, p.lenM, p.colour)
+        for (p in points) if (own?.on(p.lat, p.lon) != true) prop(p.kind, east(p.lon), north(p.lat), p.turnDeg, p.lenM, p.colour, p.heightM)
         for (o in outlines) {
             val line = o.latLon.chunked(2).flatMap { (y, x) -> listOf(east(x), north(y)) }
             if (line.chunked(2).none { (e, n) -> kotlin.math.hypot(e, n) < PROPS_RADIUS_M }) continue
@@ -422,7 +423,7 @@ private fun refreshProps(style: Style, lat: Double, lon: Double, dark: Boolean, 
                 }
             }
         }
-        tiles?.querySourceFeatures(arrayOf("landcover", "landuse", "park"), green)?.forEach { f ->
+        if (StreetProps.plantTrees(lat, lon)) tiles?.querySourceFeatures(arrayOf("landcover", "landuse", "park"), green)?.forEach { f ->
             val wood = f.getStringProperty("class") != "park"
             val rings = when (val g = f.geometry()) {
                 is Polygon -> listOfNotNull(g.coordinates().firstOrNull())

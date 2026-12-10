@@ -68,4 +68,11 @@
     <string name="road_yolox_m">Bester Finder (YOLOX-M), 101 MB: findet ferne und halb verdeckte Fahrzeuge. Am besten über WLAN laden.</string>
     <string name="road_npu_get">Laden</string>
     <string name="road_npu_remove">Entfernen</string>
+    <string name="road_props">Zeigen oder ausblenden, was am Straßenrand steht</string>
+    <string name="road_props_trees">Bäume</string>
+    <string name="road_props_greenery">Büsche, Hecken und Blumen</string>
+    <string name="road_props_poles">Strommasten</string>
+    <string name="road_props_street">Laternen und Bänke</string>
+    <string name="road_props_walls">Mauern und Zäune</string>
+    <string name="road_props_survey">Per Laser vermessen (Frankreich: ca. 1,5 MB pro km, einmalig)</string>
 </resources>
