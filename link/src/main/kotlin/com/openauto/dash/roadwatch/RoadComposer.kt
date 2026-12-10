@@ -275,7 +275,9 @@ class RoadComposer {
             steady.update(placed.filter { it.id !in gone }.map { p ->
                 // Aside by the lane's own lines where they are seen: the bearing times the distance puts a car a lane off
                 // as soon as the camera is turned a little. The vehicle the warnings follow is in the lane by definition.
-                val lined = boxes[p.id]?.let { GroundPlace.aside(it.box, band, lane) }
+                // Near only: further the lines are read from a lane a few pixels wide, and a car parked on the left 50 m off
+                // read 1.4 m aside, in the car's lane, where its bearing had it 5 m out.
+                val lined = boxes[p.id]?.takeIf { p.aheadM < LINED_WITHIN_M }?.let { GroundPlace.aside(it.box, band, lane) }
                 // Straight on where the map's road has bent well away, it stands beside the road (in a drive, on a verge):
                 // not the vehicle ahead, and drawn where it stands rather than on the bend.
                 val bend = if (p.lead && lined == null) map?.bendAt(p.aheadM) ?: 0f else 0f
@@ -523,6 +525,8 @@ class RoadComposer {
         const val LEAD_WITHIN_M = 1.5f
         const val LEAD_WITHIN_SHARE = 0.015f
         const val LEAD_KEPT_MS = 500L
+        /** A vehicle's place aside is read off the lane's lines nearer than this, m; further, by its bearing. */
+        const val LINED_WITHIN_M = 35f
         const val DRIVES_KEPT_MS = 1_000L
         const val COMES_KEPT_MS = 1_000L
         /** A place across the road read this long ago counts a third as much, and one read nearer than this no more than there. */
