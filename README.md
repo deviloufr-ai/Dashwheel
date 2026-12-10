@@ -54,6 +54,7 @@ Any Android 9+ head unit runs Dashwheel as a launcher. On top of that, Dashwheel
 | **FYT / SYU** | Joying, Atoto, Mekede, Junsun, Idoing, Isudar, NaviFly, Sinosmart, Winca, DUDU | Full support, waiting for testers |
 | **Microntek MTCD / MTCE, HCT MTCH** | Dasaita, Xtrons PX5 / PX6, Eonon, Pumpkin, Erisin | Full support, waiting for testers |
 | **HCN** | Junsun units with a Raise CAN box and the CarInfo app | Basics: doors, reverse and ignition from the firmware, from a tester's unit |
+| **Audi HLA** | Aftermarket Audi units (`audi_hla…`) with the A611 CAN decoder | Basics: doors, headlights and wheel keys, from a tester's patch; not yet tried on the unit |
 | **Topway TS**, **Reglink**, **Allwinner**, **Nowadays** | TS10 / TS18, MediaTek AC8227L / AC8257, T3 / T8, K4811 | Basics: plain Android, ignition and key broadcasts, help against the firmware's app killer |
 | Anything else | plain Android units, tablets, phones | Works as a launcher |
 

@@ -31,6 +31,19 @@ class UnitDetectorTest {
     }
 
     @Test
+    fun anAudiHla_isHla_evenWithNwdFreeformProps() {
+        // As on the Q7 4L unit (2026-12-09): the NWD firmware's window props, but not its launcher prop.
+        val p = MapProbe(
+            props = mapOf("persist.nwd.freeform.fixed" to "ru.yandex.yandexnavi", "ro.board.platform" to "mt6771"),
+            packages = setOf("com.touchus.aodilauncher"),
+            model = "audi_hla1920x720"
+        )
+        assertEquals(UnitFamily.HLA, UnitDetector.detect(p).family)
+        // The stock launcher removed: the model alone still names it.
+        assertEquals(UnitFamily.HLA, UnitDetector.detect(p.copy(packages = emptySet())).family)
+    }
+
+    @Test
     fun aJoyingFyt_isFyt() {
         val p = MapProbe(
             props = mapOf("ro.fyt.platform" to "uis7862", "ro.build.fytmanufacturer" to "31", "sys.carlink.type" to "0"),

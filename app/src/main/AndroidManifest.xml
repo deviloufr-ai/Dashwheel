@@ -120,6 +120,8 @@
         <package android:name="com.microntek.bootcontrol" />
         <!-- Topway TS and Reglink units' own apps, which name their family to UnitPlatform. -->
         <package android:name="com.tw.car" />
+        <!-- The Audi HLA units' stock launcher, which holds the MCU's port while it runs (HlaLink). -->
+        <package android:name="com.touchus.aodilauncher" />
         <package android:name="com.tw.carchoose" />
         <package android:name="com.tw.carapps" />
         <package android:name="com.tw.ac2" />
