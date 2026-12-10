@@ -408,10 +408,10 @@ class RoadComposer {
         // On a two-way road the other way's lane is there whether or not anything was seen in it yet.
         if (comesBeside(drawn.things, comes)) cameBesideAt = now
         // Held ([LaneCounts]): the map lost for a moment or a line misread took a lane away and brought it back.
-        // With no map (or a road it gives no width for), a lane on the left at most and none on the right: all there is
+        // With no map (or a road, not driven one way, it gives no width for), a lane on the left at most and none on the right: all there is
         // to go by is where vehicles' bearings put them, and the car ahead round the bends of a village lane taught it
         // three lanes on the left and two on the right.
-        val unmapped = road == null || road.halfWidth <= 0f
+        val unmapped = road == null || (road.halfWidth <= 0f && !road.oneWay)
         val left = laneCounts.held(-1, laneLearner.lanes(-1).let { if (two) 1 else if (unmapped) minOf(it, 1) else it }, now)
         val right = laneCounts.held(1, laneLearner.lanes(1).let { if (two || unmapped) 0 else it }, now)
         return drawn.copy(
