@@ -34,10 +34,11 @@ class MapGreen(val xs: DoubleArray, val ys: DoubleArray, val wood: Boolean)
 /**
  * A street lamp, bench, tree, shrub or flowers ([Props]' kinds) at [x], [z] (as a [Block]'s ring), turned [turn]
  * degrees clockwise from the car's road ahead; [seed] gives its size and shade. A wall, fence or hedge's stretch runs
- * [len] metres across the way it faces, of [colour] (RGB, 0 its usual one).
+ * [len] metres across the way it faces, of [colour] (RGB, 0 its usual one). [height], where the laser survey measured
+ * it (0: its usual one); a tree's crown is then [len] across.
  */
 @Serializable
-data class PropSpot(val kind: String, val x: Float, val z: Float, val turn: Float = 0f, val seed: Int = 0, val len: Float = 0f, val colour: Int = 0)
+data class PropSpot(val kind: String, val x: Float, val z: Float, val turn: Float = 0f, val seed: Int = 0, val len: Float = 0f, val colour: Int = 0, val height: Float = 0f)
 
 /** A road meeting or passing the car's own: its middle [line] as x, z pairs (metres right of the car, metres ahead). */
 @Serializable
@@ -79,6 +80,8 @@ data class Surroundings(
     val props: List<PropSpot> = emptyList(),
     /** The roundabouts about the car ([RoadRings]): drawn as a ring round an island, not as a road bending. */
     val rings: List<RoadRing> = emptyList(),
+    /** The month (1 to 12, 0 not known) where the car is: leafy trees are dressed for its season. */
+    val month: Int = 0,
     /**
      * Where this frame stands on the Earth, on the phone only (not sent): its origin, the car's road's middle by the car
      * (latitude, longitude), and the way its z axis heads (degrees from north). NaN when not known.
@@ -400,6 +403,7 @@ class RoadMap(val roads: List<MapRoad>, val buildings: List<MapBuilding>, val gr
             if (own == null) emptyList() else curve(path).map(::round), sides, blocks, own?.halfWidthM ?: 0f, round(bestAway), own == null, own?.oneWay == true, placed,
             RoadRings.find(close.map { r -> FloatArray(r.xs.size * 2) { i -> if (i % 2 == 0) carX(r.xs[i / 2], r.ys[i / 2]) else carZ(r.xs[i / 2], r.ys[i / 2]) } to r.halfWidthM })
                 .filter { it.z in BEHIND_M - it.radius..AHEAD_M && abs(it.x) < AHEAD_M }.map { it.copy(x = round(it.x), z = round(it.z), radius = round(it.radius)) },
+            Props.seasonMonth(java.util.Calendar.getInstance().get(java.util.Calendar.MONTH) + 1, lat),
             originLat = lat + oy / METRES_PER_DEG, originLon = lon + ox / (METRES_PER_DEG * cos(Math.toRadians(lat))), frameDeg = Math.toDegrees(atan2(fx.toDouble(), fy.toDouble()))
         )
     }

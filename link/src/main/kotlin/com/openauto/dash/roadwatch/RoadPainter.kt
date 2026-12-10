@@ -137,6 +137,8 @@ object RoadPainter {
     /** Windows are drawn on buildings less hazed than this: those within some 70 m. */
     private const val WINDOWS_FOG = 0.7f
     private const val OPAQUE = 0xFF000000.toInt()
+    /** Trees further ahead than this are drawn flat ([Props.outline]). */
+    private const val FLAT_TREES_M = 30f
     /** A rebuilt building's windows by day, a glass wall's glass, an unlit window at night, a shop's window, how tall a shop is. */
     private const val WINDOW_GLASS = 0xFF3A4655.toInt()
     private const val GLASS_WALL = 0xFF5F7C96.toInt()
@@ -559,8 +561,22 @@ object RoadPainter {
          */
         private fun prop(s: PropSpot, fog: Float) {
             val z0 = s.z + ZC + CAR
-            for (part in Props.parts(s.kind, s.turn.toDouble(), s.seed, c.lit, s.len, s.colour)) {
+            // Far off, a tree is a flat outline facing the eye: its sides cannot be told there, and it is a tenth of the drawing.
+            if (s.z > FLAT_TREES_M) Props.outline(s.kind, s.seed, s.len, s.height, p.around?.month ?: 0)?.let { flats ->
+                val dx = s.x - aside; val dz = z0 - back
+                val d = hypot(dx, dz).coerceAtLeast(0.01f)
+                val ux = dz / d; val uz = -dx / d
+                for (fl in flats) {
+                    val o = fl.outline
+                    val xyz = FloatArray(o.size / 2 * 3) { i -> val a = o[i / 3 * 2]; when (i % 3) { 0 -> s.x + ux * a; 1 -> o[i / 3 * 2 + 1]; else -> z0 + uz * a } }
+                    poly(alpha(mix(fl.colour or OPAQUE, c.fog, fog), fl.opacity), *xyz)
+                }
+                return
+            }
+            for (part in Props.parts(s.kind, s.turn.toDouble(), s.seed, c.lit, s.len, s.colour, s.height, p.around?.month ?: 0)) {
                 val col = mix(part.colour or OPAQUE, c.fog, fog)
+                // Seen through (a winter tree's twigs): shading makes a colour opaque, so the opacity goes on last.
+                fun see(argb: Int) = if (part.opacity < 1f) alpha(argb, part.opacity) else argb
                 val r = part.ring
                 val n = r.size / 2
                 if (part.glow) {
@@ -587,11 +603,11 @@ object RoadPainter {
                 }
                 for ((_, sd) in sides.sortedByDescending { it.first }) {
                     val side = shade(col, -0.18f + 0.12f * abs(sd[4]))
-                    shaded(shade(side, 0.08f), shade(side, -0.12f), sd[0], part.base, sd[1], sd[2], part.base, sd[3], sd[2], part.top, sd[3], sd[0], part.top, sd[1])
+                    shaded(see(shade(side, 0.08f)), see(shade(side, -0.12f)), sd[0], part.base, sd[1], sd[2], part.base, sd[3], sd[2], part.top, sd[3], sd[0], part.top, sd[1])
                 }
                 val cap = if (part.top < eye) part.top else if (part.base > eye) part.base else continue
                 val lid = FloatArray(n * 3) { i -> when (i % 3) { 0 -> s.x + r[i / 3 * 2]; 1 -> cap; else -> z0 + r[i / 3 * 2 + 1] } }
-                poly(shade(col, if (cap == part.top) 0.14f else -0.25f), *lid)
+                poly(see(shade(col, if (cap == part.top) 0.14f else -0.25f)), *lid)
             }
         }
 

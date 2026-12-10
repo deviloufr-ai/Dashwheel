@@ -124,4 +124,30 @@ class PropsTest {
         assertTrue(Props.parts(Props.LAMP, 0.0, 1, night = false).none { it.glow })
         assertTrue(Props.KINDS.all { Props.parts(it, 45.0, 3, false).isNotEmpty() })
     }
+
+    @Test
+    fun aMeasuredTreeIsAsTallAndAsWideAsTheLaserSawItAndDressedForItsSeason() {
+        val summer = Props.parts(Props.TREE, 0.0, 7, false, lenM = 8f, heightM = 14f, month = 7)
+        assertEquals(14f, summer.maxOf { it.top }, 1e-3f)
+        assertEquals(4f, summer.flatMap { it.ring }.maxOf { kotlin.math.abs(it) }, 0.05f)
+        assertTrue(summer.all { it.opacity == 1f })
+        // In winter the crown is bare twigs, seen through; a needle tree keeps its needles.
+        val winter = Props.parts(Props.TREE, 0.0, 7, false, lenM = 8f, heightM = 14f, month = 1)
+        assertTrue(winter.any { it.opacity < 1f })
+        assertTrue(Props.parts(Props.CONIFER, 0.0, 7, false, lenM = 4f, heightM = 18f, month = 1).all { it.opacity == 1f })
+        assertNull(Props.leaves(12, 3))
+        assertTrue(Props.leaves(10, 3) != Props.leaves(7, 3))
+        // South of the equator, January is summer.
+        assertEquals(7, Props.seasonMonth(1, -33.9))
+        assertEquals(1, Props.seasonMonth(1, 49.5))
+    }
+
+    @Test
+    fun aPoleStandsAtItsMeasuredHeightAndAFarTreeIsTwoFlatShapes() {
+        assertEquals(9.5f, Props.parts(Props.UTILITY_POLE, 0.0, 1, false, heightM = 9.5f).maxOf { it.top }, 1e-3f)
+        val flat = Props.outline(Props.TREE, 7, lenM = 8f, heightM = 14f, month = 7)!!
+        assertEquals(2, flat.size)
+        assertEquals(14f, flat.flatMap { it.outline.chunked(2) { p -> p[1] } }.max(), 0.05f)
+        assertNull(Props.outline(Props.LAMP, 1))
+    }
 }
