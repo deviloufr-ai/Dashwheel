@@ -289,8 +289,12 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
 
     @Volatile private var horizonSet = prefs.getBoolean(KEY_HORIZON_SET, false)
 
+    /** This run's drawn vehicles are going to a DrawnLog file. */
+    @Volatile private var logging = false
+
     @SuppressLint("MissingPermission")
     fun start() {
+        DrawnLog.load(app)
         BuildingLooks.load(app)
         BuildingWalls.load(app)
         RoadLanes.load(app)
@@ -308,6 +312,8 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
     fun stop() {
         locations?.let { runCatching { it.removeUpdates(listener) } }
         locations = null
+        if (logging) DrawnLog.stop()
+        logging = false
         RoadSigns.clear()
         PhoneHeading.stop(app)
         // The horizon only once learned: a few seconds of single sightings would start the next drive
@@ -468,14 +474,19 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
         val beforeVehicles = SystemClock.elapsedRealtimeNanos()
         // The vehicles first: the lane is looked for around them, not on them.
         beside.clear()
-        val found = (vehicles?.takeIf { farLook }?.let { zoomLook(it, band.horizonY, now) }
+        // Tried on the road (DrawnLog.farEvery): the far look on every frame beside the main one; not with YOLOX-M, too hot twice a frame.
+        val farEvery = DrawnLog.farEvery && vehicles?.big == false
+        val main = (vehicles?.takeIf { farLook }?.let { zoomLook(it, band.horizonY, now) }
             ?: vehicles?.detect(buffer, w, h, rowStride, rotation, (band.horizonY + band.bonnetY) / 2, band.horizonY.takeIf { horizonLook }, beside.takeIf { RoadTelemetry.experimental.value }, far = farLook))
-            ?.let { tracks.update(it, now) }
+        val far = vehicles?.takeIf { farEvery }?.let { v ->
+            zoomLook(v, band.horizonY, now) ?: v.takeIf { RoadDetector.hasFar(uprightW, uprightH) }?.detect(buffer, w, h, rowStride, rotation, horizonY = band.horizonY, far = true)
+        }
+        val found = (if (main != null && far != null) ZoomLens.merge(main, far) else main)?.let { tracks.update(it, now) }
         horizonLook = horizonLookAt(frameCount + 1)
         // Every other horizon look is the far look, on a frame fine enough for one: the square keeps its turn, for what is near.
-        farLook = horizonLook && (frameCount + 1) % 4 == 3L && RoadDetector.hasFar(uprightW, uprightH)
+        farLook = !farEvery && horizonLook && (frameCount + 1) % 4 == 3L && RoadDetector.hasFar(uprightW, uprightH)
         // The zoom lens's next frame is kept for it.
-        if (farLook) zoomWanted = true
+        if (farLook || farEvery) zoomWanted = true
         RoadStats.frame = "${uprightW}x$uprightH"
         RoadStats.hasFar = RoadDetector.hasFar(uprightW, uprightH)
         // For the HUD view only, on a thread of their own on its copy of the frame, as the signs are: the lane model
@@ -742,6 +753,10 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
         }
         // To the recorder, for a clip to hold the drawing beside the video.
         if (RoadTelemetry.experimental.value) recorder?.picture(picture, band.horizonY, lanes.carX, hfov, RoadStats.noMap.takeIf { drawnMap == null })
+        if (RoadTelemetry.experimental.value && !desk) {
+            if (!logging) DrawnLog.start(app, now).also { logging = true }
+            DrawnLog.frame(picture, now, speed)
+        }
         // To the linked car's Drawn road tile, a few times a second.
         if (RoadTelemetry.experimental.value && now - sketchAt >= SKETCH_EVERY_MS && LinkServer.state.value is LinkState.Connected && !sketchWaiting.get()) {
             sketchAt = now

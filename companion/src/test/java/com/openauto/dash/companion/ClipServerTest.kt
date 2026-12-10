@@ -90,4 +90,17 @@ class ClipServerTest {
     fun onlyGet() {
         assertEquals(Route.Refused("405 Method Not Allowed"), ClipServer.route("POST /clips?k=abc HTTP/1.1", null, "abc", dir))
     }
+
+    @Test
+    fun servesOnlyListedDrawnLogsAndTheFarLookSwitch() {
+        val log = tmp.newFile("drawn-20261210-150000-farturns.csv")
+        fun at(path: String) = ClipServer.route("GET $path HTTP/1.1", null, "abc", dir, drawn = listOf(log))
+        assertEquals(Route.Signs(listOf(log)), at("/drawn?k=abc"))
+        assertEquals(Route.Send(log, 0), at("/drawn/drawn-20261210-150000-farturns.csv?k=abc"))
+        assertEquals(Route.Refused("404 Not Found"), at("/drawn/../secret.txt?k=abc"))
+        assertEquals(Route.Refused("403 Forbidden"), at("/farlook?every=1"))
+        assertEquals(Route.FarLook(true), at("/farlook?k=abc&every=1"))
+        assertEquals(Route.FarLook(false), at("/farlook?k=abc&every=0"))
+        assertEquals(Route.FarLook(null), at("/farlook?k=abc"))
+    }
 }
