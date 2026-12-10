@@ -233,6 +233,8 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
     private var farSince = 0L
     private var lanesSector = -1
     private var frameAt = 0L
+    /** The phone's thermal status (PowerManager's, 0 none to 6 shutdown), read once a second: [paceGapMs]. */
+    private var heat = 0
     private var sketchAt = 0L
     private val sketchWaiting = java.util.concurrent.atomic.AtomicBoolean()
     private var locations: LocationManager? = null
@@ -426,6 +428,8 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
 
     private fun read(buffer: ByteBuffer, w: Int, h: Int, rowStride: Int, rotation: Int) {
         val now = SystemClock.elapsedRealtime()
+        // No more frames read than the road needs: the rest of the camera's are let go, and the phone stays cool.
+        if (now - frameAt < paceGapMs(heat)) return
         val started = SystemClock.elapsedRealtimeNanos()
         turned = rotation
         newBonnet?.let {
@@ -784,7 +788,8 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
             fps = frames
             frames = 0
             framesSince = now
-            RoadStats.update(fps, vehicles, took) { app.getSystemService(PowerManager::class.java)?.currentThermalStatus ?: -1 }
+            heat = app.getSystemService(PowerManager::class.java)?.currentThermalStatus ?: 0
+            RoadStats.update(fps, vehicles, took) { heat }
         }
         val onRoad = onRoad
         _view.value = RoadView(
@@ -1005,6 +1010,15 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
         const val NIGHT_FOR_MS = 5_000L
     }
 }
+
+/**
+ * The least time between two frames Road watch reads, ms, by the phone's thermal status [heat]: 15 a second while cool
+ * (every second one of a camera's 30), 10 once warm, 6 once severely hot. Every time constant is in ms and tuned on
+ * clips replayed at 10 a second, where vehicles were placed better than at the film's 30 (3.1 % wrong against 4.5 %,
+ * 2026-12-05); read as fast as the NPU allows (28 a second), an S25 went severely hot in five minutes and fell to 6.
+ * A little under the frames' own spacing, so a frame a few ms early is not the one let go.
+ */
+internal fun paceGapMs(heat: Int): Long = if (heat >= PowerManager.THERMAL_STATUS_SEVERE) 155L else if (heat >= PowerManager.THERMAL_STATUS_MODERATE) 95L else 60L
 
 /** How Road watch last ran, for the driver's computer ([ClipServer], GET /roadwatch): its speed and where the model ran. */
 object RoadStats {

@@ -27,6 +27,24 @@ class RoadRulesTest {
     }
 
     @Test
+    fun inTownAParkedCarIsWarnedOfLateAndABrakingOneEarly() {
+        // 40 km/h, 2 s from a car neared at the car's own speed since it was first seen: the driver has yet to steer round it.
+        val parked = RoadScene(leadM = 22f, closingMps = 11f, ttcS = 2f)
+        val r = RoadRules()
+        repeat(10) { assertNull(r.update(parked, 40f, false, it * 100L)) }
+        val hit = RoadScene(leadM = 15f, closingMps = 11f, ttcS = 1.4f)
+        r.update(hit, 40f, false, 1_000)
+        assertEquals(RoadWarning.COLLISION, r.update(hit, 40f, false, 1_100))
+
+        // The same 2 s behind a car followed for a while, which then brakes hard.
+        val b = RoadRules()
+        repeat(20) { assertNull(b.update(RoadScene(leadM = 20f, closingMps = 0.5f), 40f, false, it * 100L)) }
+        val braking = RoadScene(leadM = 16f, closingMps = 8f, ttcS = 2f)
+        b.update(braking, 40f, false, 2_000)
+        assertEquals(RoadWarning.COLLISION, b.update(braking, 40f, false, 2_100))
+    }
+
+    @Test
     fun inTownOnlyWhenItIsReallyClose() {
         val r = RoadRules()
         val town = RoadScene(leadM = 8f, closingMps = 4f, ttcS = 2f)
