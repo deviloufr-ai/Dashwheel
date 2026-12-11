@@ -18,6 +18,8 @@ class LaneHold {
         var kindSince = seen
         var oncoming = last.oncoming
         var oncomingSince = seen
+        /** Too far to say where across the road it is ([FAR_M]): not drawn. */
+        var far = last.z > FAR_M && !last.lead
     }
 
     private val held = HashMap<Int, Held>()
@@ -51,11 +53,17 @@ class LaneHold {
             else if (now - h.oncomingSince >= if (now - h.born < SETTLE_MS || t.id in comes) SETTLING_MS else TURN_MS) { h.oncoming = t.oncoming; h.oncomingSince = now }
             // Far off and new, it is not drawn yet: its first words on where it is shake most, and a car drawn a lane off
             // for a moment that far away tells the driver nothing.
-            if (now - h.born < APPEAR_MS && t.z > APPEAR_BEYOND_M) null
+            // Far off its place across the road is a guess: over 38 drives one drawn 75 m and more away was in the right
+            // place less than half the time (a car driving ahead stood on the left kerb, facing the car), against 85 %
+            // within 15 m. Only the vehicle ahead is drawn that far: it is in the car's lane. (In at one distance and out at
+            // another: its distance shakes.)
+            if (t.lead || t.z < FAR_M - FAR_BAND_M) h.far = false else if (t.z > FAR_M) h.far = true
+            if (h.far) null
+            else if (now - h.born < APPEAR_MS && t.z > APPEAR_BEYOND_M) null
             else t.copy(x = h.x, id = h.shown, kind = h.kind, oncoming = h.oncoming)
         }.filterNotNull()
         // Missed by the detector for a frame: drawn on where it was, rather than gone and back.
-        val missed = held.entries.filter { (id, h) -> id !in ids && now - h.seen <= COAST_MS && (now - h.born >= APPEAR_MS || h.last.z <= APPEAR_BEYOND_M) }.map { (_, h) -> h.last.copy(x = h.x, id = h.shown, kind = h.kind, oncoming = h.oncoming) }
+        val missed = held.entries.filter { (id, h) -> id !in ids && !h.far && now - h.seen <= COAST_MS && (now - h.born >= APPEAR_MS || h.last.z <= APPEAR_BEYOND_M) }.map { (_, h) -> h.last.copy(x = h.x, id = h.shown, kind = h.kind, oncoming = h.oncoming) }
         held.entries.removeAll { now - it.value.seen > RELINK_MS }
         return out + missed
     }
@@ -94,5 +102,8 @@ class LaneHold {
         const val TURN_MS = 700L
         /** One unseen for up to this long, ms, is drawn on where it was (the phone reads a frame each 70 to 120 ms). */
         const val COAST_MS = 250L
+        /** A vehicle other than the one ahead is drawn up to this far, m; once out, again from [FAR_BAND_M] nearer. */
+        const val FAR_M = 80f
+        const val FAR_BAND_M = 10f
     }
 }

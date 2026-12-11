@@ -73,4 +73,17 @@ class LaneHoldTest {
         hold.update(listOf(car(1, -3.5f)), o + 100, { false }, setOf(1))
         assertEquals(-3.5f, hold.update(listOf(car(1, -3.5f)), o + 100 + LaneHold.SETTLING_MS, { false }, setOf(1))[0].x, 0f)
     }
+
+    @Test
+    fun farOffOnlyTheVehicleAheadIsDrawn() {
+        val hold = LaneHold()
+        val far = LaneHold.FAR_M + 5f
+        val t = LaneHold.APPEAR_MS
+        hold.update(listOf(car(1, -6.4f, far), car(2, 0f, far).copy(lead = true)), 0, { false })
+        // Where across the road one that far is, is a guess: the one ahead is in the car's lane.
+        assertEquals(listOf(2), hold.update(listOf(car(1, -6.4f, far), car(2, 0f, far).copy(lead = true)), t, { false }).map { it.id })
+        // Nearer by less than its distance shakes, it stays out; well nearer, it is drawn.
+        assertEquals(listOf(2), hold.update(listOf(car(1, -6.4f, LaneHold.FAR_M - 2f), car(2, 0f, far).copy(lead = true)), t + 100, { false }).map { it.id })
+        assertEquals(listOf(1, 2), hold.update(listOf(car(1, -6.4f, LaneHold.FAR_M - 12f), car(2, 0f, far).copy(lead = true)), t + 200, { false }).map { it.id })
+    }
 }
