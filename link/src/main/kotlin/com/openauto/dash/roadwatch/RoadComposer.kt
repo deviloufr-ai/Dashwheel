@@ -302,7 +302,8 @@ class RoadComposer {
                 // (Near and well aside it is drawn where it stands: a car parked at the kerb that the warnings took up was
                 // drawn in the car's way, under its bonnet as it was passed.)
                 val side = lined?.takeUnless { frontLeft } ?: if (leads && !(p.aheadM < LEAD_ASIDE_WITHIN_M && abs(bearing) > LEAD_ASIDE_M)) 0f else bearing
-                // The vehicle ahead is taken to come only when it closes much faster than a stopped one would.
+                // The vehicle ahead is told to come as any other is (until 2026-12-11 only when it neared half as fast again
+                // as the car drives: one coming slowly down a narrow street was drawn tail first in the car's lane until passed).
                 // Turned across the road (crossing, turning off, parked aslant), by how wide its outline is.
                 val kind = ThingKind.of(p.kind)
                 // Side-on or end-on by the network's word over the last frames, not this one's alone: the detector sees a
@@ -329,7 +330,7 @@ class RoadComposer {
                 // How its picture has grown: over half a second far off, where a fifth of one shows too little.
                 val grown = if (grey == null || isCut || p.aheadM > GROWTH_WITHIN_M) null
                 else boxes[p.id]?.takeIf { it.fresh }?.let { growth.update(p.id, it.box, now, if (p.aheadM < GROWTH_NEAR_M) 200L else 500L, greyW, greyH, grey) }
-                val nears = oncoming.update(p.id, ahead, aside, if (leads) speedMps * 1.5f else ownMps, now, boxes[p.id]?.box?.height ?: 0f, isCut, grown) && !offRoad
+                val nears = oncoming.update(p.id, ahead, aside, if (leads) speedMps else ownMps, now, boxes[p.id]?.box?.height ?: 0f, isCut, grown) && !offRoad
                 // Its front alone says which way it faces, not that it drives: one parked facing the car shows its lamps too,
                 // and was drawn coming down the other way's lane. It comes when it nears faster than a standing thing would,
                 // or while the car is too slow to tell. (A front only on the left, where the other way's traffic is: ahead

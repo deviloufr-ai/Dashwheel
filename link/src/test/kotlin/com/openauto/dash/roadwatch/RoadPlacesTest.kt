@@ -53,6 +53,19 @@ class RoadPlacesTest {
     }
 
     @Test
+    fun oneThatComesSlowlyStraightAheadIsNotTheVehicleAhead() {
+        // A narrow street at 10 m/s, a car coming at 9 m/s dead ahead, taken up by the warnings (as clip 20261130-162724
+        // at 15 s): in the other way's lane, facing the car.
+        val slow = drawn(0f, paceMps = 9f, startM = 45f, lead = { true })!!
+        assertEquals(-RoadPicture.LANE_M, slow.x, 0.01f)
+        assertTrue(slow.oncoming)
+        // The vehicle ahead, stopped: in the car's lane still, tail on.
+        val stopped = drawn(0f, startM = 45f, lead = { true })!!
+        assertEquals(0f, stopped.x, 0.01f)
+        assertFalse(stopped.oncoming)
+    }
+
+    @Test
     fun nothingComesOnTheRightOfTheCarsLane() {
         // A box nearing as fast as one that comes, 3.9 m on the right (it slid along a row of parked cars): at the kerb
         // still, tail on, not coming down the car's own lane.
