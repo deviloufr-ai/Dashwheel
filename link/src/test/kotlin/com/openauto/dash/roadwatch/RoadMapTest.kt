@@ -32,6 +32,18 @@ class RoadMapTest {
     private fun around(bearing: Float?, east: Double = 1.0) = map.around(lat, lon + east * unit * 360, bearing)
 
     @Test
+    fun turningOffItsRoadTheWorldTurnsWithTheCar() {
+        // The road runs north. Heading nearly along it the world is the road's; turning away, it follows the car 15 degrees behind.
+        assertEquals(0.0, around(10f)!!.frameDeg, 0.5)
+        assertEquals(20.0, around(35f)!!.frameDeg, 0.5)
+        assertEquals(-20.0, around(325f)!!.frameDeg, 0.5)
+        // Half way round, along no road near: the one it is on still, the world turned with the car.
+        assertEquals(45.0, around(60f)!!.frameDeg, 0.5)
+        // And the road is drawn leaving to the left of a car turned right of it.
+        assertTrue(around(35f)!!.bendAt(30f) < -5f)
+    }
+
+    @Test
     fun theRoadAheadFollowsTheBendOntoTheNextRoad() {
         val s = assertNotNullAnd(around(0f))
         // From the car, on the road's middle whatever the GPS says across it.

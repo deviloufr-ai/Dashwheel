@@ -176,9 +176,9 @@ class RoadPictureTest {
         val straight = shadow(RoadPicture(listOf(car)))
         val bent = shadow(RoadPicture(listOf(car), around = Surroundings(listOf(0f, 0f, 10f, 50f, 20f, 100f))))
         assertTrue(bent[0] > straight[0] + 20f)
-        // Not sheared: as wide at its far end as on the straight road.
-        assertEquals(straight[4] - straight[6], bent[4] - bent[6], 0.01f)
-        assertEquals(straight[2] - straight[0], bent[2] - bent[0], 0.01f)
+        // Not sheared: turned the little the road is there, about as wide at each end as on the straight road.
+        assertEquals(1f, (bent[4] - bent[6]) / (straight[4] - straight[6]), 0.15f)
+        assertEquals(1f, (bent[2] - bent[0]) / (straight[2] - straight[0]), 0.15f)
     }
 
     @Test
@@ -462,6 +462,18 @@ class RoadPictureTest {
         assertTrue(car(side) > car(straight) * 1.8f)
         // Left of the eye with its nose to the right, it is its nose end the eye sees: drawn all the same.
         assertEquals(wheels(side), wheels(shapes(Turned.QUARTER, -2f)))
+    }
+
+    @Test
+    fun onABendAVehicleHeadsAlongTheRoad() {
+        // How wide the car 35 m on is drawn, on a road with this middle line.
+        fun wide(vararg path: Float): Float {
+            fun polys(things: List<Thing>) = RoadPainter.paint(RoadPicture(things, around = Surroundings(path = path.toList(), halfWidth = 3f)), 800f, 480f, RoadLook.DAY, own = OwnCar.HIDDEN).filterIsInstance<RoadShape.Poly>().map { it.points.toList() }
+            val road = polys(emptyList()).toSet()
+            return polys(listOf(Thing(ThingKind.CAR, 0f, 35f))).filter { it !in road }.flatMap { p -> p.filterIndexed { i, _ -> i % 2 == 0 } }.let { it.max() - it.min() }
+        }
+        // Round a bend to the right it shows its side as the road turns it.
+        assertTrue(wide(0f, 0f, 0f, 20f, 25f, 50f) > wide(0f, 0f, 0f, 60f) * 1.3f)
     }
 
     @Test

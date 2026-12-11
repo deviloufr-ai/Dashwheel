@@ -2,6 +2,7 @@ package com.openauto.dash.roadwatch
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -95,6 +96,9 @@ object RoadPainter {
     private const val POST_EVERY = 25f
     /** A vehicle in the next lane nearer than this is close alongside. */
     private const val BESIDE_WITHIN_M = 7f
+    /** A vehicle heads along the road as it runs over this far each side of it, m, and is turned by a bend no more than [MAX_ALONG], radians. */
+    private const val ALONG_M = 6f
+    private const val MAX_ALONG = 0.7f
     /** A vehicle this far beyond the outermost lane is parked along the road (further, off it); its half width and a little. */
     private const val PARKED_M = RoadComposer.KERB_M + RoadComposer.OFF_KERB_M
     private const val PARKED_HALF_M = 1.1f
@@ -985,6 +989,9 @@ object RoadPainter {
                 val fog = maxOf(((t.z - 40f) / 70f).coerceIn(0f, 0.88f), if (t.sure) 0f else 0.5f)
                 val z = ahead(t.z)
                 shift = bend(z)
+                // On a bend it heads along the road where it is, not straight up the picture: a queue round a curve stood
+                // like parked cars across it.
+                val along = atan((bend(z + ALONG_M) - bend(z - ALONG_M)) / (2 * ALONG_M)).coerceIn(-MAX_ALONG, MAX_ALONG)
                 bent = false
                 when (t.kind) {
                     ThingKind.PERSON -> person(t.x, z, fog)
@@ -999,7 +1006,9 @@ object RoadPainter {
                         // (Not one parked beyond the lanes.)
                         val beside = !t.lead && !t.oncoming && t.z < BESIDE_WITHIN_M && abs(t.x) in LANE * 0.5f..LANE * 1.5f && t.x in laneL..laneR
                         val col = if (t.lead && danger) c.crit else if (t.lead) mix(own, c.path, 0.3f) else if (beside) mix(own, c.warn, 0.4f) else own
-                        vehicle(t.kind, t.x, z, col, fog, t.oncoming, if (t.oncoming) -t.turn else t.turn)
+                        val turned = if (t.oncoming) -t.turn else t.turn
+                        // Its own turn was read off how much of its side shows, and the bend shows some of that: the greater of the two, not both.
+                        vehicle(t.kind, t.x, z, col, fog, t.oncoming, if (turned * along > 0f) (if (abs(turned) > abs(along)) turned else along) else turned + along)
                     }
                 }
                 shift = 0f

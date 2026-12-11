@@ -10,6 +10,7 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.ln
 import kotlin.math.roundToInt
+import kotlin.math.sign
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
@@ -238,7 +239,9 @@ class RoadMap(val roads: List<MapRoad>, val buildings: List<MapBuilding>, val gr
         var bestAt = 0
         var bestScore = Float.MAX_VALUE
         var bestAway = 0f
-        for (road in close) for (i in 0 until road.xs.size - 1) {
+        // Half way through a turn the car heads along neither the road it leaves nor the one it takes, and there was no
+        // map at all for that moment: then the nearest road, whichever way it runs.
+        for (within in floatArrayOf(MATCH_DEG, TURNING_DEG)) if (best == null) for (road in close) for (i in 0 until road.xs.size - 1) {
             val ax = east(road.xs[i]); val ay = north(road.ys[i])
             val bx = east(road.xs[i + 1]); val by = north(road.ys[i + 1])
             val away = distanceToSegment(ax, ay, bx, by)
@@ -248,7 +251,7 @@ class RoadMap(val roads: List<MapRoad>, val buildings: List<MapBuilding>, val gr
                 // Either way along it: the map doesn't say which way the car drives it.
                 val d = abs(wrap(atan2((bx - ax).toDouble(), (by - ay).toDouble()) - heading))
                 turn = Math.toDegrees(if (d > PI / 2) PI - d else d).toFloat()
-                if (turn > MATCH_DEG) continue
+                if (turn > within) continue
             }
             val score = away + turn * M_PER_DEG
             if (score < bestScore) { bestScore = score; best = road; bestAt = i; bestAway = away }
@@ -293,6 +296,14 @@ class RoadMap(val roads: List<MapRoad>, val buildings: List<MapBuilding>, val gr
             val (bx, by) = along(TANGENT_M, !forwards)
             val tl = hypot(ax - bx, ay - by)
             if (tl > 1f) { fx = (ax - bx) / tl; fy = (ay - by) / tl }
+            // Turning at a junction the car leaves its road's direction before another road is its own, and the world
+            // stood still (or bent the road's way) and then jumped round, 76 degrees in one picture (20261211-083504): the
+            // world heads no further than [TURN_SLACK_DEG] off the way the car does, and turns with it meanwhile.
+            if (heading != null) {
+                val slack = Math.toRadians(TURN_SLACK_DEG.toDouble())
+                val away = wrap(atan2(fx.toDouble(), fy.toDouble()) - heading)
+                if (abs(away) > slack) { val to = heading + slack * sign(away); fx = sin(to).toFloat(); fy = cos(to).toFloat() }
+            }
         }
         fun carX(x: Double, y: Double) = (east(x) - ox) * fy - (north(y) - oy) * fx
         fun carZ(x: Double, y: Double) = (east(x) - ox) * fx + (north(y) - oy) * fy
@@ -490,6 +501,10 @@ class RoadMap(val roads: List<MapRoad>, val buildings: List<MapBuilding>, val gr
         /** The car's road is no further from the GPS's place than this, and heads no more than [MATCH_DEG] off the car's heading. */
         private const val MATCH_M = 30f
         private const val MATCH_DEG = 40f
+        /** Half way through a turn, with no road within [MATCH_DEG]: one this far off the heading still. Not one right across. */
+        private const val TURNING_DEG = 75f
+        /** The world's forward is the road's, but no further off the car's own heading than this: less is the GPS's doubt, more a turn. */
+        const val TURN_SLACK_DEG = 15f
         /** A degree off the heading counts as this many metres away. */
         private const val M_PER_DEG = 0.5f
         private const val PATH_M = 260f

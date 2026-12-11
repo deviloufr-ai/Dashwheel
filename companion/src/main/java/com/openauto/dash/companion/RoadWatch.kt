@@ -881,7 +881,10 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
             RoadStats.noMap = if (desk) "desk" else if (fix == null) "no GPS fix" else "GPS fix too old"
             return null
         }
-        val heading = bearing
+        // The way the car heads now: the GPS's last word turned on by the gyroscope since, as [carried] has it. By the
+        // GPS's alone (a second old, and 0.6 s late) the car's road was still the one it had turned out of, and the
+        // world stood still through a turn, then swung round after it.
+        val heading = bearing?.let { place?.getOrNull(2)?.takeIf { h -> !h.isNaN() }?.toFloat() ?: it }
         val at = fix ?: return null
         val map = RoadTiles.around(app, lat, lon) ?: run {
             RoadStats.noMap = "no tile read" + (RoadTiles.lastError?.let { ": $it" } ?: ", loading")

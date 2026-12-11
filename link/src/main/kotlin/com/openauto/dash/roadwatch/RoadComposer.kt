@@ -484,6 +484,10 @@ class RoadComposer {
         val at = when {
             // One that comes is in the other way's lane from the moment it is told to: not when its place has followed.
             t.id in comes -> minOf(k.roundToInt(), -1).coerceAtLeast(-maxOf(most, outer, 1))
+            // Left of the road's lanes and not yet told to come or to stand: in the other way's lane, where most such are
+            // (eight that come or are parked in it for one at the kerb). Drawn at the kerb meanwhile, one that came slid into
+            // its lane a moment on: 114 of the 509 sideways jumps on 44 drives.
+            parked && side < 0 && was != KERB && !driving && !standing && oncoming.tells(ownMps) && t.z > UNTOLD_BEYOND_M -> -1
             parked -> KERB
             // Standing right of the car's lane's middle and never the vehicle ahead: parked at the kerb, not stopped in the
             // lane (a stopped one the warnings hold). Far off on a bend a parked row's bearing puts it in the car's lane.
@@ -508,6 +512,8 @@ class RoadComposer {
     companion object {
         /** [slots]' word for a vehicle parked at the kerb. */
         private const val KERB = Int.MIN_VALUE
+        /** One not yet told to come or stand, beyond the left kerb, is drawn at the kerb only nearer than this, m. */
+        const val UNTOLD_BEYOND_M = 25f
         /** A parked car's middle this far beyond the outermost lane's edge; further aside than this again, it is off the road. */
         const val KERB_M = 1.2f
         const val OFF_KERB_M = 2.5f

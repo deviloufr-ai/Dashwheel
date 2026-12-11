@@ -354,12 +354,16 @@ private class SceneMotion {
             if (p == null) { at[t.id] = floatArrayOf(t.x, t.z, t.x, t.z, 0f, 0f); continue }
             if (fresh && gap > MIN_GAP_S) {
                 p[4] += ((t.x - p[2]) / gap).coerceIn(-MAX_ASIDE_MPS, MAX_ASIDE_MPS).minus(p[4]) * PACE_SHARE
-                p[5] += ((t.z - p[3]) / gap).coerceIn(-MAX_AHEAD_MPS, MAX_AHEAD_MPS).minus(p[5]) * PACE_SHARE
+                p[5] += ((t.z - p[3]) / gap).coerceIn(-MAX_AHEAD_MPS, MAX_AHEAD_MPS).minus(p[5]) * AHEAD_PACE_SHARE
                 p[2] = t.x
                 p[3] = t.z
             }
             p[0] += (p[2] + p[4] * coast - p[0]) * k
-            p[1] += (p[3] + p[5] * coast - p[1]) * k
+            // Ahead it goes on at its own pace and is drawn to where it was read more gently than aside: a distance read off
+            // an outline shakes by a few in a hundred, and eased as fast as its place aside the vehicle bobbed up and down the
+            // road (the change of pace from one frame to the next down by a quarter on 44 drives, clips/motion_sim.py).
+            if (age <= COAST_S) p[1] += p[5] * dt
+            p[1] += (p[3] + p[5] * coast - p[1]) * (1f - exp(-dt / AHEAD_EASE_S))
         }
         at.keys.retainAll(seen)
     }
@@ -383,6 +387,9 @@ private const val COAST_S = 0.35f
 /** Pictures closer than this give no pace; how much of each new one's pace is taken; the most believed, m/s. */
 private const val MIN_GAP_S = 0.04f
 private const val PACE_SHARE = 0.5f
+/** The same ahead, where a reading shakes more: its pace believed less at each picture, its place eased to over longer. */
+private const val AHEAD_PACE_SHARE = 0.2f
+private const val AHEAD_EASE_S = 0.45f
 private const val MAX_ASIDE_MPS = 6f
 private const val MAX_AHEAD_MPS = 45f
 private const val MIN_ZOOM = 0.6f
