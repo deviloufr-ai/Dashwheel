@@ -30,15 +30,16 @@ class LaneHoldTest {
         val o = LaneHold.SETTLE_MS
         hold.settled(4.7f, true)
         assertEquals(4.7f, hold.update(listOf(car(1, 8.2f)), o + 100, { true })[0].x, 0f)
-        assertEquals(4.7f, hold.update(listOf(car(1, 8.2f)), o + 1_500, { true })[0].x, 0f)
-        assertEquals(8.2f, hold.update(listOf(car(1, 8.2f)), o + 2_600, { true })[0].x, 0f)
+        val s = LaneHold.STANDING_MS
+        assertEquals(4.7f, hold.update(listOf(car(1, 8.2f)), o + LaneHold.MOVING_MS, { true })[0].x, 0f)
+        assertEquals(8.2f, hold.update(listOf(car(1, 8.2f)), o + s + 100, { true })[0].x, 0f)
         // Lost, found again as 2 a lane over: keeps its place.
-        hold.update(listOf(car(3, 0f, 50f)), o + 2_700, { false })
-        val found = hold.update(listOf(car(2, 6.5f)), o + 2_800, { true })[0]
+        hold.update(listOf(car(3, 0f, 50f)), o + s + 200, { false })
+        val found = hold.update(listOf(car(2, 6.5f)), o + s + 300, { true })[0]
         assertEquals(8.2f, found.x, 0f)
         assertEquals(1, found.id)
         // And 1 is back: two cars, two numbers.
-        val both = hold.update(listOf(car(2, 6.5f), car(1, 0f, 80f)), o + 2_900, { true }).map { it.id }
+        val both = hold.update(listOf(car(2, 6.5f), car(1, 0f, 80f)), o + s + 400, { true }).map { it.id }
         assertEquals(both.size, both.toSet().size)
     }
 

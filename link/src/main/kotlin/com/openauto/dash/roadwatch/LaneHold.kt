@@ -105,7 +105,11 @@ class LaneHold {
         const val MOVED_M = 1f
         /** A new place is drawn once held this long, ms: a lane change shows late, a hop not at all. */
         const val MOVING_MS = 1_500L
-        const val STANDING_MS = 2_500L
+        /**
+         * One that stands: it does not change lanes, so a new place is a new reading of the same one. (54 drives,
+         * 2026-12-11: 2.5 s had a parked vehicle slide on 14.6 % of its seconds, 5 s on 10.9 %, 3.5 s between.)
+         */
+        const val STANDING_MS = 5_000L
         /** A vehicle unseen this long is forgotten; one found near where it was within it is the same. */
         const val RELINK_MS = 1_000L
         /** For this long after it is first drawn, a vehicle's place and way round are still being worked out. */
