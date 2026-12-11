@@ -667,6 +667,28 @@ class RoadPictureTest {
     }
 
     @Test
+    fun aDistanceThatLeaptDoesNotCarryTheVehicleOnToTheCar() {
+        fun car(z: Float) = Thing(ThingKind.CAR, 0f, z, id = 8)
+        // A car standing 8 m ahead, its box first read small (clip 20261210-154549 at 71 s): 20 m, then nearer by the frame.
+        val read = floatArrayOf(20.6f, 15.2f, 11.7f, 9.6f, 7.1f, 6.1f, 5.5f, 5.2f, 5.1f, 5f, 5.1f, 6.2f, 6.9f, 7.4f, 7.6f, 7.8f)
+        val s = SteadyVehicles()
+        var nearest = Float.MAX_VALUE
+        var last = emptyList<Thing>()
+        for (f in 0..40) {
+            last = s.update(listOf(car(read.getOrElse(f) { 7.9f })), f * 100L)
+            last.singleOrNull()?.let { nearest = minOf(nearest, it.z) }
+        }
+        // It was drawn at 1.1 m, under the bonnet, for 9 s.
+        assertTrue("$nearest", nearest > 3f)
+        assertEquals(7.9f, last.single().z, 0.8f)
+        // One that comes at 20 m/s, its last boxes carried on by the tracker and lagging: it goes on at its pace, out past the car.
+        val t = SteadyVehicles()
+        for (f in 0..20) t.update(listOf(car(60f - 2f * f)), f * 100L)
+        for (f in 21..24) t.update(listOf(car(20f)), f * 100L, coasted = setOf(8))
+        assertTrue(t.update(emptyList(), 3_500L).isEmpty())
+    }
+
+    @Test
     fun aVehicleShowingWhiteLampsIsDrawnFacingTheCar() {
         val band = RoadBand(horizonY = 0.45f, bonnetY = 0.99f)
         val car = Detection(Box(0.3f, 0.47f, 0.34f, 0.5f), VehicleKind.CAR, 0.8f, id = 7)

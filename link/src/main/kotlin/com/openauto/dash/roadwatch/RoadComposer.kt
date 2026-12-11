@@ -359,7 +359,7 @@ class RoadComposer {
                 trace?.invoke("v,$now,${p.id},${p.kind},${p.aheadM},${p.sideM},$lined,$leads,$turn,$ahead,$aside,$nears,$lamp,$fronted,$coming,${p.id in faced},$towards,${oncoming.told(p.id)},${boxes[p.id]?.fresh},${boxes[p.id]?.score},$bearing,${p.lead},${boxes[p.id]?.box?.let { "${it.left},${it.top},${it.right},${it.bottom}" }}")
                 Thing(if (van) ThingKind.VAN else kind, if (other) minOf(aside, -RoadPicture.LANE_M) else aside, ahead, lead = leads && !towards && !offRoad, oncoming = towards, turn = turn, id = p.id,
                     colour = boxes[p.id]?.let { colourOf(p.id, it.box, DrawnRoad.cut(it.box, across), rgb, nearer) } ?: 0)
-            }, now, gone) + things.update(
+            }, now, gone, found.filter { !it.fresh }.mapTo(HashSet()) { it.id }) + things.update(
                 // A person whose height and feet give different distances is not one to draw on the road.
                 seen.map { it to GroundPlace.of(it.box, it.kind, band, lane, carX, hfov, aspect).let { at -> if (lane.lines == 2) at else at.copy(x = at.x - (around?.bendAt(at.z) ?: 0f)) } }
                     .filter { (s, at) -> s.kind != ThingKind.PERSON || at.sure },

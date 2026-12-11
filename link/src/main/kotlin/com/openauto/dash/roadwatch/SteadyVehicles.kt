@@ -24,8 +24,9 @@ class SteadyVehicles {
     /**
      * [seen]: the frame's vehicles as placed, at [now] (ms). Those to draw, the furthest first. [left]: those that went
      * out of the picture by its side: gone at once, not carried on (a car passed was drawn beside the car a second on).
+     * [coasted]: those the detector did not see on this frame, placed where the tracker carried their boxes on.
      */
-    fun update(seen: List<Thing>, now: Long, left: Set<Int> = emptySet()): List<Thing> {
+    fun update(seen: List<Thing>, now: Long, left: Set<Int> = emptySet(), coasted: Set<Int> = emptySet()): List<Thing> {
         val ids = seen.mapTo(HashSet()) { it.id }
         for (t in seen) {
             var k = tracks[t.id]
@@ -43,6 +44,13 @@ class SteadyVehicles {
                 val ahead = (k.z + k.pace * dt).coerceAtLeast(1f)
                 val a = 1f - exp(-dt / Z_EASE_S)
                 val off = (t.z - ahead).coerceIn(-MAX_STEP * ahead, MAX_STEP * ahead)
+                // Seen further back the way it came than a frame may move it: its pace carries it away from where it is,
+                // and is dropped. (While its distance caught up with a box that had leapt, the pace wound up to 17 m/s
+                // and took a car standing 8 m ahead on to 1 m, drawn there for 9 s: clip 20261210-154549 at 71 s. Over
+                // 54 drives 973 drawn rows were over 40 % off the distance read, 446 of them under 2 m; now 328 and 6.)
+                // Not on a box the tracker carried on: it lags one that comes, which then stayed where it was last
+                // seen and backed away for 4 s.
+                if (t.id !in coasted && off != t.z - ahead && off * k.pace < 0f) k.pace = 0f
                 k.z = ahead + a * off
                 k.pace += a * a / (2f - a) * off / dt
                 k.x += (t.x - k.x) * (1f - exp(-dt / X_EASE_S))
