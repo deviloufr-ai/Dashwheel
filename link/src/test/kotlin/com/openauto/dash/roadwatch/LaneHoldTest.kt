@@ -77,13 +77,25 @@ class LaneHoldTest {
     @Test
     fun inTheOtherWaysLaneANewOneIsDrawnSoonerAndKeepsItsPlaceMeanwhile() {
         val hold = LaneHold()
-        val far = LaneHold.APPEAR_BEYOND_M + 20f
+        val far = LaneHold.EARLY_BEYOND_M + 5f
         val lane = -RoadPicture.LANE_M
         assertEquals(emptyList<Thing>(), hold.update(listOf(car(1, lane, far), car(2, 0f, far)), 0, { false }))
         // The one in the car's own lane waits on.
         assertEquals(listOf(1), hold.update(listOf(car(1, lane, far), car(2, 0f, far)), LaneHold.APPEAR_COMING_MS, { false }).map { it.id })
-        // Its place shakes out to the kerb: drawn where it was.
-        assertEquals(lane, hold.update(listOf(car(1, lane * 2.5f, far)), LaneHold.APPEAR_COMING_MS + 400, { false }).single().x)
+        // Its place shakes out to the kerb, and it nears to where its pace is told: drawn on, where it was.
+        assertEquals(lane, hold.update(listOf(car(1, lane * 2.5f, far - 10f)), LaneHold.APPEAR_COMING_MS + 400, { false }).single().x)
+    }
+
+    @Test
+    fun nearEnoughToBeToldOnlyOneToldToComeIsDrawnSooner() {
+        val hold = LaneHold()
+        val near = LaneHold.EARLY_BEYOND_M - 10f
+        val lane = -RoadPicture.LANE_M
+        val both = listOf(car(1, lane, near), car(2, lane, near))
+        hold.update(both, 0, { false })
+        // In the other way's lane and not yet told to come or stand (most such are parked on the left): it waits its second out.
+        assertEquals(listOf(2), hold.update(both, LaneHold.APPEAR_COMING_MS, { false }, setOf(2)).map { it.id })
+        assertEquals(listOf(1, 2), hold.update(both, LaneHold.APPEAR_MS, { false }, setOf(2)).map { it.id })
     }
 
     @Test

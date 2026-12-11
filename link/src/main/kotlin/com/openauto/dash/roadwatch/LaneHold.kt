@@ -20,6 +20,8 @@ class LaneHold {
         var oncomingSince = seen
         /** Too far to say where across the road it is ([FAR_M]): not drawn. */
         var far = last.z > FAR_M && !last.lead
+        /** Drawn already, its wait not yet over ([soon], or first seen near). */
+        var early = false
         /** Followed [APPEAR_COMING_MS] and in the lane next on the car's left, where the other way's traffic comes. */
         fun soon(now: Long) = now - born >= APPEAR_COMING_MS && x in -1.5f * RoadPicture.LANE_M..-1f
     }
@@ -46,7 +48,10 @@ class LaneHold {
             // it at 49 m where it was first followed at 81 (44 drives, 2026-12-11; so, at 60 m). It keeps its place until
             // the wait is over: its first words shake, and drawn as they came it went to and fro between lane and kerb.
             val young = now - h.born < APPEAR_MS && t.z > APPEAR_BEYOND_M
-            val early = young && h.soon(now)
+            // Not one near enough for its pace to be told that is not told to come: most such are parked on the left,
+            // put in that lane until told to stand, and jumped to the kerb when the wait was over (48 of 560 jumps, 54 drives).
+            if (young && h.soon(now) && (t.z > EARLY_BEYOND_M || t.id in comes)) h.early = true
+            val early = young && h.early
             if (early) h.since = now
             else if (abs(t.x - h.x) < MOVED_M) { h.x = t.x; h.since = now }
             // Timed from when it left its place, not from its last new word: one that flickers between two new places (a
@@ -68,10 +73,11 @@ class LaneHold {
             if (t.lead || t.z < FAR_M - FAR_BAND_M) h.far = false else if (t.z > FAR_M) h.far = true
             if (h.far) null
             else if (young && !early) null
-            else t.copy(x = h.x, id = h.shown, kind = h.kind, oncoming = h.oncoming)
+            // (Once drawn it stays so: one first drawn near, its distance shaking past [APPEAR_BEYOND_M], was gone and back.)
+            else t.also { h.early = true }.copy(x = h.x, id = h.shown, kind = h.kind, oncoming = h.oncoming)
         }.filterNotNull()
         // Missed by the detector for a frame: drawn on where it was, rather than gone and back.
-        val missed = held.entries.filter { (id, h) -> id !in ids && !h.far && now - h.seen <= COAST_MS && (now - h.born >= APPEAR_MS || h.last.z <= APPEAR_BEYOND_M || h.soon(now)) }.map { (_, h) -> h.last.copy(x = h.x, id = h.shown, kind = h.kind, oncoming = h.oncoming) }
+        val missed = held.entries.filter { (id, h) -> id !in ids && !h.far && now - h.seen <= COAST_MS && (now - h.born >= APPEAR_MS || h.last.z <= APPEAR_BEYOND_M || h.early) }.map { (_, h) -> h.last.copy(x = h.x, id = h.shown, kind = h.kind, oncoming = h.oncoming) }
         held.entries.removeAll { now - it.value.seen > RELINK_MS }
         return out + missed
     }
@@ -108,6 +114,8 @@ class LaneHold {
         const val APPEAR_MS = 1_000L
         /** In the other way's lane, once followed this long, ms: three frames, not one frame's ghost. */
         const val APPEAR_COMING_MS = 300L
+        /** So soon only beyond this, m, or once told to come: as far as [Oncoming] tells a vehicle's pace (its JUDGE_WITHIN_M). */
+        const val EARLY_BEYOND_M = 55f
         /** It is drawn turned round once seen so this long, ms. */
         const val TURN_MS = 700L
         /** One unseen for up to this long, ms, is drawn on where it was (the phone reads a frame each 70 to 120 ms). */
