@@ -45,6 +45,8 @@ class RoadComposer {
     private val drove = HashMap<Int, Long>()
     /** When each vehicle was last seen to come. */
     private val came = HashMap<Int, Long>()
+    /** When the detector last saw each vehicle itself. */
+    private val freshAt = HashMap<Int, Long>()
     /** How likely each vehicle shows its side, by the facing network, eased over the frames. */
     private val sides = HashMap<Int, Float>()
     private val tails = HashMap<Int, Float>()
@@ -170,6 +172,7 @@ class RoadComposer {
         places.clear()
         led.clear()
         drove.clear()
+        freshAt.clear()
         splitAt = Long.MIN_VALUE / 2
         solidAt = Long.MIN_VALUE / 2
     }
@@ -250,6 +253,8 @@ class RoadComposer {
         led.keys.retainAll(boxes.keys)
         drove.keys.retainAll(boxes.keys)
         came.keys.retainAll(boxes.keys)
+        freshAt.keys.retainAll(boxes.keys)
+        for (d in found) if (d.fresh) freshAt[d.id] = now
         sides.keys.retainAll(boxes.keys)
         tails.keys.retainAll(boxes.keys)
         val fade = exp(-(now - placedAt).coerceIn(0L, 1000L) / PLACE_MS)
@@ -257,8 +262,14 @@ class RoadComposer {
         places.values.forEach { it[0] *= fade; it[1] *= fade }
         // Carried on by the tracker though the detector sees it no more, at the side of the picture or beside the car: it
         // went out of the picture. Not drawn on for a second (a car passed stood beside the car's own after it had gone).
+        // Beside the car, only once unseen for [GONE_AFTER_MS]: every other frame is the horizon look, the frame's
+        // middle, which cannot see it, and gone on each of those it was never drawn (the car ahead round a roundabout,
+        // well left of straight on, blinked out so).
         val gone = placed.filter { p ->
-            boxes[p.id]?.let { !it.fresh && (DrawnRoad.cut(it.box, across) || (p.aheadM < SteadyVehicles.PASSED_WITHIN_M && abs(p.sideM) > RoadPicture.LANE_M * 0.6f)) } == true
+            boxes[p.id]?.let {
+                (!it.fresh && DrawnRoad.cut(it.box, across)) ||
+                    (now - (freshAt[p.id] ?: 0L) > GONE_AFTER_MS && p.aheadM < SteadyVehicles.PASSED_WITHIN_M && abs(p.sideM) > RoadPicture.LANE_M * 0.6f)
+            } == true
         }.mapTo(HashSet()) { it.id }
         // Every vehicle's box, for what stands in front of what.
         val nearer = found.filter { it.score >= VehicleTracker.HIGH }.map { it.box }
@@ -546,6 +557,12 @@ class RoadComposer {
         const val LEAD_TURN = 0.3f
         const val DRIVES_KEPT_MS = 1_000L
         const val COMES_KEPT_MS = 1_000L
+        /**
+         * A vehicle near and beside the car is gone out of the picture once the detector has not seen it for this long,
+         * ms: more than a frame at the phone's 6 to 10 a second, so not on the horizon look's frame between two of the
+         * square's (54 drives, 2026-12-11: 150 and 250 scored alike).
+         */
+        const val GONE_AFTER_MS = 250L
         /** A place across the road read this long ago counts a third as much, and one read nearer than this no more than there. */
         const val PLACE_MS = 1_000f
         const val PLACE_NEAR_M = 8f

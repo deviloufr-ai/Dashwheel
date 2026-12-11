@@ -138,4 +138,22 @@ class RoadPlacesTest {
         // No further than about a drawing's time past the last.
         assertEquals(m.at(100L + RoadMotion.AHEAD_MS)!!.things.single().z, m.at(5_000L)!!.things.single().z, 0.001f)
     }
+
+    @Test
+    fun besideTheCarAVehicleSeenOnEveryOtherFrameIsDrawn() {
+        // In the next lane 8 m on, both standing: the square look sees it, the horizon look between (the frame's middle) cannot.
+        val c = RoadComposer()
+        val box = Box(0.15f, 0.44f, 0.32f, 0.72f)
+        fun frame(f: Int, fresh: Boolean) = c.compose(
+            listOf(Detection(box, VehicleKind.CAR, 0.8f, id = 5, fresh = fresh)), listOf(PlacedVehicle(5, VehicleKind.CAR, 8f, -3f, false)),
+            emptyList(), band, LaneState(), 0.5f, 60f, 0.5625f, 0.75f, 0f, 0f, street, street, false, null, 0f, f * 100L
+        ).things
+        var last = emptyList<Thing>()
+        for (f in 0..10) last = frame(f, fresh = f % 2 == 0)
+        assertEquals(1, last.size)
+        // Unseen for longer than a look's turn, it has gone out of the picture: let go, and drawn on no longer than any
+        // vehicle missed for a moment is (LaneHold.COAST_MS).
+        for (f in 11..15) frame(f, false)
+        assertTrue(frame(16, false).isEmpty())
+    }
 }
