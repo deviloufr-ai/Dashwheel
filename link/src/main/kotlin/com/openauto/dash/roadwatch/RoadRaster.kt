@@ -69,20 +69,52 @@ class RoadRaster(val w: Int, val h: Int) {
             val ib = if (d == null) 0f else 1f / d[t].coerceAtLeast(0.01f)
             val ic = if (d == null) 0f else 1f / d[t + 1].coerceAtLeast(0.01f)
             val nm = s.normals
+            // Each share along a row is a start and a step: where one falls under what counts as inside, the row's
+            // pixels beyond are not looked at. (A long thin triangle fills little of the box around it: looking at every
+            // pixel of the box was nine tenths of the painting.)
+            val least = (if (clear) 0f else -EDGE) - SLACK
+            val stepB = (cy - ay) / area
+            val stepC = -(by - ay) / area
+            val stepA = -(stepB + stepC)
+            val perArea = 1f / area
+            val dcy = cy - ay
+            val dby = by - ay
             for (y in y0..y1) {
                 val fy = y + 0.5f
+                val startB = (-ax * (cy - ay) - (cx - ax) * (fy - ay)) / area
+                val startC = ((bx - ax) * (fy - ay) + ax * (by - ay)) / area
+                var from = x0
+                var to = x1
+                for (k in 0..2) {
+                    val start = if (k == 0) startB else if (k == 1) startC else 1f - startB - startC
+                    val step = if (k == 0) stepB else if (k == 1) stepC else stepA
+                    if (step == 0f) { if (start < least) to = from - 1 }
+                    else {
+                        // The pixel whose middle is where the share is [least], and one more for the rounding.
+                        val at = (least - start) / step - 0.5f
+                        if (step > 0f) { if (at > from) from = if (at > to + 2f) to + 1 else at.toInt() - 1 }
+                        else if (at < to) to = if (at < from - 2f) from - 1 else at.toInt() + 2
+                    }
+                }
+                from = max(from, x0)
+                to = min(to, x1)
+                if (from > to) continue
+                val rowB = (cx - ax) * (fy - ay)
+                val rowC = (bx - ax) * (fy - ay)
                 val col = if (two) blend(s.argb, s.argbBelow, ((fy - top) / span).coerceIn(0f, 1f)) else s.argb
-                for (x in x0..x1) {
+                for (x in from..to) {
                     val fx = x + 0.5f
                     // Where in the triangle: its three corners' shares.
-                    val wb = ((fx - ax) * (cy - ay) - (cx - ax) * (fy - ay)) / area
-                    val wc = ((bx - ax) * (fy - ay) - (fx - ax) * (by - ay)) / area
+                    val wb = ((fx - ax) * dcy - rowB) * perArea
+                    val wc = (rowC - (fx - ax) * dby) * perArea
                     val wa = 1f - wb - wc
                     // (A see-through shape's triangles must not overlap, or the seam between two shows twice as strong.)
                     if (if (clear) wa < 0f || wb < 0f || wc <= 0f else wa < -EDGE || wb < -EDGE || wc < -EDGE) continue
                     val inv = wa * ia + wb * ib + wc * ic
-                    if (nm == null) put(y * w + x, col, inv)
-                    else put(y * w + x, lit(col, wa * nm[0] + wb * nm[t * 3] + wc * nm[t * 3 + 3], wa * nm[1] + wb * nm[t * 3 + 1] + wc * nm[t * 3 + 4], wa * nm[2] + wb * nm[t * 3 + 2] + wc * nm[t * 3 + 5], s.gloss), inv)
+                    val i = y * w + x
+                    if (nm == null) put(i, col, inv)
+                    // Behind what is painted there, it is not lit either: the gleam's power is the costly part of a pixel.
+                    else if (!(inv > 0f && inv < near[i] * BEHIND)) put(i, lit(col, wa * nm[0] + wb * nm[t * 3] + wc * nm[t * 3 + 3], wa * nm[1] + wb * nm[t * 3 + 1] + wc * nm[t * 3 + 4], wa * nm[2] + wb * nm[t * 3 + 2] + wc * nm[t * 3 + 5], s.gloss), inv)
                 }
             }
         }
@@ -96,7 +128,7 @@ class RoadRaster(val w: Int, val h: Int) {
         // The sky lights what faces up, the road what faces down a little.
         val sky = 0.5f + 0.5f * y
         val shade = 0.36f + 0.16f * sky + 0.5f * diffuse
-        val gleam = gloss * max(x * HX + y * HY + z * HZ, 0f).pow(if (gloss > 0.9f) 60f else 24f) * (if (gloss > 0.9f) 0.75f else 0.4f)
+        val gleam = if (gloss == 0f) 0f else gloss * max(x * HX + y * HY + z * HZ, 0f).pow(if (gloss > 0.9f) 60f else 24f) * (if (gloss > 0.9f) 0.75f else 0.4f)
         val r = min(255f, (argb shr 16 and 255) * shade + 255f * gleam).toInt()
         val g = min(255f, (argb shr 8 and 255) * shade + 255f * gleam).toInt()
         val b = min(255f, (argb and 255) * shade + 255f * gleam).toInt()
@@ -134,5 +166,7 @@ class RoadRaster(val w: Int, val h: Int) {
         const val BEHIND = 0.985f
         /** A pixel this far outside a triangle's edge is still its own: no hairline between two faces. */
         const val EDGE = 0.02f
+        /** A share this much under what counts as inside is surely outside, whatever the rounding. */
+        const val SLACK = 1e-3f
     }
 }
