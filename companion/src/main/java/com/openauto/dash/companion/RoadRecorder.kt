@@ -26,6 +26,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.util.Log
+import android.util.Range
 import androidx.camera.core.CameraEffect
 import androidx.camera.effects.Frame
 import androidx.camera.effects.OverlayEffect
@@ -276,7 +277,7 @@ class RoadRecorder(context: Context) {
             .setQualitySelector(QualitySelector.from(Quality.FHD, FallbackStrategy.lowerQualityOrHigherThan(Quality.SD)))
             .setTargetVideoEncodingBitRate(BIT_RATE)
             .build()
-        videoCapture = VideoCapture.withOutput(recorder)
+        videoCapture = VideoCapture.Builder(recorder).setTargetFrameRate(Range(ROAD_FPS, ROAD_FPS)).build()
         overlay = OverlayEffect(CameraEffect.VIDEO_CAPTURE, 0, handler) { e -> Log.w(TAG, "overlay failed", e) }
         overlay.setOnDrawListener { frame -> draw(frame); true }
     }
