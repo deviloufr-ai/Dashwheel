@@ -57,7 +57,14 @@ class LaneHold {
             // Timed from when it left its place, not from its last new word: one that flickers between two new places (a
             // lane's middle and the next) still moves once it has been away long enough. A new one, its place still being
             // worked out (whether it stands, which side), waits less.
-            else if (now - h.since >= if (now - h.born < SETTLE_MS || t.id in comes) SETTLING_MS else if (stands(t.id)) STANDING_MS else MOVING_MS) { h.x = t.x; h.since = now }
+            else if (now - h.since >= when {
+                    now - h.born < SETTLE_MS || t.id in comes -> SETTLING_MS
+                    // Out of the car's lane to the right kerb a standing one waits no longer than a new one: the kerb's word
+                    // has a hold of its own ([RoadComposer]: once there it stays), and a parked car kept in the car's lane
+                    // was drawn in the car's way until passed, 5 m off at the last (clip 20261210-083832 at 35 s).
+                    stands(t.id) -> if (abs(h.x) < RoadPicture.LANE_M / 2 && t.x > RoadPicture.LANE_M / 2) SETTLING_MS else STANDING_MS
+                    else -> MOVING_MS
+                }) { h.x = t.x; h.since = now }
             // A car seen as a van for a frame or two keeps its shape.
             if (t.kind == h.kind || now - h.born < SETTLE_MS) h.kindSince = now
             else if (now - h.kindSince >= KIND_MS) { h.kind = t.kind; h.kindSince = now }

@@ -43,6 +43,17 @@ class LaneHoldTest {
     }
 
     @Test
+    fun aStandingOneInTheCarsLaneGoesToTheRightKerbSoon() {
+        val hold = LaneHold().apply { settled(0f, true) }
+        val o = LaneHold.SETTLE_MS
+        // Told to be parked at the right kerb: there once the word has held as long as a new one's, not a parked car's wait.
+        assertEquals(0f, hold.update(listOf(car(1, 2.95f)), o + 100, { true })[0].x, 0f)
+        assertEquals(2.95f, hold.update(listOf(car(1, 2.95f)), o + 100 + LaneHold.SETTLING_MS, { true })[0].x, 0f)
+        // Back into the lane it waits as any standing one does.
+        assertEquals(2.95f, hold.update(listOf(car(1, 0f)), o + 600 + LaneHold.SETTLING_MS, { true })[0].x, 0f)
+    }
+
+    @Test
     fun aVehicleMissedForAFrameIsDrawnOnAndKeepsItsShape() {
         val hold = LaneHold()
         val o = LaneHold.SETTLE_MS
