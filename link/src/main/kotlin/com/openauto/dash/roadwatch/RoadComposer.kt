@@ -45,6 +45,10 @@ class RoadComposer {
     private val drove = HashMap<Int, Long>()
     /** When each vehicle was last seen to come. */
     private val came = HashMap<Int, Long>()
+    /** The car's own speed over the last [SLOWING_OVER_MS], for whether the driver slows. */
+    private val speeds = ArrayDeque<Pair<Long, Float>>()
+    /** This frame's vehicles that stand ahead and that the car drives at without slowing: it means to pass them. */
+    private val passing = HashSet<Int>()
     /** When the detector last saw each vehicle itself. */
     private val freshAt = HashMap<Int, Long>()
     /** How likely each vehicle shows its side, by the facing network, eased over the frames. */
@@ -175,6 +179,7 @@ class RoadComposer {
         freshAt.clear()
         splitAt = Long.MIN_VALUE / 2
         solidAt = Long.MIN_VALUE / 2
+        speeds.clear()
     }
 
     /**
@@ -274,6 +279,10 @@ class RoadComposer {
         // Every vehicle's box, for what stands in front of what.
         val nearer = found.filter { it.score >= VehicleTracker.HIGH }.map { it.box }
         val comes = HashSet<Int>()
+        while (speeds.isNotEmpty() && now - speeds.first().first > SLOWING_OVER_MS) speeds.removeFirst()
+        speeds.addLast(now to speedMps)
+        val slowing = speedMps < speeds.first().second - SLOWING_MPS
+        passing.clear()
         trace?.invoke("f,$now,$speedMps,${seenLane.lines},${road != null},${road?.oneWay},${road?.halfWidth},$two,$oneWay,$offRoad")
         // The lane's lines only where they are a lane's; one line alone, while two were a moment ago.
         val lane = GroundPlace.trusted(band, seenLane, aspect)
@@ -309,7 +318,13 @@ class RoadComposer {
                 // the car is heading at (the map's bend comes late there), and it was drawn in the car's lane until passed.
                 // Its own place brings it back into a lane, as any parked one's does.
                 val kerbed = slots[p.id] == KERB && oncoming.stands(p.id, ownMps)
-                val leads = p.lead && !frontLeft && !kerbed && abs(bend) <= OFF_BEND_M && (lined != null || abs(bearing) < LEAD_WITHIN_M + LEAD_WITHIN_SHARE * p.aheadM)
+                // Standing, under [PASSING_WITHIN_S] off at the car's speed, and the driver does not slow: he means to pass
+                // it. Parked beside the car's way, then, whatever the warnings hold: a car parked at the kerb of a narrow
+                // street or on the outside of a bend is straight ahead until 20 m off, and was drawn as the vehicle ahead
+                // in the car's lane until it was passed (clip 20261210-083832 at 30 s; 54 drives, 2026-12-11).
+                val passed = !slowing && p.aheadM < speedMps * PASSING_WITHIN_S && oncoming.stands(p.id, ownMps) && oncoming.nearing(p.id) > PASSING_SHARE * speedMps
+                if (passed) passing += p.id
+                val leads = p.lead && !frontLeft && !kerbed && !passed && abs(bend) <= OFF_BEND_M && (lined != null || abs(bearing) < LEAD_WITHIN_M + LEAD_WITHIN_SHARE * p.aheadM)
                 // (Near and well aside it is drawn where it stands: a car parked at the kerb that the warnings took up was
                 // drawn in the car's way, under its bonnet as it was passed.)
                 val side = lined?.takeUnless { frontLeft } ?: if (leads && !(p.aheadM < LEAD_ASIDE_WITHIN_M && abs(bearing) > LEAD_ASIDE_M)) 0f else bearing
@@ -456,7 +471,7 @@ class RoadComposer {
         val now = placedAt
         val l = led[t.id]
         if (t.lead) { if (l == null) led[t.id] = longArrayOf(now, now) else l[1] = now } else if (l != null && now - l[1] >= LEAD_KEPT_MS) led.remove(t.id)
-        val ahead = l != null && if (t.lead) now - l[0] >= LEAD_AFTER_MS else now - l[1] < LEAD_KEPT_MS && slots[t.id] == 0
+        val ahead = l != null && if (t.lead) now - l[0] >= LEAD_AFTER_MS else now - l[1] < LEAD_KEPT_MS && slots[t.id] == 0 && t.id !in passing
         if (ahead && abs(t.x) < RoadPicture.LANE_M * LEAD_HOLD && (t.z > LEAD_ASIDE_WITHIN_M || abs(t.x) < LEAD_ASIDE_M)) {
             slots[t.id] = 0
             trace?.invoke("s,${t.id},${t.x},$k,ahead,${t.lead},,0,$left,$right,$two,$oneWay,${t.z}")
@@ -501,6 +516,9 @@ class RoadComposer {
             // its lane a moment on: 114 of the 509 sideways jumps on 44 drives.
             parked && side < 0 && was != KERB && !driving && !standing && oncoming.tells(ownMps) && t.z > UNTOLD_BEYOND_M -> -1
             parked -> KERB
+            // Standing right of the car's lane's middle, driven at without slowing ([passing]): parked at the kerb, though
+            // it was the vehicle ahead a moment ago.
+            t.id in passing && standing && outer == 0 && k > 0f -> KERB
             // Standing right of the car's lane's middle and never the vehicle ahead: parked at the kerb, not stopped in the
             // lane (a stopped one the warnings hold). Far off on a bend a parked row's bearing puts it in the car's lane.
             standing && l == null && side > 0 && outer == 0 && k > PARKED_FROM -> KERB
@@ -553,6 +571,15 @@ class RoadComposer {
         const val LEAD_KEPT_MS = 500L
         /** A vehicle's place aside is read off the lane's lines nearer than this, m; further, by its bearing. */
         const val LINED_WITHIN_M = 35f
+        /**
+         * What stands less than this many seconds ahead at the car's speed, nearing at this share of it and more, while
+         * the car has lost less than [SLOWING_MPS] over [SLOWING_OVER_MS], is to be passed, not stopped for. (54 drives,
+         * 2026-12-11: 3 s and 4.5 s scored 710 and 698 wrong frames of 7051; 3 s is the later a driver brakes for a queue's tail.)
+         */
+        const val PASSING_WITHIN_S = 3f
+        const val PASSING_SHARE = 0.75f
+        const val SLOWING_OVER_MS = 1_000L
+        const val SLOWING_MPS = 0.5f
         /** The vehicle ahead is drawn turned no more than this, radians. */
         const val LEAD_TURN = 0.3f
         const val DRIVES_KEPT_MS = 1_000L

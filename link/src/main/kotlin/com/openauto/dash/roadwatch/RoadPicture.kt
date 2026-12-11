@@ -465,6 +465,9 @@ class Oncoming {
     /** Vehicle [id]'s outline as [tall] has followed it, its height over its width; 0 while not known. */
     fun shape(id: Int): Float = seen[id]?.shape ?: 0f
 
+    /** How fast vehicle [id] nears the car, m/s: the middle one of its last steps; 0 while not known. */
+    fun nearing(id: Int): Float = seen[id]?.let { -it.rate } ?: 0f
+
     /** Whether the car drives fast enough for [stands] and [drives] to tell one from the other. */
     fun tells(ownMps: Float) = ownMps >= TELLING_MPS
 

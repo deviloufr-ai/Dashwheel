@@ -11,16 +11,21 @@ class RoadPlacesTest {
     private val band = RoadBand(horizonY = 0.45f, bonnetY = 0.99f)
     private val street = Surroundings(path = listOf(0f, 0f, 0f, 200f), halfWidth = 4.5f)
 
-    /** A car [sideM] aside, standing ([paceMps] 0) or driving towards the car, drawn over 2 s of the car driving at 10 m/s. */
-    private fun drawn(sideM: Float, paceMps: Float = 0f, map: Surroundings? = street, ownMps: Float = 10f, startM: Float = 40f, lead: (Int) -> Boolean = { false }): Thing? {
+    /**
+     * A car [sideM] aside, standing ([paceMps] 0) or driving towards the car, drawn over 2 s of the car driving at
+     * 10 m/s, or slowing from it by [brake] m/s each second.
+     */
+    private fun drawn(sideM: Float, paceMps: Float = 0f, map: Surroundings? = street, ownMps: Float = 10f, startM: Float = 40f, brake: Float = 0f, lead: (Int) -> Boolean = { false }): Thing? {
         val c = RoadComposer()
         var last: RoadPicture? = null
+        var z = startM
         for (f in 0..20) {
-            val z = startM - (ownMps + paceMps) * f / 10f
+            val own = ownMps - brake * f / 10f
+            if (f > 0) z -= (own + paceMps) / 10f
             // A box as high as a car's tail is (not turned), growing as it nears.
             val s = 0.6f / z
             val car = Detection(Box(0.3f, 0.5f, 0.3f + s, 0.5f + s), VehicleKind.CAR, 0.8f, id = 5)
-            last = c.compose(listOf(car), listOf(PlacedVehicle(5, VehicleKind.CAR, z, sideM, lead(f))), emptyList(), band, LaneState(), 0.5f, 60f, 0.5625f, 0.75f, ownMps, ownMps, map, map, false, null, 0f, f * 100L)
+            last = c.compose(listOf(car), listOf(PlacedVehicle(5, VehicleKind.CAR, z, sideM, lead(f))), emptyList(), band, LaneState(), 0.5f, 60f, 0.5625f, 0.75f, own, own, map, map, false, null, 0f, f * 100L)
         }
         return last!!.things.singleOrNull()
     }
@@ -40,8 +45,12 @@ class RoadPlacesTest {
         val kerb = RoadPicture.LANE_M * 0.5f + RoadComposer.KERB_M
         // Standing a metre right of the lane's middle, never the vehicle ahead: parked, not stopped in the car's lane.
         assertEquals(kerb, drawn(1f)!!.x, 0.01f)
-        // The same one the warnings hold all along is stopped in the lane.
-        assertEquals(0f, drawn(1f, lead = { true })!!.x, 0.01f)
+        // The same one the warnings hold all along, the driver slowing for it, is stopped in the lane.
+        assertEquals(0f, drawn(1f, brake = 2f, lead = { true })!!.x, 0.01f)
+        // Driven at without slowing until under three seconds off, the driver means to pass it: parked at the kerb.
+        assertEquals(kerb, drawn(1f, lead = { true })!!.x, 0.01f)
+        // Dead ahead it stays in the lane even so: nothing says which side of the car's way it stands.
+        assertEquals(0f, drawn(0f, lead = { true })!!.x, 0.01f)
         // Parked at the kerb, then taken up by the warnings on a bend: at the kerb still.
         assertEquals(kerb, drawn(2f, lead = { it > 10 })!!.x, 0.01f)
     }
