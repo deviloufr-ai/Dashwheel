@@ -212,8 +212,10 @@ class RoadMap(val roads: List<MapRoad>, val buildings: List<MapBuilding>, val gr
      * (clockwise from north; null while not known, and the nearest road is
      * taken as it comes). Null when no road is near enough to be the car's. [props]: the street's lamps, benches and
      * plants known about it ([Props.Point]), placed with trees spread over the map's woods and parks.
+     * [turnTo]: the car's indicator says it is about to turn left (-1) or right (1): its road ahead is then the first
+     * road that leaves that way within [BRANCH_WITHIN_M], rather than the one that carries straightest on.
      */
-    fun around(lat: Double, lon: Double, bearingDeg: Float?, off: Boolean = false, props: List<Props.Point> = emptyList(), plantGreens: Boolean = true): Surroundings? {
+    fun around(lat: Double, lon: Double, bearingDeg: Float?, off: Boolean = false, props: List<Props.Point> = emptyList(), plantGreens: Boolean = true, turnTo: Int = 0): Surroundings? {
         val x0 = worldX(lon)
         val y0 = worldY(lat)
         val scale = EARTH_M * cos(Math.toRadians(lat))
@@ -264,6 +266,8 @@ class RoadMap(val roads: List<MapRoad>, val buildings: List<MapBuilding>, val gr
         var forwards = true
         var ox = 0f
         var oy = 0f
+        // The way the car is leaving its road, by its heading (-1 left, 1 right), or is about to by its indicator.
+        var branch = turnTo
         if (own == null) {
             // Off the road the car is where the GPS puts it, heading as it heads.
             if (heading != null) { fx = sin(heading).toFloat(); fy = cos(heading).toFloat() }
@@ -303,6 +307,8 @@ class RoadMap(val roads: List<MapRoad>, val buildings: List<MapBuilding>, val gr
                 val slack = Math.toRadians(TURN_SLACK_DEG.toDouble())
                 val away = wrap(atan2(fx.toDouble(), fy.toDouble()) - heading)
                 if (abs(away) > slack) { val to = heading + slack * sign(away); fx = sin(to).toFloat(); fy = cos(to).toFloat() }
+                // Well off its road's direction it is turning out of it, the way it heads.
+                if (abs(away) > Math.toRadians(TURNING_OFF_DEG.toDouble())) branch = -sign(away).toInt()
             }
         }
         fun carX(x: Double, y: Double) = (east(x) - ox) * fy - (north(y) - oy) * fx
@@ -322,6 +328,31 @@ class RoadMap(val roads: List<MapRoad>, val buildings: List<MapBuilding>, val gr
                 run += hypot(x - path[path.size - 2], z - path[path.size - 1])
                 path += x; path += z
                 at += step
+                // Turning at a junction the road ahead is the one the car takes: the first that leaves the stretch just
+                // added that way. (The road ahead went straight on, or round the other way, while the car turned off it:
+                // 20261211-083504, the map's road bending right where the car turned left.)
+                val px = path[path.size - 4]; val pz = path[path.size - 3]
+                val before = run - hypot(x - px, z - pz)
+                if (branch == 0 || before > BRANCH_WITHIN_M) continue
+                val along = atan2((x - px).toDouble(), (z - pz).toDouble())
+                var found = false
+                for (r in close) {
+                    if (found) break
+                    if (r === road || r in used) continue
+                    for (j in r.xs.indices) {
+                        val nx = carX(r.xs[j], r.ys[j]); val nz = carZ(r.xs[j], r.ys[j])
+                        if (distanceToSegment(px - nx, pz - nz, x - nx, z - nz) > JOIN_M || before + hypot(nx - px, nz - pz) > BRANCH_WITHIN_M) continue
+                        val to = intArrayOf(1, -1).firstOrNull { d ->
+                            j + d in r.xs.indices && (wrap(atan2((carX(r.xs[j + d], r.ys[j + d]) - nx).toDouble(), (carZ(r.xs[j + d], r.ys[j + d]) - nz).toDouble()) - along) * branch) in BRANCH_MIN..BRANCH_MAX
+                        } ?: continue
+                        // The road left goes on as a road beside; the one taken, from where it leaves.
+                        if (at in road.xs.indices) used -= road
+                        path[path.size - 2] = nx; path[path.size - 1] = nz
+                        road = r; at = j + to; step = to; found = true
+                        break
+                    }
+                }
+                if (found) { branch = 0; used += road }
             }
             if (path.size < 4) break
             val ex = path[path.size - 2]; val ez = path[path.size - 1]
@@ -505,6 +536,12 @@ class RoadMap(val roads: List<MapRoad>, val buildings: List<MapBuilding>, val gr
         private const val TURNING_DEG = 75f
         /** The world's forward is the road's, but no further off the car's own heading than this: less is the GPS's doubt, more a turn. */
         const val TURN_SLACK_DEG = 15f
+        /** Heading this far off its road's direction the car is turning out of it, not driving a bend the map has late. */
+        private const val TURNING_OFF_DEG = 25f
+        /** The road the car turns into leaves its road within this of the car, m, turning by this much (radians). */
+        private const val BRANCH_WITHIN_M = 30f
+        private const val BRANCH_MIN = 0.45
+        private const val BRANCH_MAX = 2.6
         /** A degree off the heading counts as this many metres away. */
         private const val M_PER_DEG = 0.5f
         private const val PATH_M = 260f

@@ -894,7 +894,11 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
         StreetProps.need(app, lat, lon)
         val props = StreetProps.around(lat, lon, PROPS_M).first
         val plant = StreetProps.plantTrees(lat, lon)
-        val on = map.around(lat, lon, heading, props = props, plantGreens = plant)
+        // Indicating at a town's pace the car is about to turn: its road ahead is the one that leaves that way. (Faster,
+        // or with the hazards on, it changes lane or overtakes.)
+        val car = RoadTelemetry.fresh()
+        val turnTo = if (car == null || car.hazard || car.turnLeft == car.turnRight || (speedKmh ?: 0f) !in INDICATED_TURN_KMH) 0 else if (car.turnLeft) -1 else 1
+        val on = map.around(lat, lon, heading, props = props, plantGreens = plant, turnTo = turnTo)
         // Off the road: slow, and further from any road than the GPS can be wrong, for a moment. Back on it as soon as the car is near one.
         val far = on == null || on.away > on.halfWidth + OFF_ROAD_M + (at.takeIf { it.hasAccuracy() }?.accuracy ?: OFF_ROAD_M)
         if (far && (speedKmh ?: 0f) < OFF_ROAD_KMH) {
@@ -963,6 +967,8 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
         private const val GPS_LATE_MS = 600L
         /** Slower than this, the gyroscope's turn says little of the road's curve (the car turning on the spot). */
         private const val TURN_MIN_MPS = 4f
+        /** With an indicator on at this pace, km/h, the car is about to turn at a junction: slower it pulls out from the kerb, faster it changes lane. */
+        private val INDICATED_TURN_KMH = 8f..40f
         /** A place older than this is no place to draw a map around. */
         const val FIX_FRESH_MS = 5_000L
         /** And standing still, this much older. */

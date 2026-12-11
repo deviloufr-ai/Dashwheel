@@ -44,6 +44,21 @@ class RoadMapTest {
     }
 
     @Test
+    fun atAJunctionTheRoadAheadIsTheOneTheCarTakes() {
+        // 35 m up the road: the side road leaves to the right 25 m on.
+        fun at(bearing: Float, turnTo: Int = 0) = map.around(lat + 35.0 / 111_320.0, lon, bearing, turnTo = turnTo)!!
+        // Straight on, no indicator: the road carries on north. Indicating left, where no road leaves: the same.
+        assertEquals(0f, at(0f).bendAt(40f), 0.5f)
+        assertEquals(0f, at(0f, turnTo = -1).bendAt(40f), 0.5f)
+        // Indicating right, the road ahead turns into the side road; and the road left goes on beside it.
+        val right = at(0f, turnTo = 1)
+        assertTrue(right.path.chunked(2).any { (x, z) -> x > 30f && abs(z - 25f) < 2f })
+        assertTrue(right.roads.any { r -> r.line.chunked(2).any { (x, z) -> abs(x) < 1f && z > 60f } })
+        // Heading well right of its road, the car is turning into it, with no indicator's word.
+        assertTrue(at(30f).path.chunked(2).any { (x, _) -> x > 40f })
+    }
+
+    @Test
     fun theRoadAheadFollowsTheBendOntoTheNextRoad() {
         val s = assertNotNullAnd(around(0f))
         // From the car, on the road's middle whatever the GPS says across it.

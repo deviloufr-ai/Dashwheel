@@ -75,6 +75,18 @@ class LaneHoldTest {
     }
 
     @Test
+    fun inTheOtherWaysLaneANewOneIsDrawnSoonerAndKeepsItsPlaceMeanwhile() {
+        val hold = LaneHold()
+        val far = LaneHold.APPEAR_BEYOND_M + 20f
+        val lane = -RoadPicture.LANE_M
+        assertEquals(emptyList<Thing>(), hold.update(listOf(car(1, lane, far), car(2, 0f, far)), 0, { false }))
+        // The one in the car's own lane waits on.
+        assertEquals(listOf(1), hold.update(listOf(car(1, lane, far), car(2, 0f, far)), LaneHold.APPEAR_COMING_MS, { false }).map { it.id })
+        // Its place shakes out to the kerb: drawn where it was.
+        assertEquals(lane, hold.update(listOf(car(1, lane * 2.5f, far)), LaneHold.APPEAR_COMING_MS + 400, { false }).single().x)
+    }
+
+    @Test
     fun farOffOnlyTheVehicleAheadIsDrawn() {
         val hold = LaneHold()
         val far = LaneHold.FAR_M + 5f
