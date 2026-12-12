@@ -19,6 +19,7 @@ import android.os.BatteryManager
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.display.DisplayManager
 import android.os.Bundle
+import android.os.PowerManager
 import android.util.Log
 import android.util.Size
 import android.view.WindowManager
@@ -527,8 +528,9 @@ private fun RoadWatchScreen(
     LaunchedEffect(Unit) { if (!granted) ask.launch(Manifest.permission.CAMERA) }
 
     // The car shows the warnings: once linked, the phone's screen dims by itself, and a tap brings it back;
-    // not while Road watch is experimental, when the driver wants to see what it sees.
+    // while Road watch is experimental, when the driver wants to see what it sees, only once the phone is warm.
     var dimmed by remember { mutableStateOf(false) }
+    var warm by remember { mutableStateOf(false) }
     val link by LinkServer.state.collectAsState()
     val linked = link is LinkState.Connected
     // Experimental, and only once the car says its Experimental features are on: the road drawn instead of filmed.
@@ -541,8 +543,8 @@ private fun RoadWatchScreen(
     // A test at a desk opens on the 3D road, which is what is being tried; the driver's own choice stays as it was kept.
     LaunchedEffect(Unit) { RoadViewChoice.load(context); if (test) RoadViewChoice.show(RoadViewKind.SCENE) }
     val setDimmed: (Boolean) -> Unit = { on -> dimmed = on; onDim(on) }
-    LaunchedEffect(linked, dimmed) {
-        if (linked && !dimmed && !ROAD_WATCH_EXPERIMENTAL) {
+    LaunchedEffect(linked, dimmed, warm) {
+        if (linked && !dimmed && (!ROAD_WATCH_EXPERIMENTAL || warm)) {
             delay(AUTO_DIM_MS)
             setDimmed(true)
         }
@@ -553,6 +555,7 @@ private fun RoadWatchScreen(
         while (true) {
             val b = batteryNow(context)
             battery = b
+            warm = (context.getSystemService(PowerManager::class.java)?.currentThermalStatus ?: 0) >= PowerManager.THERMAL_STATUS_MODERATE
             recorder.value?.lowPower(b != null && !b.second && b.first < RECORDER_MIN_PERCENT)
             delay(30_000L)
         }
@@ -581,19 +584,24 @@ private fun RoadWatchScreen(
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (granted) {
-            if (video == null) {
-                CameraBinder(onCamera)
-                // Only while the camera's picture is looked at: the drawn views cover it.
-                if (!experimental || placing || choice == RoadViewKind.CAMERA) {
-                    val frame by picture.collectAsState()
+            if (video == null) CameraBinder(onCamera)
+            if (dimmed && linked && !placing) {
+                // Dimmed with the car showing the road: nothing is drawn here, the screen's part of the phone's heat. A tap brings it back.
+                Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) { detectTapGestures { setDimmed(false) } })
+            } else {
+                if (video == null) {
+                    // Only while the camera's picture is looked at: the drawn views cover it.
+                    if (!experimental || placing || choice == RoadViewKind.CAMERA) {
+                        val frame by picture.collectAsState()
+                        frame?.let { Image(it.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+                    }
+                } else {
+                    val frame by video.collectAsState()
                     frame?.let { Image(it.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
                 }
-            } else {
-                val frame by video.collectAsState()
-                frame?.let { Image(it.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+                // Placing the phone needs the camera's picture.
+                RoadDrawing(watch, shown = if (experimental && !placing) choice else RoadViewKind.CAMERA, onTap = { if (dimmed) setDimmed(false) })
             }
-            // Placing the phone needs the camera's picture.
-            RoadDrawing(watch, shown = if (experimental && !placing) choice else RoadViewKind.CAMERA, onTap = { if (dimmed) setDimmed(false) })
             if (placing) {
                 PlacementGuide(
                     watch, up, moved,

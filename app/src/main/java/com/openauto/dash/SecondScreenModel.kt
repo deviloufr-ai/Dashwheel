@@ -139,17 +139,25 @@ object ClusterLayouts {
      * favourites or the screen light: they are things to touch, and the cluster can't be touched.
      */
     val KINDS: List<BuiltinKind> = BuiltinKind.entries - setOf(
-        BuiltinKind.PIP_ANCHOR, BuiltinKind.MY_CAR, BuiltinKind.CAR_3D, BuiltinKind.DRAWN_ROAD, BuiltinKind.DASH_BAR, BuiltinKind.QUICK_DIAL, BuiltinKind.SCREEN_LIGHT,
+        BuiltinKind.PIP_ANCHOR, BuiltinKind.MY_CAR, BuiltinKind.CAR_3D, BuiltinKind.DASH_BAR, BuiltinKind.QUICK_DIAL, BuiltinKind.SCREEN_LIGHT,
         BuiltinKind.RADIOS, BuiltinKind.UNIT_LIGHT, BuiltinKind.RADIO_PRESETS, BuiltinKind.HOME_WORK,
         BuiltinKind.SHARE_ETA, BuiltinKind.VOICE_NOTES, BuiltinKind.QUICK_SWITCHES,
         BuiltinKind.WIFI_NETWORKS, BuiltinKind.BT_DEVICES, BuiltinKind.PARKING_TIMER, BuiltinKind.FUEL_LOG
     )
 
-    /** The live pictures: the 3D map and an app's copy. Drawn as they are, without designs. */
-    val PICTURES = setOf(BuiltinKind.NAVMAP, BuiltinKind.MAPS_INSIDE)
+    /**
+     * The live pictures: the 3D map, an app's copy and the phone's drawn road (so the phone's own screen can stay
+     * dark). Drawn as they are, without designs.
+     */
+    val PICTURES = setOf(BuiltinKind.NAVMAP, BuiltinKind.MAPS_INSIDE, BuiltinKind.DRAWN_ROAD)
 
     /** The app whose picture a new [BuiltinKind.MAPS_INSIDE] slot copies. */
     const val DEFAULT_APP = "com.google.android.apps.maps"
+
+    /** The drawn road seen from the driver's seat, not from behind the car: kept where an app's copy keeps its app. */
+    const val DRAWN_SEAT = "seat"
+
+    private fun drawnView(kind: BuiltinKind, view: String?): String? = view.takeIf { kind == BuiltinKind.DRAWN_ROAD && it == DRAWN_SEAT }
 
     /** The designs [kind] can wear on the cluster, the ones made for it first. Not Standard: that is the dashboard's own tile, which the cluster doesn't draw. */
     fun designsFor(kind: BuiltinKind): List<WidgetDesign> =
@@ -224,14 +232,14 @@ object ClusterLayouts {
     fun withSlot(layout: ClusterLayout, index: Int, kind: BuiltinKind, design: WidgetDesign? = null, app: String? = null): ClusterLayout {
         if (index !in layout.slots.indices) return layout
         val wear = design?.takeIf { suits(kind, it) } ?: defaultDesign(kind)
-        val copied = if (kind == BuiltinKind.MAPS_INSIDE) app ?: DEFAULT_APP else null
+        val copied = if (kind == BuiltinKind.MAPS_INSIDE) app ?: DEFAULT_APP else drawnView(kind, app)
         return layout.copy(slots = layout.slots.toMutableList().also { it[index] = ClusterSlot(kind, wear, copied) })
     }
 
     /** [layout] made whole: as many slots as its arrangement holds, widgets the cluster shows, designs that suit them. */
     fun sanitize(layout: ClusterLayout, page: ClusterPage): ClusterLayout {
         val slots = layout.slots.filter { it.kind in KINDS }.map {
-            val app = if (it.kind == BuiltinKind.MAPS_INSIDE) it.app?.takeIf(String::isNotBlank) ?: DEFAULT_APP else null
+            val app = if (it.kind == BuiltinKind.MAPS_INSIDE) it.app?.takeIf(String::isNotBlank) ?: DEFAULT_APP else drawnView(it.kind, it.app)
             (if (suits(it.kind, it.design)) it else it.copy(design = defaultDesign(it.kind))).copy(app = app)
         }
         return arrange(ClusterLayout(layout.arrangement, slots), layout.arrangement, page)

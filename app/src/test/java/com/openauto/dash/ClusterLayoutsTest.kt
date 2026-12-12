@@ -37,6 +37,9 @@ class ClusterLayoutsTest {
         assertTrue(clock.slots[0].design in ClusterLayouts.designsFor(BuiltinKind.CLOCK))
         assertTrue(ClusterLayouts.designsFor(BuiltinKind.MEDIA).none { it == WidgetDesign.STANDARD })
         assertTrue(BuiltinKind.DASH_BAR !in ClusterLayouts.KINDS)
+        // The phone's drawn road is a picture like the map: on the cluster, as it is.
+        assertTrue(BuiltinKind.DRAWN_ROAD in ClusterLayouts.KINDS)
+        assertTrue(ClusterLayouts.designsFor(BuiltinKind.DRAWN_ROAD).isEmpty())
     }
 
     @Test
@@ -65,6 +68,11 @@ class ClusterLayoutsTest {
         val copy = ClusterLayouts.withSlot(drive, 1, BuiltinKind.MAPS_INSIDE, app = "com.waze")
         assertEquals(ClusterSlot(BuiltinKind.MAPS_INSIDE, WidgetDesign.STANDARD, "com.waze"), copy.slots[1])
         assertEquals(ClusterLayouts.DEFAULT_APP, ClusterLayouts.withSlot(drive, 1, BuiltinKind.MAPS_INSIDE).slots[1].app)
+        // The drawn road keeps its view there, and nothing else.
+        assertEquals(ClusterLayouts.DRAWN_SEAT, ClusterLayouts.withSlot(drive, 1, BuiltinKind.DRAWN_ROAD, app = ClusterLayouts.DRAWN_SEAT).slots[1].app)
+        assertEquals(null, ClusterLayouts.withSlot(drive, 1, BuiltinKind.DRAWN_ROAD, app = "com.waze").slots[1].app)
+        val seat = mapOf(ClusterPage.NAV to ClusterLayouts.sanitize(ClusterLayouts.withSlot(drive, 1, BuiltinKind.DRAWN_ROAD, app = ClusterLayouts.DRAWN_SEAT), ClusterPage.NAV))
+        assertEquals(seat, SecondScreenCodec.decodeLayouts(SecondScreenCodec.encodeLayouts(seat)))
         // A widget never carries an app.
         assertEquals(null, ClusterLayouts.withSlot(copy, 1, BuiltinKind.CLOCK, app = "com.waze").slots[1].app)
         val layouts = mapOf(ClusterPage.NAV to ClusterLayouts.sanitize(copy, ClusterPage.NAV))
