@@ -21,7 +21,6 @@ import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.os.PowerManager
 import android.util.Log
-import android.util.Range
 import android.util.Size
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -344,11 +343,7 @@ class RoadWatchActivity : ComponentActivity() {
                 // picture, for the way it faces and how it grows, is that much finer.
                 .setResolutionStrategy(ResolutionStrategy(Size(1920, 1440), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
                 .build()
-            // 24 frames a second, not the camera's 30 (CameraX takes the nearest the camera gives): a fifth less for the
-            // sensor, the screen's picture and the recorder to do, and every third is read ([paceGapMs]).
-            val rate = Range(ROAD_FPS, ROAD_FPS)
             fun preview() = Preview.Builder()
-                .setTargetFrameRate(rate)
                 .setResolutionSelector(
                     ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY).build()
                 )
@@ -375,7 +370,7 @@ class RoadWatchActivity : ComponentActivity() {
             val far = zoomLens?.let {
                 // As a preview, and the only one: CameraX names a lens for a preview's stream alone, not for a frame reader's
                 // (1.4 to 1.6), and allows no third stream of any use beside the two (so the screen's picture is made of the frames: [show]).
-                Preview.Builder().setTargetFrameRate(rate).setResolutionSelector(ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY).build()).build().also {
+                Preview.Builder().setResolutionSelector(ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY).build()).build().also {
                     it.setSurfaceProvider { request ->
                         val images = ImageReader.newInstance(request.resolution.width, request.resolution.height, ImageFormat.YUV_420_888, 2)
                         images.setOnImageAvailableListener({ r -> r.acquireLatestImage()?.let { image -> watch.zoomFrame(image, zoomShare) } }, zoomFrames)

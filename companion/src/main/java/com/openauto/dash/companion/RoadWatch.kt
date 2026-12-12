@@ -1024,19 +1024,14 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
     }
 }
 
-/** The frames a second asked of the camera, and of the recorder beside it. */
-internal const val ROAD_FPS = 24
-
 /**
- * The least time between two frames Road watch reads, ms, by the phone's thermal status [heat]: 8 a second (every
- * third one of the camera's 24, [ROAD_FPS]; every fourth of 30 where it gives no 24), 6 once severely hot. At 10 a
- * second an S25 went severely hot 13 minutes into a drive and read 6 a second from there (2026-12-11), and the road is
- * drawn worse at 6 than at a steady rate above it: over 38 clips vehicles were drawn in the wrong place in 14.8 % of
- * their frames at 10 a second, 20.8 % at 15 and 18.6 % at 6 (2026-12-10); read as fast as the NPU allows (28 a
- * second), it went severely hot in five minutes. Not yet shown on a drive that 8 keeps it under severe.
+ * The least time between two frames Road watch reads, ms, by the phone's thermal status [heat]: 10 a second (every
+ * third one of a camera's 30), 6 once severely hot. The road is drawn best at 10, the rate it was tuned at: over 38
+ * clips vehicles were drawn in the wrong place in 14.8 % of their frames at 10 a second, 20.8 % at 15 and 18.6 % at 6
+ * (2026-12-10); read as fast as the NPU allows (28 a second), an S25 went severely hot in five minutes and fell to 6.
  * A little under the frames' own spacing, so a frame a few ms early is not the one let go.
  */
-internal fun paceGapMs(heat: Int): Long = if (heat >= PowerManager.THERMAL_STATUS_SEVERE) 155L else 120L
+internal fun paceGapMs(heat: Int): Long = if (heat >= PowerManager.THERMAL_STATUS_SEVERE) 155L else 95L
 
 /** How Road watch last ran, for the driver's computer ([ClipServer], GET /roadwatch): its speed and where the model ran. */
 object RoadStats {
