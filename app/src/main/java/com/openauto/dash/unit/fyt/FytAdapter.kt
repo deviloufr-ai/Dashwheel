@@ -329,6 +329,7 @@ internal class FytKeys(private val app: Context, private val toolkit: FytToolkit
     private var module: FytToolkit.FytModule? = null
     private var sound: FytToolkit.FytModule? = null
     private var lastMute: Int? = null
+    @Volatile private var androidAuto = false
     private var volumeAt = 0L
     private var registeredAt = 0L
     /** Written by the take-over coroutine (IO), read by [release] on the feed thread. */
@@ -344,10 +345,19 @@ internal class FytKeys(private val app: Context, private val toolkit: FytToolkit
             if (SystemClock.elapsedRealtime() - registeredAt < REPLAY_MS) return@FytCallback
             val key = ints?.firstOrNull() ?: return@FytCallback
             UnitPlatform.markUsed(Cap.UNIT_KEYS)
-            // The firmware gives CarPlay the same press: acted on here too, it fired twice (#152).
-            if (carPlay()) { Log.d(TAG, "unit key $key left to CarPlay"); return@FytCallback }
+            // The firmware gives the phone link the same press: acted on here too, it fired twice (#152). Over
+            // Android Auto only the music keys, which [sendMediaKey] gets back from the firmware.
+            if (carPlay() || (androidAuto && key in FytProtocol.CARLINK_MEDIA_KEYS)) {
+                Log.d(TAG, "unit key $key left to the phone link"); return@FytCallback
+            }
             Log.d(TAG, "unit key $key")
             onKey?.invoke(UnitKeyPress(key, down = true))
+        }
+    }
+
+    private val linkCallback by lazy {
+        FytToolkit.FytCallback(toolkit.feed) { code, ints, _, _ ->
+            if (code == FytMain.U_PHONE_LINK) androidAuto = FytProtocol.androidAutoRunning(ints)
         }
     }
 
@@ -377,11 +387,13 @@ internal class FytKeys(private val app: Context, private val toolkit: FytToolkit
         toolkit.onConnection { up ->
             if (up) {
                 lastMute = null
+                toolkit.module(FytModules.MAIN)?.register(linkCallback, FytMain.U_PHONE_LINK)
                 sound = toolkit.module(FytModules.SOUND)?.also { it.register(soundCallback, FytSound.U_MUTE); it.register(soundCallback, FytSound.U_VOLUME, withValue = false) }
                 if (_taking.value) subscribe()
             } else {
                 module = null
                 sound = null
+                androidAuto = false
                 _listening.value = false
             }
         }
@@ -510,14 +522,15 @@ internal class FytKeys(private val app: Context, private val toolkit: FytToolkit
         }
     }
 
-    /** Through module MAIN, which runs the key as a wheel key and so on to CarPlay; it comes back as a key left to CarPlay. */
+    /** Through module MAIN, which runs the key as a wheel key and so on to the phone link; it comes back as a key left to it. */
     override fun sendMediaKey(keyCode: Int): Boolean {
-        if (keyCode !in FytProtocol.CARLINK_MEDIA_KEYS || !toolkit.connected.value || !carPlay()) return false
+        if (keyCode !in FytProtocol.CARLINK_MEDIA_KEYS || !toolkit.connected.value || !(carPlay() || androidAuto)) return false
         // The binder call waits for the firmware: not on the caller's (main) thread.
-        toolkit.feed.post {
+        // Android Auto: on unmute the phone-link app sends its own pause, which would undo a play sent with it (#148).
+        toolkit.feed.postDelayed({
             val sent = toolkit.module(FytModules.MAIN)?.cmd(FytMain.U_KEY, intArrayOf(keyCode)) == true
-            Log.d(TAG, "media key $keyCode to CarPlay${if (sent) "" else ": not taken"}")
-        }
+            Log.d(TAG, "media key $keyCode to the phone link${if (sent) "" else ": not taken"}")
+        }, if (androidAuto) AUTO_SEND_DELAY_MS else 0L)
         return true
     }
 
@@ -535,6 +548,7 @@ internal class FytKeys(private val app: Context, private val toolkit: FytToolkit
         /** In debug builds the emulator harness turns the keys on with `setprop persist.dashwheel.fytkeys 1`. */
         private const val DEBUG_PROP = "persist.dashwheel.fytkeys"
         private const val REPLAY_MS = 800L
+        private const val AUTO_SEND_DELAY_MS = 500L
         private const val TAKE_TRIES = 4
         private const val TAKE_RETRY_MS = 10_000L
         /** A 0 hands the keys back to the firmware (voice opens its assistant) until the next look. */
