@@ -89,7 +89,7 @@ interface KeySource {
     /** The firmware's own name for a key code, for the learning screen; null for an unnamed one. */
     @StringRes fun nameRes(code: Int): Int?
     /**
-     * Hands an Android media key to the firmware's phone-link session (CarPlay), whose music has no media session
+     * Hands an Android media key to the firmware's phone-link session (CarPlay, Android Auto), whose music has no media session
      * Android could send it to. False when there is no such session: the key then goes Android's way.
      */
     fun sendMediaKey(keyCode: Int): Boolean = false

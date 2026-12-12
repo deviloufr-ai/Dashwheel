@@ -64,10 +64,18 @@ object FytProtocol {
     /**
      * CarPlay is running through the firmware's phone-link app (`com.syu.carlink`, read from the 2026 UIS8581A build):
      * it writes [type] 1 at every step of a session and 0 when it ends, and [cpMedia] is true while CarPlay plays
-     * music, also once another app wrote the type over. Android Auto writes 2, the value we take the keys with: not told apart.
+     * music, also once another app wrote the type over. Android Auto writes 2, the value we take the keys with, so
+     * it is told by [androidAutoRunning] instead.
      */
     const val PROP_CARPLAY_MEDIA = "sys.carlink.7731_cp_media"
     fun carPlayRunning(type: String?, cpMedia: String?): Boolean = type == "1" || cpMedia == "true"
+
+    /**
+     * Android Auto is connected, from [FytMain.U_PHONE_LINK] `[mode, state]`: state 5 is connected, mode 3 wireless
+     * (captured on a UIS8581A, #152), mode 2 wired (read from `com.syu.carlink`, not tried).
+     */
+    fun androidAutoRunning(link: IntArray?): Boolean =
+        link != null && link.size >= 2 && link[0] in 2..3 && link[1] == 5
 
     /**
      * The Android media keys the firmware passes on to its phone-link app when they are sent to module MAIN as
@@ -119,6 +127,8 @@ object FytMain {
     const val U_ILL = 4
     /** A steering wheel or panel key: ints[0] is the key code (open-headunit); 576 is the voice key there. */
     const val U_KEY = 133
+    /** ints: the phone-link session as `com.syu.carlink` reports it, `[mode, state]`; `[-1, 3]` with none. */
+    const val U_PHONE_LINK = 182
     const val KEY_VOICE = 576
 
     /**
