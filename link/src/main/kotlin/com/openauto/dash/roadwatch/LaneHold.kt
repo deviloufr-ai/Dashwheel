@@ -101,6 +101,9 @@ class LaneHold {
     /** The number vehicle [id] is drawn under, or null while it is not followed here. */
     fun shown(id: Int): Int? = held[id]?.shown
 
+    /** The tracker's number of the vehicle drawn as [shown], or null: for the trace, so a drawn row can be scored as its vehicle. */
+    fun tracked(shown: Int): Int? = held.entries.firstOrNull { it.value.shown == shown }?.key
+
     fun reset() = held.clear()
 
     companion object {

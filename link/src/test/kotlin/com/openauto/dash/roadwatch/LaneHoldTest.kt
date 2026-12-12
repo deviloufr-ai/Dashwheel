@@ -38,6 +38,7 @@ class LaneHoldTest {
         val found = hold.update(listOf(car(2, 6.5f)), o + s + 300, { true })[0]
         assertEquals(8.2f, found.x, 0f)
         assertEquals(1, found.id)
+        assertEquals(2, hold.tracked(1))
         // And 1 is back: two cars, two numbers.
         val both = hold.update(listOf(car(2, 6.5f), car(1, 0f, 80f)), o + s + 400, { true }).map { it.id }
         assertEquals(both.size, both.toSet().size)

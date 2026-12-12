@@ -488,6 +488,8 @@ class RoadComposer {
         val right = laneCounts.held(1, laneLearner.lanes(1).let { if (two || unmapped) 0 else it }, now)
         rightLanes = right
         val held = laneHold.update(drawn.things.map { inLane(it, left, right, two, oneWay, comes, ownMps, offRoad) }, now, { oncoming.stands(it, ownMps) }, comes)
+        // The scoring's link from a drawn row to its vehicle: the number it is drawn under, then the tracker's.
+        trace?.let { tr -> for (t in held) if (t.kind.vehicle) laneHold.tracked(t.id)?.let { tr("h,${t.id},$it") } }
         if (!oncomingShown) {
             // One the detector does not see on this frame is what it was when last seen: carried on, it is judged by
             // nothing (and one that came, lost for a second, would be drawn after it had gone by). Its time stands still.
