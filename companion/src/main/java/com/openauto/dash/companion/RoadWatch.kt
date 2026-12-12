@@ -749,6 +749,7 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
             // Which end each vehicle shows, by the facing network (none while it will not load: the lamps' word then).
             val faces = runCatching { (facer ?: VehicleFacing(app).also { facer = it }).read(buffer, w, h, rowStride, rotation, found.orEmpty()) }.getOrNull()
             atFaces = SystemClock.elapsedRealtimeNanos()
+            composer.oncomingShown = prefs.getBoolean(RoadViewChoice.KEY_ONCOMING, true)
             val drawn = composer.compose(
                 found.orEmpty(), placed, seen, band, lane, lanes.carX, hfov, aspect, across,
                 (speed ?: 0f) / 3.6f, ownMps, mapNow, around, offRoad, warning, travelledM, now, sighting.leftSupport, sighting.rightSupport,

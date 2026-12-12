@@ -93,6 +93,13 @@ class ReplaySession(
     var trace: ((String) -> Unit)?
         get() = composer.trace
         set(value) { composer.trace = value }
+    /** Off: the other way's traffic left out of the picture, as the phone's choice ([RoadComposer.oncomingShown]). */
+    var oncomingShown: Boolean
+        get() = composer.oncomingShown
+        set(value) { composer.oncomingShown = value }
+    /** What [RoadComposer.compose] took over all frames, ns: a frame's own work on the phone, the detector apart. */
+    var composeNs = 0L
+        private set
     private var travelledM = 0f
     /** Off: each vehicle's pace by its box alone, as before its picture was matched. */
     var growth = true
@@ -154,7 +161,9 @@ class ReplaySession(
         frameAt = timeMs
         val placed = DrawnRoad.place(detections, lead, band, lanes.carX, hfovDeg, leads.aspect, across)
         val around = composer.steadied(map.takeUnless { live }, lane, band, leads.aspect, lanes.carX, Math.tan(Math.toRadians(hfovDeg / 2.0)).toFloat(), speed, timeMs)
+        val before = System.nanoTime()
         val picture = composer.compose(detections, placed, beside, band, lane, lanes.carX, hfovDeg, leads.aspect, across, mps, mps, map, around, map?.offRoad == true, warning, travelledM, timeMs, sighting.leftSupport, sighting.rightSupport, rgb, grey.takeIf { growth }, greyW, greyH, faces?.get(timeMs)?.let { f -> { id: Int -> f[id] } })
+        composeNs += System.nanoTime() - before
         val result = FrameResult(index, timeMs, lane, lead, warning, speed, place, band.horizonY, lanes.carX, picture, detections)
         _results += result
         return result

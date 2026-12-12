@@ -15,8 +15,8 @@ class RoadPlacesTest {
      * A car [sideM] aside, standing ([paceMps] 0) or driving towards the car, drawn over 2 s of the car driving at
      * 10 m/s, or slowing from it by [brake] m/s each second.
      */
-    private fun drawn(sideM: Float, paceMps: Float = 0f, map: Surroundings? = street, ownMps: Float = 10f, startM: Float = 40f, brake: Float = 0f, lead: (Int) -> Boolean = { false }): Thing? {
-        val c = RoadComposer()
+    private fun drawn(sideM: Float, paceMps: Float = 0f, map: Surroundings? = street, ownMps: Float = 10f, startM: Float = 40f, brake: Float = 0f, oncoming: Boolean = true, lead: (Int) -> Boolean = { false }): Thing? {
+        val c = RoadComposer().also { it.oncomingShown = oncoming }
         var last: RoadPicture? = null
         var z = startM
         for (f in 0..20) {
@@ -72,6 +72,20 @@ class RoadPlacesTest {
         val stopped = drawn(0f, startM = 45f, lead = { true })!!
         assertEquals(0f, stopped.x, 0.01f)
         assertFalse(stopped.oncoming)
+    }
+
+    @Test
+    fun withoutTheOtherWaysTrafficOneThatComesIsLeftOutAndTheRestIsDrawnAsBefore() {
+        // Coming at 12 m/s down the other way's lane: not drawn.
+        assertNull(drawn(-3.5f, paceMps = 12f, oncoming = false))
+        // Parked on the left facing the car, parked on the right, the vehicle ahead stopped: each as with the other way's traffic.
+        assertEquals(drawn(-4.8f)!!, drawn(-4.8f, oncoming = false))
+        assertEquals(drawn(3.9f)!!, drawn(3.9f, oncoming = false))
+        assertEquals(drawn(0f, startM = 45f, lead = { true })!!, drawn(0f, startM = 45f, oncoming = false, lead = { true }))
+        // The vehicle ahead is never left out, whatever it was judged a moment ago; nor one turned across the road.
+        assertTrue(RoadComposer.otherWay(Thing(ThingKind.CAR, -3.5f, 30f, oncoming = true, id = 3), setOf(3)))
+        assertFalse(RoadComposer.otherWay(Thing(ThingKind.CAR, 0f, 30f, lead = true, id = 3), setOf(3)))
+        assertFalse(RoadComposer.otherWay(Thing(ThingKind.CAR, -3.5f, 30f, turn = 1.2f, id = 3), setOf(3)))
     }
 
     @Test

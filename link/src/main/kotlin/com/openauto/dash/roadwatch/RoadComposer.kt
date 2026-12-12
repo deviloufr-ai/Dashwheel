@@ -56,6 +56,17 @@ class RoadComposer {
     private val tails = HashMap<Int, Float>()
     /** When the map last showed the other way's carriageway close on the left of a road it says is driven one way. */
     private var splitAt = Long.MIN_VALUE / 2
+    /**
+     * The other way's traffic drawn (the driver's choice). Not drawn, every vehicle is followed and judged as before: the
+     * lanes are learned from those that come, and the warnings are [RoadRules]' before any of this. Only the picture
+     * leaves them out, so nothing else differs between the two.
+     * shortcut: the other way's lane is the one on the car's left throughout this class (no notion of a country that
+     * drives on the left), so there this leaves out what overtakes; upgrade when the composer is told the side.
+     */
+    var oncomingShown = true
+    /** This frame's vehicles that are the other way's traffic ([inLane]), and when each drawn one last was, by the number it is drawn under. */
+    private val otherWay = HashSet<Int>()
+    private val otherWayAt = HashMap<Int, Long>()
     /** For a replay on a PC: told how each vehicle of each frame was judged (a line of comma separated values); null on the phone. */
     var trace: ((String) -> Unit)? = null
 
@@ -176,6 +187,7 @@ class RoadComposer {
         places.clear()
         led.clear()
         drove.clear()
+        otherWayAt.clear()
         freshAt.clear()
         splitAt = Long.MIN_VALUE / 2
         solidAt = Long.MIN_VALUE / 2
@@ -263,6 +275,7 @@ class RoadComposer {
         sides.keys.retainAll(boxes.keys)
         tails.keys.retainAll(boxes.keys)
         val fade = exp(-(now - placedAt).coerceIn(0L, 1000L) / PLACE_MS)
+        val sinceLast = now - placedAt
         placedAt = now
         places.values.forEach { it[0] *= fade; it[1] *= fade }
         // Carried on by the tracker though the detector sees it no more, at the side of the picture or beside the car: it
@@ -283,6 +296,7 @@ class RoadComposer {
         speeds.addLast(now to speedMps)
         val slowing = speedMps < speeds.first().second - SLOWING_MPS
         passing.clear()
+        otherWay.clear()
         trace?.invoke("f,$now,$speedMps,${seenLane.lines},${road != null},${road?.oneWay},${road?.halfWidth},$two,$oneWay,$offRoad")
         // The lane's lines only where they are a lane's; one line alone, while two were a moment ago.
         val lane = GroundPlace.trusted(band, seenLane, aspect)
@@ -441,8 +455,17 @@ class RoadComposer {
         val unmapped = road == null || (road.halfWidth <= 0f && !road.oneWay)
         val left = laneCounts.held(-1, laneLearner.lanes(-1).let { if (two) 1 else if (unmapped) minOf(it, 1) else it }, now)
         val right = laneCounts.held(1, laneLearner.lanes(1).let { if (two || unmapped) 0 else it }, now)
+        val held = laneHold.update(drawn.things.map { inLane(it, left, right, two, oneWay, comes, ownMps, offRoad) }, now, { oncoming.stands(it, ownMps) }, comes)
+        if (!oncomingShown) {
+            // One the detector does not see on this frame is what it was when last seen: carried on, it is judged by
+            // nothing (and one that came, lost for a second, would be drawn after it had gone by). Its time stands still.
+            for (t in drawn.things) laneHold.shown(t.id)?.let {
+                if (t.id in otherWay) otherWayAt[it] = now else if (boxes[t.id]?.fresh != true) otherWayAt[it]?.let { at -> otherWayAt[it] = at + sinceLast }
+            }
+            otherWayAt.values.removeAll { now - it > OTHER_WAY_KEPT_MS }
+        }
         return drawn.copy(
-            things = laneHold.update(drawn.things.map { inLane(it, left, right, two, oneWay, comes, ownMps, offRoad) }, now, { oncoming.stands(it, ownMps) }, comes),
+            things = if (oncomingShown) held else held.filterNot { otherWay(it, otherWayAt.keys) },
             lanesLeft = left, lanesRight = right, lanesLearned = true, leftSolid = read && solidL > SOLID, rightSolid = read && solidR > SOLID
         )
     }
@@ -457,6 +480,8 @@ class RoadComposer {
     private fun inLane(t: Thing, left: Int, right: Int, two: Boolean, oneWay: Boolean, comes: Set<Int>, ownMps: Float, offRoad: Boolean): Thing {
         if (!t.kind.vehicle || offRoad || t.id == 0 || abs(t.turn) >= 0.5f) return t
         val lane = RoadPicture.LANE_M
+        // The other way's traffic: one told to come, wherever it is put below.
+        if (t.id in comes) otherWay += t.id
         // Its place in lanes: all that was read of it lately, the nearer the more believed.
         val k = places.getOrPut(t.id) { FloatArray(2) }.let {
             val w = 1f / (t.z * t.z).coerceAtLeast(PLACE_NEAR_M * PLACE_NEAR_M)
@@ -532,6 +557,11 @@ class RoadComposer {
             }
         }
         slots[t.id] = at
+        // The other way's traffic too: one in the other way's lane too far for its pace to be told yet. Most such come,
+        // and drawn until told so each was seen far off for a moment and gone (54 drives, 2026-12-12: of 72 that came,
+        // 55 were drawn for a frame or more with those that are told alone left out, 31 with these; from 25 m, 25, and
+        // one in six frames of those that stand or drive was left out with them).
+        if (two && at == -1 && !driving && !standing && oncoming.tells(ownMps) && t.z > LaneHold.EARLY_BEYOND_M) otherWay += t.id
         trace?.invoke("s,${t.id},${t.x},$k,$driving,$standing,${if (was == KERB) "kerb" else was},${if (at == KERB) "kerb" else at},$left,$right,$two,$oneWay,${t.z}")
         // Only the other way's side faces the car: in the car's lane or on its right one is drawn tail on unless it comes
         // (the car ahead, a moment not taken for it, stood at its lane's left line and was drawn facing the car).
@@ -584,6 +614,8 @@ class RoadComposer {
         const val LEAD_TURN = 0.3f
         const val DRIVES_KEPT_MS = 1_000L
         const val COMES_KEPT_MS = 1_000L
+        /** One of the other way's traffic is left out this long after it was last judged so: over a missed frame ([LaneHold.COAST_MS]). */
+        const val OTHER_WAY_KEPT_MS = 300L
         /**
          * A vehicle near and beside the car is gone out of the picture once the detector has not seen it for this long,
          * ms: more than a frame at the phone's 6 to 10 a second, so not on the horizon look's frame between two of the
@@ -609,6 +641,12 @@ class RoadComposer {
         internal fun comesBeside(things: List<Thing>, comes: Set<Int>): Boolean = things.any {
             it.kind.vehicle && it.id in comes && it.z < RoadPicture.LANES_WITHIN_M && it.x > -1.5f * RoadPicture.LANE_M && it.x < -0.5f * RoadPicture.LANE_M
         }
+        /**
+         * Whether [t] is left out of a picture without the other way's traffic: a vehicle lately judged to be of it
+         * ([lately]: the numbers they are drawn under). Never the vehicle ahead, nor one turned across the road: it
+         * crosses the car's way.
+         */
+        internal fun otherWay(t: Thing, lately: Set<Int>): Boolean = t.kind.vehicle && !t.lead && abs(t.turn) < 0.5f && t.id in lately
         /** A "lorry" whose outline is this high over its width is a pickup or a tall car. */
         val LOW_LORRY = 0.75f..1.15f
         /** A vehicle's lamps are read off a box at least this wide in the frame, and believed after this many frames. */

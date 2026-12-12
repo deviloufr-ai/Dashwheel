@@ -66,6 +66,7 @@ import kotlin.system.exitProcess
  *   --things <things.csv>       every thing of every frame's 3D road
  *   --stride <n>                every nth frame is looked at, as a phone that reads 30 / n frames a second (default 1: every frame)
  *   --faces <faces.csv>         the facing network's word on each vehicle, from clips/facing_look.py
+ *   --oncoming no               the other way's traffic left out of the 3D road, as the phone's choice
  *   --growth no                 each vehicle's pace by its box alone, not by matching its picture
  *   --trace <trace.csv>         how each vehicle of each frame was judged (RoadComposer.trace): why one was drawn as it was
  *
@@ -104,6 +105,7 @@ fun main(args: Array<String>) {
     val session = ReplaySession(band, carX = o["car-x"]?.toFloat() ?: first?.carX ?: 0.5f, hfovDeg = hfov, learnHorizon = o["learn-horizon"] != "no", across = if (width > height) 0.75f else 1f)
     session.live = o["live"] == "yes"
     session.growth = o["growth"] != "no"
+    session.oncomingShown = o["oncoming"] != "no"
     session.faces = o["faces"]?.let { f -> File(f).readLines().filter { it.isNotBlank() }.map { it.split(",") }.groupBy({ it[0].toLong() }) { it[1].toInt() to floatArrayOf(it[2].toFloat(), it[3].toFloat(), it[4].toFloat()) }.mapValues { it.value.toMap() } }
     val trace = o["trace"]?.let { File(it).bufferedWriter() }
     if (trace != null) session.trace = { trace.appendLine(it) }
@@ -203,6 +205,7 @@ fun main(args: Array<String>) {
     trace?.close()
     o["things"]?.let { File(it).writeText(thingsCsv(session.results)) }
     val report = session.report(labels)
+    System.err.println("compose: ${"%.3f".format(Locale.ROOT, session.composeNs / 1e6 / session.results.size.coerceAtLeast(1))} ms a frame over ${session.results.size} frames")
     print(report.summary())
     o["report"]?.let { path ->
         File(path).writeText(reportJson(report))

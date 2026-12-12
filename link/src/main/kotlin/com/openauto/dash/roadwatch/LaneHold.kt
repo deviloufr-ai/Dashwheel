@@ -98,6 +98,9 @@ class LaneHold {
      */
     private fun shownFor(id: Int) = if (held.values.none { it.shown == id }) id else ++spare
 
+    /** The number vehicle [id] is drawn under, or null while it is not followed here. */
+    fun shown(id: Int): Int? = held[id]?.shown
+
     fun reset() = held.clear()
 
     companion object {

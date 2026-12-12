@@ -90,6 +90,8 @@ object RoadViewChoice {
     private const val KEY = "view"
     private const val KEY_CAR = "own_car"
     private const val KEY_STYLE = "style"
+    /** Read by [RoadWatch] too, from the same file, on each frame: it runs with or without this screen. */
+    const val KEY_ONCOMING = "oncoming"
 
     private val _style = MutableStateFlow(RoadStyle.FLAT)
     val style: StateFlow<RoadStyle> = _style
@@ -106,10 +108,20 @@ object RoadViewChoice {
     /** The driver's own car shown on the 3D road. */
     val car: StateFlow<Boolean> = _car
 
+    private val _oncoming = MutableStateFlow(true)
+    /** The other way's traffic drawn on the 3D road ([com.openauto.dash.roadwatch.RoadComposer.oncomingShown]). */
+    val oncoming: StateFlow<Boolean> = _oncoming
+
+    fun setOncoming(context: Context, on: Boolean) {
+        _oncoming.value = on
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ONCOMING, on).apply()
+    }
+
     fun load(context: Context) {
         val saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
         _kind.value = RoadViewKind.entries.firstOrNull { it.name == saved } ?: RoadViewKind.DRAWN
         _car.value = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CAR, true)
+        _oncoming.value = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ONCOMING, true)
         val style = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_STYLE, null)
         _style.value = RoadStyle.entries.firstOrNull { it.name == style } ?: RoadStyle.FLAT
         OwnCarPicture.load(context)

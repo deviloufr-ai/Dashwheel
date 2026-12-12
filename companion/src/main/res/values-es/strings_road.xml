@@ -32,6 +32,7 @@
     <string name="road_chip_person">Persona delante</string>
     <string name="road_zoom_hint">Pellizque para ampliar</string>
     <string name="road_own_car">Mostrar u ocultar su coche</string>
+    <string name="road_oncoming">Mostrar u ocultar el tráfico en sentido contrario</string>
     <string name="road_test_video">Probar con un vídeo</string>
     <string name="road_view_scene">Carretera 3D</string>
     <string name="road_style_flat">Plano</string>

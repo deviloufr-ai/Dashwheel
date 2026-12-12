@@ -135,6 +135,7 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.filled.Straighten
+import androidx.compose.material.icons.filled.SwapVert
 import com.openauto.dash.roadwatch.Mount
 import kotlin.math.tan
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -1046,6 +1047,11 @@ private fun RoadControls(
                 FilledTonalIconButton(onClick = { RoadViewChoice.setCar(context, !car) }) {
                     Icon(Icons.Filled.DirectionsCar, contentDescription = stringResource(R.string.road_own_car), modifier = Modifier.alpha(if (car) 1f else 0.35f))
                 }
+            }
+            // On every view: the 3D road sent to the car leaves the other way's traffic out too.
+            val oncoming by RoadViewChoice.oncoming.collectAsState()
+            FilledTonalIconButton(onClick = { RoadViewChoice.setOncoming(context, !oncoming) }) {
+                Icon(Icons.Filled.SwapVert, contentDescription = stringResource(R.string.road_oncoming), modifier = Modifier.alpha(if (oncoming) 1f else 0.35f))
             }
             if (shown == RoadViewKind.SCENE || shown == RoadViewKind.SEAT || shown == RoadViewKind.MAP) PropsMenu()
             FilledTonalIconButton(onClick = onPlace) { Icon(Icons.Filled.Straighten, contentDescription = stringResource(R.string.road_place_button)) }
