@@ -150,7 +150,7 @@ internal fun ClusterPageBody(
                 BuiltinKind.NAVMAP -> if (preview || !gpuOk) PictureStandIn(Icons.Filled.Navigation, stringResource(BuiltinKind.NAVMAP.labelRes)) else ClusterMap()
                 BuiltinKind.MAPS_INSIDE -> AppCopy(slot.app ?: ClusterLayouts.DEFAULT_APP)
                 // Ten times a second here, not the dashboard's thirty: every repaint is a frame for the encoder and the Wi-Fi.
-                BuiltinKind.DRAWN_ROAD -> if (preview) PictureStandIn(Icons.Filled.Traffic, stringResource(BuiltinKind.DRAWN_ROAD.labelRes)) else DrawnRoadTile(Modifier.fillMaxSize(), frameMs = 100L)
+                BuiltinKind.DRAWN_ROAD -> if (preview) PictureStandIn(Icons.Filled.Traffic, stringResource(BuiltinKind.DRAWN_ROAD.labelRes)) else DrawnRoadTile(Modifier.fillMaxSize(), frameMs = 100L, seat = slot.app == ClusterLayouts.DRAWN_SEAT)
                 else -> Face(slot.kind, slot.design, env, Modifier.fillMaxSize())
             }
             overlay?.invoke(this, index)

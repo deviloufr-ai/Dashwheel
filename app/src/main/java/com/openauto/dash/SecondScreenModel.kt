@@ -154,6 +154,11 @@ object ClusterLayouts {
     /** The app whose picture a new [BuiltinKind.MAPS_INSIDE] slot copies. */
     const val DEFAULT_APP = "com.google.android.apps.maps"
 
+    /** The drawn road seen from the driver's seat, not from behind the car: kept where an app's copy keeps its app. */
+    const val DRAWN_SEAT = "seat"
+
+    private fun drawnView(kind: BuiltinKind, view: String?): String? = view.takeIf { kind == BuiltinKind.DRAWN_ROAD && it == DRAWN_SEAT }
+
     /** The designs [kind] can wear on the cluster, the ones made for it first. Not Standard: that is the dashboard's own tile, which the cluster doesn't draw. */
     fun designsFor(kind: BuiltinKind): List<WidgetDesign> =
         if (kind in PICTURES) emptyList() else WidgetDesign.offeredFor(kind, framed = false).filter { it != WidgetDesign.STANDARD }
@@ -227,14 +232,14 @@ object ClusterLayouts {
     fun withSlot(layout: ClusterLayout, index: Int, kind: BuiltinKind, design: WidgetDesign? = null, app: String? = null): ClusterLayout {
         if (index !in layout.slots.indices) return layout
         val wear = design?.takeIf { suits(kind, it) } ?: defaultDesign(kind)
-        val copied = if (kind == BuiltinKind.MAPS_INSIDE) app ?: DEFAULT_APP else null
+        val copied = if (kind == BuiltinKind.MAPS_INSIDE) app ?: DEFAULT_APP else drawnView(kind, app)
         return layout.copy(slots = layout.slots.toMutableList().also { it[index] = ClusterSlot(kind, wear, copied) })
     }
 
     /** [layout] made whole: as many slots as its arrangement holds, widgets the cluster shows, designs that suit them. */
     fun sanitize(layout: ClusterLayout, page: ClusterPage): ClusterLayout {
         val slots = layout.slots.filter { it.kind in KINDS }.map {
-            val app = if (it.kind == BuiltinKind.MAPS_INSIDE) it.app?.takeIf(String::isNotBlank) ?: DEFAULT_APP else null
+            val app = if (it.kind == BuiltinKind.MAPS_INSIDE) it.app?.takeIf(String::isNotBlank) ?: DEFAULT_APP else drawnView(it.kind, it.app)
             (if (suits(it.kind, it.design)) it else it.copy(design = defaultDesign(it.kind))).copy(app = app)
         }
         return arrange(ClusterLayout(layout.arrangement, slots), layout.arrangement, page)

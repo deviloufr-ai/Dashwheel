@@ -54,8 +54,9 @@ import kotlin.math.roundToInt
 /** The tile is drawn again this often while the phone's drawing comes, milliseconds. */
 private const val FRAME_MS = 33L
 
+/** [seat]: from the driver's seat, the car itself not drawn (the phone's Dashboard view); else from behind the car. */
 @Composable
-internal fun DrawnRoadTile(modifier: Modifier = Modifier, frameMs: Long = FRAME_MS) {
+internal fun DrawnRoadTile(modifier: Modifier = Modifier, frameMs: Long = FRAME_MS, seat: Boolean = false) {
     val sketch by RoadWatch.sketch.collectAsState()
     // The car's own warning, decided with its own speed and indicators, over the phone's.
     val warning by RoadWatch.warning.collectAsState()
@@ -90,7 +91,7 @@ internal fun DrawnRoadTile(modifier: Modifier = Modifier, frameMs: Long = FRAME_
                 val moved = synchronized(RoadWatch.motion) { RoadWatch.motion.at(tick) } ?: picture
                 val lead = moved.things.firstOrNull { it.lead }
                 val shown = moved.copy(warning = warning, leadLabel = lead?.let { "${it.z.roundToInt()} m" })
-                for (s in RoadPainter.paint(shown, size.width, size.height, look)) when (s) {
+                for (s in RoadPainter.paint(shown, size.width, size.height, look, seat = seat)) when (s) {
                     is RoadShape.Poly -> {
                         // One path for every polygon of every repaint, its top and bottom found on the way.
                         val p = s.points

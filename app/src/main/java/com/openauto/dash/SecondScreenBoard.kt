@@ -305,6 +305,7 @@ private fun ArrangementSketch(a: ClusterArrangement, color: androidx.compose.ui.
 @Composable
 private fun slotName(slot: ClusterSlot): String =
     if (slot.kind == BuiltinKind.MAPS_INSIDE) stringResource(R.string.second_screen_copy_of, appName(LocalContext.current, slot.app ?: ClusterLayouts.DEFAULT_APP))
+    else if (slot.app == ClusterLayouts.DRAWN_SEAT) stringResource(slot.kind.labelRes) + " · " + stringResource(R.string.widgets_drawn_seat)
     else stringResource(slot.kind.labelRes)
 
 private fun appName(context: android.content.Context, pkg: String): String =
@@ -329,7 +330,10 @@ private fun WidgetChooserDialog(current: ClusterSlot, simple: Boolean, onPick: (
         add(ClusterSlot(BuiltinKind.NAVMAP, WidgetDesign.STANDARD))
         apps.forEach { add(ClusterSlot(BuiltinKind.MAPS_INSIDE, WidgetDesign.STANDARD, it)) }
         // The phone sends its drawn road only while Experimental features are on.
-        if (BuiltinKind.DRAWN_ROAD.offered) add(ClusterSlot(BuiltinKind.DRAWN_ROAD, WidgetDesign.STANDARD))
+        if (BuiltinKind.DRAWN_ROAD.offered) {
+            add(ClusterSlot(BuiltinKind.DRAWN_ROAD, WidgetDesign.STANDARD))
+            add(ClusterSlot(BuiltinKind.DRAWN_ROAD, WidgetDesign.STANDARD, ClusterLayouts.DRAWN_SEAT))
+        }
         ClusterLayouts.KINDS.filter { it !in ClusterLayouts.PICTURES }.forEach { add(ClusterSlot(it, WidgetDesign.STANDARD)) }
     }.filter { !simple || SecondScreenRules.faceOf(it.kind) != null } // the simple display draws only the widgets it knows
     AlertDialog(
