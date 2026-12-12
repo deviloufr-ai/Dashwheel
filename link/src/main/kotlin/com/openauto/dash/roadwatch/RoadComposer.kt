@@ -51,6 +51,12 @@ class RoadComposer {
     private val passing = HashSet<Int>()
     /** When the detector last saw each vehicle itself. */
     private val freshAt = HashMap<Int, Long>()
+    /** Which side of the lane's right line the lane model's lines have put each vehicle on ([LaneCurves]). */
+    private val rightOfLine = LineVotes()
+    /** This frame's vehicles that stand beyond the lane's right line. */
+    private val parkedByLine = HashSet<Int>()
+    /** The lanes the road had on the car's right on the last frame. */
+    private var rightLanes = 0
     /** How likely each vehicle shows its side, by the facing network, eased over the frames. */
     private val sides = HashMap<Int, Float>()
     private val tails = HashMap<Int, Float>()
@@ -189,6 +195,8 @@ class RoadComposer {
         drove.clear()
         otherWayAt.clear()
         freshAt.clear()
+        rightOfLine.clear()
+        rightLanes = 0
         splitAt = Long.MIN_VALUE / 2
         solidAt = Long.MIN_VALUE / 2
         speeds.clear()
@@ -249,7 +257,7 @@ class RoadComposer {
         speedMps: Float, ownMps: Float, map: Surroundings?, around: Surroundings?, offRoad: Boolean,
         warning: RoadWarning?, travelledM: Float, now: Long, leftSupport: Float = 0f, rightSupport: Float = 0f,
         rgb: ((Float, Float) -> Int)? = null, grey: Grey? = null, greyW: Int = 0, greyH: Int = 0,
-        faces: ((Int) -> FloatArray?)? = null
+        faces: ((Int) -> FloatArray?)? = null, curves: LaneCurves? = null
     ): RoadPicture {
         val boxes = found.associateBy { it.id }
         val road = around ?: map
@@ -271,6 +279,7 @@ class RoadComposer {
         drove.keys.retainAll(boxes.keys)
         came.keys.retainAll(boxes.keys)
         freshAt.keys.retainAll(boxes.keys)
+        rightOfLine.retain(boxes.keys)
         for (d in found) if (d.fresh) freshAt[d.id] = now
         sides.keys.retainAll(boxes.keys)
         tails.keys.retainAll(boxes.keys)
@@ -296,6 +305,7 @@ class RoadComposer {
         speeds.addLast(now to speedMps)
         val slowing = speedMps < speeds.first().second - SLOWING_MPS
         passing.clear()
+        parkedByLine.clear()
         otherWay.clear()
         trace?.invoke("f,$now,$speedMps,${seenLane.lines},${road != null},${road?.oneWay},${road?.halfWidth},$two,$oneWay,$offRoad")
         // The lane's lines only where they are a lane's; one line alone, while two were a moment ago.
@@ -313,6 +323,16 @@ class RoadComposer {
                 // Near only: further the lines are read from a lane a few pixels wide, and a car parked on the left 50 m off
                 // read 1.4 m aside, in the car's lane, where its bearing had it 5 m out.
                 val lined = boxes[p.id]?.takeIf { p.aheadM < LINED_WITHIN_M }?.let { GroundPlace.aside(it.box, band, lane) }
+                // Which side of the lane's lines it stands on, where the lane model followed them as far as its foot: they
+                // bend with the road, and its bearing does not. Beyond the right line and standing, it is parked there,
+                // though it is straight ahead and the warnings hold it: a car at the kerb of a narrow street or at the
+                // outside of a bend (clip 20261210-083832: beyond the line from 49 m, 2 m aside by its bearing only at 15 m).
+                // Not on a road with lanes on the right: what stands there may be a queue. Without the line's word all is
+                // as before.
+                val byLines = boxes[p.id]?.takeIf { it.fresh }?.let { curves?.sides(it.box, p.aheadM, hfov) }
+                byLines?.right?.let { rightOfLine.read(p.id, it > OVER_LINE_M, now) }
+                val lineParked = rightOfLine.said(p.id, now) > 0 && rightLanes == 0 && oncoming.stands(p.id, ownMps)
+                if (lineParked) parkedByLine += p.id
                 // Straight on where the map's road has bent well away, it stands beside the road (in a drive, on a verge):
                 // not the vehicle ahead, and drawn where it stands rather than on the bend.
                 val bend = if (p.lead && lined == null) map?.bendAt(p.aheadM) ?: 0f else 0f
@@ -338,7 +358,7 @@ class RoadComposer {
                 // in the car's lane until it was passed (clip 20261210-083832 at 30 s; 54 drives, 2026-12-11).
                 val passed = !slowing && p.aheadM < speedMps * PASSING_WITHIN_S && oncoming.stands(p.id, ownMps) && oncoming.nearing(p.id) > PASSING_SHARE * speedMps
                 if (passed) passing += p.id
-                val leads = p.lead && !frontLeft && !kerbed && !passed && abs(bend) <= OFF_BEND_M && (lined != null || abs(bearing) < LEAD_WITHIN_M + LEAD_WITHIN_SHARE * p.aheadM)
+                val leads = p.lead && !frontLeft && !kerbed && !passed && !lineParked && abs(bend) <= OFF_BEND_M && (lined != null || abs(bearing) < LEAD_WITHIN_M + LEAD_WITHIN_SHARE * p.aheadM)
                 // (Near and well aside it is drawn where it stands: a car parked at the kerb that the warnings took up was
                 // drawn in the car's way, under its bonnet as it was passed.)
                 val side = lined?.takeUnless { frontLeft } ?: if (leads && !(p.aheadM < LEAD_ASIDE_WITHIN_M && abs(bearing) > LEAD_ASIDE_M)) 0f else bearing
@@ -396,7 +416,7 @@ class RoadComposer {
                 // One that comes drives the other lane, wherever its small far box seemed to stand; it is not the vehicle ahead.
                 // (Not one seen side-on: it crosses the road where it is.)
                 val other = coming && abs(turn) < 0.5f
-                trace?.invoke("v,$now,${p.id},${p.kind},${p.aheadM},${p.sideM},$lined,$leads,$turn,$ahead,$aside,$nears,$lamp,$fronted,$coming,${p.id in faced},$towards,${oncoming.told(p.id)},${boxes[p.id]?.fresh},${boxes[p.id]?.score},$bearing,${p.lead},${boxes[p.id]?.box?.let { "${it.left},${it.top},${it.right},${it.bottom}" }}")
+                trace?.invoke("v,$now,${p.id},${p.kind},${p.aheadM},${p.sideM},$lined,$leads,$turn,$ahead,$aside,$nears,$lamp,$fronted,$coming,${p.id in faced},$towards,${oncoming.told(p.id)},${boxes[p.id]?.fresh},${boxes[p.id]?.score},$bearing,${p.lead},${boxes[p.id]?.box?.let { "${it.left},${it.top},${it.right},${it.bottom}" }},${byLines?.right},${byLines?.left}")
                 Thing(if (van) ThingKind.VAN else kind, if (other) minOf(aside, -RoadPicture.LANE_M) else aside, ahead, lead = leads && !towards && !offRoad, oncoming = towards, turn = turn, id = p.id,
                     colour = boxes[p.id]?.let { colourOf(p.id, it.box, DrawnRoad.cut(it.box, across), rgb, nearer) } ?: 0)
             }, now, gone, found.filter { !it.fresh }.mapTo(HashSet()) { it.id }) + things.update(
@@ -455,6 +475,7 @@ class RoadComposer {
         val unmapped = road == null || (road.halfWidth <= 0f && !road.oneWay)
         val left = laneCounts.held(-1, laneLearner.lanes(-1).let { if (two) 1 else if (unmapped) minOf(it, 1) else it }, now)
         val right = laneCounts.held(1, laneLearner.lanes(1).let { if (two || unmapped) 0 else it }, now)
+        rightLanes = right
         val held = laneHold.update(drawn.things.map { inLane(it, left, right, two, oneWay, comes, ownMps, offRoad) }, now, { oncoming.stands(it, ownMps) }, comes)
         if (!oncomingShown) {
             // One the detector does not see on this frame is what it was when last seen: carried on, it is judged by
@@ -496,13 +517,19 @@ class RoadComposer {
         val now = placedAt
         val l = led[t.id]
         if (t.lead) { if (l == null) led[t.id] = longArrayOf(now, now) else l[1] = now } else if (l != null && now - l[1] >= LEAD_KEPT_MS) led.remove(t.id)
-        val ahead = l != null && if (t.lead) now - l[0] >= LEAD_AFTER_MS else now - l[1] < LEAD_KEPT_MS && slots[t.id] == 0 && t.id !in passing
+        val ahead = l != null && if (t.lead) now - l[0] >= LEAD_AFTER_MS else now - l[1] < LEAD_KEPT_MS && slots[t.id] == 0 && t.id !in passing && t.id !in parkedByLine
         if (ahead && abs(t.x) < RoadPicture.LANE_M * LEAD_HOLD && (t.z > LEAD_ASIDE_WITHIN_M || abs(t.x) < LEAD_ASIDE_M)) {
             slots[t.id] = 0
             trace?.invoke("s,${t.id},${t.x},$k,ahead,${t.lead},,0,$left,$right,$two,$oneWay,${t.z}")
             return t.copy(x = 0f)
         }
         if (t.lead && ahead) return t
+        // Standing beyond the lane's right line, by the lane model: parked at the right kerb.
+        if (t.id in parkedByLine && t.id !in comes) {
+            trace?.invoke("s,${t.id},${t.x},$k,line,,${if (slots[t.id] == KERB) "kerb" else slots[t.id]},kerb,$left,$right,$two,$oneWay,${t.z}")
+            slots[t.id] = KERB
+            return t.copy(x = lane * (right + 0.5f) + KERB_M, oncoming = false)
+        }
         // On a carriageway driven one way, one that comes drives the other carriageway, which the map draws.
         if (oneWay && t.oncoming) return t
         val side = if (k < 0) -1 else 1
@@ -569,7 +596,38 @@ class RoadComposer {
         return t.copy(x = if (at == KERB) kerb else at * lane, oncoming = faces)
     }
 
+    /**
+     * Which side of one of the lane's lines each vehicle is on, over the frames the line was followed as far as it: over it
+     * on [LINE_FRAMES] more frames than not, or the other way about. One frame's word is a few pixels' (40 m off a lane
+     * is 18 pixels of 320), and a word older than [LINE_KEPT_MS] is no word: the lines are lost at a junction, in a turn.
+     */
+    private class LineVotes {
+        private val votes = HashMap<Int, Int>()
+        private val at = HashMap<Int, Long>()
+        fun read(id: Int, over: Boolean, now: Long) {
+            votes[id] = ((votes[id] ?: 0) + if (over) 1 else -1).coerceIn(-LINE_FRAMES - 1, LINE_FRAMES + 1)
+            at[id] = now
+        }
+        /** 1: over the line, -1: on the car's side of it, 0: not said. */
+        fun said(id: Int, now: Long): Int {
+            if (at[id]?.let { now - it <= LINE_KEPT_MS } != true) return 0
+            val n = votes[id] ?: 0
+            return if (n >= LINE_FRAMES) 1 else if (n <= -LINE_FRAMES) -1 else 0
+        }
+        fun retain(ids: Set<Int>) { votes.keys.retainAll(ids); at.keys.retainAll(ids) }
+        fun clear() { votes.clear(); at.clear() }
+    }
+
     companion object {
+        /**
+         * A vehicle's middle within this of one of the lane's lines, m (negative: short of it), is over the line: half a
+         * car's width is 0.9 m. On 56 drives (2026-12-12) of the vehicles that drive in the car's lane 3 in 100 frames read
+         * so of the right line; of those parked on the right 89 to 100.
+         */
+        const val OVER_LINE_M = -0.5f
+        /** The lines' word on a vehicle's side counts once it leads by this many frames, and for this long after it was last read. */
+        const val LINE_FRAMES = 2
+        const val LINE_KEPT_MS = 500L
         /** [slots]' word for a vehicle parked at the kerb. */
         private const val KERB = Int.MIN_VALUE
         /** One not yet told to come or stand, beyond the left kerb, is drawn at the kerb only nearer than this, m. */

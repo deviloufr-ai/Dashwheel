@@ -38,6 +38,7 @@ import kotlin.system.exitProcess
  *
  *   --detections <file.jsonl>   the vehicles per frame, from detect.py (none: the lane only)
  *   --lanes <file.lanes>        what the lane model saw, from lanes.py (none: lines found by brightness)
+ *   --place-lanes <file.lanes>  the same file, used only to place the vehicles across the road (the lane and the warnings as without)
  *   --outlines <file.outlines>  the vehicles' outlines, from outlines_model.py look, for --style hud (none: their boxes)
  *   --clip <clip.json>          the recorder's notes beside the clip: its speeds and indicators
  *   --speed <km/h>              a steady speed instead, when there are no notes
@@ -112,6 +113,7 @@ fun main(args: Array<String>) {
     val sheets = o["sheets"]?.let { Sheets(File(it), look = if (o["look"] == "night") com.openauto.dash.roadwatch.RoadLook.NIGHT else com.openauto.dash.roadwatch.RoadLook.DAY, solid = o["style"] == "solid", hud = o["style"] == "hud", seat = o["style"] == "seat").also { s -> s.bonnetY = band.bonnetY; s.hfovDeg = hfov } }
     val detections = o["detections"]?.let { readDetections(File(it)) } ?: emptyMap()
     val lanes = o["lanes"]?.let { readLanes(File(it)) }
+    val placeLanes = o["place-lanes"]?.let { readLanes(File(it)) }
     val outlines = o["outlines"]?.let { readOutlines(File(it)) } ?: emptyMap()
     val notes = o["clip"]?.let { readNotes(File(it)) } ?: emptyList()
     val looks = o["looks"]?.let { f -> o["clip"]?.let { StreetLooksFile(File(f), File(it)) } }
@@ -172,6 +174,7 @@ fun main(args: Array<String>) {
                     else -> b
                 }
             }
+            session.placeBy = placeLanes?.at(index)
             val result = session.frame(index, timeMs, ByteBuffer.wrap(bytes), width, height, width * 4, found, telemetry, lanes?.at(index), beside, recorded.mapAt(timeMs + lead)?.let { if (o.containsKey("oneway")) it.copy(oneWay = true) else it }?.let { if (yaw != null) it.turning(curveAt(timeMs)) else it }.let { looks?.styled(it, timeMs) ?: it }.let { streetProps?.with(it, timeMs) ?: it })
             if (sheets != null && due(index) && index >= (o["from"]?.toInt() ?: 0)) {
                 toImage(bytes, pixels, image)

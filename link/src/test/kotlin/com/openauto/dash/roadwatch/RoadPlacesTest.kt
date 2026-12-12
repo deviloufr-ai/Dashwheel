@@ -15,7 +15,7 @@ class RoadPlacesTest {
      * A car [sideM] aside, standing ([paceMps] 0) or driving towards the car, drawn over 2 s of the car driving at
      * 10 m/s, or slowing from it by [brake] m/s each second.
      */
-    private fun drawn(sideM: Float, paceMps: Float = 0f, map: Surroundings? = street, ownMps: Float = 10f, startM: Float = 40f, brake: Float = 0f, oncoming: Boolean = true, lead: (Int) -> Boolean = { false }): Thing? {
+    private fun drawn(sideM: Float, paceMps: Float = 0f, map: Surroundings? = street, ownMps: Float = 10f, startM: Float = 40f, brake: Float = 0f, oncoming: Boolean = true, curves: LaneCurves? = null, lead: (Int) -> Boolean = { false }): Thing? {
         val c = RoadComposer().also { it.oncomingShown = oncoming }
         var last: RoadPicture? = null
         var z = startM
@@ -25,7 +25,7 @@ class RoadPlacesTest {
             // A box as high as a car's tail is (not turned), growing as it nears.
             val s = 0.6f / z
             val car = Detection(Box(0.3f, 0.5f, 0.3f + s, 0.5f + s), VehicleKind.CAR, 0.8f, id = 5)
-            last = c.compose(listOf(car), listOf(PlacedVehicle(5, VehicleKind.CAR, z, sideM, lead(f))), emptyList(), band, LaneState(), 0.5f, 60f, 0.5625f, 0.75f, own, own, map, map, false, null, 0f, f * 100L)
+            last = c.compose(listOf(car), listOf(PlacedVehicle(5, VehicleKind.CAR, z, sideM, lead(f))), emptyList(), band, LaneState(), 0.5f, 60f, 0.5625f, 0.75f, own, own, map, map, false, null, 0f, f * 100L, curves = curves)
         }
         return last!!.things.singleOrNull()
     }
@@ -53,6 +53,22 @@ class RoadPlacesTest {
         assertEquals(0f, drawn(0f, lead = { true })!!.x, 0.01f)
         // Parked at the kerb, then taken up by the warnings on a bend: at the kerb still.
         assertEquals(kerb, drawn(2f, lead = { it > 10 })!!.x, 0.01f)
+    }
+
+    /** The lane's lines as the lane model followed them, each straight up a picture 320 x 180 at [left] and [right] of its width (null: not seen). */
+    private fun lines(left: Float? = null, right: Float? = null) =
+        LaneCurves(320, 180, 0f, FloatArray(180) { left?.let { 320 * it } ?: Float.NaN }, FloatArray(180) { right?.let { 320 * it } ?: Float.NaN })
+
+    @Test
+    fun standingBeyondTheLanesRightLineItIsParkedThoughItIsStraightAhead() {
+        val kerb = RoadPicture.LANE_M * 0.5f + RoadComposer.KERB_M
+        // Dead ahead and held by the warnings (the outside of a bend), its foot right of the lane's right line: at the kerb.
+        assertEquals(kerb, drawn(0f, curves = lines(right = 0.2f), lead = { true })!!.x, 0.01f)
+        // On the car's side of that line it is the vehicle ahead, as with no lines at all.
+        assertEquals(0f, drawn(0f, curves = lines(right = 0.9f), lead = { true })!!.x, 0.01f)
+        assertEquals(0f, drawn(0f, lead = { true })!!.x, 0.01f)
+        // One that comes is not parked, whatever the line says.
+        assertEquals(-RoadPicture.LANE_M, drawn(-3.5f, paceMps = 12f, curves = lines(right = 0.2f))!!.x, 0.01f)
     }
 
     @Test

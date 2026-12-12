@@ -35,6 +35,8 @@ The replay also makes the 3D road the phone would draw (`RoadComposer` in `link`
 
 `--oncoming no` leaves the other way's traffic out of the 3D road, as the phone's choice does; the last line of the replay's log is what `RoadComposer.compose` took a frame.
 
+`--place-lanes <clip>/road.lanes` gives the lane model's lines to the placing of vehicles only (`LaneCurves`: a car standing beyond the lane's right line is parked); the lane and the warnings are still read by brightness, as on a phone.
+
 Leave out `--lanes` to see what a phone without the lane model does (lines found by brightness); the video then shows no green road and red lines.
 
 `--hfov` is the camera's own view; a clip filmed zoomed in (`zoom` in its notes, 1.3 since 2026-10-26) narrows it by itself. `--horizon` is where the horizon starts in the picture (the dotted line on the phone); the replay then learns it from where the lane's lines meet, as the phone does, and the summary says where it ended (`--learn-horizon no` keeps it put). It matters: start near it, from a frame. `--hfov` is the camera's view across the picture (66° sideways on most phones, about 51° upright); `--car-x` where the car's middle is across it.

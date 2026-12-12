@@ -5,6 +5,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.tan
 
 /*
  * What a learned model saw of the road, laid over LaneFinder's grey picture:
@@ -88,19 +89,7 @@ object SeenLanes {
             val fy = (y + 0.5f) / h
             return vehicles.any { fx >= it.left && fx <= it.right && fy >= it.top && fy <= it.bottom }
         }
-        // The middle of each run of line pixels on [side] of the car.
-        fun lines(y: Int, side: Int): List<Float> {
-            val out = ArrayList<Float>()
-            var x = 0
-            while (x < w) {
-                if (seen.lane[x, y] < SEEN || hidden(x, y)) { x++; continue }
-                val from = x
-                while (x < w && seen.lane[x, y] >= SEEN && !hidden(x, y)) x++
-                val mid = (from + x - 1) / 2f
-                if ((mid - car) * side > 0) out += mid
-            }
-            return out
-        }
+        val lines = lines(seen, car, ::hidden)
         // Where the road ends on [side], walking out from the car; none when the car's own spot is not road.
         fun edges(y: Int, side: Int): List<Float> {
             if (seen.road[car, y] < SEEN || hidden(car, y)) return emptyList()
@@ -109,8 +98,8 @@ object SeenLanes {
             return if (x + side in 0 until w) listOf(x.toFloat()) else emptyList()
         }
 
-        val leftLine = follow(::lines, -1, y0, y1, car, reach, band, w, h)
-        val rightLine = follow(::lines, 1, y0, y1, car, reach, band, w, h)
+        val leftLine = follow(lines, -1, y0, y1, car, reach, band, w, h)
+        val rightLine = follow(lines, 1, y0, y1, car, reach, band, w, h)
         var left = leftLine ?: follow(::edges, -1, y0, y1, car, reach, band, w, h)
         var right = rightLine ?: follow(::edges, 1, y0, y1, car, reach, band, w, h)
         // The road's edge stands in for a line only as one side of a lane of about its width: past a shoulder it is not.
@@ -125,6 +114,58 @@ object SeenLanes {
         }
         val meet = if (left != null && right != null) HorizonLearner.meetY(left.line, right.line, band) else null
         return LaneSighting(l?.line, r?.line, l?.support ?: 0f, r?.support ?: 0f, meet)
+    }
+
+    /** A row's line points on a side of [car] (-1 left, 1 right): the middle of each run of line pixels not [hidden] by a vehicle. */
+    private fun lines(seen: SeenRoad, car: Int, hidden: (Int, Int) -> Boolean): (Int, Int) -> List<Float> = { y, side ->
+        val w = seen.lane.w
+        val out = ArrayList<Float>()
+        var x = 0
+        while (x < w) {
+            if (seen.lane[x, y] < SEEN || hidden(x, y)) { x++; continue }
+            val from = x
+            while (x < w && seen.lane[x, y] >= SEEN && !hidden(x, y)) x++
+            val mid = (from + x - 1) / 2f
+            if ((mid - car) * side > 0) out += mid
+        }
+        out
+    }
+
+    /**
+     * The car's lane's two lines as they run up the road, for placing vehicles ([LaneCurves]): each followed as in [find],
+     * but on towards the horizon, and kept row by row as it bends rather than fitted with one line.
+     */
+    fun curves(seen: SeenRoad, band: RoadBand, carX: Float, hfovDeg: Float, vehicles: List<Box>): LaneCurves? {
+        val w = seen.lane.w
+        val h = seen.lane.h
+        val y0 = (band.topY * h).roundToInt().coerceIn(0, h - 2)
+        val y1 = (band.bonnetY * h).roundToInt().coerceIn(y0 + 1, h - 1)
+        if (y1 - y0 < 8 || w < 32) return null
+        val k = w / 160f
+        val horizon = band.horizonY * h
+        val top = (horizon + LaneCurves.MIN_ROWS * k).roundToInt().coerceIn(0, y0)
+        val car = (carX * w).toInt().coerceIn(1, w - 2)
+        val reach = widthShare(MAX_LINE_DISTANCE, hfovDeg) * w
+        val lines = lines(seen, car) { x, y ->
+            val fx = (x + 0.5f) / w
+            val fy = (y + 0.5f) / h
+            vehicles.any { fx >= it.left && fx <= it.right && fy >= it.top && fy <= it.bottom }
+        }
+        // A followed line by row: straight between its points, and above its last one on as it was heading, a few rows.
+        fun byRow(points: List<Pair<Int, Float>>?): FloatArray {
+            val out = FloatArray(h) { Float.NaN }
+            if (points == null) return out
+            for (i in 0 until points.size - 1) {
+                val (ya, xa) = points[i]
+                val (yb, xb) = points[i + 1]
+                for (y in yb..ya) out[y] = if (ya == yb) xa else xb + (xa - xb) * (y - yb) / (ya - yb)
+            }
+            val (lastY, lastX) = points.last()
+            val (backY, backX) = points[max(0, points.size - 1 - (LaneCurves.HEADING_ROWS * k).toInt())]
+            if (backY > lastY) for (y in max(0, lastY - (LaneCurves.ON_ROWS * k).toInt()) until lastY) out[y] = lastX + (lastX - backX) / (backY - lastY) * (lastY - y)
+            return out
+        }
+        return LaneCurves(w, h, horizon, byRow(points(lines, -1, top, y0, y1, car, reach, band, w, h)), byRow(points(lines, 1, top, y0, y1, car, reach, band, w, h)))
     }
 
     private class Followed(val line: LaneLine, val support: Float)
@@ -147,6 +188,23 @@ object SeenLanes {
         h: Int
     ): Followed? {
         val rows = y1 - y0
+        val points = points(candidates, side, y0, y0, y1, car, reach, band, w, h) ?: return null
+        val ys = points.map { it.first }
+        val xs = points.map { it.second }
+        // A curve through the near part, x = a + b s + c s² (s being 0 at y0 and 1 at y1): where it meets the bonnet's row is
+        // where the lane offset is read, and the car's lane line runs from there the way the curve heads there.
+        val near = xs.indices.filter { (ys[it] - y0).toFloat() / rows >= NEAR_S }.takeIf { it.size >= MIN_POINTS } ?: xs.indices.toList()
+        val fit = fitCurve(near.map { (ys[it] - y0).toFloat() / rows }, near.map { xs[it] }) ?: return null
+        val bottom = fit[0] + fit[1] + fit[2]
+        val heading = fit[1] + 2 * fit[2]
+        return Followed(LaneLine((bottom + 0.5f) / w, (bottom - heading + 0.5f) / w), min(1f, xs.size.toFloat() / rows))
+    }
+
+    /**
+     * One side's line as followed, its points (row, x) from the bonnet's row [y1] up the road to [top], or null when
+     * too little of it is seen between [y0] and [y1], the road as [find] searches it.
+     */
+    private fun points(candidates: (Int, Int) -> List<Float>, side: Int, top: Int, y0: Int, y1: Int, car: Int, reach: Float, band: RoadBand, w: Int, h: Int): List<Pair<Int, Float>>? {
         // The start: of the line's points in the lower half of the road, the nearest the car for its depth (a lane narrows up
         // the road), no further than a lane and a half: a dash's gap at the bonnet must not hand the side to the next lane's line.
         var startY = -1
@@ -164,18 +222,10 @@ object SeenLanes {
             }
         }
         if (startY < 0) return null
-        // From there up the road, and back down to the bonnet.
-        val points = trace(candidates, side, startY, startX, y1, 1).drop(1).reversed() + trace(candidates, side, startY, startX, y0, -1)
-        val ys = points.map { it.first }
-        val xs = points.map { it.second }
-        if (xs.size < max(MIN_POINTS, (rows * MIN_SUPPORT).toInt())) return null
-        // A curve through the near part, x = a + b s + c s² (s being 0 at y0 and 1 at y1): where it meets the bonnet's row is
-        // where the lane offset is read, and the car's lane line runs from there the way the curve heads there.
-        val near = xs.indices.filter { (ys[it] - y0).toFloat() / rows >= NEAR_S }.takeIf { it.size >= MIN_POINTS } ?: xs.indices.toList()
-        val fit = fitCurve(near.map { (ys[it] - y0).toFloat() / rows }, near.map { xs[it] }) ?: return null
-        val bottom = fit[0] + fit[1] + fit[2]
-        val heading = fit[1] + 2 * fit[2]
-        return Followed(LaneLine((bottom + 0.5f) / w, (bottom - heading + 0.5f) / w), min(1f, xs.size.toFloat() / rows))
+        // From there up the road, and back down to the bonnet. (The steps are set for a picture 160 wide.)
+        val k = w / 160f
+        val points = trace(candidates, side, startY, startX, y1, 1, k).drop(1).reversed() + trace(candidates, side, startY, startX, top, -1, k)
+        return points.takeIf { p -> p.count { it.first >= y0 } >= max(MIN_POINTS, ((y1 - y0) * MIN_SUPPORT).toInt()) }
     }
 
     /**
@@ -183,7 +233,7 @@ object SeenLanes {
      * ([dir] 1 down, -1 up), each row taking the point nearest where the line
      * is heading; it stops after [MAX_GAP] rows without one.
      */
-    private fun trace(candidates: (Int, Int) -> List<Float>, side: Int, fromY: Int, fromX: Float, toY: Int, dir: Int): List<Pair<Int, Float>> {
+    private fun trace(candidates: (Int, Int) -> List<Float>, side: Int, fromY: Int, fromX: Float, toY: Int, dir: Int, k: Float = 1f): List<Pair<Int, Float>> {
         val points = arrayListOf(fromY to fromX)
         var gap = 0
         var y = fromY + dir
@@ -193,12 +243,12 @@ object SeenLanes {
             val (backY, backX) = points[max(0, n - 4)]
             val slope = if (n >= 2) (lastX - backX) / abs(lastY - backY).coerceAtLeast(1) else 0f
             val ahead = lastX + slope * abs(y - lastY)
-            val tolerance = (if (n >= 2) 2f else 4f) + abs(slope)
+            val tolerance = (if (n >= 2) 2f else 4f) * k + abs(slope)
             val pick = candidates(y, side).filter { abs(it - ahead) <= tolerance }.minByOrNull { abs(it - ahead) }
             if (pick != null) {
                 points += y to pick
                 gap = 0
-            } else if (++gap > MAX_GAP) break
+            } else if (++gap > MAX_GAP * k) break
             y += dir
         }
         return points
@@ -246,6 +296,49 @@ object SeenLanes {
     private const val WIDE = 1.4f
     /** Points spanning less of the road than this are fitted with a straight line: too short to tell a bend. */
     private const val MIN_BEND_SPAN = 0.3f
+}
+
+/**
+ * The car's lane's two lines as the lane model saw them bend up the road ([SeenLanes.curves]), for telling which side of
+ * each a vehicle stands on. "How far aside of straight ahead" cannot: a car parked at the outside of a bend is straight
+ * ahead, and beyond the line. [left], [right]: each line's x by row of a picture [w] x [h], NaN where it was not
+ * followed; [horizon]: the horizon's row.
+ *
+ * A line is trusted at a row when it was followed there: found within a lane and a half of the car low in the picture,
+ * on a fifth of the road's rows at least ([SeenLanes.find]'s terms), then row by row with no gap over a dash's, up to
+ * within [ON_ROWS] rows of that row, and no further than where it crosses straight ahead of the car (followed on across,
+ * no more parked cars were told and the vehicle ahead was lost more often). Nothing is said within [MIN_ROWS] rows of
+ * the horizon (some 90 m off), where a lane is a few pixels wide. The road's edge is not used (see docs/road-watch.md: tried, it sent cars waiting across a
+ * junction to the kerb), so on a road with no markings nothing is said and the placing is by the bearing, as before.
+ */
+class LaneCurves(private val w: Int, private val h: Int, private val horizon: Float, private val left: FloatArray, private val right: FloatArray) {
+    /**
+     * A vehicle's middle against each line at its foot's row, metres: [right] how far right of the lane's right line
+     * (negative: on the car's side of it), [left] how far left of its left line (negative: on the car's side); null
+     * where that line is not trusted.
+     */
+    class Sides(val left: Float?, val right: Float?)
+
+    /** Where [box]'s foot is, the vehicle [aheadM] off through a camera seeing [hfovDeg] across; null where neither line is trusted. */
+    fun sides(box: Box, aheadM: Float, hfovDeg: Float): Sides? {
+        val y = (box.bottom * h).toInt()
+        if (y !in 0 until h || y + 0.5f - horizon < MIN_ROWS * w / 160f) return null
+        // A metre at the vehicle, pixels, by its distance (read off its width): the horizon is a guess that far up the
+        // picture, and by it the lines put one in six more parked cars on the wrong side (56 drives, 2026-12-12).
+        val perM = w / (2 * tan(Math.toRadians(hfovDeg / 2.0)).toFloat() * aheadM)
+        val x = box.centerX * w
+        val l = left[y].takeUnless { it.isNaN() }?.let { (it - x) / perM }
+        val r = right[y].takeUnless { it.isNaN() }?.let { (x - it) / perM }
+        return if (l == null && r == null) null else Sides(l, r)
+    }
+
+    companion object {
+        /** Rows under the horizon (of a picture 160 wide) from which a lane is wide enough to tell a side of. */
+        const val MIN_ROWS = 1.5f
+        /** A line is run on this many rows above its last followed point, as it was heading over the last [HEADING_ROWS]: the model's lines end a few rows short of a vehicle's foot. */
+        const val ON_ROWS = 2.5f
+        const val HEADING_ROWS = 3f
+    }
 }
 
 /** How many lanes the road ahead has, as far as the lane model sees it, and which the car is in, 1 being the leftmost. */

@@ -110,6 +110,9 @@ class ReplaySession(
     private var greyH = 0
     private var frameAt = 0L
 
+    /** What the lane model saw in this frame, for placing the vehicles only (--place-lanes): the lane and the warnings stay the brightness finder's. */
+    var placeBy: ModelFrame? = null
+
     /** What the lane model saw last: like the phone, it looks at every other frame, and the frames between keep this. */
     var seen: SeenRoad? = null
         private set
@@ -161,8 +164,9 @@ class ReplaySession(
         frameAt = timeMs
         val placed = DrawnRoad.place(detections, lead, band, lanes.carX, hfovDeg, leads.aspect, across)
         val around = composer.steadied(map.takeUnless { live }, lane, band, leads.aspect, lanes.carX, Math.tan(Math.toRadians(hfovDeg / 2.0)).toFloat(), speed, timeMs)
+        val curves = placeBy?.let { SeenLanes.curves(SeenRoad.fromModel(it.chances, it.w, it.h, it.top, it.height, it.w, (it.w * leads.aspect).toInt()), band, lanes.carX, hfovDeg, boxes) }
         val before = System.nanoTime()
-        val picture = composer.compose(detections, placed, beside, band, lane, lanes.carX, hfovDeg, leads.aspect, across, mps, mps, map, around, map?.offRoad == true, warning, travelledM, timeMs, sighting.leftSupport, sighting.rightSupport, rgb, grey.takeIf { growth }, greyW, greyH, faces?.get(timeMs)?.let { f -> { id: Int -> f[id] } })
+        val picture = composer.compose(detections, placed, beside, band, lane, lanes.carX, hfovDeg, leads.aspect, across, mps, mps, map, around, map?.offRoad == true, warning, travelledM, timeMs, sighting.leftSupport, sighting.rightSupport, rgb, grey.takeIf { growth }, greyW, greyH, faces?.get(timeMs)?.let { f -> { id: Int -> f[id] } }, curves)
         composeNs += System.nanoTime() - before
         val result = FrameResult(index, timeMs, lane, lead, warning, speed, place, band.horizonY, lanes.carX, picture, detections)
         _results += result

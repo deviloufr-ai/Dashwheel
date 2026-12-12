@@ -120,6 +120,50 @@ class SeenRoadTest {
         assertEquals(listOf(0, 0, 0, 0, 0, 153, 102, 0), got.lane.px.toList())
     }
 
+    /** What the curves say of a vehicle whose foot is at depth [t] (0 the horizon, 1 the bonnet's row), its middle at [x]: as far off as a foot there is, the camera 1.3 m up. */
+    private fun LaneCurves.at(t: Float, x: Float): LaneCurves.Sides? {
+        val foot = band.horizonY + t * (band.bonnetY - band.horizonY)
+        val focal = 1 / (2 * kotlin.math.tan(Math.toRadians(REFERENCE_HFOV / 2.0)).toFloat())
+        return sides(Box(x - 0.02f, foot - 0.05f, x + 0.02f, foot), GroundPlace.CAMERA_HEIGHT_M * focal / ((foot - band.horizonY) * 120f / 160f), REFERENCE_HFOV)
+    }
+
+    @Test
+    fun aVehiclesSideOfEachOfTheLanesLines() {
+        // A lane 0.7 of the width at the bonnet: 2.9 m as this camera sees it.
+        val curves = SeenLanes.curves(seen(lines = listOf(straight(0.15f), straight(0.85f)), road = straight(-0.6f) to straight(1.6f)), band, 0.5f, REFERENCE_HFOV, emptyList())!!
+        // In the lane's middle: half a lane short of either line.
+        val inLane = curves.at(0.4f, 0.5f)!!
+        assertEquals(-1.45f, inLane.right!!, 0.3f)
+        assertEquals(-1.45f, inLane.left!!, 0.3f)
+        // Half a lane beyond the right line at its row.
+        assertEquals(1.45f, curves.at(0.4f, 0.5f + 0.7f * 0.4f)!!.right!!, 0.3f)
+        // Too near the horizon for a lane to be a few pixels wide: no word.
+        assertNull(curves.at(0.01f, 0.5f))
+    }
+
+    @Test
+    fun atTheOutsideOfABendItIsOverTheLineThoughNearlyStraightAhead() {
+        // The road bends left: its lines lean left further up. Parked 0.7 m right of straight ahead, a place in the lane by its bearing.
+        val bend = { b: Float -> { t: Float -> 0.5f + (b - 0.5f) * t - 0.2f * (1 - t) * (1 - t) } }
+        val curves = SeenLanes.curves(seen(lines = listOf(bend(0.15f), bend(0.85f)), road = bend(0.14f) to bend(0.86f)), band, 0.5f, REFERENCE_HFOV, emptyList())!!
+        assertTrue(curves.at(0.35f, 0.56f)!!.right!! > RoadComposer.OVER_LINE_M)
+        // And one on the bend, between the lines there, is well short of both.
+        val onIt = curves.at(0.35f, bend(0.5f)(0.35f))!!
+        assertTrue(onIt.right!! < -1f && onIt.left!! < -1f)
+    }
+
+    @Test
+    fun aLineNotFollowedAsFarAsTheVehicleSaysNothing() {
+        // The right line seen only near the car, the left one all the way: of a vehicle far up the road only the left one tells.
+        val near = { t: Float -> if (t > 0.6f) 0.5f + 0.35f * t else Float.NaN }
+        val curves = SeenLanes.curves(seen(lines = listOf(straight(0.15f), near), road = straight(-0.6f) to straight(1.6f)), band, 0.5f, REFERENCE_HFOV, emptyList())!!
+        val far = curves.at(0.3f, 0.5f)!!
+        assertNull(far.right)
+        assertEquals(-1.45f, far.left!!, 0.3f)
+        // With no line at all (a village street) nothing is said, and the vehicle is placed as before.
+        assertNull(SeenLanes.curves(seen(lines = emptyList(), road = straight(0.1f) to straight(0.9f)), band, 0.5f, REFERENCE_HFOV, emptyList())!!.at(0.4f, 0.7f))
+    }
+
     /** A line running to the middle of the horizon, crossing the bonnet's row at [b]: its x (a fraction of the width) at depth t. */
     private fun straight(b: Float) = { t: Float -> 0.5f + (b - 0.5f) * t }
 
