@@ -35,7 +35,7 @@ The replay also makes the 3D road the phone would draw (`RoadComposer` in `link`
 
 `--oncoming no` leaves the other way's traffic out of the 3D road, as the phone's choice does; the last line of the replay's log is what `RoadComposer.compose` took a frame.
 
-`--place-lanes <clip>/road.lanes` gives the lane model's lines to the placing of vehicles only (`LaneCurves`: a car standing beyond the lane's right line is parked); the lane and the warnings are still read by brightness, as on a phone.
+`--place-lanes <clip>/road.lanes` gives the lane model's lines to the placing of vehicles only (`LaneCurves`: a car standing beyond the lane's right line is parked, one left of its left line is not in the car's lane); the lane and the warnings are still read by brightness, as on a phone.
 
 Leave out `--lanes` to see what a phone without the lane model does (lines found by brightness); the video then shows no green road and red lines.
 

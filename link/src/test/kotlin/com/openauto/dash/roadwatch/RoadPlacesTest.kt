@@ -72,6 +72,15 @@ class RoadPlacesTest {
     }
 
     @Test
+    fun theLanesLeftLineSaysWhichLaneItIsIn() {
+        // Dead ahead and held by the warnings, but left of the lane's left line (round a right-hand bend): the other way's lane.
+        assertEquals(-RoadPicture.LANE_M, drawn(0f, curves = lines(left = 0.9f), lead = { true })!!.x, 0.01f)
+        // Read 2.6 m to the left, where the other way's lane is, but on the car's side of that line: the car's lane.
+        assertEquals(-RoadPicture.LANE_M, drawn(-2.6f)!!.x, 0.01f)
+        assertEquals(0f, drawn(-2.6f, curves = lines(left = 0.1f))!!.x, 0.01f)
+    }
+
+    @Test
     fun aCarThatComesIsDrawnInTheOtherWaysLane() {
         // Coming at 12 m/s, read anywhere from the line to the kerb: in the middle of the other way's lane.
         for (side in listOf(-2.6f, -3.5f, -4.6f)) assertEquals(-RoadPicture.LANE_M, drawn(side, paceMps = 12f)!!.x, 0.01f)
