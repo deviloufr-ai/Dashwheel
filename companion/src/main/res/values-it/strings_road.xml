@@ -26,7 +26,8 @@
     <string name="road_dim">Scurisci</string>
     <string name="road_view_drawn">Disegno</string>
     <string name="road_test_desk">Prova alla scrivania</string>
-    <string name="road_test_hint">Prova senza l’auto: tieni il telefono in orizzontale e riempi la sua immagine con un video di strada su uno schermo, o scegli un file video. Si considera che l’auto vada a 70 km/h e le viste disegnate sono offerte. Se le auto sono disegnate troppo lontane o troppo vicine, sposta il cursore dell’angolo. La mappa è lasciata fuori: sarebbe la tua strada, non quella del video.</string>
+    <string name="road_try_title">Prova senza l’auto</string>
+    <string name="road_test_hint">Tieni il telefono in orizzontale e riempi la sua immagine con un video di strada su uno schermo, o scegli un file video. Si considera che l’auto vada a 70 km/h e le viste disegnate sono offerte. Se le auto sono disegnate troppo lontane o troppo vicine, sposta il cursore dell’angolo. La mappa è lasciata fuori: sarebbe la tua strada, non quella del video.</string>
     <string name="road_test_angle">Angolo del video: %1$d°</string>
     <string name="road_chip_red">Semaforo rosso</string>
     <string name="road_chip_person">Persona davanti</string>
@@ -65,8 +66,9 @@
     <string name="road_place_later">Più tardi</string>
     <string name="road_place_button">Posiziona</string>
     <string name="road_npu_title">Sul chip IA di questo telefono</string>
-    <string name="road_npu_detail">Road watch usa già il chip IA Snapdragon di questo telefono. Un rilevatore di veicoli più grande, fatto per esso, trova più veicoli, anche lontani e semi-nascosti.</string>
-    <string name="road_yolox_m">Rilevatore migliore (YOLOX-M), 101 MB: trova veicoli lontani e semi-nascosti. Meglio scaricarlo con il Wi-Fi.</string>
+    <string name="road_npu_detail">Vedetta strada usa già il chip IA Snapdragon di questo telefono. Un rilevatore di veicoli più grande, fatto per esso, trova più veicoli, anche lontani e semi-nascosti.</string>
+    <string name="road_yolox_m">Rilevatore migliore (YOLOX-M), 101 MB</string>
+    <string name="road_yolox_m_detail">Trova veicoli lontani e semi-nascosti. Meglio scaricarlo con il Wi-Fi.</string>
     <string name="road_npu_get">Scarica</string>
     <string name="road_npu_remove">Rimuovi</string>
     <string name="road_props">Mostra o nascondi ciò che sta a lato della strada</string>

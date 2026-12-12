@@ -26,7 +26,8 @@
     <string name="road_dim">Assombrir</string>
     <string name="road_view_drawn">Dessin</string>
     <string name="road_test_desk">Tester au bureau</string>
-    <string name="road_test_hint">Tester sans la voiture : tenez le téléphone à l’horizontale et remplissez son image avec une vidéo de route sur un écran, ou choisissez un fichier vidéo. La voiture est supposée rouler à 70 km/h et les vues dessinées sont proposées. Si les voitures sont dessinées trop loin ou trop près, déplacez le curseur d’angle. La carte est laissée de côté : ce serait votre rue, pas celle de la vidéo.</string>
+    <string name="road_try_title">Tester sans la voiture</string>
+    <string name="road_test_hint">Tenez le téléphone à l’horizontale et remplissez son image avec une vidéo de route sur un écran, ou choisissez un fichier vidéo. La voiture est supposée rouler à 70 km/h et les vues dessinées sont proposées. Si les voitures sont dessinées trop loin ou trop près, déplacez le curseur d’angle. La carte est laissée de côté : ce serait votre rue, pas celle de la vidéo.</string>
     <string name="road_test_angle">Angle de la vidéo : %1$d°</string>
     <string name="road_chip_red">Feu rouge</string>
     <string name="road_chip_person">Piéton devant</string>
@@ -65,8 +66,9 @@
     <string name="road_place_later">Plus tard</string>
     <string name="road_place_button">Placer</string>
     <string name="road_npu_title">Sur la puce IA de ce téléphone</string>
-    <string name="road_npu_detail">Road watch utilise déjà la puce IA Snapdragon de ce téléphone. Un détecteur de véhicules plus grand, fait pour elle, trouve plus de véhicules, y compris lointains et à moitié cachés.</string>
-    <string name="road_yolox_m">Meilleur détecteur (YOLOX-M), 101 Mo : trouve les véhicules lointains et à moitié cachés. À télécharger de préférence en Wi-Fi.</string>
+    <string name="road_npu_detail">Vigie route utilise déjà la puce IA Snapdragon de ce téléphone. Un détecteur de véhicules plus grand, fait pour elle, trouve plus de véhicules, y compris lointains et à moitié cachés.</string>
+    <string name="road_yolox_m">Meilleur détecteur (YOLOX-M), 101 Mo</string>
+    <string name="road_yolox_m_detail">Trouve les véhicules lointains et à moitié cachés. À télécharger de préférence en Wi-Fi.</string>
     <string name="road_npu_get">Télécharger</string>
     <string name="road_npu_remove">Supprimer</string>
     <string name="road_props">Afficher ou masquer ce qui borde la route</string>

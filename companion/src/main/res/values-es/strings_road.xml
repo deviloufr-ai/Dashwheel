@@ -26,7 +26,8 @@
     <string name="road_dim">Atenuar</string>
     <string name="road_view_drawn">Dibujo</string>
     <string name="road_test_desk">Probar en la mesa</string>
-    <string name="road_test_hint">Probar sin el coche: sostenga el teléfono en horizontal y llene su imagen con un vídeo de carretera en una pantalla, o elija un archivo de vídeo. Se supone que el coche va a 70 km/h y se ofrecen las vistas dibujadas. Si los coches se dibujan demasiado lejos o demasiado cerca, mueva el control del ángulo. El mapa se deja fuera: sería su calle, no la del vídeo.</string>
+    <string name="road_try_title">Probar sin el coche</string>
+    <string name="road_test_hint">Sostenga el teléfono en horizontal y llene su imagen con un vídeo de carretera en una pantalla, o elija un archivo de vídeo. Se supone que el coche va a 70 km/h y se ofrecen las vistas dibujadas. Si los coches se dibujan demasiado lejos o demasiado cerca, mueva el control del ángulo. El mapa se deja fuera: sería su calle, no la del vídeo.</string>
     <string name="road_test_angle">Ángulo del vídeo: %1$d°</string>
     <string name="road_chip_red">Semáforo en rojo</string>
     <string name="road_chip_person">Persona delante</string>
@@ -65,8 +66,9 @@
     <string name="road_place_later">Más tarde</string>
     <string name="road_place_button">Colocar</string>
     <string name="road_npu_title">En el chip de IA de este teléfono</string>
-    <string name="road_npu_detail">Road watch ya usa el chip de IA Snapdragon de este teléfono. Un buscador de vehículos más grande, hecho para él, encuentra más vehículos, también lejanos y medio ocultos.</string>
-    <string name="road_yolox_m">Mejor buscador (YOLOX-M), 101 MB: encuentra vehículos lejanos y medio ocultos. Mejor descargarlo con Wi-Fi.</string>
+    <string name="road_npu_detail">Vigía de carretera ya usa el chip de IA Snapdragon de este teléfono. Un buscador de vehículos más grande, hecho para él, encuentra más vehículos, también lejanos y medio ocultos.</string>
+    <string name="road_yolox_m">Mejor buscador (YOLOX-M), 101 MB</string>
+    <string name="road_yolox_m_detail">Encuentra vehículos lejanos y medio ocultos. Mejor descargarlo con Wi-Fi.</string>
     <string name="road_npu_get">Descargar</string>
     <string name="road_npu_remove">Quitar</string>
     <string name="road_props">Mostrar u ocultar lo que hay junto a la carretera</string>

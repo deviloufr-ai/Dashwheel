@@ -26,7 +26,8 @@
     <string name="road_dim">Przyciemnij</string>
     <string name="road_view_drawn">Rysunek</string>
     <string name="road_test_desk">Test przy biurku</string>
-    <string name="road_test_hint">Test bez samochodu: trzymaj telefon poziomo i wypełnij jego obraz filmem z drogi na ekranie albo wybierz plik wideo. Przyjmuje się, że samochód jedzie 70 km/h, a rysowane widoki są dostępne. Jeśli samochody są rysowane za daleko lub za blisko, przesuń suwak kąta. Mapa jest pominięta: byłaby to twoja ulica, nie ta z filmu.</string>
+    <string name="road_try_title">Test bez samochodu</string>
+    <string name="road_test_hint">Trzymaj telefon poziomo i wypełnij jego obraz filmem z drogi na ekranie albo wybierz plik wideo. Przyjmuje się, że samochód jedzie 70 km/h, a rysowane widoki są dostępne. Jeśli samochody są rysowane za daleko lub za blisko, przesuń suwak kąta. Mapa jest pominięta: byłaby to twoja ulica, nie ta z filmu.</string>
     <string name="road_test_angle">Kąt filmu: %1$d°</string>
     <string name="road_chip_red">Czerwone światło</string>
     <string name="road_chip_person">Osoba z przodu</string>
@@ -65,8 +66,9 @@
     <string name="road_place_later">Później</string>
     <string name="road_place_button">Ustaw</string>
     <string name="road_npu_title">Na układzie AI tego telefonu</string>
-    <string name="road_npu_detail">Road watch już używa układu AI Snapdragon tego telefonu. Większy wykrywacz pojazdów stworzony dla niego znajduje więcej pojazdów, także odległe i częściowo zasłonięte.</string>
-    <string name="road_yolox_m">Najlepszy wykrywacz (YOLOX-M), 101 MB: znajduje odległe i częściowo zasłonięte pojazdy. Najlepiej pobrać przez Wi-Fi.</string>
+    <string name="road_npu_detail">Strażnik drogi już używa układu AI Snapdragon tego telefonu. Większy wykrywacz pojazdów stworzony dla niego znajduje więcej pojazdów, także odległe i częściowo zasłonięte.</string>
+    <string name="road_yolox_m">Najlepszy wykrywacz (YOLOX-M), 101 MB</string>
+    <string name="road_yolox_m_detail">Znajduje odległe i częściowo zasłonięte pojazdy. Najlepiej pobrać przez Wi-Fi.</string>
     <string name="road_npu_get">Pobierz</string>
     <string name="road_npu_remove">Usuń</string>
     <string name="road_props">Pokaż lub ukryj to, co stoi przy drodze</string>

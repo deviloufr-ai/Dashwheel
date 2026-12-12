@@ -26,7 +26,8 @@
     <string name="road_dim">Dimmen</string>
     <string name="road_view_drawn">Tekening</string>
     <string name="road_test_desk">Aan een bureau testen</string>
-    <string name="road_test_hint">Testen zonder de auto: houd de telefoon dwars en vul zijn beeld met een wegvideo op een scherm, of kies een videobestand. Er wordt aangenomen dat de auto 70 km/u rijdt en de getekende weergaven worden aangeboden. Worden auto’s te ver of te dichtbij getekend, verschuif dan de schuif voor de videohoek. De kaart blijft weg: het zou uw straat zijn, niet die van de video.</string>
+    <string name="road_try_title">Testen zonder de auto</string>
+    <string name="road_test_hint">Houd de telefoon dwars en vul zijn beeld met een wegvideo op een scherm, of kies een videobestand. Er wordt aangenomen dat de auto 70 km/u rijdt en de getekende weergaven worden aangeboden. Worden auto’s te ver of te dichtbij getekend, verschuif dan de schuif voor de videohoek. De kaart blijft weg: het zou uw straat zijn, niet die van de video.</string>
     <string name="road_test_angle">Videohoek: %1$d°</string>
     <string name="road_chip_red">Rood licht</string>
     <string name="road_chip_person">Persoon vooruit</string>
@@ -65,8 +66,9 @@
     <string name="road_place_later">Later</string>
     <string name="road_place_button">Plaatsen</string>
     <string name="road_npu_title">Op de AI-chip van deze telefoon</string>
-    <string name="road_npu_detail">Road watch gebruikt al de Snapdragon AI-chip van deze telefoon. Een grotere voertuigzoeker die ervoor gemaakt is vindt meer voertuigen, ook verre en half verborgen.</string>
-    <string name="road_yolox_m">Beste zoeker (YOLOX-M), 101 MB: vindt verre en half verborgen voertuigen. Liefst via wifi ophalen.</string>
+    <string name="road_npu_detail">Wegwachter gebruikt al de Snapdragon AI-chip van deze telefoon. Een grotere voertuigzoeker die ervoor gemaakt is vindt meer voertuigen, ook verre en half verborgen.</string>
+    <string name="road_yolox_m">Beste zoeker (YOLOX-M), 101 MB</string>
+    <string name="road_yolox_m_detail">Vindt verre en half verborgen voertuigen. Liefst via wifi ophalen.</string>
     <string name="road_npu_get">Ophalen</string>
     <string name="road_npu_remove">Verwijderen</string>
     <string name="road_props">Tonen of verbergen wat langs de weg staat</string>

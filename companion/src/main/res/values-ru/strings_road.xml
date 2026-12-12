@@ -26,7 +26,8 @@
     <string name="road_dim">Затемнить</string>
     <string name="road_view_drawn">Рисунок</string>
     <string name="road_test_desk">Проверить за столом</string>
-    <string name="road_test_hint">Проверка без машины: держите телефон горизонтально и заполните его кадр видео дороги на экране или выберите видеофайл. Считается, что машина едет 70 км/ч, и рисованные виды доступны. Если машины нарисованы слишком далеко или близко, передвиньте ползунок угла. Карта не показывается: это была бы ваша улица, а не та, что на видео.</string>
+    <string name="road_try_title">Проверка без машины</string>
+    <string name="road_test_hint">Держите телефон горизонтально и заполните его кадр видео дороги на экране или выберите видеофайл. Считается, что машина едет 70 км/ч, и рисованные виды доступны. Если машины нарисованы слишком далеко или близко, передвиньте ползунок угла. Карта не показывается: это была бы ваша улица, а не та, что на видео.</string>
     <string name="road_test_angle">Угол видео: %1$d°</string>
     <string name="road_chip_red">Красный свет</string>
     <string name="road_chip_person">Человек впереди</string>
@@ -65,8 +66,9 @@
     <string name="road_place_later">Позже</string>
     <string name="road_place_button">Установить</string>
     <string name="road_npu_title">На ИИ-чипе этого телефона</string>
-    <string name="road_npu_detail">Road watch уже использует ИИ-чип Snapdragon этого телефона. Более крупный поиск машин, сделанный для него, находит больше машин, в том числе дальние и наполовину скрытые.</string>
-    <string name="road_yolox_m">Лучший поиск (YOLOX-M), 101 МБ: находит дальние и наполовину скрытые машины. Лучше скачивать по Wi-Fi.</string>
+    <string name="road_npu_detail">Дозор дороги уже использует ИИ-чип Snapdragon этого телефона. Более крупный поиск машин, сделанный для него, находит больше машин, в том числе дальние и наполовину скрытые.</string>
+    <string name="road_yolox_m">Лучший поиск (YOLOX-M), 101 МБ</string>
+    <string name="road_yolox_m_detail">Находит дальние и наполовину скрытые машины. Лучше скачивать по Wi-Fi.</string>
     <string name="road_npu_get">Скачать</string>
     <string name="road_npu_remove">Удалить</string>
     <string name="road_props">Показать или скрыть то, что стоит у дороги</string>

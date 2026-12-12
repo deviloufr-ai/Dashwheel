@@ -26,7 +26,8 @@
     <string name="road_dim">Escurecer</string>
     <string name="road_view_drawn">Desenho</string>
     <string name="road_test_desk">Testar à secretária</string>
-    <string name="road_test_hint">Testar sem o carro: segure o telemóvel na horizontal e encha a sua imagem com um vídeo de estrada num ecrã, ou escolha um ficheiro de vídeo. Supõe-se que o carro vai a 70 km/h e as vistas desenhadas são oferecidas. Se os carros forem desenhados demasiado longe ou perto, mova o controlo do ângulo. O mapa fica de fora: seria a sua rua, não a do vídeo.</string>
+    <string name="road_try_title">Testar sem o carro</string>
+    <string name="road_test_hint">Segure o telemóvel na horizontal e encha a sua imagem com um vídeo de estrada num ecrã, ou escolha um ficheiro de vídeo. Supõe-se que o carro vai a 70 km/h e as vistas desenhadas são oferecidas. Se os carros forem desenhados demasiado longe ou perto, mova o controlo do ângulo. O mapa fica de fora: seria a sua rua, não a do vídeo.</string>
     <string name="road_test_angle">Ângulo do vídeo: %1$d°</string>
     <string name="road_chip_red">Semáforo vermelho</string>
     <string name="road_chip_person">Pessoa à frente</string>
@@ -65,8 +66,9 @@
     <string name="road_place_later">Mais tarde</string>
     <string name="road_place_button">Posicionar</string>
     <string name="road_npu_title">No chip de IA deste telefone</string>
-    <string name="road_npu_detail">O Road watch já usa o chip de IA Snapdragon deste telefone. Um detetor de veículos maior, feito para ele, encontra mais veículos, também distantes e meio escondidos.</string>
-    <string name="road_yolox_m">Melhor detetor (YOLOX-M), 101 MB: encontra veículos distantes e meio escondidos. De preferência por Wi-Fi.</string>
+    <string name="road_npu_detail">O Vigia da estrada já usa o chip de IA Snapdragon deste telefone. Um detetor de veículos maior, feito para ele, encontra mais veículos, também distantes e meio escondidos.</string>
+    <string name="road_yolox_m">Melhor detetor (YOLOX-M), 101 MB</string>
+    <string name="road_yolox_m_detail">Encontra veículos distantes e meio escondidos. De preferência por Wi-Fi.</string>
     <string name="road_npu_get">Transferir</string>
     <string name="road_npu_remove">Remover</string>
     <string name="road_props">Mostrar ou ocultar o que está à beira da estrada</string>

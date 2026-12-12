@@ -26,7 +26,8 @@
     <string name="road_dim">Sötétítés</string>
     <string name="road_view_drawn">Rajz</string>
     <string name="road_test_desk">Próba az asztalnál</string>
-    <string name="road_test_hint">Próba autó nélkül: tartsa fekve a telefont, és töltse ki a képét egy képernyőn futó úti videóval, vagy válasszon videófájlt. Az autót 70 km/h-val haladónak vesszük, és a rajzolt nézetek elérhetők. Ha az autók túl messze vagy túl közel jelennek meg, mozdítsa a szög csúszkáját. A térkép kimarad: az az ön utcája lenne, nem a videóé.</string>
+    <string name="road_try_title">Próba autó nélkül</string>
+    <string name="road_test_hint">Tartsa fekve a telefont, és töltse ki a képét egy képernyőn futó úti videóval, vagy válasszon videófájlt. Az autót 70 km/h-val haladónak vesszük, és a rajzolt nézetek elérhetők. Ha az autók túl messze vagy túl közel jelennek meg, mozdítsa a szög csúszkáját. A térkép kimarad: az az ön utcája lenne, nem a videóé.</string>
     <string name="road_test_angle">Videó szöge: %1$d°</string>
     <string name="road_chip_red">Piros lámpa</string>
     <string name="road_chip_person">Gyalogos elöl</string>
@@ -65,8 +66,9 @@
     <string name="road_place_later">Később</string>
     <string name="road_place_button">Elhelyezés</string>
     <string name="road_npu_title">A telefon MI-chipjén</string>
-    <string name="road_npu_detail">A Road watch már használja a telefon Snapdragon MI-chipjét. Egy erre készült nagyobb járműkereső több járművet talál, a távoli és félig takart járműveket is.</string>
-    <string name="road_yolox_m">Legjobb kereső (YOLOX-M), 101 MB: a távoli és félig takart járműveket is megtalálja. Inkább Wi-Fin töltsd le.</string>
+    <string name="road_npu_detail">A Útfigyelő már használja a telefon Snapdragon MI-chipjét. Egy erre készült nagyobb járműkereső több járművet talál, a távoli és félig takart járműveket is.</string>
+    <string name="road_yolox_m">Legjobb kereső (YOLOX-M), 101 MB</string>
+    <string name="road_yolox_m_detail">A távoli és félig takart járműveket is megtalálja. Inkább Wi-Fin töltsd le.</string>
     <string name="road_npu_get">Letöltés</string>
     <string name="road_npu_remove">Törlés</string>
     <string name="road_props">Az út menti tárgyak megjelenítése vagy elrejtése</string>

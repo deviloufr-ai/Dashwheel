@@ -26,7 +26,8 @@
     <string name="road_dim">Karart</string>
     <string name="road_view_drawn">Çizim</string>
     <string name="road_test_desk">Masada dene</string>
-    <string name="road_test_hint">Araba olmadan dene: telefonu yan tutun ve görüntüsünü ekrandaki bir yol videosuyla doldurun veya bir video dosyası seçin. Arabanın 70 km/s gittiği varsayılır ve çizilmiş görünümler sunulur. Arabalar çok uzak veya çok yakın çiziliyorsa video açısı kaydırıcısını oynatın. Harita gösterilmez: videonun değil, sizin sokağınız olurdu.</string>
+    <string name="road_try_title">Araba olmadan dene</string>
+    <string name="road_test_hint">Telefonu yan tutun ve görüntüsünü ekrandaki bir yol videosuyla doldurun veya bir video dosyası seçin. Arabanın 70 km/s gittiği varsayılır ve çizilmiş görünümler sunulur. Arabalar çok uzak veya çok yakın çiziliyorsa video açısı kaydırıcısını oynatın. Harita gösterilmez: videonun değil, sizin sokağınız olurdu.</string>
     <string name="road_test_angle">Video açısı: %1$d°</string>
     <string name="road_chip_red">Kırmızı ışık</string>
     <string name="road_chip_person">Önde yaya</string>
@@ -65,8 +66,9 @@
     <string name="road_place_later">Sonra</string>
     <string name="road_place_button">Yerleştir</string>
     <string name="road_npu_title">Bu telefonun yapay zekâ çipinde</string>
-    <string name="road_npu_detail">Road watch bu telefonun Snapdragon yapay zekâ çipini zaten kullanıyor. Onun için yapılmış daha büyük bir araç bulucu, uzak ve yarı gizli olanlar dahil daha çok araç bulur.</string>
-    <string name="road_yolox_m">En iyi bulucu (YOLOX-M), 101 MB: uzak ve yarı gizli araçları bulur. Wi-Fi ile indirmek daha iyi.</string>
+    <string name="road_npu_detail">Yol izleme bu telefonun Snapdragon yapay zekâ çipini zaten kullanıyor. Onun için yapılmış daha büyük bir araç bulucu, uzak ve yarı gizli olanlar dahil daha çok araç bulur.</string>
+    <string name="road_yolox_m">En iyi bulucu (YOLOX-M), 101 MB</string>
+    <string name="road_yolox_m_detail">Uzak ve yarı gizli araçları bulur. Wi-Fi ile indirmek daha iyi.</string>
     <string name="road_npu_get">İndir</string>
     <string name="road_npu_remove">Kaldır</string>
     <string name="road_props">Yol kenarındakileri göster veya gizle</string>

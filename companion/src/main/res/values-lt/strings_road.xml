@@ -26,7 +26,8 @@
     <string name="road_dim">Pritemdyti</string>
     <string name="road_view_drawn">Piešinys</string>
     <string name="road_test_desk">Išbandyti prie stalo</string>
-    <string name="road_test_hint">Išbandyti be automobilio: laikykite telefoną gulsčiai ir užpildykite jo vaizdą kelio vaizdo įrašu ekrane arba pasirinkite vaizdo failą. Laikoma, kad automobilis važiuoja 70 km/h, ir siūlomi piešti vaizdai. Jei automobiliai piešiami per toli ar per arti, pastumkite kampo slankiklį. Žemėlapis nerodomas: tai būtų jūsų gatvė, ne vaizdo įrašo.</string>
+    <string name="road_try_title">Išbandyti be automobilio</string>
+    <string name="road_test_hint">Laikykite telefoną gulsčiai ir užpildykite jo vaizdą kelio vaizdo įrašu ekrane arba pasirinkite vaizdo failą. Laikoma, kad automobilis važiuoja 70 km/h, ir siūlomi piešti vaizdai. Jei automobiliai piešiami per toli ar per arti, pastumkite kampo slankiklį. Žemėlapis nerodomas: tai būtų jūsų gatvė, ne vaizdo įrašo.</string>
     <string name="road_test_angle">Vaizdo įrašo kampas: %1$d°</string>
     <string name="road_chip_red">Raudona šviesa</string>
     <string name="road_chip_person">Žmogus priekyje</string>
@@ -65,8 +66,9 @@
     <string name="road_place_later">Vėliau</string>
     <string name="road_place_button">Pastatyti</string>
     <string name="road_npu_title">Šio telefono DI luste</string>
-    <string name="road_npu_detail">Road watch jau naudoja šio telefono Snapdragon DI lustą. Didesnis jam sukurtas ieškiklis randa daugiau transporto priemonių, ir tolimas, ir pusiau paslėptas.</string>
-    <string name="road_yolox_m">Geriausias ieškiklis (YOLOX-M), 101 MB: randa tolimas ir pusiau paslėptas transporto priemones. Geriau siųsti per Wi-Fi.</string>
+    <string name="road_npu_detail">Kelio sargas jau naudoja šio telefono Snapdragon DI lustą. Didesnis jam sukurtas ieškiklis randa daugiau transporto priemonių, ir tolimas, ir pusiau paslėptas.</string>
+    <string name="road_yolox_m">Geriausias ieškiklis (YOLOX-M), 101 MB</string>
+    <string name="road_yolox_m_detail">Randa tolimas ir pusiau paslėptas transporto priemones. Geriau siųsti per Wi-Fi.</string>
     <string name="road_npu_get">Atsisiųsti</string>
     <string name="road_npu_remove">Pašalinti</string>
     <string name="road_props">Rodyti arba slėpti tai, kas stovi prie kelio</string>
