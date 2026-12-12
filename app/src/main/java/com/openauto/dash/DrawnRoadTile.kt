@@ -55,7 +55,7 @@ import kotlin.math.roundToInt
 private const val FRAME_MS = 33L
 
 @Composable
-internal fun DrawnRoadTile(modifier: Modifier = Modifier) {
+internal fun DrawnRoadTile(modifier: Modifier = Modifier, frameMs: Long = FRAME_MS) {
     val sketch by RoadWatch.sketch.collectAsState()
     // The car's own warning, decided with its own speed and indicators, over the phone's.
     val warning by RoadWatch.warning.collectAsState()
@@ -80,7 +80,7 @@ internal fun DrawnRoadTile(modifier: Modifier = Modifier) {
         LaunchedEffect(Unit) {
             while (true) {
                 tick = withFrameMillis { it }
-                delay(FRAME_MS)
+                delay(frameMs)
             }
         }
         Box(Modifier.fillMaxSize().clipToBounds()) {

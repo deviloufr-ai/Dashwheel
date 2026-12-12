@@ -37,6 +37,9 @@ class ClusterLayoutsTest {
         assertTrue(clock.slots[0].design in ClusterLayouts.designsFor(BuiltinKind.CLOCK))
         assertTrue(ClusterLayouts.designsFor(BuiltinKind.MEDIA).none { it == WidgetDesign.STANDARD })
         assertTrue(BuiltinKind.DASH_BAR !in ClusterLayouts.KINDS)
+        // The phone's drawn road is a picture like the map: on the cluster, as it is.
+        assertTrue(BuiltinKind.DRAWN_ROAD in ClusterLayouts.KINDS)
+        assertTrue(ClusterLayouts.designsFor(BuiltinKind.DRAWN_ROAD).isEmpty())
     }
 
     @Test

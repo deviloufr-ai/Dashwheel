@@ -328,6 +328,8 @@ private fun WidgetChooserDialog(current: ClusterSlot, simple: Boolean, onPick: (
     val choices = buildList {
         add(ClusterSlot(BuiltinKind.NAVMAP, WidgetDesign.STANDARD))
         apps.forEach { add(ClusterSlot(BuiltinKind.MAPS_INSIDE, WidgetDesign.STANDARD, it)) }
+        // The phone sends its drawn road only while Experimental features are on.
+        if (BuiltinKind.DRAWN_ROAD.offered) add(ClusterSlot(BuiltinKind.DRAWN_ROAD, WidgetDesign.STANDARD))
         ClusterLayouts.KINDS.filter { it !in ClusterLayouts.PICTURES }.forEach { add(ClusterSlot(it, WidgetDesign.STANDARD)) }
     }.filter { !simple || SecondScreenRules.faceOf(it.kind) != null } // the simple display draws only the widgets it knows
     AlertDialog(
