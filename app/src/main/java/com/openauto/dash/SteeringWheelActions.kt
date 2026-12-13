@@ -282,7 +282,7 @@ internal enum class SteeringWheelAction(
         runCatching { if (audio.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) audio.abandonAudioFocusRequest(focus) }
     }
 
-    /** CarPlay on the unit took the key: Android's own players are left alone. */
+    /** CarPlay or Android Auto on the unit took the key: Android's own players are left alone. */
     private fun toPhoneLink(keyCode: Int): Boolean = UnitPlatform.adapter.keys?.sendMediaKey(keyCode) == true
 
     private fun dispatchMediaKey(context: Context, keyCode: Int) {

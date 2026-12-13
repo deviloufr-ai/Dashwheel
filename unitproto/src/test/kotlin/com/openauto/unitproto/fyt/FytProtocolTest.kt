@@ -126,6 +126,17 @@ class FytProtocolTest {
     }
 
     @Test
+    fun androidAutoIsToldFromThePhoneLinkUpdate() {
+        assertTrue(FytProtocol.androidAutoRunning(intArrayOf(3, 5)))
+        assertTrue(FytProtocol.androidAutoRunning(intArrayOf(2, 5)))
+        // Connecting, CarPlay, no session, nothing.
+        assertFalse(FytProtocol.androidAutoRunning(intArrayOf(3, 4)))
+        assertFalse(FytProtocol.androidAutoRunning(intArrayOf(1, 5)))
+        assertFalse(FytProtocol.androidAutoRunning(intArrayOf(-1, 3)))
+        assertFalse(FytProtocol.androidAutoRunning(null))
+    }
+
+    @Test
     fun unmuteByTheVolumeKeysOrAtAccOnIsNotAPress() {
         assertEquals(true, FytSound.unmuteIsAPress(sinceVolumeMs = 60_000, sinceAccOnMs = 60_000))
         assertEquals(false, FytSound.unmuteIsAPress(sinceVolumeMs = 5, sinceAccOnMs = 60_000))
