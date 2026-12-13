@@ -23,6 +23,22 @@ class RoadMinutesTest {
     }
 
     @Test
+    fun `a minute comes back from its line, and a broken line is left out`() {
+        val minute = RoadMinute(1_000, 9, 6.5f, 28.7f, null, 3, 41.5f, charging = true, recording = true, dimmed = false)
+        assertEquals(minute, RoadMinute.parse(minute.line()))
+        assertEquals(minute.copy(gpu = true), RoadMinute.parse(minute.copy(gpu = true).line()))
+        assertEquals(null, RoadMinute.parse("1000,9,6.5"))
+    }
+
+    @Test
+    fun `an earlier run's minutes come before this run's`() {
+        val minutes = RoadMinutes()
+        minutes.at(120_000)
+        minutes.load(listOf(RoadMinute(0, 6, 100f, 170f, true, 0), RoadMinute(60_000, 6, 100f, 170f, true, 0)))
+        assertEquals(listOf(0L, 60_000L, 120_000L), minutes.all().map { it.at })
+    }
+
+    @Test
     fun `drops the oldest past three hours`() {
         val minutes = RoadMinutes()
         for (m in 0L..180L) minutes.at(m * 60_000)

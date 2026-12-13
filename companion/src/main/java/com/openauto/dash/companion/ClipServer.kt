@@ -141,7 +141,7 @@ object ClipServer {
                     out.write(body)
                 }
                 Route.Cameras, Route.RoadWatch -> {
-                    val json = if (r == Route.Cameras) CameraReport.json(context) else RoadStats.json()
+                    val json = if (r == Route.Cameras) CameraReport.json(context) else { RoadStats.keepIn(context.filesDir); RoadStats.json() }
                     val body = json.toString(2).toByteArray()
                     head(out, "200 OK", "application/json", body.size.toLong())
                     out.write(body)

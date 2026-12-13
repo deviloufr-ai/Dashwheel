@@ -542,7 +542,7 @@ private fun RoadWatchScreen(
     LaunchedEffect(choice, experimental) { watch.hud = experimental && choice == RoadViewKind.HUD }
     // A test at a desk opens on the 3D road, which is what is being tried; the driver's own choice stays as it was kept.
     LaunchedEffect(Unit) { RoadViewChoice.load(context); if (test) RoadViewChoice.show(RoadViewKind.SCENE) }
-    val setDimmed: (Boolean) -> Unit = { on -> dimmed = on; onDim(on) }
+    val setDimmed: (Boolean) -> Unit = { on -> dimmed = on; RoadStats.dimmed = on; onDim(on) }
     LaunchedEffect(linked, dimmed, warm) {
         if (linked && !dimmed && (!ROAD_WATCH_EXPERIMENTAL || warm)) {
             delay(AUTO_DIM_MS)

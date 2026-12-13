@@ -793,7 +793,16 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
             frames = 0
             framesSince = now
             heat = app.getSystemService(PowerManager::class.java)?.currentThermalStatus ?: 0
-            RoadStats.update(fps, vehicles, took) { heat }
+            RoadStats.keepIn(app.filesDir)
+            RoadStats.update(fps, vehicles, took) { minute ->
+                val battery = app.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+                minute.copy(
+                    heat = heat,
+                    battC = (battery?.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10f,
+                    charging = (battery?.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0,
+                    recording = recorder != null, dimmed = RoadStats.dimmed
+                )
+            }
         }
         val onRoad = onRoad
         _view.value = RoadView(
@@ -1058,7 +1067,18 @@ object RoadStats {
     @Volatile var zoomLooks = 0
     /** Why the 3D road has no map this frame (no GPS fix, no tile read and why, no road matched); null with one. */
     @Volatile var noMap: String? = null
+    /** The phone's screen dimmed ([RoadWatchActivity]): one of the things a minute's heat is read against. */
+    @Volatile var dimmed = false
     private val minutes = RoadMinutes()
+    /** The minutes kept between runs: a drive's heat is asked about after it, when the app may have been closed since. */
+    @Volatile private var log: java.io.File? = null
+
+    fun keepIn(dir: java.io.File) {
+        if (log != null) return
+        val file = java.io.File(dir, "roadwatch-minutes.csv")
+        log = file
+        runCatching { minutes.load(file.readLines().mapNotNull(RoadMinute::parse)) }
+    }
 
     fun trial(gpuMs: Float, cpuMs: Float) {
         this.gpuMs = gpuMs
@@ -1068,14 +1088,16 @@ object RoadStats {
     /** [heat]: the phone's thermal status, read once a minute. */
     @Volatile var drawParts = FloatArray(5)
 
-    fun update(fps: Int, detector: RoadDetector?, took: FloatArray, heat: () -> Int) {
+    fun update(fps: Int, detector: RoadDetector?, took: FloatArray, phone: (RoadMinute) -> RoadMinute) {
         this.fps = fps
         runMs = detector?.runMs ?: 0f
         gpu = detector?.onGpu
         npu = detector?.onNpu
         this.took = took.copyOf()
         at = System.currentTimeMillis()
-        minutes.add(at) { RoadMinute(at, fps, runMs, took[3], detector?.onGpu, heat()) }
+        if (minutes.add(at) { phone(RoadMinute(at, fps, runMs, took[3], detector?.onGpu, 0)) }) {
+            log?.let { file -> runCatching { file.writeText(minutes.all().joinToString("\n") { it.line() }) } }
+        }
     }
 
     fun json(): org.json.JSONObject = org.json.JSONObject()
@@ -1113,11 +1135,33 @@ object RoadStats {
                 .put("frameMs", m.frameMs.toDouble())
                 .put("gpu", m.gpu)
                 .put("heat", m.heat)
+                .put("battC", m.battC.toDouble())
+                .put("charging", m.charging)
+                .put("recording", m.recording)
+                .put("dimmed", m.dimmed)
         }))
 }
 
 /** One minute of Road watch: does the model slow down as the phone heats up? [heat]: PowerManager's thermal status, 0 none to 6 shutdown. */
-class RoadMinute(val at: Long, val fps: Int, val modelMs: Float, val frameMs: Float, val gpu: Boolean?, val heat: Int)
+/** And what the heat is read against: the battery's temperature, whether it charges, the recorder on, the screen dimmed. */
+data class RoadMinute(
+    val at: Long, val fps: Int, val modelMs: Float, val frameMs: Float, val gpu: Boolean?, val heat: Int,
+    val battC: Float = 0f, val charging: Boolean = false, val recording: Boolean = false, val dimmed: Boolean = false
+) {
+    /** As a line of the file the minutes are kept in. */
+    fun line(): String = listOf(at, fps, modelMs, frameMs, gpu ?: "", heat, battC, charging, recording, dimmed).joinToString(",")
+
+    companion object {
+        /** A line of that file back; null for one that is not a minute (a file cut short, an older app's). */
+        fun parse(line: String): RoadMinute? = runCatching {
+            val p = line.split(',')
+            RoadMinute(
+                p[0].toLong(), p[1].toInt(), p[2].toFloat(), p[3].toFloat(), p[4].toBooleanStrictOrNull(), p[5].toInt(),
+                p[6].toFloat(), p[7].toBooleanStrict(), p[8].toBooleanStrict(), p[9].toBooleanStrict()
+            )
+        }.getOrNull()
+    }
+}
 
 /** At most one reading a minute, the latest [KEEP] (three hours). */
 class RoadMinutes {
@@ -1125,11 +1169,18 @@ class RoadMinutes {
     private var lastAt = Long.MIN_VALUE
 
     @Synchronized
-    fun add(now: Long, reading: () -> RoadMinute) {
-        if (lastAt != Long.MIN_VALUE && now - lastAt < EVERY_MS) return
+    fun add(now: Long, reading: () -> RoadMinute): Boolean {
+        if (lastAt != Long.MIN_VALUE && now - lastAt < EVERY_MS) return false
         lastAt = now
         kept.addLast(reading())
         if (kept.size > KEEP) kept.removeFirst()
+        return true
+    }
+
+    /** An earlier run's minutes, before this run's. */
+    @Synchronized
+    fun load(earlier: List<RoadMinute>) {
+        kept.addAll(0, earlier.takeLast(KEEP - kept.size))
     }
 
     @Synchronized
