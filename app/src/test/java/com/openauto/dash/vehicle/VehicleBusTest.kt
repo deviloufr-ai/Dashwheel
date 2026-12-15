@@ -469,6 +469,66 @@ class VehicleBusTest {
     }
 
     @Test
+    fun nanAndInfinityNeverEnter() {
+        val o = bus.register(obd)
+        o.put(K.RPM, 800.0)
+        o.put(K.RPM, Double.NaN)
+        o.put(K.RPM, Double.POSITIVE_INFINITY)
+        assertEquals(800.0, read(K.RPM)!!, 0.0)
+        val c = bus.register(canbox)
+        c.put(K.ODOMETER, 1000.0)
+        c.put(K.ODOMETER, Double.NaN)
+        c.put(K.ODOMETER, 3.0)                          // still a glitch: the NaN didn't become the last value
+        assertEquals(1000.0, read(K.ODOMETER)!!, 0.0)
+    }
+
+    @Test
+    fun aTimeAheadOfTheClockStillExpires() {
+        val o = bus.register(obd)
+        o.put(K.RPM, 800.0, atMs = 1_000_000)          // ttl 3 s; taken as at most 1 s ahead
+        t = 4_001
+        bus.expireNow()
+        assertNull(read(K.RPM))
+    }
+
+    @Test
+    fun aTimeAheadOfTheClockDoesNotPinTheNewest() {
+        val a = bus.register(canbox)
+        val b = bus.register(mcu)
+        a.put(K.RPM, 1.0, atMs = 1_000_000)
+        t = 2_000
+        b.put(K.RPM, 2.0)
+        assertEquals("mcu", sourceOf(K.RPM))
+    }
+
+    @Test
+    fun aSourcesLifetimeIsCapped() {
+        val o = bus.register(obd)
+        o.put(K.RPM, 800.0, ttlMs = Long.MAX_VALUE)
+        t = 24 * 3_600_000L + 1
+        bus.expireNow()
+        assertNull(read(K.RPM))
+        o.put(K.RPM, 900.0, ttlMs = -5)                  // taken as 0: gone at the next tick
+        t += 1
+        bus.expireNow()
+        assertNull(read(K.RPM))
+    }
+
+    @Test
+    fun aMeasurementNeedsAPositiveLifetimeAndRate() {
+        for (make in listOf(
+            { Key.Measurement<Double>("x", Domain.MOTION, Criticality.DISPLAY, 0) },
+            { Key.Measurement<Double>("x", Domain.MOTION, Criticality.DISPLAY, 1_000, maxHz = 0) },
+        )) {
+            try {
+                make()
+                fail("accepted")
+            } catch (_: IllegalArgumentException) {
+            }
+        }
+    }
+
+    @Test
     fun counterGlitchCheckIsPerSource() {
         bus.register(canbox).put(K.ODOMETER, 5000.0)
         val o = bus.register(obd)
