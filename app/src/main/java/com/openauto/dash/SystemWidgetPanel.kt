@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Bundle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -47,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.drawable.toBitmap
+import kotlin.math.roundToInt
 
 private const val HOST_ID = 1024
 
@@ -162,12 +164,31 @@ fun HostedSystemWidget(appWidgetId: Int, modifier: Modifier = Modifier) {
     // A new id gets a new view: the factory only runs once per view.
     key(appWidgetId) {
         AndroidView(
-            factory = { ctx -> host.createView(ctx, appWidgetId, info) },
+            factory = { ctx ->
+                host.createView(ctx, appWidgetId, info).apply {
+                    // Adaptive widgets size themselves from these options; without them they keep their XML size (#232).
+                    addOnLayoutChangeListener { v, l, t, r, b, oldL, oldT, oldR, oldB ->
+                        if (r - l == oldR - oldL && b - t == oldB - oldT) return@addOnLayoutChangeListener
+                        val (w, h) = widgetSizeDp(r - l, b - t, v.resources.displayMetrics.density) ?: return@addOnLayoutChangeListener
+                        updateAppWidgetOptions(Bundle().apply {
+                            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, w)
+                            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, w)
+                            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, h)
+                            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, h)
+                        })
+                    }
+                }
+            },
             modifier = modifier.fillMaxSize().padding(8.dp),
             update = { }
         )
     }
 }
+
+/** A hosted widget's laid-out size in dp, as its provider reads it; null before it has a size. */
+internal fun widgetSizeDp(widthPx: Int, heightPx: Int, density: Float): Pair<Int, Int>? =
+    if (widthPx <= 0 || heightPx <= 0 || density <= 0f) null
+    else Pair((widthPx / density).roundToInt(), (heightPx / density).roundToInt())
 
 /**
  * Returns a launcher lambda that shows OUR OWN widget picker (built from the full
