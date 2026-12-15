@@ -93,6 +93,19 @@ class DashThemeTest {
         }
     }
 
+    @Test
+    fun forYouHeroStaysDarkInDarkLooks() {
+        // #233: Simple and Kinetic's faint white CardHi was made opaque, so the hero went white.
+        DashThemeMode.entries.forEach { mode ->
+            listOf(false, true).forEach { light ->
+                val p = paletteFor(mode, light)
+                val hero = heroBase(p.Background, p.Card, p.CardHi)
+                val ratio = contrast(p.TextPrimary, hero)
+                assertTrue("$mode light=$light hero contrast $ratio", ratio >= 4.5f)
+            }
+        }
+    }
+
     private fun colourDistance(a: Color, b: Color): Float {
         val dr = a.red - b.red
         val dg = a.green - b.green
