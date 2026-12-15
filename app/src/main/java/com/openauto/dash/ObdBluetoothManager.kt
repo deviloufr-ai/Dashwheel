@@ -706,7 +706,8 @@ object ObdBluetoothManager {
 
     @SuppressLint("MissingPermission")
     private fun isBonded(adapter: BluetoothAdapter, address: String): Boolean =
-        adapter.bondedDevices.any { it.address.equals(address, ignoreCase = true) }
+        // The half shut down Bluetooth service throws from inside; it lists nothing then either.
+        runCatching { adapter.bondedDevices.any { it.address.equals(address, ignoreCase = true) } }.getOrDefault(false)
 
     /** When Bluetooth was last switched on without the driver asking. */
     @Volatile private var lastAutoBtOnAt = 0L
@@ -898,7 +899,8 @@ object ObdBluetoothManager {
             adapter.bondedDevices.map { device ->
                 (runCatching { device.name }.getOrNull() ?: context.getString(R.string.vehicle_unknown_device)) to device.address
             }.sortedBy { it.first.lowercase() }
-        } catch (e: SecurityException) {
+        } catch (e: RuntimeException) {
+            // SecurityException, or Android's half shut down Bluetooth service throwing NPE from inside (seen on the K706).
             emptyList()
         }
     }
