@@ -57,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -479,7 +480,7 @@ private fun CarHero(m: TopBarModel, wide: Boolean, onGo: (SettingsTab, List<Deep
     val ink = DashColors.Accent
     val warn = DashColors.Warning
     val shape = DashShape.Large
-    val base = DashColors.CardHi.copy(alpha = 1f)
+    val base = heroBase(DashColors.Background, DashColors.Card, DashColors.CardHi)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -522,6 +523,9 @@ private fun CarHero(m: TopBarModel, wide: Boolean, onGo: (SettingsTab, List<Deep
         CompositionLocalProvider(LocalStatusChips provides true) { Grid(cards, columns = if (wide) 4 else 2) }
     }
 }
+
+/** The hero's solid fill: [cardHi] over [card] over the page, so a faint veil or a bare card stays what it is (#233). */
+internal fun heroBase(page: Color, card: Color, cardHi: Color): Color = cardHi.compositeOver(card.compositeOver(page.copy(alpha = 1f)))
 
 /** A titled card of the first page. */
 @Composable
