@@ -12,6 +12,7 @@ import android.os.SystemClock
 import android.util.Log
 import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.driver.UsbSerialProber
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -61,6 +62,7 @@ internal object UsbCan {
     private const val BAUD = 115_200
 
     private const val RETRY_MS = 10_000L
+    private const val RETRY_MAX_MS = 60_000L
     private const val READ_CHUNK = 4096
     private const val READ_POLL_MS = 200
     private const val WRITE_MS = 500
@@ -186,16 +188,30 @@ internal object UsbCan {
             return
         }
         job = scope.launch {
+            var failures = 0
             while (currentCoroutineContext().isActive) {
                 val key = _device.value ?: break
-                val adapter = attached(app).firstOrNull { it.key == key }
-                when {
-                    adapter == null -> _state.value = UsbCanState.UNPLUGGED
-                    // Given again through the privileged shell where there is one; otherwise asked only from its page.
-                    !UsbObd.permitted(app, adapter) && !UsbGrant.silently(app, adapter.device, unattended = true) -> _state.value = UsbCanState.NOT_ALLOWED
-                    else -> read(app, adapter)
+                var wait = RETRY_MS
+                // Only IOException was caught (in read): anything else from the driver, a frame's reading or the
+                // grant ended this job for good, still showing RECEIVING, until another adapter was chosen.
+                try {
+                    val adapter = attached(app).firstOrNull { it.key == key }
+                    when {
+                        adapter == null -> _state.value = UsbCanState.UNPLUGGED
+                        // Given again through the privileged shell where there is one; otherwise asked only from its page.
+                        !UsbObd.permitted(app, adapter) && !UsbGrant.silently(app, adapter.device, unattended = true) -> _state.value = UsbCanState.NOT_ALLOWED
+                        else -> read(app, adapter)
+                    }
+                    failures = 0
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    failures++
+                    Log.w(TAG, "USB CAN reader failed ($failures in a row)", e)
+                    if (_device.value == key) _state.value = UsbCanState.BUSY
+                    wait = Backoff.doubling(RETRY_MS, RETRY_MAX_MS, failures)
                 }
-                withTimeoutOrNull(RETRY_MS) { wake.receive() }
+                withTimeoutOrNull(wait) { wake.receive() }
             }
         }
     }
