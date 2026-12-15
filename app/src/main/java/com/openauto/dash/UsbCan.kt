@@ -12,6 +12,7 @@ import android.os.SystemClock
 import android.util.Log
 import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.driver.UsbSerialProber
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -61,12 +62,10 @@ internal object UsbCan {
     private const val BAUD = 115_200
 
     private const val RETRY_MS = 10_000L
+    private const val RETRY_MAX_MS = 60_000L
     private const val READ_CHUNK = 4096
     private const val READ_POLL_MS = 200
-    private const val ANSWER_MS = 600L
     private const val WRITE_MS = 500
-    /** The most the input is read away for before the channel is opened ([openListenOnly]). */
-    private const val DRAIN_MS = 1_000L
 
     /** No frame for this long: open but the bus is quiet (ignition off, or the wrong bit rate). */
     private const val QUIET_MS = 3_000L
@@ -189,16 +188,30 @@ internal object UsbCan {
             return
         }
         job = scope.launch {
+            var failures = 0
             while (currentCoroutineContext().isActive) {
                 val key = _device.value ?: break
-                val adapter = attached(app).firstOrNull { it.key == key }
-                when {
-                    adapter == null -> _state.value = UsbCanState.UNPLUGGED
-                    // Given again through the privileged shell where there is one; otherwise asked only from its page.
-                    !UsbObd.permitted(app, adapter) && !UsbGrant.silently(app, adapter.device, unattended = true) -> _state.value = UsbCanState.NOT_ALLOWED
-                    else -> read(app, adapter)
+                var wait = RETRY_MS
+                // Only IOException was caught (in read): anything else from the driver, a frame's reading or the
+                // grant ended this job for good, still showing RECEIVING, until another adapter was chosen.
+                try {
+                    val adapter = attached(app).firstOrNull { it.key == key }
+                    when {
+                        adapter == null -> _state.value = UsbCanState.UNPLUGGED
+                        // Given again through the privileged shell where there is one; otherwise asked only from its page.
+                        !UsbObd.permitted(app, adapter) && !UsbGrant.silently(app, adapter.device, unattended = true) -> _state.value = UsbCanState.NOT_ALLOWED
+                        else -> read(app, adapter)
+                    }
+                    failures = 0
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    failures++
+                    Log.w(TAG, "USB CAN reader failed ($failures in a row)", e)
+                    if (_device.value == key) _state.value = UsbCanState.BUSY
+                    wait = Backoff.doubling(RETRY_MS, RETRY_MAX_MS, failures)
                 }
-                withTimeoutOrNull(RETRY_MS) { wake.receive() }
+                withTimeoutOrNull(wait) { wake.receive() }
             }
         }
     }
@@ -229,7 +242,14 @@ internal object UsbCan {
         val buffer = ByteArray(READ_CHUNK)
         var opened = false
         try {
-            val result = openListenOnly(port, lines, buffer, bps)
+            val wire = object : SlcanWire {
+                override fun write(text: String) {
+                    port.write(text.toByteArray(Charsets.US_ASCII), WRITE_MS)
+                }
+                override fun read(buffer: ByteArray, timeoutMs: Int) = port.read(buffer, timeoutMs)
+                override fun now() = SystemClock.elapsedRealtime()
+            }
+            val result = SlcanOpener(wire, lines, buffer).open(bps)
             if (result != null) {
                 Log.i(TAG, "USB ${adapter.key}: $result")
                 _state.value = result
@@ -343,41 +363,6 @@ internal object UsbCan {
             runCatching { connection.releaseInterface(intf) }
             connection.close()
         }
-    }
-
-    /**
-     * Sets [bps] and opens the channel without ever sending: Lawicel's
-     * listen-only open, else CANable's silent mode and a plain open. Null once
-     * open; else why not.
-     */
-    private fun openListenOnly(port: UsbSerialPort, lines: SlcanLineReader, buffer: ByteArray, bps: Int): UsbCanState? {
-        // Closed first: a channel left open answers the speed with an error. Its answer doesn't matter.
-        command(port, SlcanLineReader(), buffer, Slcan.CLOSE)
-        // Then whatever is still on its way (frames of a channel left open, an answer nobody read) is read
-        // away, with a reader of its own: taken for the answers below, every one was read a command late
-        // and a good adapter said it could not listen only, until it was plugged in again.
-        val until = SystemClock.elapsedRealtime() + DRAIN_MS
-        while (SystemClock.elapsedRealtime() < until && port.read(buffer, READ_POLL_MS) > 0) Unit
-        val speed = Slcan.bitrateCommand(bps) ?: return UsbCanState.NOT_SLCAN
-        if (command(port, lines, buffer, speed) != true) return UsbCanState.NOT_SLCAN
-        command(port, lines, buffer, Slcan.NO_TIMESTAMPS)
-        if (command(port, lines, buffer, Slcan.OPEN_LISTEN) == true) return null
-        if (command(port, lines, buffer, Slcan.SILENT_MODE) != true) return UsbCanState.NO_LISTEN_ONLY
-        return if (command(port, lines, buffer, Slcan.OPEN) == true) null else UsbCanState.NO_LISTEN_ONLY
-    }
-
-    /** Sends [text] and waits for its answer: true taken, false refused, null nothing came. */
-    private fun command(port: UsbSerialPort, lines: SlcanLineReader, buffer: ByteArray, text: String): Boolean? {
-        port.write(text.toByteArray(Charsets.US_ASCII), WRITE_MS)
-        val until = SystemClock.elapsedRealtime() + ANSWER_MS
-        while (SystemClock.elapsedRealtime() < until) {
-            val n = port.read(buffer, READ_POLL_MS)
-            if (n <= 0) continue
-            val read = lines.feed(buffer, n)
-            if (read.errors > 0) return false
-            if (read.oks > 0) return true
-        }
-        return null
     }
 }
 

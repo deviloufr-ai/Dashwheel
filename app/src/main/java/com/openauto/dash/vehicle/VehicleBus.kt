@@ -151,7 +151,7 @@ class VehicleBus(
         private var lastAt = Long.MIN_VALUE / 2
         private var scheduled = false
 
-        private val periodMs: Long get() = if (maxHz == null) 0 else 1000L / maxHz
+        private val periodMs: Long get() = if (maxHz == null || maxHz <= 0) 0 else 1000L / maxHz
 
         fun offer(s: Sample<T>?, now: Long) {
             val cur = flow.value
@@ -244,14 +244,21 @@ class VehicleBus(
                 lastCounter.remove(source.id)
                 ttlOverride.remove(source.id)
             } else {
+                // A NaN slipped past the counter check (NaN < last is false) and then disabled it for good, and
+                // threw in every roundToInt downstream: no value at all is better.
+                if (value is Double && !value.isFinite() || value is Float && !value.isFinite()) return
                 if (key is Key.Counter) {
                     val v = value as Double
                     val last = lastCounter[source.id]
                     if (last != null && v < last) return        // a glitch: the counter went backwards
                     lastCounter[source.id] = v
                 }
-                cands[source.id] = Sample(value, source, atMs, quality)
-                if (ttlMs != null && this.ttlMs != null) ttlOverride[source.id] = ttlMs else ttlOverride.remove(source.id)
+                // A time ahead of the clock kept a value alive past its lifetime and won every tie as the newest;
+                // one in the past is a source ageing its value and stays as it is.
+                val stamped = atMs.coerceAtMost(clock() + MAX_CLOCK_SKEW_MS)
+                cands[source.id] = Sample(value, source, stamped, quality)
+                if (ttlMs != null && this.ttlMs != null) ttlOverride[source.id] = ttlMs.coerceIn(0L, MAX_TTL_OVERRIDE_MS)
+                else ttlOverride.remove(source.id)
             }
             refresh(clock())
         }
@@ -337,6 +344,12 @@ class VehicleBus(
 
     private companion object {
         const val EXPIRY_TICK_MS = 250L
+
+        /** How far ahead of the bus's clock a value's time may be; past it, it is taken as now. */
+        const val MAX_CLOCK_SKEW_MS = 1_000L
+
+        /** The longest lifetime a source may give its value: above the 6 h fuel hold, below "never expires". */
+        const val MAX_TTL_OVERRIDE_MS = 24 * 3_600_000L
 
         /** Best first: not degraded, lowest rank, GOOD before ESTIMATED, newest, then by id so ties are stable. */
         val ORDER: Comparator<Sample<*>> = compareBy<Sample<*>>(

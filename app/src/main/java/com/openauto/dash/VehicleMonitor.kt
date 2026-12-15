@@ -1,6 +1,7 @@
 package com.openauto.dash
 
 import android.os.SystemClock
+import android.util.Log
 import android.bluetooth.BluetoothAdapter
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -9,6 +10,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.hardware.usb.UsbManager
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -44,6 +46,7 @@ internal object VehicleMonitor {
      * At 500 ms, with a poll's own round trips, the revs moved once in 1.3 s on
      * the second screen while the car's own counter climbed.
      */
+    private const val TAG = "VehicleMonitor"
     private const val POLL_MS = 100L
     private const val BATTERY_LOOK_MS = 500L
 
@@ -93,7 +96,12 @@ internal object VehicleMonitor {
         DeepObdSource.init(context)
         val listener = context.applicationContext
         scope.launch { DeepObdSource.run(listener) }
-        scope.launch { pollWhileConnected() }
+        // Outside the poll's own guard (combine, holdAll): also run again, not left dead with the gauges frozen.
+        scope.launch {
+            guardedLoop(FIRST_RETRY_MS, MAX_RETRY_MS, onFailure = { failures, e -> Log.w(TAG, "OBD poll setup failed ($failures in a row)", e) }) {
+                pollWhileConnected()
+            }
+        }
         scope.launch { reconnectWhileWanted() }
         scope.launch { redialAfterCalls() }
         scope.launch { followPhoneOffer() }
@@ -297,11 +305,21 @@ internal object VehicleMonitor {
                         launch {
                             delay(3000)
                             // Not at every redial of a link that keeps dropping: a scan holds the adapter for seconds.
-                            if (!DeepObdSource.owns() && scanDue(ObdBluetoothManager.lastScanAt, SystemClock.elapsedRealtime())) AiMechanic.autoScan()
+                            // A child of the poll: thrown out of here, it cancelled the poll with it.
+                            try {
+                                if (!DeepObdSource.owns() && scanDue(ObdBluetoothManager.lastScanAt, SystemClock.elapsedRealtime())) AiMechanic.autoScan()
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                Log.w(TAG, "fault code scan failed", e)
+                            }
                         }
                         // Ten times a second: the rules and the saves run off the main thread.
+                        // One poll or watcher throwing used to end the poll with the link still CONNECTED: the
+                        // gauges froze and the reconnect, seeing CONNECTED, never started it again. Guarded
+                        // here, so the floor and the link stay; one that keeps throwing backs off to once a minute.
                         withContext(Dispatchers.Default) {
-                            while (true) {
+                            guardedLoop(POLL_MS, MAX_RETRY_MS, onFailure = { failures, e -> Log.w(TAG, "OBD poll failed ($failures in a row)", e) }) {
                                 ObdBluetoothManager.poll()
                                 val readings = gaugesNow(POLL_FLOOR).toObdData()
                                 AiMechanic.watch(readings)

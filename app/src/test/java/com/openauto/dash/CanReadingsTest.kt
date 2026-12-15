@@ -68,8 +68,147 @@ class SlcanTest {
         assertEquals(1, ok.oks)
         val refused = r.feed(byteArrayOf(7))
         assertEquals(1, refused.errors)
-        // "z\r", the answer some firmwares give to a frame sent: taken.
-        assertEquals(1, r.feed("z\r".toByteArray()).oks)
+        // "z\r" answers a frame sent, and Dashwheel never sends one: left over or someone else's, not a yes.
+        val z = r.feed("z\r".toByteArray())
+        assertEquals(0, z.oks)
+        assertEquals(1, z.others)
+    }
+
+    @Test
+    fun onlyAnEmptyCrIsAnOk() {
+        for (line in listOf("z", "V1013", "r2100", "00AB", "garbage")) {
+            val read = SlcanLineReader().feed("$line\r".toByteArray())
+            assertEquals(line, 0, read.oks)
+            assertEquals(line, 1, read.others)
+        }
+    }
+
+    @Test
+    fun aFrameIsNotAnOk() {
+        val read = SlcanLineReader().feed("t200102\r".toByteArray())
+        assertEquals(1, read.frames.size)
+        assertEquals(0, read.oks)
+        assertEquals(0, read.others)
+    }
+
+    @Test
+    fun noiseIsCounted() {
+        val r = SlcanLineReader()
+        assertTrue(r.feed(byteArrayOf(0x01, 0x7F)).noise > 0)
+        val long = r.feed(("t" + "0".repeat(40) + "\r").toByteArray())
+        assertTrue(long.noise > 0)
+        assertEquals(0, long.oks)
+    }
+
+    @Test
+    fun aPartialLineIsSeenUntilReset() {
+        val r = SlcanLineReader()
+        r.feed("t2001".toByteArray())
+        assertTrue(r.partial)
+        r.reset()
+        assertFalse(r.partial)
+    }
+}
+
+/** The listen-only open: "O" is only ever sent once the silent mode was surely taken. */
+class SlcanOpenerTest {
+    /** An adapter: answers per command, in order; [streaming] keeps frames coming whatever is sent. */
+    private class Wire(val answers: Map<String, List<List<String>>>, val streaming: Boolean = false) : SlcanWire {
+        val sent = ArrayList<String>()
+        private val asked = HashMap<String, Int>()
+        private val queue = ArrayDeque<String>()
+        var clock = 0L
+
+        override fun write(text: String) {
+            sent += text
+            val n = asked.merge(text, 1, Int::plus)!! - 1
+            answers[text]?.getOrNull(n)?.let { queue.addAll(it) }
+        }
+
+        override fun read(buffer: ByteArray, timeoutMs: Int): Int {
+            val next = queue.removeFirstOrNull() ?: if (streaming) "t2001FF\r" else null
+            if (next == null) {
+                clock += timeoutMs
+                return 0
+            }
+            clock += 5
+            val bytes = next.toByteArray()
+            bytes.copyInto(buffer)
+            return bytes.size
+        }
+
+        override fun now() = clock
+    }
+
+    private fun open(wire: Wire) = SlcanOpener(wire, SlcanLineReader(), ByteArray(4096)).open(500_000)
+
+    private val ok = listOf("\r")
+    private val bel = listOf("\u0007")
+
+    @Test
+    fun aCanableOpensSilentThenPlain() {
+        val wire = Wire(mapOf("C\r" to listOf(ok), "S6\r" to listOf(ok), "Z0\r" to listOf(ok), "L\r" to listOf(bel),
+            "M1\r" to listOf(ok, ok), "O\r" to listOf(ok)))
+        assertNull(open(wire))
+        assertEquals(listOf("C\r", "S6\r", "Z0\r", "L\r", "M1\r", "M1\r", "O\r"), wire.sent)
+    }
+
+    @Test
+    fun aLawicelAdapterOpensListenOnly() {
+        val wire = Wire(mapOf("S6\r" to listOf(ok), "Z0\r" to listOf(bel), "L\r" to listOf(ok)))
+        assertNull(open(wire))
+        assertFalse("O\r" in wire.sent)
+    }
+
+    @Test
+    fun aCrLfFirmwareStillOpens() {
+        val crlf = listOf("\r", "\n")
+        val wire = Wire(mapOf("S6\r" to listOf(crlf), "L\r" to listOf(bel), "M1\r" to listOf(crlf, crlf), "O\r" to listOf(crlf)))
+        assertNull(open(wire))
+    }
+
+    @Test
+    fun silentModeRefusedNeverOpens() {
+        val wire = Wire(mapOf("S6\r" to listOf(ok), "L\r" to listOf(bel), "M1\r" to listOf(bel)))
+        assertEquals(UsbCanState.NO_LISTEN_ONLY, open(wire))
+        assertFalse("O\r" in wire.sent)
+        assertEquals("C\r", wire.sent.last())
+    }
+
+    @Test
+    fun aStrayCrBeforeTheRefusalNeverOpens() {
+        val wire = Wire(mapOf("S6\r" to listOf(ok), "L\r" to listOf(bel), "M1\r" to listOf(listOf("\r", "\u0007"))))
+        assertEquals(UsbCanState.NO_LISTEN_ONLY, open(wire))
+        assertFalse("O\r" in wire.sent)
+    }
+
+    @Test
+    fun aFramesTailOrARemoteRequestIsNoAnswer() {
+        for (stray in listOf("00AB\r", "r2100\r", "z\r", "t2001FF\r")) {
+            val wire = Wire(mapOf("S6\r" to listOf(ok), "L\r" to listOf(bel), "M1\r" to listOf(listOf(stray, "\u0007"))))
+            assertEquals(stray, UsbCanState.NO_LISTEN_ONLY, open(wire))
+            assertFalse(stray, "O\r" in wire.sent)
+        }
+    }
+
+    @Test
+    fun oneStrayCrCantAnswerBothSilentModes() {
+        val wire = Wire(mapOf("S6\r" to listOf(ok), "L\r" to listOf(bel), "M1\r" to listOf(ok, bel)))
+        assertEquals(UsbCanState.NO_LISTEN_ONLY, open(wire))
+        assertFalse("O\r" in wire.sent)
+    }
+
+    @Test
+    fun aBusThatNeverGoesQuietIsNotOpened() {
+        val wire = Wire(mapOf("S6\r" to listOf(ok), "M1\r" to listOf(ok, ok)), streaming = true)
+        assertEquals(UsbCanState.NOT_SLCAN, open(wire))
+        assertFalse("O\r" in wire.sent)
+        assertFalse("M1\r" in wire.sent)
+    }
+
+    @Test
+    fun noAnswerToTheSpeedIsNoSlcan() {
+        assertEquals(UsbCanState.NOT_SLCAN, open(Wire(emptyMap())))
     }
 }
 

@@ -60,6 +60,7 @@ import com.openauto.dash.link.RegistrationReader
 import com.openauto.dash.link.RescueCommand
 import com.openauto.dash.link.RescueResult
 import com.openauto.dash.link.TextSent
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -374,12 +375,27 @@ object PhoneLink {
                 try {
                     // Refused while the link is up: a message JSON can't hold (a NaN) or too big; which one, for the log (#118).
                     if (!link.sendOrClose(message) && session === link) DebugLog.note(app, "Phone link: ${message::class.simpleName} not sent")
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Not only IOException (sealing can throw too): this writer serves every link to come.
+                    Log.w(TAG, "outbox writer: ${message::class.simpleName} dropped", e)
+                    link.close()
                 } finally {
                     sending = null
                 }
             }
         }
-        scope.launch { run(app) }
+        scope.launch {
+            guardedLoop(RETRY_MS, RETRY_MAX_MS, onFailure = { failures, e ->
+                Log.w(TAG, "phone link loop failed ($failures in a row)", e)
+                DebugLog.note(app, "Phone link loop failed: ${e.javaClass.simpleName} ${e.message.orEmpty()}".trim())
+                session?.close()
+                session = null
+                // Else the tile said Connected for good, and nothing dialled again.
+                refreshIdleState()
+            }) { run(app) }
+        }
     }
 
     /** A fresh pairing code to show; replaces any previous one. */
@@ -575,8 +591,7 @@ object PhoneLink {
     }
 
     /** Waits between tries: 10 s, then doubling while nobody answers, up to 2 min. */
-    internal fun retryDelay(misses: Int): Long =
-        if (misses <= 1) RETRY_MS else (RETRY_MS shl (misses - 1).coerceAtMost(4)).coerceAtMost(RETRY_MAX_MS)
+    internal fun retryDelay(misses: Int): Long = Backoff.doubling(RETRY_MS, RETRY_MAX_MS, misses)
 
     /**
      * Tries each pairing on the phone at [gateway] until one links (and that link has ended).
@@ -829,6 +844,14 @@ object PhoneLink {
                     "the unit left the phone's Wi-Fi${if (ownHotspotOn(context)) ", its own hotspot is on" else ""}"
                 else -> "${e.javaClass.simpleName} ${e.message.orEmpty()}".trim()
             })
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Not only IOException: a crypto provider or a decoder bug ends this link, not the
+            // launcher; the loop above backs off and dials again.
+            Log.w(TAG, "link ended on an unexpected failure", e)
+            endedBy.compareAndSet(null, "${e.javaClass.simpleName} ${e.message.orEmpty()}".trim())
+            throw e
         } finally {
             DebugLog.note(context, "Phone link over $carried down after ${(SystemClock.elapsedRealtime() - upAt) / 1000} s: ${endedBy.get() ?: "closed here"} (companion $companion, $pongs pongs${if (gateway == null) ", sent ${bluetoothSent.get()} bytes" else ""})")
             idle?.stop()

@@ -29,7 +29,12 @@ sealed class Key<T : Any>(
     class Measurement<T : Any>(
         id: String, domain: Domain, criticality: Criticality,
         val ttlMs: Long, val maxHz: Int? = null, unit: String? = null
-    ) : Key<T>(id, domain, criticality, unit)
+    ) : Key<T>(id, domain, criticality, unit) {
+        init {
+            require(ttlMs > 0) { "$id: ttlMs must be positive" }
+            require(maxHz == null || maxHz > 0) { "$id: maxHz must be positive" }
+        }
+    }
 
     /** A discrete state: alive while its source is up; each change is also a [VehicleEvent.Changed]. */
     class State<T : Any>(id: String, domain: Domain, criticality: Criticality, unit: String? = null) :
