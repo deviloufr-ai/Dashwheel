@@ -648,6 +648,10 @@ object PhoneLink {
         } catch (e: SecurityException) {
             note("Bluetooth: not allowed on this unit")
             return Reach.UNAVAILABLE
+        } catch (e: RuntimeException) {
+            // Android's Bluetooth service, half shut down, throws NPE from inside instead of listing.
+            note("Bluetooth: Android's Bluetooth service failed (${e.javaClass.simpleName})")
+            return Reach.UNAVAILABLE
         }
         if (phones.isEmpty()) {
             // Many units pair phones on the firmware's own Bluetooth chip, which Android doesn't list (#178).
