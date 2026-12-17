@@ -1051,6 +1051,7 @@ fun AutomotiveDashboard(inSplitMode: Boolean = false) {
         DriveLog.start(context)
         InAppNav.resume(context)
         FuelLog.start(context)
+        LastFuel.start(context)
         SinceFill.start(context)
         FuelUsed.start(context)
         LpgTank.start(context)
