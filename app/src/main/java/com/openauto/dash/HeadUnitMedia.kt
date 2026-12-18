@@ -201,6 +201,9 @@ object HeadUnitMedia {
     fun addListener(listener: () -> Unit) = listeners.add(listener)
     fun removeListener(listener: () -> Unit) = listeners.remove(listener)
 
+    /** The firmware's music player broadcasts its track without a cover; its own session has one (#241). */
+    fun coverFromSession(pkg: String?): Boolean = pkg == MUSIC_PACKAGE
+
     fun isStock(pkg: String?): Boolean = pkg == BT_PACKAGE || pkg == MUSIC_PACKAGE || pkg?.startsWith("com.android.fmradio") == true || pkg == TOPWAY_RADIO
 
     /**

@@ -31,6 +31,14 @@ class HeadUnitMediaTest {
     }
 
     @Test
+    fun onlyTheMusicPlayerTakesItsSessionCover() {
+        assertTrue(HeadUnitMedia.coverFromSession("com.qf.musicplayer"))
+        assertFalse(HeadUnitMedia.coverFromSession("com.qf.bluetooth")) // the phone's cover instead
+        assertFalse(HeadUnitMedia.coverFromSession("com.android.fmradio.ext"))
+        assertFalse(HeadUnitMedia.coverFromSession(null))
+    }
+
+    @Test
     fun stockPlayers() {
         assertTrue(HeadUnitMedia.isStock("com.qf.bluetooth"))
         assertTrue(HeadUnitMedia.isStock("com.android.fmradio.ext"))
