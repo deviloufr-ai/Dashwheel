@@ -137,6 +137,8 @@ internal object FuelLog {
             while (true) {
                 delay(TICK_MS)
                 if (DemoMode.isOn) continue
+                // The level remembered from before the unit slept is the baseline already: a refuel shows when the car speaks.
+                if (Vehicle.bus.sample(K.FUEL_LEVEL).value?.source?.id == LastFuel.SOURCE_ID) continue
                 val info = fuelInfoNow() ?: continue
                 val before = gauge
                 // The settle time is a difference between reads: a clock GPS sets mid-drive would cut it or stretch it.
