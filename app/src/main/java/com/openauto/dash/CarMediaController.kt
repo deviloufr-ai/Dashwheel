@@ -447,7 +447,9 @@ class CarMediaController(private val context: Context) {
         if (stockShown == null) return false
         emptySince = 0L
         main.removeCallbacks(emptyRecheck)
-        _mediaState.value = state!!
+        val cover = if (HeadUnitMedia.coverFromSession(stockShown) && state!!.artwork == null)
+            artworkFor(listOf(stockShown, state.title, state.artist), controller?.heardMetadata()?.artwork()) else null
+        _mediaState.value = if (cover != null) state!!.copy(artwork = cover) else state!!
         return true
     }
 
