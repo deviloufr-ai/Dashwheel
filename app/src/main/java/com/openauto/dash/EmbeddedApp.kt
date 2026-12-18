@@ -397,9 +397,6 @@ internal object EmbeddedApp {
      */
     private const val KEYBOARD_GRACE_MS = 4_000L
 
-    /** How long after a tap in a tile its keyboard is first looked for ([declineKeysWhileTyping]). */
-    private const val TYPING_LOOK_MS = 700L
-
     /** A key's second chance, once the main screen is back in front. */
     private const val KEY_AGAIN_MS = 150L
 
@@ -422,6 +419,9 @@ internal object EmbeddedApp {
     private var tileTouched = false
     private var givingBack: Job? = null
 
+    /** The tile's app a tap last gave the keys to ([Host.focusTile]); null once the dashboard has them again. */
+    @Volatile private var keysWith: Host? = null
+
     private var raising: Job? = null
 
     /** Home or Back held back by [keyWhileAway], until let go. */
@@ -434,6 +434,7 @@ internal object EmbeddedApp {
     @Volatile var dashboardFocused = false
         set(value) {
             if (value && !field) dashboardFocusGains++
+            if (value) keysWith = null
             field = value
         }
 
@@ -949,30 +950,36 @@ internal object EmbeddedApp {
         keysAway = true
         givingBack?.cancel()
         givingBack = mainScope.launch {
-            // The app is typing: its pop-up lists (Waze's addresses) closed the moment a finger
-            // landed on the dashboard, which took the keys before the tap reached the app.
-            delay(TYPING_LOOK_MS)
-            declineKeysWhileTyping()
             repeat(GIVE_BACK_TRIES) { look ->
-                delay(if (look == 0) KEYBOARD_GRACE_MS - TYPING_LOOK_MS else GIVE_BACK_MS)
+                delay(if (look == 0) KEYBOARD_GRACE_MS else GIVE_BACK_MS)
                 val activity = dashboard?.get() ?: return@launch
                 if (!keyboardUp(activity)) {
                     giveKeysBack()
                     return@launch
                 }
-                declineKeysWhileTyping()
             }
             // Given up looking: the dashboard takes the keys at its next touch, as before.
             dashboard?.get()?.let { DashboardFocus.decline(it, DashboardFocus.Reason.TILE_TYPING, false) }
         }
+        declineKeysForTile()
     }
 
-    /** The keyboard is up for a tile's app that has the keys: the dashboard's window leaves them there. Main thread. */
-    private fun declineKeysWhileTyping() {
+    /** The dashboard's window lost the keys ([MainActivity.onWindowFocusChanged]). Main thread. */
+    fun dashboardLostKeys() {
+        if (givingBack?.isActive == true) declineKeysForTile()
+    }
+
+    /**
+     * A tile's app has the keys after a tap in it: the dashboard's window leaves them there
+     * until they are given back. Its next tap landed on the dashboard first, which took the
+     * keys: the app dropped the press (a tap that did nothing) and closed its keyboard and its
+     * pop-up lists (Waze's addresses). Waiting to see a keyboard first left a gap for both.
+     * Not while the dashboard still has the keys: they would go to whatever is behind it. Main thread.
+     */
+    private fun declineKeysForTile() {
         val activity = dashboard?.get() ?: return
-        if (keysAway && !dashboardFocused && keyboardUp(activity) &&
-            DashboardFocus.decline(activity, DashboardFocus.Reason.TILE_TYPING, true)
-        ) Log.i(TAG, "dashboard declines the keys while a tile's app is typing")
+        if (keysAway && !dashboardFocused && DashboardFocus.decline(activity, DashboardFocus.Reason.TILE_TYPING, true))
+            Log.i(TAG, "dashboard leaves the keys with the tile's app")
     }
 
     /** Whether the on-screen keyboard shows (for an app inside a tile, typing a search). */
@@ -2223,9 +2230,11 @@ internal object EmbeddedApp {
         private fun focusTile(): Long? {
             val task = tileTask ?: return null
             if (_status.value != Status.SHOWN) return null
-            // Only while the dashboard has the keys: when the app already has them (its keyboard
-            // up), they stay where they are.
-            if (!dashboardFocused) return null
+            // Only while the dashboard or another tile's app has the keys (the dashboard now leaves
+            // them with a tile's app after a tap): when this app has them, they stay where they are.
+            val other = keysWith
+            if (!dashboardFocused && (other == null || other === this)) return null
+            keysWith = this
             val began = SystemClock.uptimeMillis()
             runCatching { raiseFirmly(context, task, dashboardTask, 0) }.onFailure {
                 // The task is gone (the app reopened): found again when it is placed.

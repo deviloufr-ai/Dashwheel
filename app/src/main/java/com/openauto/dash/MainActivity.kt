@@ -443,7 +443,7 @@ open class MainActivity : ComponentActivity() {
         enableImmersiveFullscreen()
         // Focus changes accompany entering/leaving split on some ROMs.
         inMultiWindow.value = isInMultiWindowMode
-        if (hasFocus) EmbeddedApp.dashboardBack()
+        if (hasFocus) EmbeddedApp.dashboardBack() else EmbeddedApp.dashboardLostKeys()
     }
 
     internal fun enableImmersiveFullscreen() {
