@@ -632,9 +632,9 @@ object PhoneLink {
             note("$what: phone does not know this code")
             return Attempt.REFUSED
         } catch (e: IOException) {
-            // Refused: the phone is there but nothing listens on the port, so the companion is not sharing.
+            // Refused: nothing listens on the port. The gateway may be a home router, not a phone (#239): don't claim one.
             if (e is java.net.ConnectException && e.message.orEmpty().contains("ECONNREFUSED")) {
-                note("$what: phone found, but Dashwheel is not sharing on it: open the companion")
+                note("$what: nothing answered. Is this unit on the phone's hotspot, with sharing on in the companion?")
             } else note("$what: ${e.javaClass.simpleName} ${e.message.orEmpty()}")
             return Attempt.UNREACHABLE
         } catch (e: Exception) {
