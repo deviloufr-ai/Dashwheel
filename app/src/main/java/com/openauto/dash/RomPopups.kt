@@ -12,9 +12,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -69,10 +71,13 @@ object RomPopups {
         UnitPlatform.adapter.popups?.canHide(kind) == true || carSays(kind)
 
     /** Some source that is up has put what the alert of [kind] is built on. */
-    private fun carSays(kind: Kind): Boolean = when (kind) {
-        Kind.DOORS -> Vehicle.bus.has(K.DOORS).value
-        Kind.BELT -> Vehicle.bus.has(K.DRIVER_BELT).value
-        else -> false
+    private fun carSays(kind: Kind): Boolean = carKey(kind)?.let { Vehicle.bus.has(it).value } == true
+
+    /** What the alert of [kind] is built on, when a car source can say it. */
+    private fun carKey(kind: Kind) = when (kind) {
+        Kind.DOORS -> K.DOORS
+        Kind.BELT -> K.DRIVER_BELT
+        else -> null
     }
 
     /**
@@ -92,7 +97,15 @@ object RomPopups {
         started = true
         val app = context.applicationContext
         val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        _replaced.value = Kind.entries.filter { p.getBoolean("replace_${it.key}", false) && available(app, it) }.toSet()
+        val saved = Kind.entries.filter { p.getBoolean("replace_${it.key}", false) }
+        _replaced.value = saved.filter { available(app, it) }.toSet()
+        // The car source of the doors or the belt often comes up after this start: the choice waits for it (#247).
+        for (kind in saved - _replaced.value) {
+            val key = carKey(kind) ?: continue
+            scope.launch(Dispatchers.Main) {
+                if (cameUp(Vehicle.bus.has(key)) { p.getBoolean("replace_${kind.key}", false) }) setReplaced(app, kind, true)
+            }
+        }
         VolumeRomHide.refresh(app)
         if (Kind.DOORS in _replaced.value) McuReader.start()
         // Checked each start: cheap when already set, and put back if something cleared it.
@@ -184,6 +197,12 @@ object RomPopups {
 
     private fun globalInt(context: Context, key: String): Int? =
         globalString(context, key)?.trim()?.toIntOrNull()
+}
+
+/** Waits until [has] is true; then whether the driver still wants the alert ([stillWanted]: not turned off meanwhile). */
+internal suspend fun cameUp(has: Flow<Boolean>, stillWanted: () -> Boolean): Boolean {
+    has.first { it }
+    return stillWanted()
 }
 
 /** The doors open in this state, by name: which ones changed matters, not the whole state. */
