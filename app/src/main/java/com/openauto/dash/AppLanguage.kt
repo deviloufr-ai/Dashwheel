@@ -32,7 +32,8 @@ enum class AppLanguage(val tag: String?, val nativeName: String) {
     RUSSIAN("ru", "Русский"),
     HUNGARIAN("hu", "Magyar"),
     LITHUANIAN("lt", "Lietuvių"),
-    TURKISH("tr", "Türkçe");
+    TURKISH("tr", "Türkçe"),
+    PERSIAN("fa", "فارسی");
 
     companion object {
         private const val PREFS = "app_language"
