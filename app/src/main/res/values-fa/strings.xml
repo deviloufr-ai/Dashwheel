@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <plurals name="ai_say_new_codes">
         <item quantity="one">%1$d خطای جدید موتور: %2$s. وقتی خودرو متوقف است، کاشی «کدهای خطا» را ببینید.</item>
         <item quantity="other">%1$d خطای جدید موتور: %2$s. وقتی خودرو متوقف است، کاشی «کدهای خطا» را ببینید.</item>
@@ -28,7 +28,7 @@
         <item quantity="one">%d دوربین</item>
         <item quantity="other">%d دوربین</item>
     </plurals>
-    <plurals name="car_filter_short_unit">
+    <plurals name="car_filter_short_unit" tools:ignore="ImpliedQuantity">
         <item quantity="one">رانندگی کوتاه</item>
         <item quantity="other">چند رانندگی کوتاه پیاپی</item>
     </plurals>
@@ -44,7 +44,7 @@
         <item quantity="one">%1$s به دسترسی ریشه نیاز دارد؛ Dashwheel در این پخش‌کنندهٔ خودرو چنین دسترسی‌ای ندارد. این برنامه از داشبورد شما حذف می‌شود.</item>
         <item quantity="other">%1$s به دسترسی ریشه نیاز دارند؛ Dashwheel در این پخش‌کنندهٔ خودرو چنین دسترسی‌ای ندارد. این برنامه‌ها از داشبورد شما حذف می‌شوند.</item>
     </plurals>
-    <plurals name="design_codes_unit">
+    <plurals name="design_codes_unit" tools:ignore="ImpliedQuantity">
         <item quantity="one">کد</item>
         <item quantity="other">کد</item>
     </plurals>
@@ -160,7 +160,7 @@
         <item quantity="one">%d رانندگی</item>
         <item quantity="other">%d رانندگی</item>
     </plurals>
-    <plurals name="widgets_notes_count">
+    <plurals name="widgets_notes_count" tools:ignore="ImpliedQuantity">
         <item quantity="one">یادداشت</item>
         <item quantity="other">یادداشت‌ها</item>
     </plurals>
