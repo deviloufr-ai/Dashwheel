@@ -407,4 +407,8 @@
     <string name="map_colours_bright">Jasne ulice</string>
     <string name="map_colours_colourful">Kolorowe</string>
     <string name="map_colours_dusk">Zmierzch</string>
+    <string name="settings_obd_route_wifi">Wi-Fi</string>
+    <string name="settings_obd_route_wifi_hint">Adapter jest osiągany przez własną sieć Wi-Fi. Najpierw połącz się z nią w ustawieniach Wi-Fi; jego adres jest poniżej.</string>
+    <string name="lab_mirror_title">Lustro na szybie</string>
+    <string name="lab_mirror_detail">Odwraca ekran, aby nocą dało się go czytać w odbiciu na szybie</string>
 </resources>

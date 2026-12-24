@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Internet radio: the stations of radio-browser.info, played in the tile (WebRadio.kt). -->
+<resources>
+    <string name="webradio_kind">İnternet radyosu</string>
+    <string name="webradio_kind_blurb">Bulunduğunuz yerde en çok dinlenen istasyonlar veya adıyla herhangi bir istasyon</string>
+    <string name="webradio_pick">Bir istasyon seçin</string>
+    <string name="webradio_play">Çal</string>
+    <string name="webradio_stop">Durdur</string>
+    <string name="webradio_search">İstasyon ara</string>
+    <string name="webradio_failed">İstasyon listesi okunamadı. İnternet bağlantısını kontrol edin.</string>
+</resources>

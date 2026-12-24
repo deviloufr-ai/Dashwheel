@@ -181,4 +181,5 @@
     <string name="widgets_drawn_seat">Cruscotto</string>
     <string name="widgets_drawn_blurb">La strada davanti come la vede Vedetta strada sul telefono: veicoli, persone, semafori, edifici. Sperimentale</string>
     <string name="widgets_drawn_idle">Avvia Vedetta strada sul telefono per vedere qui la strada</string>
+    <string name="widgets_wx_rain_say">Pioggia tra circa %1$s.</string>
 </resources>

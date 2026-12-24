@@ -403,4 +403,8 @@
     <string name="map_colours_bright">Ruas claras</string>
     <string name="map_colours_colourful">Colorido</string>
     <string name="map_colours_dusk">Crepúsculo</string>
+    <string name="settings_obd_route_wifi">Wi-Fi</string>
+    <string name="settings_obd_route_wifi_hint">O adaptador é alcançado pela sua própria rede Wi-Fi. Ligue-se primeiro a ela nas definições de Wi-Fi; o endereço está abaixo.</string>
+    <string name="lab_mirror_title">Espelho do para-brisas</string>
+    <string name="lab_mirror_detail">Inverte o ecrã para o ler no reflexo do para-brisas à noite</string>
 </resources>

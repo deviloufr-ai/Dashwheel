@@ -409,4 +409,8 @@
     <string name="map_colours_bright">Šviesios gatvės</string>
     <string name="map_colours_colourful">Spalvotos</string>
     <string name="map_colours_dusk">Sutemos</string>
+    <string name="settings_obd_route_wifi">Wi-Fi</string>
+    <string name="settings_obd_route_wifi_hint">Adapteris pasiekiamas per jo paties „Wi-Fi“ tinklą. Pirmiausia prisijunkite prie jo „Wi-Fi“ nustatymuose; jo adresas yra žemiau.</string>
+    <string name="lab_mirror_title">Priekinio stiklo veidrodis</string>
+    <string name="lab_mirror_detail">Apverčia ekraną, kad naktį jį būtų galima skaityti priekinio stiklo atspindyje</string>
 </resources>

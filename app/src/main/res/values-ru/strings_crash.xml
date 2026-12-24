@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crash SOS: the countdown after a hard knock, and the text the phone sends (CrashSos.kt). -->
+<resources>
+    <string name="crash_setting">SOS при аварии</string>
+    <string name="crash_setting_detail">После сильного удара во время движения связанный телефон отправит контакту SMS с местом, где находится машина, если не отменить за 15 секунд. Это лишь помощь: экстренные службы не вызываются.</string>
+    <string name="crash_contact">Кому отправить SMS</string>
+    <string name="crash_contact_none">Нажмите, чтобы выбрать из избранных контактов телефона</string>
+    <string name="crash_title">Это была авария?</string>
+    <string name="crash_will_text">Отправка вашего местоположения: %1$s</string>
+    <string name="crash_no_contact">Контакт для SOS при аварии не выбран</string>
+    <string name="crash_cancel">Я в порядке</string>
+    <string name="crash_text">SOS. Возможно, моя машина попала в аварию. Отправлено Dashwheel.</string>
+    <string name="crash_text_here">SOS. Возможно, моя машина попала в аварию. Я здесь: %1$s</string>
+    <string name="crash_sent">Ваше местоположение отправлено: %1$s</string>
+    <string name="crash_failed">Не удалось отправить SMS: %1$s</string>
+</resources>

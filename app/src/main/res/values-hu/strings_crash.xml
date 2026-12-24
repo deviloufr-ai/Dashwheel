@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crash SOS: the countdown after a hard knock, and the text the phone sends (CrashSos.kt). -->
+<resources>
+    <string name="crash_setting">Baleseti SOS</string>
+    <string name="crash_setting_detail">Menet közbeni erős ütés után a társított telefon SMS-ben elküldi a névjegyednek, hol van az autó, hacsak 15 másodpercen belül nem mondod le. Csak segítség: nem hív segélyszolgálatot.</string>
+    <string name="crash_contact">Értesítendő névjegy</string>
+    <string name="crash_contact_none">Koppints, és válassz a telefon kedvencei közül</string>
+    <string name="crash_title">Baleset történt?</string>
+    <string name="crash_will_text">A helyzeted elküldése neki: %1$s</string>
+    <string name="crash_no_contact">Nincs névjegy választva a baleseti SOS-hez</string>
+    <string name="crash_cancel">Jól vagyok</string>
+    <string name="crash_text">SOS. Lehet, hogy az autóm balesetet szenvedett. Küldte a Dashwheel.</string>
+    <string name="crash_text_here">SOS. Lehet, hogy az autóm balesetet szenvedett. Itt vagyok: %1$s</string>
+    <string name="crash_sent">A helyzeted elküldve neki: %1$s</string>
+    <string name="crash_failed">Nem sikerült elküldeni az SMS-t neki: %1$s</string>
+</resources>

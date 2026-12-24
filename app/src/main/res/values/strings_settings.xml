@@ -403,4 +403,8 @@
     <string name="map_colours_bright">Bright streets</string>
     <string name="map_colours_colourful">Colourful</string>
     <string name="map_colours_dusk">Dusk</string>
+    <string name="settings_obd_route_wifi">Wi-Fi</string>
+    <string name="settings_obd_route_wifi_hint">The adapter is reached over its own Wi-Fi network. Join it in the Wi-Fi settings first; its address is below.</string>
+    <string name="lab_mirror_title">Windscreen mirror</string>
+    <string name="lab_mirror_detail">Flips the screen so it reads in the windscreen\'s reflection at night</string>
 </resources>

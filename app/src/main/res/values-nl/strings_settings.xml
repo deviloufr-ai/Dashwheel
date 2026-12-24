@@ -399,4 +399,8 @@
     <string name="map_colours_bright">Heldere straten</string>
     <string name="map_colours_colourful">Kleurrijk</string>
     <string name="map_colours_dusk">Schemering</string>
+    <string name="settings_obd_route_wifi">Wifi</string>
+    <string name="settings_obd_route_wifi_hint">De adapter wordt bereikt via zijn eigen wifi-netwerk. Maak er eerst verbinding mee in de wifi-instellingen; het adres staat hieronder.</string>
+    <string name="lab_mirror_title">Voorruitspiegel</string>
+    <string name="lab_mirror_detail">Keert het scherm om zodat het \'s nachts in de weerspiegeling van de voorruit leesbaar is</string>
 </resources>

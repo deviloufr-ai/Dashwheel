@@ -182,4 +182,5 @@
     <string name="widgets_drawn_seat">Dashboard</string>
     <string name="widgets_drawn_blurb">The road ahead as the phone’s Road watch sees it: vehicles, people, lights, buildings. Experimental</string>
     <string name="widgets_drawn_idle">Start Road watch on the phone to see the road here</string>
+    <string name="widgets_wx_rain_say">Rain in about %1$s.</string>
 </resources>

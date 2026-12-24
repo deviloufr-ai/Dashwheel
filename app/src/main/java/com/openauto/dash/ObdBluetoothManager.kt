@@ -186,7 +186,7 @@ object ObdBluetoothManager {
         scope.launch {
             val usb = usesUsb()
             val phone = usesPhone()
-            _adapter.value = AdapterInfo(savedDeviceName(), usb, phone, DeepObdSource.owns() || usb || phone || savedDeviceAddress() != null)
+            _adapter.value = AdapterInfo(savedDeviceName(), usb, phone, DeepObdSource.owns() || usb || phone || usesWifi() || savedDeviceAddress() != null)
         }
     }
 
@@ -311,7 +311,25 @@ object ObdBluetoothManager {
     /** The link runs over a USB cable ([UsbObd]) rather than Bluetooth. */
     val viaUsb: StateFlow<Boolean> = _viaUsb.asStateFlow()
 
+    private val _viaWifi = MutableStateFlow(false)
+    /** The link runs over the adapter's own Wi-Fi rather than Bluetooth. */
+    val viaWifi: StateFlow<Boolean> = _viaWifi.asStateFlow()
+
     private const val KEY_ROUTE = "obd_route"
+    private const val KEY_WIFI = "obd_wifi"
+    /** Where nearly every Wi-Fi ELM327 answers once the unit has joined its network. */
+    const val DEFAULT_WIFI = "192.168.0.10:35000"
+
+    /** The Wi-Fi adapter's address, host:port (Settings, Car). */
+    fun wifiAddress(): String =
+        appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.getString(KEY_WIFI, null)?.takeIf { wifiEndpoint(it) != null } ?: DEFAULT_WIFI
+
+    fun setWifiAddress(address: String) {
+        appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putString(KEY_WIFI, address.trim())?.apply()
+    }
+
+    /** Whether the next link goes over the adapter's Wi-Fi: only when chosen so. */
+    fun usesWifi(): Boolean = !DeepObdSource.owns() && route() == ObdRoute.WIFI
 
     /** The way to the adapter the driver chose (Settings, Car). */
     fun route(): ObdRoute =
@@ -336,12 +354,12 @@ object ObdBluetoothManager {
     /** Whether the next link goes through the phone: chosen so, or Automatic with a phone offering its adapter. */
     fun usesPhone(): Boolean = !DeepObdSource.owns() && when (route()) {
         ObdRoute.PHONE -> true
-        ObdRoute.UNIT, ObdRoute.USB -> false
+        ObdRoute.UNIT, ObdRoute.USB, ObdRoute.WIFI -> false
         ObdRoute.AUTO -> PhoneObd.offer.value != null && !usesUsb()
     }
 
     /** Something to dial: an adapter saved here, one the phone relays or one on a cable; Deep OBD is always there to open. */
-    fun canDial(): Boolean = DeepObdSource.owns() || usesUsb() || usesPhone() || savedDeviceAddress() != null
+    fun canDial(): Boolean = DeepObdSource.owns() || usesUsb() || usesPhone() || usesWifi() || savedDeviceAddress() != null
 
     /** [DeepObdSource]'s readings, shown as if an adapter were connected. */
     internal fun deepObdWrite(data: ObdData, fresh: Set<Pid>) {
@@ -418,6 +436,7 @@ object ObdBluetoothManager {
                         when {
                             usesUsb() -> openUsb(byDriver)
                             usesPhone() -> openThroughPhone()
+                            usesWifi() -> openWifi()
                             else -> open(deviceAddress, byDriver)
                         }
                     }
@@ -648,6 +667,30 @@ object ObdBluetoothManager {
         Log.w(TAG, "USB ${adapter.key}: connected but the adapter never answered")
         return fail(R.string.vehicle_err_silent, adapter.label)
     }
+
+    /** The adapter on its own Wi-Fi network, which the unit must have joined: a plain TCP socket, the same set-up over it. */
+    private fun openWifi(): Boolean {
+        freshLink()
+        val address = wifiAddress()
+        val (host, port) = wifiEndpoint(address) ?: return fail(R.string.vehicle_err_wifi, address)
+        val tcp = java.net.Socket()
+        try {
+            tcp.connect(java.net.InetSocketAddress(host, port), WIFI_CONNECT_MS)
+            // Closing either stream closes the socket (closeQuietly).
+            inputStream = tcp.getInputStream()
+            outputStream = tcp.getOutputStream()
+        } catch (e: java.io.IOException) {
+            runCatching { tcp.close() }
+            Log.w(TAG, "Wi-Fi $address: ${e.message}")
+            return fail(R.string.vehicle_err_wifi, address)
+        }
+        _viaWifi.value = true
+        if (initializeAdapter()) return true
+        Log.w(TAG, "Wi-Fi $address: connected but the adapter never answered")
+        return fail(R.string.vehicle_err_silent, address)
+    }
+
+    private const val WIFI_CONNECT_MS = 5_000
 
     /** The USB adapter's name while the link goes over a cable; null otherwise. */
     private fun usbLabel(): String? {
@@ -1388,7 +1431,7 @@ object ObdBluetoothManager {
 
     /** The demo is over: back to the real link, whose next poll fills the readings in again. */
     internal fun endDemo(lamp: EngineLamp?, pending: Set<String>) {
-        val linked = socket?.isConnected == true || ((_viaPhone.value || _viaUsb.value) && outputStream != null) || (DeepObdSource.owns() && DeepObdSource.live)
+        val linked = socket?.isConnected == true || ((_viaPhone.value || _viaUsb.value || _viaWifi.value) && outputStream != null) || (DeepObdSource.owns() && DeepObdSource.live)
         _connectionState.value = if (linked) ObdConnectionState.CONNECTED else ObdConnectionState.DISCONNECTED
         _lamp.value = lamp
         _pending.value = pending
@@ -1412,7 +1455,15 @@ object ObdBluetoothManager {
         socket = null
         _viaPhone.value = false
         _viaUsb.value = false
+        _viaWifi.value = false
     }
+}
+
+/** "host:port" as its two parts; null when it is not one. Pure, so it's unit-tested. */
+internal fun wifiEndpoint(address: String): Pair<String, Int>? {
+    val host = address.trim().substringBeforeLast(':', "")
+    val port = address.trim().substringAfterLast(':').toIntOrNull()
+    return if (host.isNotBlank() && ' ' !in host && port != null && port in 1..65535) host to port else null
 }
 
 /** Which way the head unit reaches the OBD adapter (Settings, Car). Saved by name: the order is only the switch's. */
@@ -1424,5 +1475,7 @@ enum class ObdRoute {
     /** Always an adapter on a USB cable ([UsbObd]). */
     USB,
     /** Always through the phone's companion. */
-    PHONE
+    PHONE,
+    /** Always an adapter with its own Wi-Fi network, which the unit has joined. */
+    WIFI
 }

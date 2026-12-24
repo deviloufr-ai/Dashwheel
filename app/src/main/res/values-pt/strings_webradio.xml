@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Internet radio: the stations of radio-browser.info, played in the tile (WebRadio.kt). -->
+<resources>
+    <string name="webradio_kind">Rádio na Internet</string>
+    <string name="webradio_kind_blurb">As estações mais ouvidas onde está, ou qualquer estação pelo nome</string>
+    <string name="webradio_pick">Escolha uma estação</string>
+    <string name="webradio_play">Reproduzir</string>
+    <string name="webradio_stop">Parar</string>
+    <string name="webradio_search">Procurar uma estação</string>
+    <string name="webradio_failed">Não foi possível ler a lista de estações. Verifique a ligação à Internet.</string>
+</resources>

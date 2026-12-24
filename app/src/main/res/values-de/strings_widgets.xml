@@ -181,4 +181,5 @@
     <string name="widgets_drawn_seat">Cockpit</string>
     <string name="widgets_drawn_blurb">Die Straße voraus, wie der Straßenwächter des Telefons sie sieht: Fahrzeuge, Menschen, Ampeln, Gebäude. Experimentell</string>
     <string name="widgets_drawn_idle">Starten Sie den Straßenwächter auf dem Telefon, um die Straße hier zu sehen</string>
+    <string name="widgets_wx_rain_say">Regen in etwa %1$s.</string>
 </resources>
