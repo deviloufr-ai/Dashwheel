@@ -73,6 +73,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import kotlin.math.ceil
@@ -461,6 +462,7 @@ internal fun GridTile(
     var active by remember { mutableStateOf(false) }
     // The long press that lifts a tile, and the grab of its handle, are felt as well as seen.
     val haptics = LocalHapticFeedback.current
+    val rtl = LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
 
     val basePxX = with(density) { (cellW * item.x).toPx() }
     val basePxY = with(density) { (cellH * item.y).toPx() }
@@ -530,7 +532,7 @@ internal fun GridTile(
                     .pointerInput(index) {
                         detectTapGestures(onTap = { onTileOptions(index) })
                     }
-                    .pointerInput(index, item.x, item.y, item.w, item.h, cellWpx, cellHpx) {
+                    .pointerInput(index, item.x, item.y, item.w, item.h, cellWpx, cellHpx, rtl) {
                         // The ghost, and the collision check behind it, only
                         // when the finger crosses into another cell, not every frame.
                         var shownX = -1
@@ -549,7 +551,7 @@ internal fun GridTile(
                                 previewMove()
                             },
                             onDrag = { change, delta ->
-                                change.consume(); dragOffset += delta
+                                change.consume(); dragOffset += gridDelta(delta, rtl)
                                 previewMove()
                             },
                             onDragEnd = {
@@ -578,7 +580,7 @@ internal fun GridTile(
                     .offset(x = HANDLE_REACH, y = HANDLE_REACH)
                     .size(DashSize.TouchPrimary)
                     .semantics { contentDescription = resizeLabel }
-                    .pointerInput(index, item.x, item.y, item.w, item.h, cellWpx, cellHpx) {
+                    .pointerInput(index, item.x, item.y, item.w, item.h, cellWpx, cellHpx, rtl) {
                         var shownW = -1
                         var shownH = -1
                         fun previewResize() {
@@ -595,7 +597,7 @@ internal fun GridTile(
                                 previewResize()
                             },
                             onDrag = { change, delta ->
-                                change.consume(); resizeExtra += delta
+                                change.consume(); resizeExtra += gridDelta(delta, rtl)
                                 previewResize()
                             },
                             onDragEnd = {
@@ -626,6 +628,12 @@ internal fun GridTile(
         }
     }
 }
+
+/**
+ * A finger's move in the grid's own columns: the grid is mirrored when the
+ * language reads right to left, the finger is not, so its x is turned round.
+ */
+internal fun gridDelta(delta: Offset, rtl: Boolean): Offset = if (rtl) Offset(-delta.x, delta.y) else delta
 
 /** Where the tiles over the others stand: above the grid's (0), under the snap ghost (0.5) and the tile in hand (1). */
 private const val OVER_Z = 0.25f
