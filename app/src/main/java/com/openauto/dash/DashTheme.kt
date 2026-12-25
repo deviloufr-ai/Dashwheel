@@ -69,7 +69,11 @@ enum class DashThemeMode(@StringRes val titleRes: Int, @StringRes val descriptio
     PAPER(R.string.dash_theme_paper, R.string.dash_theme_paper_desc),
     OPEN(R.string.dash_theme_open, R.string.dash_theme_open_desc),
     // Canvas's live map as the page, with Open's frameless widgets laid straight on it (HeadsUpSkin.kt).
-    HEADS_UP(R.string.dash_theme_heads_up, R.string.dash_theme_heads_up_desc)
+    HEADS_UP(R.string.dash_theme_heads_up, R.string.dash_theme_heads_up_desc),
+    // The Christmas looks (ChristmasLooks.kt).
+    SNOW_NIGHT(R.string.dash_theme_snow_night, R.string.dash_theme_snow_night_desc),
+    GARLAND(R.string.dash_theme_garland, R.string.dash_theme_garland_desc),
+    KNIT(R.string.dash_theme_knit, R.string.dash_theme_knit_desc)
 }
 
 /** Dark or light version of the theme; [AUTO] follows the car's day/night mode. */
@@ -143,7 +147,9 @@ data class DashPalette(
     val HeroWeight: FontWeight = FontWeight.ExtraBold,
     /** What the middle of the standard bar shows. */
     val BarStyle: DashBarStyle = DashBarStyle.STANDARD,
-    val Open: Boolean = false
+    val Open: Boolean = false,
+    /** A festive page behind the tiles and a trim on each card (ChristmasLooks.kt); null in every other look. */
+    val Festive: DashFestive? = null
 ) {
     /**
      * [Accent] for words (hints, links, a tile's "tap to…"): the accent itself
@@ -772,6 +778,9 @@ internal fun paletteFor(mode: DashThemeMode, light: Boolean): DashPalette = when
     // Open: Floating's page, with every widget redrawn frameless (TileContent).
     DashThemeMode.OPEN -> (if (light) FloatingLightPalette else FloatingPalette).copy(Open = true)
     DashThemeMode.HEADS_UP -> if (light) HeadsUpLightPalette else HeadsUpPalette
+    DashThemeMode.SNOW_NIGHT -> if (light) SnowNightLightPalette else SnowNightPalette
+    DashThemeMode.GARLAND -> if (light) GarlandLightPalette else GarlandPalette
+    DashThemeMode.KNIT -> if (light) KnitLightPalette else KnitPalette
 }
 
 /**
@@ -886,6 +895,7 @@ object DashColors {
     val Original get() = current.Original
     val Bare get() = current.Bare
     val Open get() = current.Open
+    val Festive get() = current.Festive
     val BackgroundStops get() = current.BackgroundStops
     val Skin get() = current.Skin
     val Light get() = current.Light

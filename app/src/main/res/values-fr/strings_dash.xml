@@ -128,6 +128,12 @@
     <string name="dash_theme_open_desc">Chaque widget redessiné sans fond ni bordure, posé sur l\'arrière-plan</string>
     <string name="dash_theme_heads_up">Tête haute</string>
     <string name="dash_theme_heads_up_desc">La carte remplit l\'écran et chaque widget s\'y pose sans panneau, comme un affichage dans le pare-brise. La musique devient un disque.</string>
+    <string name="dash_theme_snow_night">Nuit de neige</string>
+    <string name="dash_theme_snow_night_desc">Le réveillon : la neige tombe sur le village, le traîneau passe devant la lune, tuiles rouge Père Noël</string>
+    <string name="dash_theme_garland">Guirlande</string>
+    <string name="dash_theme_garland_desc">Velours rouge du Père Noël, tuiles vert sapin à liseré doré et guirlande lumineuse</string>
+    <string name="dash_theme_knit">Pull de Noël</string>
+    <string name="dash_theme_knit_desc">Maille tricotée, frise de flocons et de sapins, tuiles cousues</string>
     <string name="dash_theme_orbit">Orbite</string>
     <string name="dash_theme_orbit_desc">Tout en rondeur : vinyle qui tourne, jauges circulaires, bulles</string>
     <string name="dash_theme_cockpit">Cockpit</string>
