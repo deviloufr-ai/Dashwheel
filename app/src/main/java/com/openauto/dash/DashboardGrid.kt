@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -620,7 +621,11 @@ internal fun GridTile(
                             arcTo(Rect(cx - 2 * r, cy - 2 * r, cx, cy), 0f, 90f, false)
                             lineTo(cx - arm, cy)
                         }
-                        drawPath(path, bracket, style = Stroke(width = stroke, cap = StrokeCap.Round))
+                        // Right to left the tile's corner is this target's other side: the bracket is mirrored onto it.
+                        val flip = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) -1f else 1f
+                        scale(scaleX = flip, scaleY = 1f) {
+                            drawPath(path, bracket, style = Stroke(width = stroke, cap = StrokeCap.Round))
+                        }
                     }
             )
         }
