@@ -194,7 +194,8 @@ internal fun MapboxMap(
 
     // What is drawn over the style goes back on each time one loads.
     var styleLoads by remember { mutableIntStateOf(0) }
-    LaunchedEffect(styleUri, look.satellite) {
+    // A part given back Mapbox's own colour has no value to set: the style is loaded afresh for it.
+    LaunchedEffect(styleUri, look.satellite, look.colours.keys) {
         map.loadStyle(if (!standard) styleUri else if (look.satellite) Style.STANDARD_SATELLITE else Style.STANDARD) { style ->
             addOwnLayers(style)
             styleLoads++
@@ -210,6 +211,7 @@ internal fun MapboxMap(
             set("font", Value.valueOf(look.font))
             set("densityPointOfInterestLabels", Value.valueOf(look.density.toLong()))
             MapboxLook.Flag.entries.forEach { flag -> flag.config?.let { set(it, Value.valueOf(flag in look)) } }
+            look.colours.forEach { (tint, argb) -> set(tint.config, Value.valueOf(String.format("#%06X", argb and 0xFFFFFF))) }
         }
         style.setStyleLayerProperty(TRAFFIC, "visibility", Value.valueOf(if (MapboxLook.Flag.TRAFFIC in look) "visible" else "none"))
         style.setProjection(projection(if (MapboxLook.Flag.GLOBE in look) ProjectionName.GLOBE else ProjectionName.MERCATOR))

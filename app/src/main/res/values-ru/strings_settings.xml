@@ -450,4 +450,21 @@
     <string name="mapbox_weather_snow">Снег</string>
     <string name="mapbox_font">Шрифт</string>
     <string name="mapbox_density">Сколько мест подписано</string>
+    <string name="mapbox_colours_own">Свои цвета</string>
+    <string name="mapbox_colour_own">Цвет Mapbox</string>
+    <string name="mapbox_colour_reset">Цвет Mapbox</string>
+    <string name="mapbox_colour_hue">Оттенок</string>
+    <string name="mapbox_colour_strength">Насыщенность</string>
+    <string name="mapbox_colour_brightness">Яркость</string>
+    <string name="mapbox_colour_land">Суша</string>
+    <string name="mapbox_colour_water">Вода</string>
+    <string name="mapbox_colour_green">Парки и зелень</string>
+    <string name="mapbox_colour_motorways">Автомагистрали</string>
+    <string name="mapbox_colour_trunks">Главные дороги</string>
+    <string name="mapbox_colour_roads">Улицы</string>
+    <string name="mapbox_colour_buildings">Здания</string>
+    <string name="mapbox_colour_commercial">Торговые зоны</string>
+    <string name="mapbox_colour_education">Школы</string>
+    <string name="mapbox_colour_medical">Больницы</string>
+    <string name="mapbox_colour_industrial">Промышленные зоны</string>
 </resources>

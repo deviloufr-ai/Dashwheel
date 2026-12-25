@@ -442,4 +442,21 @@
     <string name="mapbox_weather_snow">Hó</string>
     <string name="mapbox_font">Betűtípus</string>
     <string name="mapbox_density">Hány hely kap nevet</string>
+    <string name="mapbox_colours_own">Saját színek</string>
+    <string name="mapbox_colour_own">A Mapboxé</string>
+    <string name="mapbox_colour_reset">A Mapbox színe</string>
+    <string name="mapbox_colour_hue">Árnyalat</string>
+    <string name="mapbox_colour_strength">Erősség</string>
+    <string name="mapbox_colour_brightness">Fényerő</string>
+    <string name="mapbox_colour_land">Szárazföld</string>
+    <string name="mapbox_colour_water">Víz</string>
+    <string name="mapbox_colour_green">Parkok és zöldterület</string>
+    <string name="mapbox_colour_motorways">Autópályák</string>
+    <string name="mapbox_colour_trunks">Főutak</string>
+    <string name="mapbox_colour_roads">Utcák</string>
+    <string name="mapbox_colour_buildings">Épületek</string>
+    <string name="mapbox_colour_commercial">Bevásárlóterületek</string>
+    <string name="mapbox_colour_education">Iskolák</string>
+    <string name="mapbox_colour_medical">Kórházak</string>
+    <string name="mapbox_colour_industrial">Ipari területek</string>
 </resources>

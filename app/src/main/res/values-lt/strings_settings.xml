@@ -451,4 +451,21 @@
     <string name="mapbox_weather_snow">Sniegas</string>
     <string name="mapbox_font">Šriftas</string>
     <string name="mapbox_density">Kiek vietų pavadinama</string>
+    <string name="mapbox_colours_own">Jūsų spalvos</string>
+    <string name="mapbox_colour_own">Mapbox spalva</string>
+    <string name="mapbox_colour_reset">Mapbox spalva</string>
+    <string name="mapbox_colour_hue">Atspalvis</string>
+    <string name="mapbox_colour_strength">Stiprumas</string>
+    <string name="mapbox_colour_brightness">Šviesumas</string>
+    <string name="mapbox_colour_land">Sausuma</string>
+    <string name="mapbox_colour_water">Vanduo</string>
+    <string name="mapbox_colour_green">Parkai ir žaluma</string>
+    <string name="mapbox_colour_motorways">Automagistralės</string>
+    <string name="mapbox_colour_trunks">Pagrindiniai keliai</string>
+    <string name="mapbox_colour_roads">Gatvės</string>
+    <string name="mapbox_colour_buildings">Pastatai</string>
+    <string name="mapbox_colour_commercial">Prekybos zonos</string>
+    <string name="mapbox_colour_education">Mokyklos</string>
+    <string name="mapbox_colour_medical">Ligoninės</string>
+    <string name="mapbox_colour_industrial">Pramonės zonos</string>
 </resources>

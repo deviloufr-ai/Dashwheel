@@ -445,4 +445,21 @@
     <string name="mapbox_weather_snow">Snow</string>
     <string name="mapbox_font">Font</string>
     <string name="mapbox_density">How many places are named</string>
+    <string name="mapbox_colours_own">Your own colours</string>
+    <string name="mapbox_colour_own">Mapbox\'s own</string>
+    <string name="mapbox_colour_reset">Mapbox\'s own colour</string>
+    <string name="mapbox_colour_hue">Hue</string>
+    <string name="mapbox_colour_strength">Strength</string>
+    <string name="mapbox_colour_brightness">Brightness</string>
+    <string name="mapbox_colour_land">Land</string>
+    <string name="mapbox_colour_water">Water</string>
+    <string name="mapbox_colour_green">Parks and green</string>
+    <string name="mapbox_colour_motorways">Motorways</string>
+    <string name="mapbox_colour_trunks">Main roads</string>
+    <string name="mapbox_colour_roads">Streets</string>
+    <string name="mapbox_colour_buildings">Buildings</string>
+    <string name="mapbox_colour_commercial">Shopping areas</string>
+    <string name="mapbox_colour_education">Schools</string>
+    <string name="mapbox_colour_medical">Hospitals</string>
+    <string name="mapbox_colour_industrial">Industrial areas</string>
 </resources>

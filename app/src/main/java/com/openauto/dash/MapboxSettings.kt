@@ -2,7 +2,27 @@ package com.openauto.dash
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Slider
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -48,8 +68,7 @@ import kotlinx.coroutines.flow.StateFlow
  * How the map of a driver with a Mapbox token looks (Settings, Driving, Mapbox map): which engine draws
  * it, its view, its light, its weather and what it shows. The map follows each change at once.
  *
- * shortcut: Mapbox Standard's colours one by one (water, roads, buildings…) and its places' density by
- * kind are not here: they want a colour picker and a page of their own. To add when asked for.
+ * shortcut: Mapbox Standard's density of places by kind (food, medical, sport…) is not here. To add when asked for.
  */
 object MapboxLook {
     /**
@@ -97,6 +116,24 @@ object MapboxLook {
         MONOCHROME(R.string.mapbox_theme_monochrome, "monochrome")
     }
 
+    /** One part of Mapbox Standard the driver can give a colour of their own ([Look.colours]). */
+    enum class Tint(@StringRes val label: Int, val config: String) {
+        LAND(R.string.mapbox_colour_land, "colorLand"),
+        WATER(R.string.mapbox_colour_water, "colorWater"),
+        GREEN(R.string.mapbox_colour_green, "colorGreenspace"),
+        MOTORWAYS(R.string.mapbox_colour_motorways, "colorMotorways"),
+        TRUNKS(R.string.mapbox_colour_trunks, "colorTrunks"),
+        ROADS(R.string.mapbox_colour_roads, "colorRoads"),
+        BUILDINGS(R.string.mapbox_colour_buildings, "colorBuildings"),
+        COMMERCIAL(R.string.mapbox_colour_commercial, "colorCommercial"),
+        EDUCATION(R.string.mapbox_colour_education, "colorEducation"),
+        MEDICAL(R.string.mapbox_colour_medical, "colorMedical"),
+        INDUSTRIAL(R.string.mapbox_colour_industrial, "colorIndustrial"),
+        ROAD_LABELS(R.string.mapbox_road_labels, "colorRoadLabels"),
+        PLACE_LABELS(R.string.mapbox_place_labels, "colorPlaceLabels"),
+        BOUNDARIES(R.string.mapbox_boundaries, "colorAdminBoundaries")
+    }
+
     /** What falls over the map. */
     enum class Weather(@StringRes val label: Int) {
         NONE(R.string.mapbox_weather_none), RAIN(R.string.mapbox_weather_rain), SNOW(R.string.mapbox_weather_snow)
@@ -113,7 +150,9 @@ object MapboxLook {
         val weather: Weather = Weather.NONE,
         val font: String = FONTS.first(),
         /** How many shops and places are named, 1 (few) to 5; Standard's own is 3. */
-        val density: Int = 3
+        val density: Int = 3,
+        /** The parts given a colour of the driver's own (ARGB); the others keep Mapbox's. */
+        val colours: Map<Tint, Int> = emptyMap()
     ) {
         operator fun contains(flag: Flag) = flag in flags
         fun with(flag: Flag, on: Boolean) = copy(flags = if (on) flags + flag else flags - flag)
@@ -137,7 +176,8 @@ object MapboxLook {
             theme = Theme.entries.firstOrNull { it.name == p.getString("theme", null) } ?: d.theme,
             weather = Weather.entries.firstOrNull { it.name == p.getString("weather", null) } ?: d.weather,
             font = p.getString("font", null)?.takeIf { it in FONTS } ?: d.font,
-            density = p.getInt("density", d.density).coerceIn(1, 5)
+            density = p.getInt("density", d.density).coerceIn(1, 5),
+            colours = Tint.entries.filter { p.contains("colour_" + it.name) }.associateWith { p.getInt("colour_" + it.name, 0) }
         )
     }
 
@@ -145,6 +185,7 @@ object MapboxLook {
         _current.value = look
         val e = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
         Flag.entries.forEach { e.putBoolean(it.name, it in look) }
+        Tint.entries.forEach { t -> look.colours[t]?.let { e.putInt("colour_" + t.name, it) } ?: e.remove("colour_" + t.name) }
         e.putBoolean("satellite", look.satellite)
             .putString("light", look.light.name).putString("theme", look.theme.name).putString("weather", look.weather.name)
             .putString("font", look.font).putInt("density", look.density)
@@ -188,6 +229,62 @@ internal fun MapboxSheet(onDismiss: () -> Unit) {
             val satelliteOnly = flag == MapboxLook.Flag.SATELLITE_ROADS
             val standardOnly = flag.config != null && (flag.config.startsWith("show3d") || flag in setOf(MapboxLook.Flag.LANDMARK_ICONS, MapboxLook.Flag.INDOOR, MapboxLook.Flag.HD_ROADS))
             if (if (look.satellite) !standardOnly else !satelliteOnly) Toggle(flag)
+        }
+        if (!look.satellite) {
+            Text(
+                stringResource(R.string.mapbox_colours_own), color = DashColors.TextPrimary, style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(start = 12.dp, top = 12.dp)
+            )
+            var open by remember { mutableStateOf<MapboxLook.Tint?>(null) }
+            MapboxLook.Tint.entries.forEach { tint ->
+                TintRow(
+                    tint, look.colours[tint], open == tint,
+                    onOpen = { open = if (open == tint) null else tint },
+                    onPick = { c -> set(look.copy(colours = if (c == null) look.colours - tint else look.colours + (tint to c))) }
+                )
+            }
+        }
+    }
+}
+
+/**
+ * One part of the map and its colour: a swatch (empty for Mapbox's own), and when [open] the selector under
+ * it, a slider each for the hue, how strong and how bright, and Mapbox's own colour back.
+ */
+@Composable
+private fun TintRow(tint: MapboxLook.Tint, colour: Int?, open: Boolean, onOpen: () -> Unit, onPick: (Int?) -> Unit) {
+    val name = stringResource(tint.label)
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = DashSize.Touch).clip(DashShape.Medium).clickable(onClickLabel = name, onClick = onOpen).padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(28.dp).clip(CircleShape).border(1.dp, DashColors.Line, CircleShape)
+                    .background(colour?.let { Color(it) } ?: Color.Transparent)
+            )
+            Spacer(Modifier.width(14.dp))
+            Text(name, color = DashColors.TextPrimary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            if (colour == null) Text(stringResource(R.string.mapbox_colour_own), color = DashColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
+        }
+        if (!open) return@Column
+        // Hue 0 to 360, the two others 0 to 1; a part with Mapbox's own colour starts from a plain blue.
+        val hsv = remember(tint) { FloatArray(3).also { android.graphics.Color.colorToHSV(colour ?: 0xFF4A7FB5.toInt(), it) } }
+        listOf(R.string.mapbox_colour_hue to 360f, R.string.mapbox_colour_strength to 1f, R.string.mapbox_colour_brightness to 1f).forEachIndexed { i, (label, max) ->
+            val what = stringResource(label)
+            var value by remember(tint) { mutableFloatStateOf(hsv[i]) }
+            Row(Modifier.padding(start = 54.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(what, color = DashColors.TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(96.dp))
+                Slider(
+                    value = value,
+                    onValueChange = { value = it; hsv[i] = it; onPick(android.graphics.Color.HSVToColor(hsv)) },
+                    valueRange = 0f..max,
+                    modifier = Modifier.weight(1f).semantics { contentDescription = what }
+                )
+            }
+        }
+        if (colour != null) Row(Modifier.fillMaxWidth().padding(end = 12.dp), horizontalArrangement = Arrangement.End) {
+            SheetButton(stringResource(R.string.mapbox_colour_reset), primary = false) { onPick(null) }
         }
     }
 }

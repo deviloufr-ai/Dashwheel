@@ -441,4 +441,21 @@
     <string name="mapbox_weather_snow">Sneeuw</string>
     <string name="mapbox_font">Lettertype</string>
     <string name="mapbox_density">Hoeveel plaatsen een naam krijgen</string>
+    <string name="mapbox_colours_own">Je eigen kleuren</string>
+    <string name="mapbox_colour_own">Die van Mapbox</string>
+    <string name="mapbox_colour_reset">Kleur van Mapbox</string>
+    <string name="mapbox_colour_hue">Tint</string>
+    <string name="mapbox_colour_strength">Sterkte</string>
+    <string name="mapbox_colour_brightness">Helderheid</string>
+    <string name="mapbox_colour_land">Land</string>
+    <string name="mapbox_colour_water">Water</string>
+    <string name="mapbox_colour_green">Parken en groen</string>
+    <string name="mapbox_colour_motorways">Snelwegen</string>
+    <string name="mapbox_colour_trunks">Hoofdwegen</string>
+    <string name="mapbox_colour_roads">Straten</string>
+    <string name="mapbox_colour_buildings">Gebouwen</string>
+    <string name="mapbox_colour_commercial">Winkelgebieden</string>
+    <string name="mapbox_colour_education">Scholen</string>
+    <string name="mapbox_colour_medical">Ziekenhuizen</string>
+    <string name="mapbox_colour_industrial">Industriegebieden</string>
 </resources>

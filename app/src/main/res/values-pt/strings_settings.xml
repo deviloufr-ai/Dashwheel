@@ -445,4 +445,21 @@
     <string name="mapbox_weather_snow">Neve</string>
     <string name="mapbox_font">Tipo de letra</string>
     <string name="mapbox_density">Quantos locais são nomeados</string>
+    <string name="mapbox_colours_own">As suas próprias cores</string>
+    <string name="mapbox_colour_own">A da Mapbox</string>
+    <string name="mapbox_colour_reset">Cor da Mapbox</string>
+    <string name="mapbox_colour_hue">Tom</string>
+    <string name="mapbox_colour_strength">Intensidade</string>
+    <string name="mapbox_colour_brightness">Brilho</string>
+    <string name="mapbox_colour_land">Terreno</string>
+    <string name="mapbox_colour_water">Água</string>
+    <string name="mapbox_colour_green">Parques e zonas verdes</string>
+    <string name="mapbox_colour_motorways">Autoestradas</string>
+    <string name="mapbox_colour_trunks">Vias principais</string>
+    <string name="mapbox_colour_roads">Ruas</string>
+    <string name="mapbox_colour_buildings">Edifícios</string>
+    <string name="mapbox_colour_commercial">Zonas comerciais</string>
+    <string name="mapbox_colour_education">Escolas</string>
+    <string name="mapbox_colour_medical">Hospitais</string>
+    <string name="mapbox_colour_industrial">Zonas industriais</string>
 </resources>

@@ -445,4 +445,21 @@
     <string name="mapbox_weather_snow">Kar</string>
     <string name="mapbox_font">Yazı tipi</string>
     <string name="mapbox_density">Kaç yerin adı yazılır</string>
+    <string name="mapbox_colours_own">Kendi renkleriniz</string>
+    <string name="mapbox_colour_own">Mapbox\'ınki</string>
+    <string name="mapbox_colour_reset">Mapbox\'ın rengi</string>
+    <string name="mapbox_colour_hue">Ton</string>
+    <string name="mapbox_colour_strength">Yoğunluk</string>
+    <string name="mapbox_colour_brightness">Parlaklık</string>
+    <string name="mapbox_colour_land">Kara</string>
+    <string name="mapbox_colour_water">Su</string>
+    <string name="mapbox_colour_green">Parklar ve yeşil alanlar</string>
+    <string name="mapbox_colour_motorways">Otoyollar</string>
+    <string name="mapbox_colour_trunks">Ana yollar</string>
+    <string name="mapbox_colour_roads">Sokaklar</string>
+    <string name="mapbox_colour_buildings">Binalar</string>
+    <string name="mapbox_colour_commercial">Alışveriş bölgeleri</string>
+    <string name="mapbox_colour_education">Okullar</string>
+    <string name="mapbox_colour_medical">Hastaneler</string>
+    <string name="mapbox_colour_industrial">Sanayi bölgeleri</string>
 </resources>
