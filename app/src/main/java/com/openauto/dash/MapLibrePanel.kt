@@ -107,6 +107,7 @@ import org.maplibre.android.style.layers.FillExtrusionLayer
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.VectorSource
 import org.maplibre.geojson.Point
 import org.maplibre.navigation.android.navigation.ui.v5.route.NavigationMapRoute
@@ -163,35 +164,8 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
 
     // The fixes the puck follows are Dashwheel's own feed (enableLocation): held while the map shows.
     UseLocationFeed()
-    val mapView = remember {
-        // A Mapbox token lets mapbox:// styles, sprites and fonts load; without one, MapLibre's own defaults.
-        val mapbox = ApiKeys.get(context, ApiService.MAPBOX)
-        if (mapbox.isBlank()) MapLibre.getInstance(context) else MapLibre.getInstance(context, mapbox, WellKnownTileServer.Mapbox)
-        val options = MapLibreMapOptions.createFromAttributes(context, null).textureMode(true)
-        MapView(context, options).also { if (wallpaper) it.setMaximumFps(WALLPAPER_FPS) }
-    }
-
-    var mapRef by remember { mutableStateOf<MapLibreMap?>(null) }
-    // On a page the pagers keep composed beside the one on screen nobody sees
-    // the map, yet a camera following the car redrew it every frame: it runs
-    // at [HIDDEN_FPS] there, and back at its own pace (uncapped, or the
-    // wallpaper's cap) as soon as the page starts sliding in ([LocalPageActive]).
-    // Paused or stopped it is not: a tile map put to sleep came back black.
-    val pageActive = LocalPageActive.current
-    // A wallpaper under a car standing still barely changes, yet each fix
-    // animated it at full pace, and every map frame redrew the whole
-    // dashboard over it (a third of the K706's CPU parked): [HIDDEN_FPS] then.
-    // Parked is read for the map in a tile too: its fixes were never held back, so on the K706 it followed
-    // every GPS wander, on screen or on the page beside it, its workers placing labels all the while (2026-11-30).
-    val parked = !rememberMoving(enabled = true, demo = false).value
-    val still = wallpaper && parked
-    val stillNow by rememberUpdatedState(parked)
-    LaunchedEffect(pageActive, still) {
-        mapView.setMaximumFps(if (!pageActive || still) HIDDEN_FPS else if (wallpaper) WALLPAPER_FPS else Int.MAX_VALUE)
-        if (pageActive) mapRef?.triggerRepaint()
-    }
-
-    var navRoute by remember { mutableStateOf<NavigationMapRoute?>(null) }
+    // The map itself is one of two engines' (below); the search, the route and the guidance here are the same over both.
+    var engine by remember { mutableStateOf<MapEngine?>(null) }
     var route by remember { mutableStateOf<DirectionsRoute?>(null) }
     var destination by remember { mutableStateOf<Point?>(null) }
     // What the destination is called: the address typed, a saved place's name; null for a spot picked on the map.
@@ -203,8 +177,7 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
 
     fun clearRoute() {
         route = null; destination = null; destinationName = null; info = null; error = null
-        navRoute?.removeRoute()
-        mapRef?.markers?.forEach { mapRef?.removeMarker(it) }
+        engine?.clear()
     }
 
     fun routeTo(dest: Point) {
@@ -212,11 +185,8 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
         // always works; the in-app route preview below just needs our own fix.
         destination = dest
         info = null
-        val map = mapRef
-        // The component throws until it's switched on (style loaded, location
-        // allowed): a destination picked before that is "GPS not ready", not a crash.
-        @SuppressLint("MissingPermission")
-        val loc = runCatching { map?.locationComponent?.lastKnownLocation }.getOrNull()
+        val map = engine
+        val loc = map?.lastFix()
         if (map == null || loc == null) {
             loading = false
             error = context.getString(R.string.info_map_gps_not_ready)
@@ -233,11 +203,9 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
                 val first = resp.routes.firstOrNull()
                 if (first == null) { error = context.getString(R.string.info_map_no_route); return@onSuccess }
                 route = first
-                navRoute?.addRoutes(resp.routes)
+                map.preview(resp.routes)
                 info = formatEta(context, first.distance, first.duration)
-                map.animateCamera(
-                    CameraUpdateFactory.newLatLngZoom(LatLng(dest.latitude(), dest.longitude()), 13.0)
-                )
+                map.show(dest.latitude(), dest.longitude(), 13.0)
             }.onFailure {
                 error = it.message?.takeIf { m -> m.isNotBlank() }
                     ?.let { m -> context.getString(R.string.info_map_routing_failed_detail, m) }
@@ -259,9 +227,8 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
                 error = context.getString(if (found.isFailure) R.string.places_offline else R.string.info_map_address_not_found)
                 return@launch
             }
-            val ll = LatLng(place.lat, place.lng)
-            mapRef?.addMarker(MarkerOptions().position(ll))
-            mapRef?.animateCamera(CameraUpdateFactory.newLatLngZoom(ll, 14.0))
+            engine?.mark(place.lat, place.lng)
+            engine?.show(place.lat, place.lng, 14.0)
             loading = false
             routeTo(Point.fromLngLat(place.lng, place.lat))
             destinationName = place.name
@@ -271,8 +238,7 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
     /** A saved place or a last destination, tapped: its route, ready to start. */
     fun routeToPlace(place: Place) {
         clearRoute()
-        val ll = LatLng(place.lat, place.lng)
-        mapRef?.addMarker(MarkerOptions().position(ll))
+        engine?.mark(place.lat, place.lng)
         routeTo(Point.fromLngLat(place.lng, place.lat))
         destinationName = place.name
     }
@@ -290,7 +256,7 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
         // A route the guidance refuses goes to the navigation app instead.
         if (!inOtherApp && shown != null && hasLocationPerm(context) && InAppNav.start(context, shown, dest, name)) {
             // Back to the car straight away, not after the preview's pause.
-            mapRef?.let { followVehicle(it.locationComponent, null, userZooms[it]) }
+            engine?.follow()
         } else if (!NavHandoff.start(context, lat, lng, name.orEmpty())) {
             error = context.getString(R.string.places_no_nav_app)
             return
@@ -302,100 +268,18 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
         }
     }
 
-    DisposableEffect(lifecycleOwner) {
-        mapView.onCreate(null)
-        // The observer is replayed up to the lifecycle's current state when
-        // added, so it alone forwards start / resume: calling them here as well
-        // started the map twice. What it forwarded is tracked, so disposing
-        // only undoes what was done.
-        var started = false
-        var resumed = false
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> if (!started) { started = true; mapView.onStart() }
-                Lifecycle.Event.ON_RESUME -> if (!resumed) { resumed = true; mapView.onResume() }
-                Lifecycle.Event.ON_PAUSE -> if (resumed) { resumed = false; mapView.onPause() }
-                Lifecycle.Event.ON_STOP -> if (started) { started = false; mapView.onStop() }
-                else -> {}
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        // Low memory: the map drops its tile caches.
-        val memory = object : ComponentCallbacks2 {
-            @Suppress("DEPRECATION")
-            override fun onTrimMemory(level: Int) {
-                if (level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) mapView.onLowMemory()
-            }
-            override fun onConfigurationChanged(newConfig: Configuration) {}
-            @Deprecated("Deprecated in Java")
-            override fun onLowMemory() = mapView.onLowMemory()
-        }
-        context.applicationContext.registerComponentCallbacks(memory)
-        onDispose {
-            context.applicationContext.unregisterComponentCallbacks(memory)
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            if (resumed) runCatching { mapView.onPause() }
-            if (started) runCatching { mapView.onStop() }
-            runCatching { mapView.onDestroy() }
-        }
+    /**
+     * A destination is set by a long press, not a tap: a tap while panning, or a knock on the screen
+     * in a bumpy lane, used to drop the route being followed and start a new one. Never while the car
+     * moves (the drive lock).
+     */
+    fun pick(lat: Double, lng: Double) {
+        if (moving) return
+        clearRoute()
+        engine?.mark(lat, lng)
+        routeTo(Point.fromLngLat(lng, lat))
     }
 
-    // Map setup runs exactly once. It used to live in AndroidView's update
-    // block, which re-runs on every recomposition (each search keystroke), so
-    // the style reloaded and a new click listener stacked up every time.
-    var styleReady by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        mapView.getMapAsync { map ->
-            // No MapLibre wordmark on the dashboard. The attribution (i)
-            // stays: OpenStreetMap's licence and the tile providers ask for it.
-            map.uiSettings.isLogoEnabled = false
-            // Under the dashboard nothing reaches the map by touch anyway.
-            if (wallpaper) map.uiSettings.setAllGesturesEnabled(false)
-            mapRef = map
-        }
-    }
-    // The basemap follows the dashboard's dark or light version. Only the
-    // style swaps on a change; the route line and click listener are set up
-    // on the first load, and the location puck carries over by itself.
-    val lightMap = DashColors.Light
-    // The listener below is registered once; it reads the lock's latest state.
-    val movingNow = rememberUpdatedState(moving)
-    MapServers.load(context)
-    val servers by MapServers.current.collectAsState()
-    // The token is read once, as MapLibre itself takes it when the map view is made.
-    val mapboxToken = remember { ApiKeys.get(context, ApiService.MAPBOX).isNotBlank() }
-    val styleUrl = MapServers.style(servers, lightMap, mapboxToken)
-    // The dark map's colours (Settings, Driving); dusk is also what Lab's experiments show.
-    val colours by MapServers.colours.collectAsState()
-    val palette = when {
-        lightMap -> null
-        colours == MapColours.COLOURFUL -> Colourful
-        colours == MapColours.DUSK || Experiments.active() -> Dusk
-        else -> null
-    }
-    LaunchedEffect(mapRef, styleUrl, palette, colours) {
-        val map = mapRef ?: return@LaunchedEffect
-        map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
-            add3dBuildings(style, lightMap)
-            if (palette != null) paint(style, palette)
-            else if (!lightMap && colours != MapColours.ORIGINAL) clearerRoads(style, bright = colours == MapColours.BRIGHT)
-            if (navRoute == null) {
-                navRoute = NavigationMapRoute(mapView, map)
-                // A destination is set by a long press, not a tap: a tap while
-                // panning, or a knock on the screen in a bumpy lane, used to
-                // drop the route being followed and start a new one. Never
-                // while the car moves (the drive lock).
-                map.addOnMapLongClickListener { latLng ->
-                    if (movingNow.value) return@addOnMapLongClickListener true
-                    clearRoute()
-                    mapRef?.addMarker(MarkerOptions().position(latLng))
-                    routeTo(Point.fromLngLat(latLng.longitude, latLng.latitude))
-                    true
-                }
-            }
-            styleReady = true
-        }
-    }
     // The guided route on every map, the tile's and the wallpaper's: drawn
     // when it starts or changes (a new route after leaving it), with its
     // travelled part and the next turn's arrow; gone when it ends.
@@ -410,39 +294,21 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
     val guidedRoute = guidance?.route ?: shadow.takeIf { wallpaper }
     // The same line for the car's arrow to stay on ([shownFix]).
     val guidedLine = remember(guidedRoute) { guidedRoute?.geometry?.let { g -> runCatching { RouteProgress(Polyline.decode(g, 6)) }.getOrNull() } }
-    val guidedLineNow = rememberUpdatedState(guidedLine)
-    val navigation by InAppNav.navigation.collectAsState()
-    var wasGuiding by remember { mutableStateOf(false) }
-    LaunchedEffect(navRoute, guidedRoute) {
-        val line = navRoute ?: return@LaunchedEffect
-        if (guidedRoute != null) {
-            // A long route the line cannot draw leaves the map without it, not the app dead.
-            runCatching { line.addRoute(guidedRoute) }
-                .onFailure { Log.w("MapLibrePanel", "guided route not drawn: ${it.message}") }
-            wasGuiding = true
-        } else if (wasGuiding) {
-            wasGuiding = false
-            clearRoute()
-        }
-    }
-    DisposableEffect(navRoute, navigation) {
-        val line = navRoute
-        val nav = navigation
-        if (line != null && nav != null) runCatching { line.addProgressChangeListener(nav) }
-        onDispose { if (line != null && nav != null) runCatching { line.removeProgressChangeListener(nav) } }
-    }
-
-    // Location puck: enabled once the style is up, and again if the permission
-    // is granted later from the runtime prompt.
-    LaunchedEffect(hasLocation, styleReady) {
-        if (!hasLocation || !styleReady) return@LaunchedEffect
-        val map = mapRef ?: return@LaunchedEffect
-        map.getStyle { style -> enableLocation(map, style, context, scope, if (wallpaper) mapView else null, { guidedLineNow.value }) { stillNow } }
-    }
+    // Mapbox's own map for a driver who gave a token (Your API keys), unless the map servers page
+    // names a style of another server for this version: MapLibre draws that one, as it does without a token.
+    MapServers.load(context)
+    val servers by MapServers.current.collectAsState()
+    val lightMap = DashColors.Light
+    // The token is read once: both engines take it when their map view is made.
+    val mapboxToken = remember { ApiKeys.get(context, ApiService.MAPBOX) }
+    val mapboxStyle = MapServers.style(servers, lightMap, true).takeIf { mapboxToken.isNotBlank() && it.startsWith("mapbox://") }
 
     Box(modifier = modifier.fillMaxSize()) {
-        // A layer of its own: each map frame re-records only this view, not the page over it.
-        AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize().graphicsLayer())
+        if (mapboxStyle != null) {
+            MapboxMap(mapboxToken, mapboxStyle, lightMap, wallpaper, hasLocation, guidedRoute, guidedLine, { engine = it }, ::pick, ::clearRoute)
+        } else {
+            MapLibreMap(wallpaper, hasLocation, guidedRoute, guidedLine, { engine = it }, ::pick, ::clearRoute)
+        }
         // The search and route panels belong to the map tile, not to a wallpaper.
         if (!wallpaper) {
             // Destination search bar. Searching from the IME key, the search button
@@ -564,6 +430,204 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
             }
         }
     }
+}
+
+/**
+ * What the map panel asks of the engine drawing its map: MapLibre's ([MapLibreMap]), or Mapbox's own
+ * for a driver who gave a token ([MapboxMap]).
+ */
+internal interface MapEngine {
+    /** Where the car's arrow is, null until the GPS has said. */
+    fun lastFix(): android.location.Location?
+    fun mark(lat: Double, lng: Double)
+    /** Moves the camera there; it comes back to the car by itself. */
+    fun show(lat: Double, lng: Double, zoom: Double)
+    /** Draws the routes found to a destination, before guidance starts. */
+    fun preview(routes: List<DirectionsRoute>)
+    /** Takes the route and the marks off. */
+    fun clear()
+    /** Back to the car now. */
+    fun follow()
+}
+
+/** The map drawn by MapLibre: the free styles, or any style of the driver's own. */
+@Composable
+private fun MapLibreMap(
+    wallpaper: Boolean,
+    hasLocation: Boolean,
+    guidedRoute: DirectionsRoute?,
+    guidedLine: RouteProgress?,
+    onEngine: (MapEngine) -> Unit,
+    onLongPress: (Double, Double) -> Unit,
+    onGuidanceOver: () -> Unit
+) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val scope = rememberCoroutineScope()
+    // The listener is registered once; it calls the panel's latest.
+    val onLongPressNow = rememberUpdatedState(onLongPress)
+    val mapView = remember {
+        // A Mapbox token lets mapbox:// styles, sprites and fonts load; without one, MapLibre's own defaults.
+        val mapbox = ApiKeys.get(context, ApiService.MAPBOX)
+        if (mapbox.isBlank()) MapLibre.getInstance(context) else MapLibre.getInstance(context, mapbox, WellKnownTileServer.Mapbox)
+        val options = MapLibreMapOptions.createFromAttributes(context, null).textureMode(true)
+        MapView(context, options).also { if (wallpaper) it.setMaximumFps(WALLPAPER_FPS) }
+    }
+
+    var mapRef by remember { mutableStateOf<MapLibreMap?>(null) }
+    // On a page the pagers keep composed beside the one on screen nobody sees
+    // the map, yet a camera following the car redrew it every frame: it runs
+    // at [HIDDEN_FPS] there, and back at its own pace (uncapped, or the
+    // wallpaper's cap) as soon as the page starts sliding in ([LocalPageActive]).
+    // Paused or stopped it is not: a tile map put to sleep came back black.
+    val pageActive = LocalPageActive.current
+    // A wallpaper under a car standing still barely changes, yet each fix
+    // animated it at full pace, and every map frame redrew the whole
+    // dashboard over it (a third of the K706's CPU parked): [HIDDEN_FPS] then.
+    // Parked is read for the map in a tile too: its fixes were never held back, so on the K706 it followed
+    // every GPS wander, on screen or on the page beside it, its workers placing labels all the while (2026-11-30).
+    val parked = !rememberMoving(enabled = true, demo = false).value
+    val still = wallpaper && parked
+    val stillNow by rememberUpdatedState(parked)
+    LaunchedEffect(pageActive, still) {
+        mapView.setMaximumFps(if (!pageActive || still) HIDDEN_FPS else if (wallpaper) WALLPAPER_FPS else Int.MAX_VALUE)
+        if (pageActive) mapRef?.triggerRepaint()
+    }
+
+    var navRoute by remember { mutableStateOf<NavigationMapRoute?>(null) }
+
+    DisposableEffect(lifecycleOwner) {
+        mapView.onCreate(null)
+        // The observer is replayed up to the lifecycle's current state when
+        // added, so it alone forwards start / resume: calling them here as well
+        // started the map twice. What it forwarded is tracked, so disposing
+        // only undoes what was done.
+        var started = false
+        var resumed = false
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> if (!started) { started = true; mapView.onStart() }
+                Lifecycle.Event.ON_RESUME -> if (!resumed) { resumed = true; mapView.onResume() }
+                Lifecycle.Event.ON_PAUSE -> if (resumed) { resumed = false; mapView.onPause() }
+                Lifecycle.Event.ON_STOP -> if (started) { started = false; mapView.onStop() }
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        // Low memory: the map drops its tile caches.
+        val memory = object : ComponentCallbacks2 {
+            @Suppress("DEPRECATION")
+            override fun onTrimMemory(level: Int) {
+                if (level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) mapView.onLowMemory()
+            }
+            override fun onConfigurationChanged(newConfig: Configuration) {}
+            @Deprecated("Deprecated in Java")
+            override fun onLowMemory() = mapView.onLowMemory()
+        }
+        context.applicationContext.registerComponentCallbacks(memory)
+        onDispose {
+            context.applicationContext.unregisterComponentCallbacks(memory)
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            if (resumed) runCatching { mapView.onPause() }
+            if (started) runCatching { mapView.onStop() }
+            runCatching { mapView.onDestroy() }
+        }
+    }
+
+    // Map setup runs exactly once. It used to live in AndroidView's update
+    // block, which re-runs on every recomposition (each search keystroke), so
+    // the style reloaded and a new click listener stacked up every time.
+    var styleReady by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        mapView.getMapAsync { map ->
+            // No MapLibre wordmark on the dashboard. The attribution (i)
+            // stays: OpenStreetMap's licence and the tile providers ask for it.
+            map.uiSettings.isLogoEnabled = false
+            // Under the dashboard nothing reaches the map by touch anyway.
+            if (wallpaper) map.uiSettings.setAllGesturesEnabled(false)
+            mapRef = map
+            onEngine(object : MapEngine {
+                // The component throws until it's switched on (style loaded, location
+                // allowed): a destination picked before that is "GPS not ready", not a crash.
+                @SuppressLint("MissingPermission")
+                override fun lastFix() = runCatching { map.locationComponent.lastKnownLocation }.getOrNull()
+                override fun mark(lat: Double, lng: Double) { map.addMarker(MarkerOptions().position(LatLng(lat, lng))) }
+                override fun show(lat: Double, lng: Double, zoom: Double) = map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lng), zoom))
+                override fun preview(routes: List<DirectionsRoute>) { navRoute?.addRoutes(routes) }
+                override fun clear() {
+                    navRoute?.removeRoute()
+                    map.markers.forEach { map.removeMarker(it) }
+                }
+                override fun follow() = followVehicle(map.locationComponent, null, userZooms[map])
+            })
+        }
+    }
+    // The basemap follows the dashboard's dark or light version. Only the
+    // style swaps on a change; the route line and click listener are set up
+    // on the first load, and the location puck carries over by itself.
+    val lightMap = DashColors.Light
+    MapServers.load(context)
+    val servers by MapServers.current.collectAsState()
+    // The token is read once, as MapLibre itself takes it when the map view is made.
+    val mapboxToken = remember { ApiKeys.get(context, ApiService.MAPBOX).isNotBlank() }
+    val styleUrl = MapServers.style(servers, lightMap, mapboxToken)
+    // The dark map's colours (Settings, Driving); dusk is also what Lab's experiments show.
+    val colours by MapServers.colours.collectAsState()
+    val palette = when {
+        lightMap -> null
+        colours == MapColours.COLOURFUL -> Colourful
+        colours == MapColours.DUSK || Experiments.active() -> Dusk
+        else -> null
+    }
+    LaunchedEffect(mapRef, styleUrl, palette, colours) {
+        val map = mapRef ?: return@LaunchedEffect
+        map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
+            if (mapboxToken) addTraffic(style)
+            add3dBuildings(style, lightMap)
+            if (palette != null) paint(style, palette)
+            else if (!lightMap && colours != MapColours.ORIGINAL) clearerRoads(style, bright = colours == MapColours.BRIGHT)
+            if (navRoute == null) {
+                navRoute = NavigationMapRoute(mapView, map)
+                map.addOnMapLongClickListener { latLng ->
+                    onLongPressNow.value(latLng.latitude, latLng.longitude)
+                    true
+                }
+            }
+            styleReady = true
+        }
+    }
+    val guidedLineNow = rememberUpdatedState(guidedLine)
+    val navigation by InAppNav.navigation.collectAsState()
+    var wasGuiding by remember { mutableStateOf(false) }
+    LaunchedEffect(navRoute, guidedRoute) {
+        val line = navRoute ?: return@LaunchedEffect
+        if (guidedRoute != null) {
+            // A long route the line cannot draw leaves the map without it, not the app dead.
+            runCatching { line.addRoute(guidedRoute) }
+                .onFailure { Log.w("MapLibrePanel", "guided route not drawn: ${it.message}") }
+            wasGuiding = true
+        } else if (wasGuiding) {
+            wasGuiding = false
+            onGuidanceOver()
+        }
+    }
+    DisposableEffect(navRoute, navigation) {
+        val line = navRoute
+        val nav = navigation
+        if (line != null && nav != null) runCatching { line.addProgressChangeListener(nav) }
+        onDispose { if (line != null && nav != null) runCatching { line.removeProgressChangeListener(nav) } }
+    }
+
+    // Location puck: enabled once the style is up, and again if the permission
+    // is granted later from the runtime prompt.
+    LaunchedEffect(hasLocation, styleReady) {
+        if (!hasLocation || !styleReady) return@LaunchedEffect
+        val map = mapRef ?: return@LaunchedEffect
+        map.getStyle { style -> enableLocation(map, style, context, scope, if (wallpaper) mapView else null, { guidedLineNow.value }) { stillNow } }
+    }
+
+    // A layer of its own: each map frame re-records only this view, not the page over it.
+    AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize().graphicsLayer())
 }
 
 /** Under the map while guiding: time, distance and arrival left, the voice switch and Stop. */
@@ -705,7 +769,7 @@ private fun enableLocation(
  * wanders 5 to 20 m off the road); else where the GPS says, facing the way
  * the car last drove ([parkedHeading]) when it is too slow for the GPS to tell.
  */
-private fun shownFix(loc: android.location.Location, route: RouteProgress?, parkedHeading: Float?): android.location.Location {
+internal fun shownFix(loc: android.location.Location, route: RouteProgress?, parkedHeading: Float?): android.location.Location {
     val driving = loc.hasBearing() && loc.speed > 1f
     val on = route?.snap(loc.latitude, loc.longitude, loc.bearing.takeIf { driving })
     if (on == null && (driving || parkedHeading == null)) return loc
@@ -716,7 +780,7 @@ private fun shownFix(loc: android.location.Location, route: RouteProgress?, park
 }
 
 /** Seconds of free panning before the camera snaps back to the vehicle. */
-private const val TRACKING_RESUME_MS = 10_000L
+internal const val TRACKING_RESUME_MS = 10_000L
 
 /** A fix this close to the last one shown, with the car standing still, is GPS wander: the map keeps the last. */
 private const val STILL_WANDER_M = 3f
@@ -760,7 +824,7 @@ private fun followVehicle(lc: LocationComponent, wallpaper: MapView? = null, zoo
 }
 
 /** The wallpaper map's frame cap: smooth enough for a car moving under it, half the work of 60. */
-private const val WALLPAPER_FPS = 30
+internal const val WALLPAPER_FPS = 30
 
 /**
  * A map's frame cap on a page off screen. The cap is a sleep after each frame
@@ -768,7 +832,40 @@ private const val WALLPAPER_FPS = 30
  * main thread waits it out when the map's view goes: a tenth of a second at
  * most, over by the time a sliding page shows much of the map.
  */
-private const val HIDDEN_FPS = 10
+internal const val HIDDEN_FPS = 10
+
+/**
+ * Live traffic over the roads, from Mapbox's traffic tiles with the driver's token (Your API keys): green
+ * where it flows, to dark red where it stands. Under the map's names, whatever style draws it; the tiles
+ * say themselves how soon they are stale, and MapLibre asks them again then.
+ */
+private fun addTraffic(style: Style) {
+    runCatching {
+        if (style.getLayer("traffic") != null) return
+        fun c(hex: String) = Expression.color(android.graphics.Color.parseColor(hex))
+        style.addSource(VectorSource("traffic", "mapbox://mapbox.mapbox-traffic-v1"))
+        val layer = LineLayer("traffic", "traffic").apply {
+            sourceLayer = "traffic"
+            setProperties(
+                PropertyFactory.lineColor(
+                    Expression.match(
+                        Expression.get("congestion"), c("#3FA66A"),
+                        Expression.stop("moderate", c("#F2A33A")),
+                        Expression.stop("heavy", c("#E5484D")),
+                        Expression.stop("severe", c("#8E1B23"))
+                    )
+                ),
+                PropertyFactory.lineWidth(
+                    Expression.interpolate(Expression.exponential(1.5f), Expression.zoom(), Expression.stop(8, 1f), Expression.stop(14, 3f), Expression.stop(18, 10f))
+                ),
+                PropertyFactory.lineOpacity(0.8f),
+                PropertyFactory.lineCap(org.maplibre.android.style.layers.Property.LINE_CAP_ROUND)
+            )
+        }
+        val names = style.layers.firstOrNull { it is SymbolLayer }?.id
+        if (names != null) style.addLayerBelow(layer, names) else style.addLayer(layer)
+    }
+}
 
 /**
  * Adds extruded 3D buildings to the vector basemap, tinted for its [light] or dark

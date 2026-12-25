@@ -216,6 +216,8 @@ dependencies {
         exclude(group = "org.maplibre.gl", module = "android-sdk-geojson")
         exclude(group = "org.maplibre.gl", module = "android-sdk-turf")
     }
+    // Mapbox's Maps SDK: the map of a driver who gave a Mapbox token (MapboxPanel.kt); MapLibre draws it without one.
+    implementation("com.mapbox.maps:android:11.37.0")
     // MapLibre Navigation — free turn-by-turn (routing via a free Valhalla server).
     implementation("org.maplibre.navigation:navigation-core:5.0.0-pre8")
     implementation("org.maplibre.navigation:navigation-ui-android:5.0.0-pre8")

@@ -17,6 +17,10 @@ dependencyResolutionManagement {
         maven("https://jitpack.io") {
             content { includeGroup("com.github.mik3y") }
         }
+        // Only for Mapbox's own Maps SDK (MapboxPanel.kt), which is published there alone.
+        maven("https://api.mapbox.com/downloads/v2/releases/maven") {
+            content { includeGroupByRegex("com\\.mapbox.*") }
+        }
     }
 }
 

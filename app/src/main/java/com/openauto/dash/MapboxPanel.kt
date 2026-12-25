@@ -1,0 +1,300 @@
+package com.openauto.dash
+
+import android.graphics.Color
+import android.location.Location
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
+import com.mapbox.bindgen.Value
+import com.mapbox.common.MapboxOptions
+import com.mapbox.geojson.FeatureCollection
+import com.mapbox.geojson.LineString
+import com.mapbox.geojson.MultiPoint
+import com.mapbox.geojson.Point
+import com.mapbox.maps.CameraOptions
+import com.mapbox.maps.EdgeInsets
+import com.mapbox.maps.MapInitOptions
+import com.mapbox.maps.MapView
+import com.mapbox.maps.Style
+import com.mapbox.maps.extension.style.expressions.generated.Expression
+import com.mapbox.maps.extension.style.layers.addLayer
+import com.mapbox.maps.extension.style.layers.generated.circleLayer
+import com.mapbox.maps.extension.style.layers.generated.lineLayer
+import com.mapbox.maps.extension.style.layers.properties.generated.LineCap
+import com.mapbox.maps.extension.style.layers.properties.generated.LineJoin
+import com.mapbox.maps.extension.style.sources.addSource
+import com.mapbox.maps.extension.style.sources.generated.GeoJsonSource
+import com.mapbox.maps.extension.style.sources.generated.geoJsonSource
+import com.mapbox.maps.extension.style.sources.generated.vectorSource
+import com.mapbox.maps.extension.style.sources.getSourceAs
+import com.mapbox.maps.plugin.PuckBearing
+import com.mapbox.maps.plugin.animation.flyTo
+import com.mapbox.maps.plugin.compass.compass
+import com.mapbox.maps.plugin.gestures.addOnMapLongClickListener
+import com.mapbox.maps.plugin.gestures.gestures
+import com.mapbox.maps.plugin.locationcomponent.LocationConsumer
+import com.mapbox.maps.plugin.locationcomponent.LocationProvider
+import com.mapbox.maps.plugin.locationcomponent.createDefault2DPuck
+import com.mapbox.maps.plugin.locationcomponent.location
+import com.mapbox.maps.plugin.scalebar.scalebar
+import com.mapbox.maps.plugin.viewport.ViewportStatus
+import com.mapbox.maps.plugin.viewport.ViewportStatusObserver
+import com.mapbox.maps.plugin.viewport.data.FollowPuckViewportStateBearing
+import com.mapbox.maps.plugin.viewport.data.FollowPuckViewportStateOptions
+import com.mapbox.maps.plugin.viewport.data.ViewportStatusChangeReason
+import com.mapbox.maps.plugin.viewport.viewport
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.maplibre.navigation.core.models.DirectionsRoute
+import java.util.concurrent.CopyOnWriteArraySet
+
+private const val TRAFFIC = "dw-traffic"
+private const val ROUTE = "dw-route"
+private const val MARKS = "dw-marks"
+
+/**
+ * The map drawn by Mapbox's own Maps SDK, for a driver who gave a Mapbox token (Your API keys): Mapbox's
+ * Standard style, lit for the day or the night, where the map servers page leaves the defaults, else the
+ * mapbox:// style named there ([styleUri]); live traffic over the roads; the car's arrow from Dashwheel's
+ * own fixes; the route as one line. Mapbox's mark and its (i) stay on the map, as its terms ask.
+ *
+ * shortcut: the guided route is one whole line, with no travelled part and no arrow at the next turn as
+ * MapLibre's has; and the dark map's colour sets (Settings, Driving) do not reach it. To add when missed.
+ */
+@Composable
+internal fun MapboxMap(
+    token: String,
+    styleUri: String,
+    light: Boolean,
+    wallpaper: Boolean,
+    hasLocation: Boolean,
+    guidedRoute: DirectionsRoute?,
+    guidedLine: RouteProgress?,
+    onEngine: (MapEngine) -> Unit,
+    onLongPress: (Double, Double) -> Unit,
+    onGuidanceOver: () -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val onLongPressNow = rememberUpdatedState(onLongPress)
+    val guidedLineNow = rememberUpdatedState(guidedLine)
+    val mapView = remember {
+        MapboxOptions.accessToken = token
+        MapView(context, MapInitOptions(context, textureView = true)).apply {
+            scalebar.enabled = false
+            compass.enabled = false
+            // Under the dashboard nothing reaches the map by touch anyway.
+            if (wallpaper) gestures.updateSettings {
+                scrollEnabled = false; pinchToZoomEnabled = false; rotateEnabled = false; pitchEnabled = false
+                doubleTapToZoomInEnabled = false; doubleTouchToZoomOutEnabled = false; quickZoomEnabled = false
+            }
+        }
+    }
+    val map = mapView.mapboxMap
+    val drawn = remember { Drawn() }
+    val fixes = remember { FeedFixes() }
+
+    // The same paces as MapLibre's map: slow on a page off screen and under a parked car's dashboard.
+    val pageActive = LocalPageActive.current
+    val parked = !rememberMoving(enabled = true, demo = false).value
+    val stillNow by rememberUpdatedState(parked)
+    LaunchedEffect(pageActive, wallpaper && parked) {
+        mapView.setMaximumFps(if (!pageActive || (wallpaper && parked)) HIDDEN_FPS else if (wallpaper) WALLPAPER_FPS else Int.MAX_VALUE)
+        if (pageActive) map.triggerRepaint()
+    }
+
+    fun push() {
+        val style = map.style ?: return
+        style.getSourceAs<GeoJsonSource>(ROUTE)?.let {
+            if (drawn.route.size > 1) it.geometry(LineString.fromLngLats(drawn.route)) else it.featureCollection(FeatureCollection.fromFeatures(emptyList()))
+        }
+        style.getSourceAs<GeoJsonSource>(MARKS)?.geometry(MultiPoint.fromLngLats(drawn.marks.toList()))
+    }
+
+    // The zoom the driver last pinched to: following comes back at it.
+    var userZoom by remember { mutableStateOf<Double?>(null) }
+    fun followCar() {
+        val viewport = mapView.viewport
+        viewport.transitionTo(
+            viewport.makeFollowPuckViewportState(
+                FollowPuckViewportStateOptions.Builder()
+                    .zoom(userZoom ?: if (wallpaper) 17.0 else 16.5)
+                    .pitch(if (wallpaper) 60.0 else 45.0)
+                    .bearing(FollowPuckViewportStateBearing.SyncWithLocationPuck)
+                    // A wallpaper's car sits in the lower part of the screen, between the panels.
+                    .padding(EdgeInsets(if (wallpaper) mapView.height * 0.42 else 0.0, 0.0, 0.0, 0.0))
+                    .build()
+            )
+        )
+    }
+
+    DisposableEffect(Unit) {
+        // A pan, a pinch or a camera move of ours (a search hit, a route found) stops the following:
+        // in a car the map comes back to the vehicle by itself, a few seconds after.
+        var resume: Job? = null
+        val observer = ViewportStatusObserver { _, to, reason ->
+            resume?.cancel()
+            if (to is ViewportStatus.Idle) resume = scope.launch {
+                delay(TRACKING_RESUME_MS)
+                if (reason == ViewportStatusChangeReason.USER_INTERACTION) userZoom = map.cameraState.zoom
+                followCar()
+            }
+        }
+        mapView.viewport.addStatusObserver(observer)
+        mapView.gestures.addOnMapLongClickListener { point ->
+            onLongPressNow.value(point.latitude(), point.longitude())
+            true
+        }
+        onEngine(object : MapEngine {
+            override fun lastFix() = fixes.last
+            override fun mark(lat: Double, lng: Double) { drawn.marks += Point.fromLngLat(lng, lat); push() }
+            override fun show(lat: Double, lng: Double, zoom: Double) {
+                mapView.viewport.idle()
+                map.flyTo(CameraOptions.Builder().center(Point.fromLngLat(lng, lat)).zoom(zoom).build())
+            }
+            // shortcut: the first route only, not the other ways there MapLibre's map also draws.
+            override fun preview(routes: List<DirectionsRoute>) { drawn.route = routes.firstOrNull()?.let(::pointsOf).orEmpty(); push() }
+            override fun clear() { drawn.route = emptyList(); drawn.marks.clear(); push() }
+            override fun follow() = followCar()
+        })
+        onDispose {
+            resume?.cancel()
+            // Out of the page for good: the view's own lifecycle only ends with the activity's.
+            runCatching { mapView.onStop(); mapView.onDestroy() }
+        }
+    }
+
+    // Loaded again when the dashboard turns light or dark; what is drawn over it goes back on each time.
+    var styleLoads by remember { mutableIntStateOf(0) }
+    LaunchedEffect(styleUri, light) {
+        val standard = styleUri == MapServers.MAPBOX_STYLE_DARK || styleUri == MapServers.MAPBOX_STYLE_LIGHT
+        map.loadStyle(if (standard) Style.STANDARD else styleUri) { style ->
+            if (standard) style.setStyleImportConfigProperty("basemap", "lightPreset", Value.valueOf(if (light) "day" else "night"))
+            addOwnLayers(style)
+            styleLoads++
+        }
+    }
+
+    var wasGuiding by remember { mutableStateOf(false) }
+    LaunchedEffect(guidedRoute, styleLoads) {
+        if (guidedRoute != null) {
+            drawn.route = pointsOf(guidedRoute)
+            wasGuiding = true
+        } else if (wasGuiding) {
+            wasGuiding = false
+            onGuidanceOver()
+        }
+        push()
+    }
+
+    // The arrow follows Dashwheel's own fixes ([LocationFeed]), as on MapLibre's map: no second GPS listener,
+    // and none of a parked car's wander.
+    LaunchedEffect(hasLocation) {
+        if (!hasLocation) return@LaunchedEffect
+        mapView.location.setLocationProvider(fixes)
+        mapView.location.updateSettings {
+            enabled = true
+            locationPuck = createDefault2DPuck(withBearing = true)
+            puckBearingEnabled = true
+            puckBearing = PuckBearing.COURSE
+        }
+        LocationFeed.location.collect { loc ->
+            if (loc == null) return@collect
+            val last = fixes.last
+            if (last != null && isWander(stillNow, loc.distanceTo(last), loc.accuracy)) return@collect
+            fixes.put(shownFix(loc, guidedLineNow.value, LocationFeed.headingDeg.value))
+            // The first fix: now there is a car to close in on.
+            if (last == null) followCar()
+        }
+    }
+
+    // A layer of its own: each map frame re-records only this view, not the page over it.
+    AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize().graphicsLayer())
+}
+
+/** What the panel has asked to see over the map: put back after each style load. */
+private class Drawn {
+    var route: List<Point> = emptyList()
+    val marks = ArrayList<Point>()
+}
+
+private fun pointsOf(route: DirectionsRoute): List<Point> =
+    Polyline.decode(route.geometry, 6).map { (lat, lon) -> Point.fromLngLat(lon, lat) }
+
+/** Dashwheel's fixes handed to the map's arrow. */
+private class FeedFixes : LocationProvider {
+    private val consumers = CopyOnWriteArraySet<LocationConsumer>()
+    var last: Location? = null
+        private set
+
+    fun put(loc: Location) {
+        last = loc
+        consumers.forEach { tell(it, loc) }
+    }
+
+    private fun tell(consumer: LocationConsumer, loc: Location) {
+        consumer.onLocationUpdated(Point.fromLngLat(loc.longitude, loc.latitude))
+        if (loc.hasBearing()) consumer.onBearingUpdated(loc.bearing.toDouble())
+    }
+
+    override fun registerLocationConsumer(locationConsumer: LocationConsumer) {
+        consumers += locationConsumer
+        last?.let { tell(locationConsumer, it) }
+    }
+
+    override fun unRegisterLocationConsumer(locationConsumer: LocationConsumer) {
+        consumers -= locationConsumer
+    }
+}
+
+/**
+ * Live traffic (green where it flows, to dark red where it stands), the route and the marks. In the middle
+ * of Mapbox Standard (over its roads, under its names), and lit by themselves, not by its night.
+ */
+private fun addOwnLayers(style: Style) {
+    runCatching {
+        style.addSource(vectorSource(TRAFFIC) { url("mapbox://mapbox.mapbox-traffic-v1") })
+        style.addLayer(lineLayer(TRAFFIC, TRAFFIC) {
+            sourceLayer("traffic")
+            slot("middle")
+            lineColor(Expression.fromRaw("""["match",["get","congestion"],"moderate","#F2A33A","heavy","#E5484D","severe","#8E1B23","#3FA66A"]"""))
+            lineWidth(Expression.fromRaw("""["interpolate",["exponential",1.5],["zoom"],8,1,14,3,18,10]"""))
+            lineOpacity(0.8)
+            lineCap(LineCap.ROUND)
+            lineEmissiveStrength(1.0)
+        })
+    }
+    runCatching {
+        style.addSource(geoJsonSource(ROUTE))
+        style.addLayer(lineLayer(ROUTE, ROUTE) {
+            slot("middle")
+            lineColor(Color.parseColor("#8AB4F8"))
+            lineWidth(Expression.fromRaw("""["interpolate",["exponential",1.5],["zoom"],8,3,14,6,18,14]"""))
+            lineCap(LineCap.ROUND)
+            lineJoin(LineJoin.ROUND)
+            lineEmissiveStrength(1.0)
+        })
+        style.addSource(geoJsonSource(MARKS))
+        style.addLayer(circleLayer(MARKS, MARKS) {
+            slot("top")
+            circleRadius(8.0)
+            circleColor(Color.parseColor("#F28B82"))
+            circleStrokeColor(Color.WHITE)
+            circleStrokeWidth(2.0)
+            circleEmissiveStrength(1.0)
+        })
+    }
+}
