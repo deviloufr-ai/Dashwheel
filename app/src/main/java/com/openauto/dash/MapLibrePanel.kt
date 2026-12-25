@@ -301,7 +301,9 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
     val lightMap = DashColors.Light
     // The token is read once: both engines take it when their map view is made.
     val mapboxToken = remember { ApiKeys.get(context, ApiService.MAPBOX) }
-    val mapboxStyle = MapServers.style(servers, lightMap, true).takeIf { mapboxToken.isNotBlank() && it.startsWith("mapbox://") }
+    MapboxLook.load(context)
+    val look by MapboxLook.current.collectAsState()
+    val mapboxStyle = MapServers.style(servers, lightMap, true).takeIf { MapboxLook.Flag.ENGINE in look && mapboxToken.isNotBlank() && it.startsWith("mapbox://") }
 
     Box(modifier = modifier.fillMaxSize()) {
         if (mapboxStyle != null) {
@@ -579,10 +581,11 @@ private fun MapLibreMap(
         colours == MapColours.DUSK || Experiments.active() -> Dusk
         else -> null
     }
-    LaunchedEffect(mapRef, styleUrl, palette, colours) {
+    val traffic = MapboxLook.Flag.TRAFFIC in MapboxLook.current.collectAsState().value
+    LaunchedEffect(mapRef, styleUrl, palette, colours, traffic) {
         val map = mapRef ?: return@LaunchedEffect
         map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
-            if (mapboxToken) addTraffic(style)
+            if (mapboxToken && traffic) addTraffic(style)
             add3dBuildings(style, lightMap)
             if (palette != null) paint(style, palette)
             else if (!lightMap && colours != MapColours.ORIGINAL) clearerRoads(style, bright = colours == MapColours.BRIGHT)

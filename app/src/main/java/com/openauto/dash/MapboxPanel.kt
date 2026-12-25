@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +35,15 @@ import com.mapbox.maps.extension.style.layers.generated.circleLayer
 import com.mapbox.maps.extension.style.layers.generated.lineLayer
 import com.mapbox.maps.extension.style.layers.properties.generated.LineCap
 import com.mapbox.maps.extension.style.layers.properties.generated.LineJoin
+import com.mapbox.maps.extension.style.layers.properties.generated.ProjectionName
+import com.mapbox.maps.extension.style.precipitations.generated.rain
+import com.mapbox.maps.extension.style.precipitations.generated.removeRain
+import com.mapbox.maps.extension.style.precipitations.generated.removeSnow
+import com.mapbox.maps.extension.style.precipitations.generated.setRain
+import com.mapbox.maps.extension.style.precipitations.generated.setSnow
+import com.mapbox.maps.extension.style.precipitations.generated.snow
+import com.mapbox.maps.extension.style.projection.generated.projection
+import com.mapbox.maps.extension.style.projection.generated.setProjection
 import com.mapbox.maps.extension.style.sources.addSource
 import com.mapbox.maps.extension.style.sources.generated.GeoJsonSource
 import com.mapbox.maps.extension.style.sources.generated.geoJsonSource
@@ -75,6 +85,7 @@ private const val MARKS = "dw-marks"
  * MapLibre's has; and the dark map's colour sets (Settings, Driving) do not reach it. To add when missed.
  */
 @Composable
+@OptIn(com.mapbox.maps.MapboxExperimental::class)
 internal fun MapboxMap(
     token: String,
     styleUri: String,
@@ -105,6 +116,10 @@ internal fun MapboxMap(
     }
     val map = mapView.mapboxMap
     val drawn = remember { Drawn() }
+    // How the driver set it (Settings, Driving, Mapbox map).
+    val look by MapboxLook.current.collectAsState()
+    // Mapbox Standard where the map servers page leaves the defaults: only it takes a light, a theme and what to show.
+    val standard = styleUri == MapServers.MAPBOX_STYLE_DARK || styleUri == MapServers.MAPBOX_STYLE_LIGHT
     val fixes = remember { FeedFixes() }
 
     // The same paces as MapLibre's map: slow on a page off screen and under a parked car's dashboard.
@@ -132,7 +147,7 @@ internal fun MapboxMap(
             viewport.makeFollowPuckViewportState(
                 FollowPuckViewportStateOptions.Builder()
                     .zoom(userZoom ?: if (wallpaper) 17.0 else 16.5)
-                    .pitch(if (wallpaper) 60.0 else 45.0)
+                    .pitch(if (MapboxLook.Flag.TILTED !in look) 0.0 else if (wallpaper) 60.0 else 45.0)
                     .bearing(FollowPuckViewportStateBearing.SyncWithLocationPuck)
                     // A wallpaper's car sits in the lower part of the screen, between the panels.
                     .padding(EdgeInsets(if (wallpaper) mapView.height * 0.42 else 0.0, 0.0, 0.0, 0.0))
@@ -177,16 +192,37 @@ internal fun MapboxMap(
         }
     }
 
-    // Loaded again when the dashboard turns light or dark; what is drawn over it goes back on each time.
+    // What is drawn over the style goes back on each time one loads.
     var styleLoads by remember { mutableIntStateOf(0) }
-    LaunchedEffect(styleUri, light) {
-        val standard = styleUri == MapServers.MAPBOX_STYLE_DARK || styleUri == MapServers.MAPBOX_STYLE_LIGHT
-        map.loadStyle(if (standard) Style.STANDARD else styleUri) { style ->
-            if (standard) style.setStyleImportConfigProperty("basemap", "lightPreset", Value.valueOf(if (light) "day" else "night"))
+    LaunchedEffect(styleUri, look.satellite) {
+        map.loadStyle(if (!standard) styleUri else if (look.satellite) Style.STANDARD_SATELLITE else Style.STANDARD) { style ->
             addOwnLayers(style)
             styleLoads++
         }
     }
+    // The light, the colours and what the map shows: set on the loaded style, without loading it again.
+    LaunchedEffect(styleLoads, look, light) {
+        val style = map.style ?: return@LaunchedEffect
+        if (standard) {
+            fun set(name: String, value: Value) = style.setStyleImportConfigProperty("basemap", name, value)
+            set("lightPreset", Value.valueOf(look.light.preset ?: if (light) "day" else "night"))
+            set("theme", Value.valueOf(look.theme.id))
+            set("font", Value.valueOf(look.font))
+            set("densityPointOfInterestLabels", Value.valueOf(look.density.toLong()))
+            MapboxLook.Flag.entries.forEach { flag -> flag.config?.let { set(it, Value.valueOf(flag in look)) } }
+        }
+        style.setStyleLayerProperty(TRAFFIC, "visibility", Value.valueOf(if (MapboxLook.Flag.TRAFFIC in look) "visible" else "none"))
+        style.setProjection(projection(if (MapboxLook.Flag.GLOBE in look) ProjectionName.GLOBE else ProjectionName.MERCATOR))
+        // Rain or snow over the map: Mapbox's own, still marked experimental in its SDK.
+        runCatching {
+            if (look.weather == MapboxLook.Weather.RAIN) style.setRain(rain { }) else style.removeRain()
+            if (look.weather == MapboxLook.Weather.SNOW) style.setSnow(snow { }) else style.removeSnow()
+        }
+        mapView.compass.enabled = MapboxLook.Flag.COMPASS in look
+        mapView.scalebar.enabled = MapboxLook.Flag.SCALE in look
+    }
+    val tilted = MapboxLook.Flag.TILTED in look
+    LaunchedEffect(tilted) { if (fixes.last != null) followCar() }
 
     var wasGuiding by remember { mutableStateOf(false) }
     LaunchedEffect(guidedRoute, styleLoads) {

@@ -708,6 +708,7 @@ private val SETTINGS_INDEX: List<SettingsEntry> by lazy {
         SettingsEntry(R.string.templates_button, SettingsTab.DASHBOARD),
         SettingsEntry(R.string.api_keys_title, SettingsTab.DEVICES, listOf(Deep.API_KEYS), detail = R.string.api_keys_search_detail),
         SettingsEntry(R.string.map_servers_title, SettingsTab.DRIVING, listOf(Deep.MAP_SERVERS)),
+        SettingsEntry(R.string.mapbox_title, SettingsTab.DRIVING, listOf(Deep.MAPBOX), detail = R.string.mapbox_detail),
         SettingsEntry(R.string.map_colours_title, SettingsTab.DRIVING, detail = R.string.map_colours_detail),
         SettingsEntry(R.string.explore_title, SettingsTab.DIAGNOSTICS, listOf(Deep.EXPLORER), detail = R.string.explore_settings_detail),
         SettingsEntry(R.string.dead_strip_title, SettingsTab.LOOK, detail = R.string.dead_strip_detail),
@@ -750,6 +751,7 @@ private fun Deep.titleRes(): Int = when (this) {
     Deep.ABOUT -> R.string.settings_section_about
     Deep.UNIT_TOOLS -> R.string.settings_unit_tools
     Deep.MAP_SERVERS -> R.string.map_servers_title
+    Deep.MAPBOX -> R.string.mapbox_title
     Deep.API_KEYS -> R.string.api_keys_title
     Deep.HEAD_UNIT -> R.string.unit_card_title
     Deep.TPMS -> R.string.tpms_usb_title
