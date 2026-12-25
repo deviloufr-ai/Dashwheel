@@ -471,4 +471,6 @@
     <string name="settings_obd_route_wifi_hint">Адаптер доступен через собственную сеть Wi-Fi. Сначала подключитесь к ней в настройках Wi-Fi; его адрес ниже.</string>
     <string name="lab_mirror_title">Зеркало для лобового стекла</string>
     <string name="lab_mirror_detail">Переворачивает экран, чтобы ночью читать его в отражении на лобовом стекле</string>
+    <string name="mapbox_routes">Маршруты с пробками</string>
+    <string name="mapbox_routes_detail">Mapbox строит маршрут в объезд пробок. Выключено или если не отвечает: свободный маршрутизатор</string>
 </resources>

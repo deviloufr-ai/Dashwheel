@@ -466,4 +466,6 @@
     <string name="settings_obd_route_wifi_hint">Adaptöre kendi Wi-Fi ağı üzerinden ulaşılır. Önce Wi-Fi ayarlarından ağa katılın; adresi aşağıda.</string>
     <string name="lab_mirror_title">Ön cam aynası</string>
     <string name="lab_mirror_detail">Ekranı ters çevirir, böylece gece ön camdaki yansımada okunur</string>
+    <string name="mapbox_routes">Trafikli rotalar</string>
+    <string name="mapbox_routes_detail">Mapbox rotayı sıkışıklıklardan kaçınarak hesaplar. Kapalıyken veya yanıt vermezse: ücretsiz rota hesaplayıcı</string>
 </resources>

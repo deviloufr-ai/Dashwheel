@@ -466,4 +466,6 @@
     <string name="settings_obd_route_wifi_hint">O adaptador é alcançado pela sua própria rede Wi-Fi. Ligue-se primeiro a ela nas definições de Wi-Fi; o endereço está abaixo.</string>
     <string name="lab_mirror_title">Espelho do para-brisas</string>
     <string name="lab_mirror_detail">Inverte o ecrã para o ler no reflexo do para-brisas à noite</string>
+    <string name="mapbox_routes">Rotas com trânsito</string>
+    <string name="mapbox_routes_detail">A Mapbox calcula a rota evitando os engarrafamentos. Desativado, ou se não responder: o cálculo livre</string>
 </resources>

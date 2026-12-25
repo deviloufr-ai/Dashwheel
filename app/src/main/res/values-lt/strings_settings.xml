@@ -472,4 +472,6 @@
     <string name="settings_obd_route_wifi_hint">Adapteris pasiekiamas per jo paties „Wi-Fi“ tinklą. Pirmiausia prisijunkite prie jo „Wi-Fi“ nustatymuose; jo adresas yra žemiau.</string>
     <string name="lab_mirror_title">Priekinio stiklo veidrodis</string>
     <string name="lab_mirror_detail">Apverčia ekraną, kad naktį jį būtų galima skaityti priekinio stiklo atspindyje</string>
+    <string name="mapbox_routes">Maršrutai su eismu</string>
+    <string name="mapbox_routes_detail">Mapbox apskaičiuoja maršrutą aplenkdama spūstis. Išjungta arba kai neatsako: laisvas maršrutų planuotojas</string>
 </resources>

@@ -2031,6 +2031,8 @@
     <string name="mapbox_place_labels">نام شهرها</string>
     <string name="mapbox_places">فروشگاه‌ها و مکان‌ها</string>
     <string name="mapbox_road_labels">نام جاده‌ها</string>
+    <string name="mapbox_routes">مسیرها با ترافیک</string>
+    <string name="mapbox_routes_detail">Mapbox مسیر را با دور زدن راه‌بندان‌ها محاسبه می‌کند. خاموش، یا وقتی پاسخ ندهد: مسیریاب آزاد</string>
     <string name="mapbox_satellite_roads">جاده‌ها روی نمای ماهواره‌ای</string>
     <string name="mapbox_scale">نوار مقیاس</string>
     <string name="mapbox_theme">رنگ‌ها</string>

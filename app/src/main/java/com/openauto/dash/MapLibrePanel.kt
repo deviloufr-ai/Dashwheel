@@ -196,7 +196,7 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
         error = null; loading = true
         scope.launch {
             val result = withContext(Dispatchers.IO) {
-                runCatching { valhallaRoute(origin, dest, InAppNav.locale(context).language) }
+                runCatching { drivingRoute(origin, dest, InAppNav.locale(context).language) }
             }
             loading = false
             result.onSuccess { resp ->
@@ -1029,8 +1029,54 @@ private fun PlaceChips(places: Places, onPick: (Place) -> Unit) {
     }
 }
 
+/**
+ * A driving route: Mapbox's, worked out with the live traffic, for a driver with a Mapbox token who left the
+ * router at its default and the choice on (Settings, Driving, Mapbox map); else Valhalla's, as whenever
+ * Mapbox does not answer (no network to it, a language it has no turns in, a token it refuses).
+ */
+internal fun drivingRoute(origin: Point, dest: Point, language: String): DirectionsResponse {
+    val token = ApiKeys.current(ApiService.MAPBOX)
+    if (token.isNotBlank() && MapboxLook.Flag.ROUTES in MapboxLook.current.value && MapServers.current.value.routing == MapServers.DEFAULT_ROUTING) {
+        runCatching { return mapboxRoute(origin, dest, language, token) }
+            .onFailure { Log.w("MapLibrePanel", "Mapbox route failed, Valhalla's instead: ${it.message}") }
+    }
+    return valhallaRoute(origin, dest, language)
+}
+
+/** Mapbox's Directions address for a drive with traffic, its turns written and spoken as Valhalla's are. */
+internal fun mapboxDirectionsUrl(origin: Point, dest: Point, language: String, imperial: Boolean, token: String): String {
+    fun at(p: Point) = String.format(Locale.US, "%.6f,%.6f", p.longitude(), p.latitude())
+    fun q(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
+    return "https://api.mapbox.com/directions/v5/mapbox/driving-traffic/${at(origin)};${at(dest)}" +
+        "?geometries=polyline6&overview=full&steps=true&alternatives=true&voice_instructions=true&banner_instructions=true" +
+        "&voice_units=${if (imperial) "imperial" else "metric"}&language=${q(language)}&access_token=${q(token)}"
+}
+
+private fun mapboxRoute(origin: Point, dest: Point, language: String, token: String): DirectionsResponse {
+    val request = Request.Builder().header("User-Agent", USER_AGENT).url(mapboxDirectionsUrl(origin, dest, language, Units.current.value.imperial, token)).build()
+    Http.client.newCall(request).execute().use { resp ->
+        // The code alone: the address holds the token.
+        if (!resp.isSuccessful) error("HTTP ${resp.code}")
+        val parsed = DirectionsResponse.fromJson(resp.body?.string() ?: error("Empty routing response"))
+        if (parsed.routes.isEmpty()) error("no route")
+        // As for Valhalla below: the navigation refuses a route without the request it answers.
+        val options = RouteOptions(
+            baseUrl = "https://api.mapbox.com",
+            user = "mapbox",
+            profile = "driving-traffic",
+            coordinates = listOf(origin, dest),
+            language = language,
+            geometries = "polyline6",
+            steps = true,
+            voiceInstructions = true,
+            bannerInstructions = true
+        )
+        return parsed.copy(routes = parsed.routes.map { it.copy(routeOptions = options) })
+    }
+}
+
 /** Fetches a driving route from a free Valhalla server (OSRM-format response). */
-internal fun valhallaRoute(origin: Point, dest: Point, language: String): DirectionsResponse {
+private fun valhallaRoute(origin: Point, dest: Point, language: String): DirectionsResponse {
     val body = mapOf(
         "format" to "osrm",
         "costing" to "auto",

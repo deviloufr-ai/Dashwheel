@@ -466,4 +466,6 @@
     <string name="settings_obd_route_wifi_hint">L\'adaptateur est joint par son propre réseau Wi-Fi. Rejoignez-le d\'abord dans les réglages Wi-Fi ; son adresse est ci-dessous.</string>
     <string name="lab_mirror_title">Miroir pare-brise</string>
     <string name="lab_mirror_detail">Retourne l\'écran pour le lire dans le reflet du pare-brise la nuit</string>
+    <string name="mapbox_routes">Itinéraires avec trafic</string>
+    <string name="mapbox_routes_detail">Mapbox calcule l\'itinéraire en évitant les bouchons. Désactivé, ou s\'il ne répond pas : le calcul libre</string>
 </resources>

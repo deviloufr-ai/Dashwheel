@@ -466,4 +466,6 @@
     <string name="settings_obd_route_wifi_hint">The adapter is reached over its own Wi-Fi network. Join it in the Wi-Fi settings first; its address is below.</string>
     <string name="lab_mirror_title">Windscreen mirror</string>
     <string name="lab_mirror_detail">Flips the screen so it reads in the windscreen\'s reflection at night</string>
+    <string name="mapbox_routes">Routes with traffic</string>
+    <string name="mapbox_routes_detail">Mapbox works out the route around the jams. Off, or when it does not answer: the free router</string>
 </resources>

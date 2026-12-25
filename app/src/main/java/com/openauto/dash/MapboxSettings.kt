@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AltRoute
 import androidx.compose.material.icons.filled.Apartment
+import androidx.compose.material.icons.filled.Directions
 import androidx.compose.material.icons.filled.DirectionsBus
 import androidx.compose.material.icons.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.Explore
@@ -79,6 +80,8 @@ object MapboxLook {
         /** Mapbox's own Maps SDK draws the map; off, MapLibre does, with Mapbox's streets. */
         ENGINE(R.string.mapbox_engine, Icons.Filled.Map, true, detail = R.string.mapbox_engine_detail),
         TRAFFIC(R.string.mapbox_traffic, Icons.Filled.Traffic, true, detail = R.string.mapbox_traffic_detail),
+        /** Routes from Mapbox, worked out with the traffic ([drivingRoute]). */
+        ROUTES(R.string.mapbox_routes, Icons.Filled.Directions, true, detail = R.string.mapbox_routes_detail),
         TILTED(R.string.mapbox_tilted, Icons.Filled.Landscape, true, detail = R.string.mapbox_tilted_detail),
         GLOBE(R.string.mapbox_globe, Icons.Filled.Public, false),
         COMPASS(R.string.mapbox_compass, Icons.Filled.Explore, false),
@@ -210,6 +213,7 @@ internal fun MapboxSheet(onDismiss: () -> Unit) {
     ) {
         Toggle(MapboxLook.Flag.ENGINE)
         Toggle(MapboxLook.Flag.TRAFFIC)
+        Toggle(MapboxLook.Flag.ROUTES)
         // The rest is Mapbox's own map's: MapLibre's keeps its style and the map colours of Settings, Driving.
         if (MapboxLook.Flag.ENGINE !in look) return@SettingsSheet
         Chips(
@@ -224,7 +228,7 @@ internal fun MapboxSheet(onDismiss: () -> Unit) {
         Chips(stringResource(R.string.mapbox_weather), MapboxLook.Weather.entries.map { it to stringResource(it.label) }, look.weather) { set(look.copy(weather = it)) }
         Chips(stringResource(R.string.mapbox_font), MapboxLook.FONTS.map { it to it }, look.font) { set(look.copy(font = it)) }
         Chips(stringResource(R.string.mapbox_density), (1..5).map { it to it.toString() }, look.density) { set(look.copy(density = it)) }
-        MapboxLook.Flag.entries.drop(2).forEach { flag ->
+        MapboxLook.Flag.entries.drop(3).forEach { flag ->
             // Each view has its own: the 3D and the indoor plans are Standard's, the drawn roads Satellite's.
             val satelliteOnly = flag == MapboxLook.Flag.SATELLITE_ROADS
             val standardOnly = flag.config != null && (flag.config.startsWith("show3d") || flag in setOf(MapboxLook.Flag.LANDMARK_ICONS, MapboxLook.Flag.INDOOR, MapboxLook.Flag.HD_ROADS))

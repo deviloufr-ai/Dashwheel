@@ -466,4 +466,6 @@
     <string name="settings_obd_route_wifi_hint">L\'adattatore è raggiunto tramite la sua rete Wi-Fi. Collegati prima dalle impostazioni Wi-Fi; il suo indirizzo è qui sotto.</string>
     <string name="lab_mirror_title">Specchio parabrezza</string>
     <string name="lab_mirror_detail">Capovolge lo schermo per leggerlo nel riflesso del parabrezza di notte</string>
+    <string name="mapbox_routes">Percorsi con traffico</string>
+    <string name="mapbox_routes_detail">Mapbox calcola il percorso evitando le code. Disattivato, o se non risponde: il calcolo libero</string>
 </resources>

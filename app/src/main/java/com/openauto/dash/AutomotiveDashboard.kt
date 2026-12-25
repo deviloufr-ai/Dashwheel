@@ -1038,6 +1038,8 @@ fun AutomotiveDashboard(inSplitMode: Boolean = false) {
         PrivilegedShell.setContext(context)
         WeatherRepo.setContext(context)
         ApiKeys.setContext(context)
+        // Routes are asked for with no map open too (Home and Work, a new route while guiding).
+        MapboxLook.load(context)
         // Shizuku's binder arrives on its own once it runs; the probe is told when it does.
         ShizukuShell.start(context)
         PrivilegedShell.probe()

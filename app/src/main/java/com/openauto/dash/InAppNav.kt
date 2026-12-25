@@ -188,7 +188,7 @@ object InAppNav {
                 // The hotspot may come up after the unit: a few tries.
                 repeat(RESUME_TRIES) {
                     val route = withContext(Dispatchers.IO) {
-                        runCatching { valhallaRoute(Point.fromLngLat(here.longitude, here.latitude), destination, locale(app).language).routes.firstOrNull() }.getOrNull()
+                        runCatching { drivingRoute(Point.fromLngLat(here.longitude, here.latitude), destination, locale(app).language).routes.firstOrNull() }.getOrNull()
                     }
                     // Not over a guidance the driver started meanwhile, nor one they stopped.
                     if (active || DemoMode.isOn || !p.contains(KEY_DEST)) return@launch
@@ -326,7 +326,7 @@ object InAppNav {
         reroute = scope.launch {
             val from = Point.fromLngLat(location.longitude, location.latitude)
             val result = withContext(Dispatchers.IO) {
-                runCatching { valhallaRoute(from, g.destination, locale(context).language) }
+                runCatching { drivingRoute(from, g.destination, locale(context).language) }
             }
             val fresh = result.getOrNull()?.routes?.firstOrNull()
             val current = _guidance.value ?: return@launch

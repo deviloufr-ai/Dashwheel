@@ -193,7 +193,7 @@ internal object ShadowRoute {
     }
 
     private fun plan(context: Context, here: Location, dest: Point): Plan? {
-        val route = valhallaRoute(Point.fromLngLat(here.longitude, here.latitude), dest, InAppNav.locale(context).language).routes.firstOrNull() ?: return null
+        val route = drivingRoute(Point.fromLngLat(here.longitude, here.latitude), dest, InAppNav.locale(context).language).routes.firstOrNull() ?: return null
         return planOf(route)
     }
 
