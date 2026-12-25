@@ -195,10 +195,11 @@ internal fun PerfTimerCard(modifier: Modifier = Modifier) {
     val phase by PerfTimer.phase.collectAsState()
     val last by PerfTimer.last.collectAsState()
     val best by PerfTimer.best.collectAsState()
+    val lock = LocalDriveLock.current
     Card(modifier = modifier) {
         Column(modifier = Modifier.fillMaxSize().padding(DashSpace.Lg), verticalArrangement = Arrangement.SpaceBetween) {
             TileHeader(stringResource(R.string.widgets_perf)) {
-                IconButton(onClick = { PerfTimer.forgetBest(context) }, modifier = Modifier.size(DashSize.Touch)) {
+                IconButton(onClick = { lock.whenParked { PerfTimer.forgetBest(context) } }, modifier = Modifier.size(DashSize.Touch)) {
                     Icon(Icons.Filled.RestartAlt, contentDescription = stringResource(R.string.widgets_perf_reset), tint = DashColors.Muted)
                 }
             }

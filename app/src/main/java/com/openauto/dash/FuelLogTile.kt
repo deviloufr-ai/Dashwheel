@@ -107,7 +107,7 @@ internal fun FuelLogCard(modifier: Modifier = Modifier) {
             )
             // Prices change by the day: a refuel away from a known pump asks what was paid.
             if (last.priceGuessed) {
-                StepButton(stringResource(R.string.widgets_fuel_set_price), Modifier.fillMaxWidth()) { lock.whenParked { pricing = last } }
+                TileStepButton(stringResource(R.string.widgets_fuel_set_price), Modifier.fillMaxWidth()) { lock.whenParked { pricing = last } }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column {
@@ -136,7 +136,7 @@ private fun AddFill(lastPrice: Double, onSave: (Double, Double) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(DashSpace.Sm)) {
         Stepper("$liters L", onMinus = { liters = (liters - 5).coerceAtLeast(5) }, onPlus = { liters = (liters + 5).coerceAtMost(120) })
         PriceStepper(cents) { cents = it }
-        StepButton(stringResource(R.string.widgets_fuel_save), Modifier.fillMaxWidth(), primary = true) { onSave(liters.toDouble(), cents / 100) }
+        TileStepButton(stringResource(R.string.widgets_fuel_save), Modifier.fillMaxWidth(), primary = true) { onSave(liters.toDouble(), cents / 100) }
     }
 }
 
@@ -147,7 +147,7 @@ private fun SetPrice(guess: Double, onSave: (Double) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(DashSpace.Sm)) {
         Text(stringResource(R.string.widgets_fuel_set_price), color = DashColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
         PriceStepper(cents) { cents = it }
-        StepButton(stringResource(R.string.widgets_fuel_save), Modifier.fillMaxWidth(), primary = true) { onSave(cents / 100) }
+        TileStepButton(stringResource(R.string.widgets_fuel_save), Modifier.fillMaxWidth(), primary = true) { onSave(cents / 100) }
     }
 }
 
@@ -162,21 +162,21 @@ private fun PriceStepper(cents: Double, onChange: (Double) -> Unit) {
 @Composable
 private fun Stepper(value: String, onMinus: () -> Unit, onPlus: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DashSpace.Sm)) {
-        StepButton("-", Modifier.width(DashSize.Touch), onClick = onMinus)
+        TileStepButton("-", Modifier.width(DashSize.Touch), onClick = onMinus)
         Text(value, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        StepButton("+", Modifier.width(DashSize.Touch), onClick = onPlus)
+        TileStepButton("+", Modifier.width(DashSize.Touch), onClick = onPlus)
     }
 }
 
 @Composable
-private fun StepButton(label: String, modifier: Modifier, primary: Boolean = false, onClick: () -> Unit) {
+internal fun TileStepButton(label: String, modifier: Modifier, primary: Boolean = false, onClick: () -> Unit) {
     val tap = rememberTapFeedback()
     Box(
         modifier = modifier.height(40.dp).clip(DashShape.Medium).background(if (primary) DashColors.Accent else DashColors.CardHi)
-            .clickable(role = Role.Button) { tap(); onClick() },
+            .clickable(role = Role.Button) { tap(); onClick() }.padding(horizontal = DashSpace.Sm),
         contentAlignment = Alignment.Center
     ) {
-        Text(label, color = if (primary) DashColors.OnAccent else DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+        Text(label, color = if (primary) DashColors.OnAccent else DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, maxLines = 1)
     }
 }
 

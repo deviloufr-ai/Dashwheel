@@ -512,7 +512,7 @@ private fun AccessRow(
             Column(horizontalAlignment = Alignment.End) {
                 OutlinedButton(
                     onClick = { tap(); onAction() },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = DashColors.Accent),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = DashColors.AccentInk),
                     border = androidx.compose.foundation.BorderStroke(1.dp, DashColors.Accent.copy(alpha = 0.6f)),
                     shape = DashShape.Small,
                     modifier = Modifier.heightIn(min = DashSize.Touch).widthIn(min = 120.dp)

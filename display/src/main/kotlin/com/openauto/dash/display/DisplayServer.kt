@@ -71,7 +71,7 @@ class DisplayServer(
             socket.tcpNoDelay = true
             socket.soTimeout = READ_TIMEOUT_MS
             SecureChannel.server(socket.getInputStream(), socket.getOutputStream(), pairing::secretFor, onClose = socket::close)
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             log("refused ${socket.inetAddress.hostAddress}: ${e.message}")
             runCatching { socket.close() }
             return

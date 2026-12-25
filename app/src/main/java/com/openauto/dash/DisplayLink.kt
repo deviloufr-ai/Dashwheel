@@ -414,7 +414,7 @@ object DisplayLink {
             )
             socket.soTimeout = READ_TIMEOUT_MS
             return link
-        } catch (e: IOException) {
+        } catch (e: Exception) {
             runCatching { socket.close() }
             throw e
         }

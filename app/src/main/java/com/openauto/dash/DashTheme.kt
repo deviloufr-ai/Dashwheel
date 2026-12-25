@@ -219,7 +219,7 @@ enum class DashBarStyle { STANDARD, CLUSTER }
 
 /** The one amber: deep enough to read on a pale page by day, bright by night. */
 internal val AmberNight = Color(0xFFF2A33A)
-internal val AmberDay = Color(0xFFB86E0E)
+internal val AmberDay = Color(0xFF9A5A08)
 
 private val AutoDarkPalette = DashPalette(
     Background = Color(0xFF0B0C0F), Bar = Color(0xFF141518), Card = Color(0xFF1E2024), CardHi = Color(0xFF2A2D33),

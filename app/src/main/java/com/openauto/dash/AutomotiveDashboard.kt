@@ -186,6 +186,7 @@ fun AutomotiveDashboard(inSplitMode: Boolean = false) {
     // Canvas over an app (Google Maps as the wallpaper): the pages become the rail's tabs (CanvasTabs.kt).
     CanvasTabs.load(context) // returns at once after the first call
     val mapApp by CanvasTabs.mapApp.collectAsState()
+    val dashStarted by MainActivity.started.collectAsState()
     val barLists by CanvasTabs.lists.collectAsState()
     val barApps by CanvasTabs.apps.collectAsState()
     val embedAllowed = remember { EmbeddedApp.allowed(context) }
@@ -1539,7 +1540,8 @@ fun AutomotiveDashboard(inSplitMode: Boolean = false) {
                     LocalPageOnScreen provides (page == currentPage),
                     // Only the pages in sight wake: waking the whole row as a swipe began (maps uncapped,
                     // clocks and polls restarted, the far side's too) was a hitch in its first frames.
-                    LocalPageActive provides (page == currentPage || page in pagesInSight)
+                    // Nor behind a fullscreen app: the tiles' polls (shell, Bluetooth, Wi-Fi) ran on for the whole drive.
+                    LocalPageActive provides (dashStarted && (page == currentPage || page in pagesInSight))
                 ) {
                 Box(Modifier.fillMaxSize()) {
                 DashboardPage(

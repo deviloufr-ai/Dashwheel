@@ -78,8 +78,9 @@ internal fun DrawnRoadTile(modifier: Modifier = Modifier, frameMs: Long = FRAME_
         // Drawn at the screen's pace, about 30 a second, each vehicle moved on between the phone's drawings: as they came,
         // the road moved in steps.
         var tick by remember { mutableLongStateOf(0L) }
-        LaunchedEffect(Unit) {
-            while (true) {
+        val active = LocalPageActive.current
+        LaunchedEffect(active) {
+            while (active) {
                 tick = withFrameMillis { it }
                 delay(frameMs)
             }

@@ -66,7 +66,8 @@ object ObdParser {
 
     /** Parses the ELM327 `ATRV` reply, e.g. "12.3V". */
     internal fun parseVoltage(response: String): Double? =
-        NUMBER.find(response)?.groupValues?.getOrNull(1)?.toDoubleOrNull()
+        // A clone's "0.0V", or a late data line read as the reply ("41 0D 00"), is no battery.
+        NUMBER.find(response)?.groupValues?.getOrNull(1)?.toDoubleOrNull()?.takeIf { it in 6.0..20.0 }
 
     /** Control-module voltage (PID 0142): value = ((A*256)+B) / 1000 volts. */
     internal fun parseControlModuleVoltage(response: String): Double? {

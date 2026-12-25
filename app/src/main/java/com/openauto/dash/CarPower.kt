@@ -162,7 +162,8 @@ object CarPower {
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == Intent.ACTION_SCREEN_ON) return wokeUp()
-            when (source?.decode(intent)) {
+            // An extra this app cannot unparcel throws on older Android: no event, not a crash.
+            when (runCatching { source?.decode(intent) }.getOrNull()) {
                 IgnitionEvent.ON, IgnitionEvent.WAKE -> if (ignition != true) switchedOn(context.applicationContext)
                 // "Ready to sleep" comes after ACC off; either is the car switched off.
                 IgnitionEvent.OFF, IgnitionEvent.SLEEP_SOON -> if (ignition != false) switchedOff(context.applicationContext)

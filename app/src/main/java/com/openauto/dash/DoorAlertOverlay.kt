@@ -127,8 +127,8 @@ object DoorAlertOverlay {
         scope.launch {
             style.collect { style ->
                 if (style != null && !Settings.canDrawOverlays(app)) PipAnchor.grantOverlayPermission(app)
-                if (style != null && Settings.canDrawOverlays(app)) {
-                    val w = window ?: AlertWindow(app, "doors", AlertKind.DOORS.cardAt.gravity, rank = AlertKind.DOORS.rank).also { window = it }
+                val w = window ?: AlertWindow(app, "doors", AlertKind.DOORS.cardAt.gravity, rank = AlertKind.DOORS.rank).also { window = it }
+                if (style != null && w.canShow()) {
                     _showing.value = w.show(style) { DoorAlertContent(style) }
                 } else {
                     window?.hide()

@@ -315,6 +315,8 @@ object LinkServer {
                 }
             } catch (e: IOException) {
                 // Closed by stop(), or Bluetooth was switched off: listen again once it is back.
+                // A stack whose accept() fails at once would otherwise spin.
+                runCatching { Thread.sleep(1_000) }
             } finally {
                 runCatching { listening.close() }
                 synchronized(this) { if (bluetoothServer === listening) bluetoothServer = null }

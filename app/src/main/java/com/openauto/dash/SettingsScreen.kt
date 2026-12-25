@@ -443,8 +443,7 @@ private fun SettingsRail(tab: SettingsTab, query: String, onQuery: (String) -> U
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    // Twelve categories under the title fit a 720 px screen.
-                    .heightIn(min = 44.dp)
+                    .heightIn(min = DashSize.Touch)
                     .clip(DashShape.Medium)
                     .then(if (chosen) Modifier.background(DashColors.AccentBrush) else Modifier)
                     .clickable(role = Role.Tab) { tap(); onChoose(t) }

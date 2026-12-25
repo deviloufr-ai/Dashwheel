@@ -127,7 +127,7 @@ open class MainActivity : ComponentActivity() {
                 Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(packageName)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     // A wheel button's "stay on this page" goes along.
-                    .apply { intent?.extras?.let(::putExtras) }
+                    .apply { runCatching { intent?.extras?.let(::putExtras) } }
             )
             finish()
             return false
