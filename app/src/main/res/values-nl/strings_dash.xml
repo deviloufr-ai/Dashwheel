@@ -128,6 +128,12 @@
     <string name="dash_theme_open_desc">Elke widget opnieuw getekend zonder achtergrond en zonder rand, direct op de achtergrond</string>
     <string name="dash_theme_heads_up">Head-up</string>
     <string name="dash_theme_heads_up_desc">De kaart vult het scherm en elke widget ligt erop zonder paneel, als een display in de voorruit. Muziek wordt een plaat.</string>
+    <string name="dash_theme_snow_night">Sneeuwnacht</string>
+    <string name="dash_theme_snow_night_desc">Kerstavond: sneeuw valt op het dorp, de slee trekt langs de maan, tegels in kerstrood</string>
+    <string name="dash_theme_garland">Lichtslinger</string>
+    <string name="dash_theme_garland_desc">Rood fluweel, dennengroene tegels met gouden rand en een lichtslinger</string>
+    <string name="dash_theme_knit">Kersttrui</string>
+    <string name="dash_theme_knit_desc">Gebreide wol, een rand van sneeuwvlokken en dennen, gestikte tegels</string>
     <string name="dash_theme_orbit">Orbit</string>
     <string name="dash_theme_orbit_desc">Alles rond: een draaiende plaat, ringmeters, bellen</string>
     <string name="dash_theme_cockpit">Cockpit</string>

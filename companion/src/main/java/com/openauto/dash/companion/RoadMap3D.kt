@@ -66,6 +66,15 @@ internal object MapboxTokenStore {
 
     fun get(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "").orEmpty()
 
+    private var firstMaps: String? = null
+
+    /**
+     * The token this process's maps draw with: the one kept when the first map opened. MapLibre takes a token
+     * only when the process first starts it; one given later was left off every request (401, a blank map),
+     * so a token received since waits for the app's next start.
+     */
+    fun forMap(context: Context): String = firstMaps ?: get(context).also { firstMaps = it }
+
     fun receive(context: Context, token: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, token.trim()).apply()
     }
@@ -79,7 +88,7 @@ internal object MapboxTokenStore {
 @Composable
 internal fun RoadMap3D(place: DoubleArray, camera: MapCamera, dark: Boolean, modifier: Modifier = Modifier, road: List<Double>? = null, roadHalfM: Float = 0f) {
     val context = LocalContext.current
-    val token = remember { MapboxTokenStore.get(context) }
+    val token = remember { MapboxTokenStore.forMap(context) }
     val mapView = remember {
         if (token.isBlank()) MapLibre.getInstance(context) else MapLibre.getInstance(context, token, WellKnownTileServer.Mapbox)
         MapView(context, MapLibreMapOptions.createFromAttributes(context, null).textureMode(true))

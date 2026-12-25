@@ -156,6 +156,12 @@
     <string name="dash_theme_open_desc">Minden widget háttér és keret nélkül, közvetlenül a háttéren</string>
     <string name="dash_theme_heads_up">Head-up</string>
     <string name="dash_theme_heads_up_desc">A térkép kitölti a képernyőt, minden widget panel nélkül fekszik rajta, mint egy kijelző a szélvédőn. A zene lemezzé válik.</string>
+    <string name="dash_theme_snow_night">Havas éjszaka</string>
+    <string name="dash_theme_snow_night_desc">Szenteste: hó hull a falura, a szán elhúz a hold előtt, Mikulás-piros csempék</string>
+    <string name="dash_theme_garland">Fényfüzér</string>
+    <string name="dash_theme_garland_desc">Piros bársony, fenyőzöld csempék arany szegéllyel és egy fényfüzér</string>
+    <string name="dash_theme_knit">Karácsonyi pulóver</string>
+    <string name="dash_theme_knit_desc">Kötött gyapjú, hópelyhes és fenyős szegély, varrott csempék</string>
     <string name="dash_theme_orbit">Orbit</string>
     <string name="dash_theme_orbit_desc">Minden kerek: forgó hanglemez, gyűrűs műszerek, buborékok</string>
     <string name="dash_theme_cockpit">Cockpit</string>

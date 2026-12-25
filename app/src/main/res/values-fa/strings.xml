@@ -1223,6 +1223,12 @@
     <string name="dash_theme_glyph_desc">اعداد نقطه‌ای روی پنلی روشن، کلیدهایی واقعی‌نما و نوارهای نور در لبه‌ها.</string>
     <string name="dash_theme_heads_up">نمایش سربالا</string>
     <string name="dash_theme_heads_up_desc">نقشه تمام صفحه را می‌پوشاند و همهٔ ابزارک‌ها بدون پنل روی آن قرار می‌گیرند؛ مانند نمایشگری روی شیشهٔ جلو. موسیقی به شکل یک دیسک نمایش داده می‌شود.</string>
+    <string name="dash_theme_snow_night">شب برفی</string>
+    <string name="dash_theme_snow_night_desc">شب کریسمس: برف روی دهکده می‌بارد، سورتمه از جلوی ماه می‌گذرد، کاشی‌ها به رنگ قرمز بابانوئل</string>
+    <string name="dash_theme_garland">ریسهٔ چراغ</string>
+    <string name="dash_theme_garland_desc">مخمل قرمز، کاشی‌های سبز کاج با حاشیهٔ طلایی و یک ریسهٔ چراغ</string>
+    <string name="dash_theme_knit">پلیور کریسمس</string>
+    <string name="dash_theme_knit_desc">بافت پشمی، نواری از دانه‌های برف و کاج، کاشی‌های دوخته‌شده</string>
     <string name="dash_theme_horizon">افق</string>
     <string name="dash_theme_horizon_desc">بدون ابزارک؛ فقط آسمان و جادهٔ پیش رو</string>
     <string name="dash_theme_kinetic">جنبشی</string>

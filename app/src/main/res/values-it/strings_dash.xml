@@ -128,6 +128,12 @@
     <string name="dash_theme_open_desc">Ogni widget ridisegnato senza sfondo né bordo, direttamente sullo sfondo</string>
     <string name="dash_theme_heads_up">Head-up</string>
     <string name="dash_theme_heads_up_desc">La mappa riempie lo schermo e ogni widget ci sta sopra senza pannello, come un display nel parabrezza. La musica diventa un disco.</string>
+    <string name="dash_theme_snow_night">Notte di neve</string>
+    <string name="dash_theme_snow_night_desc">La vigilia: nevica sul villaggio, la slitta passa davanti alla luna, riquadri rosso Babbo Natale</string>
+    <string name="dash_theme_garland">Ghirlanda</string>
+    <string name="dash_theme_garland_desc">Velluto rosso, riquadri verde abete con bordo dorato e una ghirlanda di luci</string>
+    <string name="dash_theme_knit">Maglione di Natale</string>
+    <string name="dash_theme_knit_desc">Lana a maglia, un fregio di fiocchi e abeti, riquadri cuciti</string>
     <string name="dash_theme_orbit">Orbita</string>
     <string name="dash_theme_orbit_desc">Tutto rotondo: un disco che gira, indicatori ad anello, bolle</string>
     <string name="dash_theme_cockpit">Cockpit</string>

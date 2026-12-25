@@ -128,6 +128,12 @@
     <string name="dash_theme_open_desc">Każdy widżet bez tła i bez ramki, wprost na tle</string>
     <string name="dash_theme_heads_up">Head-up</string>
     <string name="dash_theme_heads_up_desc">Mapa wypełnia ekran, a każdy widżet leży na niej bez panelu, jak wyświetlacz na przedniej szybie. Muzyka staje się płytą.</string>
+    <string name="dash_theme_snow_night">Śnieżna noc</string>
+    <string name="dash_theme_snow_night_desc">Wigilia: śnieg pada na wioskę, sanie mijają księżyc, kafelki w mikołajowej czerwieni</string>
+    <string name="dash_theme_garland">Lampki</string>
+    <string name="dash_theme_garland_desc">Czerwony aksamit, kafelki w zieleni jodły ze złotą krawędzią i sznur lampek</string>
+    <string name="dash_theme_knit">Świąteczny sweter</string>
+    <string name="dash_theme_knit_desc">Wełniany splot, bordiura ze śnieżynek i choinek, przyszyte kafelki</string>
     <string name="dash_theme_orbit">Orbita</string>
     <string name="dash_theme_orbit_desc">Wszystko okrągłe: kręcąca się płyta, wskaźniki pierścieniowe, bąbelki</string>
     <string name="dash_theme_cockpit">Kokpit</string>

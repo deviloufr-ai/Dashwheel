@@ -1,6 +1,8 @@
 package com.openauto.dash
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.StringRes
@@ -99,8 +101,8 @@ internal object ApiKeys {
                 // The stations around are read again with (or without) the key.
                 FuelPriceRepo.forget()
             }
-            // The map takes the token when it next opens (MapLibrePanel).
-            ApiService.MAPBOX -> prefs(context).edit().putString(service.name, clean).apply()
+            // Written at once: the launcher restarts for it (ApiKeysSheet).
+            ApiService.MAPBOX -> prefs(context).edit().putString(service.name, clean).commit()
         }
         _version.value++
     }
@@ -129,8 +131,12 @@ internal fun ApiKeysSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val keys = remember { ApiService.entries.associateWith { mutableStateOf(ApiKeys.get(context, it)) } }
     fun close() {
+        val mapboxChanged = keys.getValue(ApiService.MAPBOX).value.trim() != ApiKeys.get(context, ApiService.MAPBOX)
         for ((service, state) in keys) if (state.value.trim() != ApiKeys.get(context, service)) ApiKeys.set(context, service, state.value)
         onDismiss()
+        // MapLibre takes a token only when the process first starts it: one given later was left
+        // off every request (401, a blank map). Half a second on, so the other keys are on disk too.
+        if (mapboxChanged) Handler(Looper.getMainLooper()).postDelayed({ SetupBackup.restart(context.applicationContext) }, 500)
     }
     SettingsSheet(
         title = stringResource(R.string.api_keys_title),

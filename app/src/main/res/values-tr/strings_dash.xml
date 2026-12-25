@@ -278,6 +278,12 @@
     <string name="dash_theme_open_desc">Her widget arka planı ve çerçevesi olmadan, doğrudan zeminin üzerinde çizilir</string>
     <string name="dash_theme_heads_up">Head-up</string>
     <string name="dash_theme_heads_up_desc">Harita ekranı doldurur, her widget paneli olmadan üstünde durur, ön camdaki bir gösterge gibi. Müzik bir plağa dönüşür.</string>
+    <string name="dash_theme_snow_night">Karlı Gece</string>
+    <string name="dash_theme_snow_night_desc">Noel arifesi: köye kar yağar, kızak ayın önünden geçer, Noel Baba kırmızısı kutucuklar</string>
+    <string name="dash_theme_garland">Işık Dizisi</string>
+    <string name="dash_theme_garland_desc">Kırmızı kadife, altın kenarlı çam yeşili kutucuklar ve bir ışık dizisi</string>
+    <string name="dash_theme_knit">Noel Kazağı</string>
+    <string name="dash_theme_knit_desc">Örgü yün, kar tanesi ve çam desenli bir şerit, dikişli kutucuklar</string>
     <string name="look_layout_applied">Ana ekran %1$s gibi düzenlendi</string>
     <string name="dash_bar_size">Çubuk boyutu</string>
     <string name="dash_bar_size_normal">Normal</string>

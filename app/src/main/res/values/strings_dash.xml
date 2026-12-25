@@ -157,6 +157,12 @@
     <string name="dash_theme_open_desc">Every widget redrawn with no background and no border, straight on the backdrop</string>
     <string name="dash_theme_heads_up">Heads-up</string>
     <string name="dash_theme_heads_up_desc">The map fills the screen and every widget lies on it with no panel, like a display in the windscreen. Music turns into a disc.</string>
+    <string name="dash_theme_snow_night">Snowy Night</string>
+    <string name="dash_theme_snow_night_desc">Christmas Eve: snow falls on the village, the sleigh crosses the moon, Santa red tiles</string>
+    <string name="dash_theme_garland">Fairy Lights</string>
+    <string name="dash_theme_garland_desc">Santa\'s red velvet, pine green tiles with a gold edge and a string of lights</string>
+    <string name="dash_theme_knit">Christmas Jumper</string>
+    <string name="dash_theme_knit_desc">Knitted wool, a band of snowflakes and firs, stitched tiles</string>
     <string name="dash_theme_orbit">Orbit</string>
     <string name="dash_theme_orbit_desc">Everything round: a spinning record, ring gauges, bubbles</string>
     <string name="dash_theme_cockpit">Cockpit</string>
