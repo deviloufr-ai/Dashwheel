@@ -462,4 +462,8 @@
     <string name="mapbox_colour_education">Écoles</string>
     <string name="mapbox_colour_medical">Hôpitaux</string>
     <string name="mapbox_colour_industrial">Zones industrielles</string>
+    <string name="settings_obd_route_wifi">Wi-Fi</string>
+    <string name="settings_obd_route_wifi_hint">L\'adaptateur est joint par son propre réseau Wi-Fi. Rejoignez-le d\'abord dans les réglages Wi-Fi ; son adresse est ci-dessous.</string>
+    <string name="lab_mirror_title">Miroir pare-brise</string>
+    <string name="lab_mirror_detail">Retourne l\'écran pour le lire dans le reflet du pare-brise la nuit</string>
 </resources>

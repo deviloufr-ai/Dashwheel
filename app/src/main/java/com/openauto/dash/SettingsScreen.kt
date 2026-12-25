@@ -94,6 +94,11 @@ import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.Sos
+import androidx.compose.material.icons.filled.Flip
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.SensorDoor
@@ -736,6 +741,7 @@ private fun ObdRouteSetting() {
                 ObdRoute.UNIT -> Icons.Filled.Bluetooth
                 ObdRoute.USB -> Icons.Filled.Usb
                 ObdRoute.PHONE -> Icons.Filled.PhoneAndroid
+                ObdRoute.WIFI -> Icons.Filled.Wifi
             }
         },
         title = { option ->
@@ -745,6 +751,7 @@ private fun ObdRouteSetting() {
                     ObdRoute.UNIT -> R.string.settings_obd_route_unit
                     ObdRoute.USB -> R.string.settings_obd_route_usb
                     ObdRoute.PHONE -> R.string.settings_obd_route_phone
+                    ObdRoute.WIFI -> R.string.settings_obd_route_wifi
                 }
             )
         },
@@ -760,11 +767,27 @@ private fun ObdRouteSetting() {
     SwitchHint(
         when {
             chosen == ObdRoute.USB -> stringResource(R.string.settings_obd_route_usb_hint)
+            chosen == ObdRoute.WIFI -> stringResource(R.string.settings_obd_route_wifi_hint)
             offered != null -> stringResource(R.string.settings_obd_route_offered, offered!!)
             chosen == ObdRoute.UNIT -> stringResource(R.string.settings_obd_route_unit_hint)
             else -> stringResource(R.string.settings_obd_route_hint)
         }
     )
+    if (chosen == ObdRoute.WIFI) {
+        var address by remember { mutableStateOf(ObdBluetoothManager.wifiAddress()) }
+        OutlinedTextField(
+            value = address,
+            onValueChange = {
+                address = it.trim()
+                // Kept once it reads as host:port; the next dial uses it.
+                if (wifiEndpoint(address) != null) ObdBluetoothManager.setWifiAddress(address)
+            },
+            singleLine = true,
+            isError = wifiEndpoint(address) == null,
+            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp),
+            colors = fieldColors()
+        )
+    }
 }
 
 /**
@@ -1425,6 +1448,16 @@ private fun GeneralPane(m: TopBarModel, open: (Deep) -> Unit) {
     SettingsSection(stringResource(R.string.settings_section_expert))
     val experiments = Experiments.active()
     SettingsToggle(Icons.Filled.Science, stringResource(R.string.lab_experimental_title), stringResource(R.string.lab_experimental_detail), experiments) { Experiments.setOn(context, it) }
+    HudMirror.load(context)
+    val mirror by HudMirror.on.collectAsState()
+    SettingsToggle(Icons.Filled.Flip, stringResource(R.string.lab_mirror_title), stringResource(R.string.lab_mirror_detail), mirror) { HudMirror.setOn(context, it) }
+    CrashSos.load(context)
+    val sos by CrashSos.on.collectAsState()
+    SettingsToggle(Icons.Filled.Sos, stringResource(R.string.crash_setting), stringResource(R.string.crash_setting_detail), sos) { CrashSos.setOn(context, it) }
+    if (sos) {
+        val contact by CrashSos.contact.collectAsState()
+        SettingsRow(Icons.Filled.Person, stringResource(R.string.crash_contact), contact ?: stringResource(R.string.crash_contact_none)) { CrashSos.nextContact(context) }
+    }
 }
 
 /** For those who dig, at the end of General: Lab, the driver's own API keys, the map and route servers. */

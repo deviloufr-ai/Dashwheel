@@ -60,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -73,6 +74,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import kotlin.math.ceil
@@ -461,6 +463,7 @@ internal fun GridTile(
     var active by remember { mutableStateOf(false) }
     // The long press that lifts a tile, and the grab of its handle, are felt as well as seen.
     val haptics = LocalHapticFeedback.current
+    val rtl = LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
 
     val basePxX = with(density) { (cellW * item.x).toPx() }
     val basePxY = with(density) { (cellH * item.y).toPx() }
@@ -530,7 +533,7 @@ internal fun GridTile(
                     .pointerInput(index) {
                         detectTapGestures(onTap = { onTileOptions(index) })
                     }
-                    .pointerInput(index, item.x, item.y, item.w, item.h, cellWpx, cellHpx) {
+                    .pointerInput(index, item.x, item.y, item.w, item.h, cellWpx, cellHpx, rtl) {
                         // The ghost, and the collision check behind it, only
                         // when the finger crosses into another cell, not every frame.
                         var shownX = -1
@@ -549,7 +552,7 @@ internal fun GridTile(
                                 previewMove()
                             },
                             onDrag = { change, delta ->
-                                change.consume(); dragOffset += delta
+                                change.consume(); dragOffset += gridDelta(delta, rtl)
                                 previewMove()
                             },
                             onDragEnd = {
@@ -578,7 +581,7 @@ internal fun GridTile(
                     .offset(x = HANDLE_REACH, y = HANDLE_REACH)
                     .size(DashSize.TouchPrimary)
                     .semantics { contentDescription = resizeLabel }
-                    .pointerInput(index, item.x, item.y, item.w, item.h, cellWpx, cellHpx) {
+                    .pointerInput(index, item.x, item.y, item.w, item.h, cellWpx, cellHpx, rtl) {
                         var shownW = -1
                         var shownH = -1
                         fun previewResize() {
@@ -595,7 +598,7 @@ internal fun GridTile(
                                 previewResize()
                             },
                             onDrag = { change, delta ->
-                                change.consume(); resizeExtra += delta
+                                change.consume(); resizeExtra += gridDelta(delta, rtl)
                                 previewResize()
                             },
                             onDragEnd = {
@@ -620,12 +623,22 @@ internal fun GridTile(
                             arcTo(Rect(cx - 2 * r, cy - 2 * r, cx, cy), 0f, 90f, false)
                             lineTo(cx - arm, cy)
                         }
-                        drawPath(path, bracket, style = Stroke(width = stroke, cap = StrokeCap.Round))
+                        // Right to left the tile's corner is this target's other side: the bracket is mirrored onto it.
+                        val flip = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) -1f else 1f
+                        scale(scaleX = flip, scaleY = 1f) {
+                            drawPath(path, bracket, style = Stroke(width = stroke, cap = StrokeCap.Round))
+                        }
                     }
             )
         }
     }
 }
+
+/**
+ * A finger's move in the grid's own columns: the grid is mirrored when the
+ * language reads right to left, the finger is not, so its x is turned round.
+ */
+internal fun gridDelta(delta: Offset, rtl: Boolean): Offset = if (rtl) Offset(-delta.x, delta.y) else delta
 
 /** Where the tiles over the others stand: above the grid's (0), under the snap ghost (0.5) and the tile in hand (1). */
 private const val OVER_Z = 0.25f
@@ -880,6 +893,7 @@ internal fun TileContent(
             BuiltinKind.DRIVE_HISTORY -> DriveHistoryCard(modifier = Modifier.fillMaxSize())
             BuiltinKind.NOW -> NowCard(modifier = Modifier.fillMaxSize())
             BuiltinKind.DRAWN_ROAD -> DrawnRoadTile(modifier = Modifier.fillMaxSize())
+            BuiltinKind.WEB_RADIO -> WebRadioCard(modifier = Modifier.fillMaxSize())
             BuiltinKind.LPG_TANK -> LpgTankCard(modifier = Modifier.fillMaxSize())
             BuiltinKind.MY_READINGS -> MyReadingsCard(modifier = Modifier.fillMaxSize())
             BuiltinKind.FILTER_CARE -> FilterCareCard(modifier = Modifier.fillMaxSize())

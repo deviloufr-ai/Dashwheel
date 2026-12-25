@@ -186,4 +186,5 @@
     <string name="widgets_drawn_seat">Из салона</string>
     <string name="widgets_drawn_blurb">Дорога впереди, как её видит Дозор дороги на телефоне: машины, люди, светофоры, здания. Эксперимент</string>
     <string name="widgets_drawn_idle">Запустите Дозор дороги на телефоне, чтобы видеть дорогу здесь</string>
+    <string name="widgets_wx_rain_say">Дождь примерно через %1$s.</string>
 </resources>

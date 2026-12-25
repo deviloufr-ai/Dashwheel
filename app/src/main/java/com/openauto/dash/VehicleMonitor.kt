@@ -232,7 +232,7 @@ internal object VehicleMonitor {
     private suspend fun dialSaved(context: Context) {
         // On a cable: nothing to pair, and Android's USB access was given when it was plugged in or on Connect.
         // Through the phone: its companion holds the adapter, nothing to pair or allow here.
-        if (ObdBluetoothManager.usesUsb() || ObdBluetoothManager.usesPhone()) {
+        if (ObdBluetoothManager.usesUsb() || ObdBluetoothManager.usesPhone() || ObdBluetoothManager.usesWifi()) {
             ObdBluetoothManager.connect(ObdBluetoothManager.savedDeviceAddress().orEmpty())
             return
         }

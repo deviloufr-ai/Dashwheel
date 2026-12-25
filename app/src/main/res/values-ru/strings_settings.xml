@@ -467,4 +467,8 @@
     <string name="mapbox_colour_education">Школы</string>
     <string name="mapbox_colour_medical">Больницы</string>
     <string name="mapbox_colour_industrial">Промышленные зоны</string>
+    <string name="settings_obd_route_wifi">Wi-Fi</string>
+    <string name="settings_obd_route_wifi_hint">Адаптер доступен через собственную сеть Wi-Fi. Сначала подключитесь к ней в настройках Wi-Fi; его адрес ниже.</string>
+    <string name="lab_mirror_title">Зеркало для лобового стекла</string>
+    <string name="lab_mirror_detail">Переворачивает экран, чтобы ночью читать его в отражении на лобовом стекле</string>
 </resources>

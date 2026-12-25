@@ -267,5 +267,6 @@ internal fun kindIcon(kind: BuiltinKind): ImageVector = when (kind) {
     BuiltinKind.MY_READINGS -> Icons.Filled.Calculate
     BuiltinKind.DRIVE_HISTORY -> Icons.Filled.History
     BuiltinKind.DRAWN_ROAD -> Icons.Filled.Traffic
+    BuiltinKind.WEB_RADIO -> Icons.Filled.Radio
     BuiltinKind.NOW -> Icons.Filled.Layers
 }

@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.core.view.WindowCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.WindowInsetsCompat
@@ -300,11 +301,14 @@ open class MainActivity : ComponentActivity() {
                     // Android can say "multi-window" while Dashwheel still has the whole width: a
                     // split the firmware left half done kept the split's layout, its swap button
                     // and its edit limits on a full screen. Only a pane that really is narrow counts.
-                    Box(Modifier.fillMaxSize()) {
+                    HudMirror.load(this)
+                    val mirrored = HudMirror.on.collectAsState().value
+                    Box(Modifier.fillMaxSize().graphicsLayer { if (mirrored) scaleY = -1f }) {
                         AutomotiveDashboard(inSplitMode = inMultiWindow.value && isNarrowPane(config.screenWidthDp, config.screenHeightDp))
                         SafeModeBanner(Modifier.align(Alignment.TopCenter))
                         // The steering wheel's dashboard buttons move this screen, with a second one to switch to.
                         ScreenFocusMark(screen = 1)
+                        CrashSosOverlay()
                     }
                 }
             }

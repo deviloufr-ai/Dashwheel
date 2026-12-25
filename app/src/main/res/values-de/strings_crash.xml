@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crash SOS: the countdown after a hard knock, and the text the phone sends (CrashSos.kt). -->
+<resources>
+    <string name="crash_setting">Unfall-SOS</string>
+    <string name="crash_setting_detail">Nach einem harten Stoß während der Fahrt schickt das verbundene Telefon Ihrem Kontakt per SMS den Standort des Autos, wenn Sie nicht binnen 15 Sekunden abbrechen. Nur eine Hilfe: Es wird kein Notruf gewählt.</string>
+    <string name="crash_contact">Kontakt für die SMS</string>
+    <string name="crash_contact_none">Tippen, um einen Favoriten des Telefons zu wählen</string>
+    <string name="crash_title">War das ein Unfall?</string>
+    <string name="crash_will_text">Ihr Standort wird an %1$s gesendet</string>
+    <string name="crash_no_contact">Kein Kontakt für das Unfall-SOS gewählt</string>
+    <string name="crash_cancel">Mir geht es gut</string>
+    <string name="crash_text">SOS. Mein Auto hatte möglicherweise einen Unfall. Gesendet von Dashwheel.</string>
+    <string name="crash_text_here">SOS. Mein Auto hatte möglicherweise einen Unfall. Ich bin hier: %1$s</string>
+    <string name="crash_sent">Ihr Standort wurde an %1$s gesendet</string>
+    <string name="crash_failed">Die SMS an %1$s konnte nicht gesendet werden</string>
+</resources>

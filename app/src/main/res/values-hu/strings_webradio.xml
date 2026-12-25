@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Internet radio: the stations of radio-browser.info, played in the tile (WebRadio.kt). -->
+<resources>
+    <string name="webradio_kind">Internetrádió</string>
+    <string name="webradio_kind_blurb">A leghallgatottabb állomások ott, ahol vagy, vagy bármely állomás név szerint</string>
+    <string name="webradio_pick">Válassz állomást</string>
+    <string name="webradio_play">Lejátszás</string>
+    <string name="webradio_stop">Leállítás</string>
+    <string name="webradio_search">Állomás keresése</string>
+    <string name="webradio_failed">Az állomáslista nem olvasható. Ellenőrizd az internetkapcsolatot.</string>
+</resources>

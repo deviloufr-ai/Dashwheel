@@ -462,4 +462,8 @@
     <string name="mapbox_colour_education">Schools</string>
     <string name="mapbox_colour_medical">Hospitals</string>
     <string name="mapbox_colour_industrial">Industrial areas</string>
+    <string name="settings_obd_route_wifi">Wi-Fi</string>
+    <string name="settings_obd_route_wifi_hint">The adapter is reached over its own Wi-Fi network. Join it in the Wi-Fi settings first; its address is below.</string>
+    <string name="lab_mirror_title">Windscreen mirror</string>
+    <string name="lab_mirror_detail">Flips the screen so it reads in the windscreen\'s reflection at night</string>
 </resources>

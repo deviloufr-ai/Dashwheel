@@ -259,6 +259,9 @@ internal class RouteProgress(val points: List<Pair<Double, Double>>) {
 
     val lengthM: Double get() = cum.lastOrNull() ?: 0.0
 
+    /** The route's first point [alongM] metres or more from its start; its last one past the end. */
+    fun pointAt(alongM: Double): Pair<Double, Double> = points[cum.indexOfFirst { it >= alongM }.takeIf { it >= 0 } ?: points.lastIndex]
+
     /** A place on the route's line, and the road's heading there (degrees from north, clockwise). */
     data class Snapped(val lat: Double, val lon: Double, val headingDeg: Float)
 

@@ -121,6 +121,7 @@ internal fun rememberWidgetFace(kind: BuiltinKind, env: SkinTileEnv): WidgetFace
     BuiltinKind.HOME_WORK -> homeWorkFace()
     BuiltinKind.SHARE_ETA -> shareEtaFace()
     BuiltinKind.VOICE_NOTES -> voiceNotesFace()
+    BuiltinKind.WEB_RADIO -> webRadioFace()
     BuiltinKind.QUICK_SWITCHES -> quickSwitchesFace()
     BuiltinKind.GPS_STATUS -> gpsStatusFace()
     BuiltinKind.PERF_TIMER -> perfTimerFace()

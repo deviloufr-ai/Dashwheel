@@ -403,8 +403,9 @@ private fun BarReadout(item: BarItem, m: TopBarModel) {
             val phone by UnitSignals.phone.collectAsState()
             val viaPhone by ObdBluetoothManager.viaPhone.collectAsState()
             val viaUsb by ObdBluetoothManager.viaUsb.collectAsState()
+            val viaWifi by ObdBluetoothManager.viaWifi.collectAsState()
             // The adapter counts only when it is on this unit's Bluetooth.
-            val linked = phone != null || (m.obdConnection == ObdConnectionState.CONNECTED && !viaPhone && !viaUsb)
+            val linked = phone != null || (m.obdConnection == ObdConnectionState.CONNECTED && !viaPhone && !viaUsb && !viaWifi)
             RadioReadout(
                 when {
                     !on -> Icons.Filled.BluetoothDisabled

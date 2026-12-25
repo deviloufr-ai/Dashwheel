@@ -462,4 +462,8 @@
     <string name="mapbox_colour_education">Scuole</string>
     <string name="mapbox_colour_medical">Ospedali</string>
     <string name="mapbox_colour_industrial">Zone industriali</string>
+    <string name="settings_obd_route_wifi">Wi-Fi</string>
+    <string name="settings_obd_route_wifi_hint">L\'adattatore è raggiunto tramite la sua rete Wi-Fi. Collegati prima dalle impostazioni Wi-Fi; il suo indirizzo è qui sotto.</string>
+    <string name="lab_mirror_title">Specchio parabrezza</string>
+    <string name="lab_mirror_detail">Capovolge lo schermo per leggerlo nel riflesso del parabrezza di notte</string>
 </resources>

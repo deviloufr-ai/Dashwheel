@@ -113,7 +113,9 @@ enum class BuiltinKind(
     // The driver's car in 3D with the car's problems on it (Car3DStatusTile.kt).
     CAR_3D(R.string.car3d_kind, WidgetCategory.VEHICLE, R.string.car3d_kind_blurb, 4, 3),
     // The road ahead as the phone's Road watch draws its 3D road, experimental (DrawnRoadTile.kt, issue 179).
-    DRAWN_ROAD(R.string.widgets_drawn, WidgetCategory.DRIVING, R.string.widgets_drawn_blurb, 6, 4);
+    DRAWN_ROAD(R.string.widgets_drawn, WidgetCategory.DRIVING, R.string.widgets_drawn_blurb, 6, 4),
+    // Internet radio stations, played here (WebRadio.kt).
+    WEB_RADIO(R.string.webradio_kind, WidgetCategory.APPS, R.string.webradio_kind_blurb, 4, 3);
 
     /** The span a fresh tile gets, in the grid's cells. */
     val defaultW: Int get() = coarseW * GRID_SCALE
@@ -322,7 +324,7 @@ fun BuiltinKind.coarseMinSize(): Pair<Int, Int> = when (this) {
     BuiltinKind.SPEED_HUD, BuiltinKind.SPEED_LIMIT, BuiltinKind.GEAR, BuiltinKind.CLOCK -> 2 to 2
     // Lists: rows need their width.
     BuiltinKind.CALENDAR, BuiltinKind.NOTIFICATIONS, BuiltinKind.QUICK_DIAL, BuiltinKind.FUEL_PRICES, BuiltinKind.WIFI_NETWORKS,
-    BuiltinKind.BT_DEVICES, BuiltinKind.FUEL_LOG, BuiltinKind.RADIO_PRESETS, BuiltinKind.VOICE_NOTES, BuiltinKind.CAN_MON,
+    BuiltinKind.BT_DEVICES, BuiltinKind.FUEL_LOG, BuiltinKind.RADIO_PRESETS, BuiltinKind.WEB_RADIO, BuiltinKind.VOICE_NOTES, BuiltinKind.CAN_MON,
     BuiltinKind.SHARE_ETA, BuiltinKind.DRIVE_HISTORY -> 3 to 2
     BuiltinKind.NAVMAP, BuiltinKind.MAPS_INSIDE, BuiltinKind.PIP_ANCHOR, BuiltinKind.DRAWN_ROAD -> 3 to 3
     // The car in 3D: a smaller one is too small to turn or read.
