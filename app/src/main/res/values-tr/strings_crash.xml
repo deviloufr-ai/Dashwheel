@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crash SOS: the countdown after a hard knock, and the text the phone sends (CrashSos.kt). -->
+<resources>
+    <string name="crash_setting">Kaza SOS</string>
+    <string name="crash_setting_detail">Sürüş sırasında sert bir darbeden sonra, 15 saniye içinde iptal etmezseniz bağlı telefon kişinize aracın yerini SMS ile gönderir. Yalnızca bir yardımdır: acil servisi aramaz.</string>
+    <string name="crash_contact">SMS gönderilecek kişi</string>
+    <string name="crash_contact_none">Telefonun sık kullanılanlarından seçmek için dokunun</string>
+    <string name="crash_title">Bu bir kaza mıydı?</string>
+    <string name="crash_will_text">Konumunuz %1$s kişisine gönderiliyor</string>
+    <string name="crash_no_contact">Kaza SOS için kişi seçilmedi</string>
+    <string name="crash_cancel">İyiyim</string>
+    <string name="crash_text">SOS. Aracım kaza yapmış olabilir. Dashwheel tarafından gönderildi.</string>
+    <string name="crash_text_here">SOS. Aracım kaza yapmış olabilir. Buradayım: %1$s</string>
+    <string name="crash_sent">Konumunuz %1$s kişisine gönderildi</string>
+    <string name="crash_failed">%1$s kişisine SMS gönderilemedi</string>
+</resources>

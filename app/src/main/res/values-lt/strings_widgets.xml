@@ -186,4 +186,5 @@
     <string name="widgets_drawn_seat">Prietaisų skydelis</string>
     <string name="widgets_drawn_blurb">Kelias priekyje, kaip jį mato telefono Kelio sargas: transporto priemonės, žmonės, šviesoforai, pastatai. Eksperimentinis</string>
     <string name="widgets_drawn_idle">Paleiskite Kelio sargą telefone, kad čia matytumėte kelią</string>
+    <string name="widgets_wx_rain_say">Lietus maždaug už %1$s.</string>
 </resources>

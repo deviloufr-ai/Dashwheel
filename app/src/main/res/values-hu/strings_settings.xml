@@ -400,4 +400,8 @@
     <string name="map_colours_bright">Világos utcák</string>
     <string name="map_colours_colourful">Színes</string>
     <string name="map_colours_dusk">Alkonyat</string>
+    <string name="settings_obd_route_wifi">Wi-Fi</string>
+    <string name="settings_obd_route_wifi_hint">Az adapter a saját Wi-Fi hálózatán érhető el. Előbb csatlakozz hozzá a Wi-Fi beállításokban; a címe lent van.</string>
+    <string name="lab_mirror_title">Szélvédő tükör</string>
+    <string name="lab_mirror_detail">Megfordítja a képernyőt, hogy éjjel a szélvédő tükröződésében olvasható legyen</string>
 </resources>

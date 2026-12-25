@@ -181,4 +181,5 @@
     <string name="widgets_drawn_seat">Tableau de bord</string>
     <string name="widgets_drawn_blurb">La route devant vous telle que la voit Vigie route sur le téléphone : véhicules, piétons, feux, bâtiments. Expérimental</string>
     <string name="widgets_drawn_idle">Lancez Vigie route sur le téléphone pour voir la route ici</string>
+    <string name="widgets_wx_rain_say">Pluie dans environ %1$s.</string>
 </resources>

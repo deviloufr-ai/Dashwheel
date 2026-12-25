@@ -403,4 +403,8 @@
     <string name="map_colours_bright">Strade luminose</string>
     <string name="map_colours_colourful">A colori</string>
     <string name="map_colours_dusk">Crepuscolo</string>
+    <string name="settings_obd_route_wifi">Wi-Fi</string>
+    <string name="settings_obd_route_wifi_hint">L\'adattatore è raggiunto tramite la sua rete Wi-Fi. Collegati prima dalle impostazioni Wi-Fi; il suo indirizzo è qui sotto.</string>
+    <string name="lab_mirror_title">Specchio parabrezza</string>
+    <string name="lab_mirror_detail">Capovolge lo schermo per leggerlo nel riflesso del parabrezza di notte</string>
 </resources>

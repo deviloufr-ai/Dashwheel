@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crash SOS: the countdown after a hard knock, and the text the phone sends (CrashSos.kt). -->
+<resources>
+    <string name="crash_setting">Crash SOS</string>
+    <string name="crash_setting_detail">After a hard knock while driving, the linked phone texts your contact where the car is, unless you cancel within 15 seconds. An aid only: it calls no emergency service.</string>
+    <string name="crash_contact">Contact to text</string>
+    <string name="crash_contact_none">Tap to pick one of the phone\'s favourites</string>
+    <string name="crash_title">Was that a crash?</string>
+    <string name="crash_will_text">Texting %1$s where you are</string>
+    <string name="crash_no_contact">No contact chosen for Crash SOS</string>
+    <string name="crash_cancel">I am fine</string>
+    <string name="crash_text">SOS. My car may have been in a crash. Sent by Dashwheel.</string>
+    <string name="crash_text_here">SOS. My car may have been in a crash. I am here: %1$s</string>
+    <string name="crash_sent">%1$s was texted where you are</string>
+    <string name="crash_failed">The text to %1$s could not be sent</string>
+</resources>

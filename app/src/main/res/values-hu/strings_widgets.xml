@@ -182,4 +182,5 @@
     <string name="widgets_drawn_seat">Műszerfal</string>
     <string name="widgets_drawn_blurb">Az előtte lévő út, ahogy a telefon Útfigyelője látja: járművek, emberek, lámpák, épületek. Kísérleti</string>
     <string name="widgets_drawn_idle">Indítsa el az Útfigyelőt a telefonon, hogy itt lássa az utat</string>
+    <string name="widgets_wx_rain_say">Eső körülbelül %1$s múlva.</string>
 </resources>

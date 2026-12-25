@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Crash SOS: the countdown after a hard knock, and the text the phone sends (CrashSos.kt). -->
+<resources>
+    <string name="crash_setting">Avarijos SOS</string>
+    <string name="crash_setting_detail">Po stipraus smūgio važiuojant susietas telefonas išsiunčia jūsų kontaktui SMS, kur yra automobilis, nebent per 15 sekundžių atšauksite. Tik pagalba: skubios pagalbos tarnybų nekviečia.</string>
+    <string name="crash_contact">Kam siųsti SMS</string>
+    <string name="crash_contact_none">Palieskite ir pasirinkite iš telefono mėgstamų</string>
+    <string name="crash_title">Ar tai buvo avarija?</string>
+    <string name="crash_will_text">Jūsų vieta siunčiama: %1$s</string>
+    <string name="crash_no_contact">Avarijos SOS kontaktas nepasirinktas</string>
+    <string name="crash_cancel">Man viskas gerai</string>
+    <string name="crash_text">SOS. Mano automobilis galbūt pateko į avariją. Išsiuntė „Dashwheel“.</string>
+    <string name="crash_text_here">SOS. Mano automobilis galbūt pateko į avariją. Aš čia: %1$s</string>
+    <string name="crash_sent">Jūsų vieta išsiųsta: %1$s</string>
+    <string name="crash_failed">SMS išsiųsti nepavyko: %1$s</string>
+</resources>

@@ -181,4 +181,5 @@
     <string name="widgets_drawn_seat">Salpicadero</string>
     <string name="widgets_drawn_blurb">La carretera por delante tal como la ve Vigía de carretera en el teléfono: vehículos, personas, semáforos, edificios. Experimental</string>
     <string name="widgets_drawn_idle">Inicie Vigía de carretera en el teléfono para ver la carretera aquí</string>
+    <string name="widgets_wx_rain_say">Lluvia en unos %1$s.</string>
 </resources>

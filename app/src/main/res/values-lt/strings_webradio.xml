@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Internet radio: the stations of radio-browser.info, played in the tile (WebRadio.kt). -->
+<resources>
+    <string name="webradio_kind">Interneto radijas</string>
+    <string name="webradio_kind_blurb">Klausomiausios stotys ten, kur esate, arba bet kuri stotis pagal pavadinimą</string>
+    <string name="webradio_pick">Pasirinkite stotį</string>
+    <string name="webradio_play">Leisti</string>
+    <string name="webradio_stop">Sustabdyti</string>
+    <string name="webradio_search">Ieškoti stoties</string>
+    <string name="webradio_failed">Nepavyko nuskaityti stočių sąrašo. Patikrinkite interneto ryšį.</string>
+</resources>

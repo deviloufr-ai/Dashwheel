@@ -156,6 +156,7 @@ internal object WeatherAlerts {
         if (job?.isActive == true) return
         val app = context.applicationContext
         job = scope.launch {
+            launch { RainAhead.follow(app) }
             var failures = 0
             while (isActive) {
                 // At a cold start the first fix comes after the tile: waiting for

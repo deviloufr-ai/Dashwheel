@@ -185,4 +185,5 @@
     <string name="widgets_drawn_seat">Kokpit</string>
     <string name="widgets_drawn_blurb">Droga przed tobą tak, jak widzi ją Strażnik drogi w telefonie: pojazdy, ludzie, światła, budynki. Eksperymentalne</string>
     <string name="widgets_drawn_idle">Uruchom Strażnika drogi w telefonie, aby zobaczyć tu drogę</string>
+    <string name="widgets_wx_rain_say">Deszcz za około %1$s.</string>
 </resources>

@@ -399,4 +399,8 @@
     <string name="map_colours_bright">Helle Straßen</string>
     <string name="map_colours_colourful">Farbig</string>
     <string name="map_colours_dusk">Dämmerung</string>
+    <string name="settings_obd_route_wifi">Wi-Fi</string>
+    <string name="settings_obd_route_wifi_hint">Der Adapter wird über sein eigenes WLAN erreicht. Erst in den WLAN-Einstellungen damit verbinden; seine Adresse steht unten.</string>
+    <string name="lab_mirror_title">Windschutzscheiben-Spiegel</string>
+    <string name="lab_mirror_detail">Dreht den Bildschirm um, damit er nachts in der Spiegelung der Windschutzscheibe lesbar ist</string>
 </resources>

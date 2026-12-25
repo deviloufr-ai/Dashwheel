@@ -403,4 +403,8 @@
     <string name="map_colours_bright">Parlak sokaklar</string>
     <string name="map_colours_colourful">Renkli</string>
     <string name="map_colours_dusk">Alacakaranlık</string>
+    <string name="settings_obd_route_wifi">Wi-Fi</string>
+    <string name="settings_obd_route_wifi_hint">Adaptöre kendi Wi-Fi ağı üzerinden ulaşılır. Önce Wi-Fi ayarlarından ağa katılın; adresi aşağıda.</string>
+    <string name="lab_mirror_title">Ön cam aynası</string>
+    <string name="lab_mirror_detail">Ekranı ters çevirir, böylece gece ön camdaki yansımada okunur</string>
 </resources>
