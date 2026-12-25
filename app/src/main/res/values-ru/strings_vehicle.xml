@@ -87,7 +87,7 @@
     <string name="vehicle_lamp_on">Check Engine горит</string>
     <string name="vehicle_lamp_off">Check Engine не горит</string>
     <string name="vehicle_engine_off_hint">Двигатель заглушён: при включённом зажигании лампа Check Engine загорается для самопроверки и гаснет после запуска двигателя. Проверка повторится сама, когда двигатель заработает.</string>
-    <string name="vehicle_obd_scope">Стандартный OBD видит только ошибки двигателя и экологии; для ABS, подушек безопасности и кузова нужен диагностический прибор Citroën.</string>
+    <string name="vehicle_obd_scope">Стандартный OBD видит только ошибки двигателя и экологии; для ABS, подушек безопасности и кузова нужен диагностический прибор производителя.</string>
     <string name="vehicle_clear_rejected">Адаптер ответил «%1$s». Включите зажигание, не заводя двигатель, и повторите.</string>
 
     <!-- Doors tile -->

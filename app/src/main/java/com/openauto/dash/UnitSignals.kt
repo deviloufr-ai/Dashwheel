@@ -161,6 +161,7 @@ object UnitSignals {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (!intent.readable()) return
             when (intent.action) {
                 ACTION_HEADLIGHT -> {
                     val on = intent.getBooleanExtra("extra_headlight_state", false)

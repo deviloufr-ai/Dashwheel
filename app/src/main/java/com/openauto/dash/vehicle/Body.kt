@@ -30,13 +30,6 @@ fun reversingNow(): Boolean = reversing(Vehicle.bus.now(K.REVERSE), Vehicle.bus.
 fun reversingFlow(): Flow<Boolean> =
     combine(Vehicle.bus.value(K.REVERSE), Vehicle.bus.value(K.IGNITION), ::reversing).distinctUntilChanged()
 
-@Composable
-fun rememberReversing(): Boolean {
-    val flow = remember { reversingFlow() }
-    val on by flow.collectAsState(remember { reversingNow() })
-    return on
-}
-
 /** The headlights on; unknown reads as off (the light version). */
 fun headlightsNow(): Boolean = Vehicle.bus.now(K.HEADLIGHTS) == true
 

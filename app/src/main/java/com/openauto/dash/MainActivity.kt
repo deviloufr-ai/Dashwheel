@@ -335,6 +335,7 @@ open class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (!intent.readable()) return
         if (intent.getBooleanExtra(EXTRA_REFOCUS, false)) return
         val home = if (intent.hasExtra(EXTRA_KEEP_PAGE)) !intent.getBooleanExtra(EXTRA_KEEP_PAGE, false)
         else intent.hasCategory(Intent.CATEGORY_HOME) || intent.action == Intent.ACTION_MAIN

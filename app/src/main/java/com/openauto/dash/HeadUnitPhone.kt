@@ -107,6 +107,7 @@ object HeadUnitPhone {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (!intent.readable()) return
             val app = context.applicationContext
             when (intent.action) {
                 ACTION_CALL_STATE -> onCallState(app, intent)

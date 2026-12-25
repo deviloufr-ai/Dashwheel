@@ -21,6 +21,16 @@ class BatteryJudgeTest {
     }
 
     @Test
+    fun revsUnknownForAMomentIsNotTheEngineStopped() {
+        // A fault scan holds the adapter a few seconds: the revs expire on the bus while the engine runs on.
+        val judge = BatteryJudge()
+        val before = judge.run(0, 120, { 15.8 })
+        for (s in 121..123) judge.feed(null, 15.8, true, s * 1000L)
+        assertEquals(before.level, judge.feed(850, 15.8, true, 124_000L).level)
+        assertEquals(false, before.level == null)
+    }
+
+    @Test
     fun oneSpikeIsIgnored() {
         // The screenshot's case: a single 16.8 V sample among 14.5 V ones.
         val judge = BatteryJudge()

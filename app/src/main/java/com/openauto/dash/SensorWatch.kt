@@ -472,12 +472,6 @@ internal object SensorWatch {
         }
     }
 
-    /** Asks again for every standing finding (a key added, the language changed). */
-    fun refreshCauses() {
-        _causes.value = emptyMap()
-        _findings.value.forEach(::askMechanic)
-    }
-
     /** Starts learning again from nothing: after a new battery, a thermostat replaced. */
     fun forget(signal: WatchSignal) {
         synchronized(this) {

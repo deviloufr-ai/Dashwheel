@@ -658,7 +658,7 @@ private fun OutsideTempLcd() {
         ) {
             if (temp == null && wait != WeatherWait.LOADING) {
                 Text(
-                    stringResource(if (wait == WeatherWait.NO_GPS) R.string.info_no_gps else R.string.orbit_offline).uppercase(),
+                    stringResource(if (wait == WeatherWait.NO_GPS) R.string.info_no_gps else R.string.orbit_offline).uppercase(Locale.getDefault()),
                     style = lcd(14.sp, ink.copy(alpha = 0.7f)),
                     maxLines = 1
                 )
@@ -923,7 +923,6 @@ private fun dialWords(): DialWords = DialWords(
 )
 
 private val LcdNormal = LcdBox(140f, 306f, 100f, 36f)
-private val LcdTwoLine = LcdBox(132f, 294f, 116f, 52f)
 private val LcdCompact = LcdBox(125f, 294f, 130f, 50f)
 
 /** Tachometer, 0–7 ×1000 r/min, red from 6; coolant and (when known) fuel sub-dials. */
@@ -1433,7 +1432,7 @@ private fun TelemetryTellTales(env: SkinTileEnv, speed: Int?, idle: Boolean, mod
 @Composable
 private fun CockpitSpeedHud(env: SkinTileEnv) {
     val speed = rememberSpeedKmh()
-    val source = speedSource(stringResource(R.string.info_speed_no_signal).uppercase()
+    val source = speedSource(stringResource(R.string.info_speed_no_signal).uppercase(Locale.getDefault())
     )
     val color = if (speedOver(speed)) DashColors.Warning else LcdInk
     val words = dialWords()
@@ -1498,7 +1497,7 @@ private fun CockpitMedia(env: SkinTileEnv) {
     val playing = hasTrack && state.isPlaying
     val text = when {
         !access -> "${stringResource(R.string.info_media_access_needed)} · ${stringResource(R.string.cockpit_tap_to_enable)}".uppercase()
-        !hasTrack -> stringResource(R.string.info_nothing_playing).uppercase()
+        !hasTrack -> stringResource(R.string.info_nothing_playing).uppercase(Locale.getDefault())
         state.artist.isNotBlank() -> "${state.artist} · ${state.title}".uppercase()
         else -> state.title.uppercase()
     }
@@ -1762,10 +1761,10 @@ private fun CockpitNavigation(env: SkinTileEnv) {
         ) {
             when {
                 !env.hasMediaAccess -> LcdMessage(
-                    stringResource(R.string.info_directions_access_title).uppercase(), stringResource(R.string.cockpit_tap_to_enable), w, h
+                    stringResource(R.string.info_directions_access_title).uppercase(Locale.getDefault()), stringResource(R.string.cockpit_tap_to_enable), w, h
                 )
                 !nav.active -> LcdMessage(
-                    stringResource(R.string.info_directions_no_route).uppercase(), stringResource(R.string.cockpit_tap_for_maps), w, h
+                    stringResource(R.string.info_directions_no_route).uppercase(Locale.getDefault()), stringResource(R.string.cockpit_tap_for_maps), w, h
                 )
                 else -> NavReadout(nav, w, h)
             }
@@ -2158,8 +2157,8 @@ private fun CockpitWeather() {
                     Text(
                         weather?.condition?.uppercase() ?: when (wait) {
                             WeatherWait.LOADING -> stringResource(R.string.cockpit_loading)
-                            WeatherWait.NO_GPS -> stringResource(R.string.info_waiting_gps).uppercase()
-                            WeatherWait.UNAVAILABLE -> stringResource(R.string.info_weather_unavailable).uppercase()
+                            WeatherWait.NO_GPS -> stringResource(R.string.info_waiting_gps).uppercase(Locale.getDefault())
+                            WeatherWait.UNAVAILABLE -> stringResource(R.string.info_weather_unavailable).uppercase(Locale.getDefault())
                         },
                         style = lcd(line.fixedSp(), ink.copy(alpha = 0.9f)),
                         maxLines = 1,

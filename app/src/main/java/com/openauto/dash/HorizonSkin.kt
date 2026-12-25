@@ -985,8 +985,8 @@ private fun HorizonSpeed(env: SkinTileEnv, side: Side) {
         contentAlignment = side.box
     ) {
         val capsSp = (maxWidth.value / 26f).coerceIn(11f, 16f)
-        val noSignal = stringResource(R.string.info_speed_no_signal).uppercase()
-        val source = speedSource(if (idle) "$noSignal · ${stringResource(R.string.horizon_obd_tap_connect).uppercase()}" else noSignal
+        val noSignal = stringResource(R.string.info_speed_no_signal).uppercase(Locale.getDefault())
+        val source = speedSource(if (idle) "$noSignal · ${stringResource(R.string.horizon_obd_tap_connect).uppercase(Locale.getDefault())}" else noSignal
         )
         val figureW = maxWidth
         val figureH = maxHeight - (capsSp * 1.3f + 8f).dp

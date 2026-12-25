@@ -1212,7 +1212,7 @@ private fun TapeSpeedHud(env: SkinTileEnv) {
     val speed = rememberSpeedKmh()
     val cyan = DashColors.Accent
     val magenta = DashColors.Accent2
-    val source = speedSource(stringResource(R.string.info_speed_no_signal).uppercase()
+    val source = speedSource(stringResource(R.string.info_speed_no_signal).uppercase(Locale.getDefault())
     )
     val over = speedOver(speed)
     val color = if (over) DashColors.Warning else cyan
@@ -1265,9 +1265,9 @@ private fun TapeMedia(env: SkinTileEnv) {
     val spin = rememberSpin(REEL_SPIN_MS, running = state.isPlaying)
     val loaded = state.hasMedia && state.title.isNotBlank()
     val title = when {
-        !access -> stringResource(R.string.info_media_access_needed).uppercase()
+        !access -> stringResource(R.string.info_media_access_needed).uppercase(Locale.getDefault())
         loaded -> state.title.uppercase()
-        else -> stringResource(R.string.info_nothing_playing).uppercase()
+        else -> stringResource(R.string.info_nothing_playing).uppercase(Locale.getDefault())
     }
     val artist = when {
         !access -> stringResource(R.string.tape_tap_to_enable_caps)
@@ -1601,7 +1601,7 @@ private fun DeckPanel(state: MediaState, controller: CarMediaController, access:
     val cyan = DashColors.Accent
     val magenta = DashColors.Accent2
     val (status, statusColor) = when {
-        !access -> stringResource(R.string.info_media_access_needed).uppercase() to magenta
+        !access -> stringResource(R.string.info_media_access_needed).uppercase(Locale.getDefault()) to magenta
         state.isPlaying -> stringResource(R.string.tape_play_caps) to DashColors.Good
         state.hasMedia -> stringResource(R.string.tape_pause_caps) to TdYellowText
         else -> stringResource(R.string.tape_stop_caps) to DashColors.Muted
@@ -1750,12 +1750,12 @@ private fun TapeNavigation(env: SkinTileEnv) {
         ) {
             when {
                 !access -> CrtMessage(
-                    stringResource(R.string.info_directions_access_title).uppercase(),
+                    stringResource(R.string.info_directions_access_title).uppercase(Locale.getDefault()),
                     stringResource(R.string.tape_tap_grant_notification_access_caps),
                     innerW, innerH
                 )
                 !nav.active -> CrtMessage(
-                    stringResource(R.string.info_directions_no_route).uppercase(),
+                    stringResource(R.string.info_directions_no_route).uppercase(Locale.getDefault()),
                     stringResource(R.string.tape_tap_open_maps_caps),
                     innerW, innerH
                 )
@@ -2118,8 +2118,8 @@ private fun TapeWeather() {
             Row(verticalAlignment = Alignment.Bottom) {
                 val word = when (wait) {
                     WeatherWait.LOADING -> stringResource(R.string.tape_loading_caps)
-                    WeatherWait.NO_GPS -> stringResource(R.string.info_no_gps).uppercase()
-                    WeatherWait.UNAVAILABLE -> stringResource(R.string.orbit_offline).uppercase()
+                    WeatherWait.NO_GPS -> stringResource(R.string.info_no_gps).uppercase(Locale.getDefault())
+                    WeatherWait.UNAVAILABLE -> stringResource(R.string.orbit_offline).uppercase(Locale.getDefault())
                 }
                 Text(word, style = vfdText(cyan, 18.sp), maxLines = 1)
                 // The cursor blinks only while something is on its way.

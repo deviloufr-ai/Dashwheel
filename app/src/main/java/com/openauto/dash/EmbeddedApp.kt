@@ -150,9 +150,6 @@ internal object EmbeddedApp {
     /** Whether Android lets Dashwheel open another app on its own display; never in the Play edition. */
     fun allowed(context: Context): Boolean = granted(context, "android.permission.INTERNAL_SYSTEM_WINDOW")
 
-    /** Whether the tile's touches can be sent on to the app. */
-    fun canTouch(context: Context): Boolean = granted(context, "android.permission.INJECT_EVENTS")
-
     // The Play edition does not ask for these permissions and never touches the hidden calls behind them.
     private fun granted(context: Context, permission: String) =
         Edition.full && ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
@@ -693,6 +690,7 @@ internal object EmbeddedApp {
         if (!android.provider.Settings.canDrawOverlays(context) && PrivilegedShell.access.value.shell) {
             val app = context.applicationContext
             scope.launch {
+                if (!DockShell.unattended(app)) return@launch
                 runCatching { DockShell.shell(app, "am start -c android.intent.category.HOME -n ${FloatingHome.component(app).flattenToShortString()}") }
                     .onFailure { Log.w(TAG, "$why: can't bring the dashboard back through the shell", it) }
             }

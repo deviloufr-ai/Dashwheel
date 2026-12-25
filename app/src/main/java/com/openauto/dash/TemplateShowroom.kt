@@ -30,8 +30,8 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -205,8 +205,8 @@ internal fun TemplateShowroom(
                         }
                     }
                 }
-                Chevron(Icons.Filled.ChevronLeft, stringResource(R.string.templates_previous), Modifier.align(Alignment.CenterStart)) { tap(); step(-1) }
-                Chevron(Icons.Filled.ChevronRight, stringResource(R.string.templates_next), Modifier.align(Alignment.CenterEnd)) { tap(); step(1) }
+                Chevron(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.templates_previous), Modifier.align(Alignment.CenterStart)) { tap(); step(-1) }
+                Chevron(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.templates_next), Modifier.align(Alignment.CenterEnd)) { tap(); step(1) }
                 Spacer(Modifier.size(1.dp, homeH))
             }
             Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.fillMaxWidth()) {

@@ -229,6 +229,7 @@ internal object DeepObdSource {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (!intent.readable()) return
             intent.getStringExtra("obd_data")?.let(::onFrame)
             when (intent.getStringExtra("action")) {
                 "disconnect" -> down()

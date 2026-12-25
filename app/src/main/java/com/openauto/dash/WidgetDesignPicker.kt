@@ -1,5 +1,6 @@
 package com.openauto.dash
 
+import java.util.Locale
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -178,7 +179,7 @@ internal fun DesignShelf(
                     item(key = "parked", span = { GridItemSpan(maxLineSpan) }) {
                         Column(modifier = Modifier.fillMaxWidth().padding(start = 2.dp, top = 6.dp)) {
                             Text(
-                                stringResource(R.string.design_parked_looks).uppercase(),
+                                stringResource(R.string.design_parked_looks).uppercase(Locale.getDefault()),
                                 color = DashColors.Muted, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp,
                                 style = MaterialTheme.typography.labelMedium, maxLines = 1
                             )

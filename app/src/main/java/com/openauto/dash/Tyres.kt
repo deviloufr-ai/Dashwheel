@@ -158,6 +158,7 @@ object Tyres {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (!intent.readable()) return
             val pos = tyrePosition(intent.getIntExtra("tires", -1)) ?: return
             val tyre = Tyre(
                 kPa = intent.getIntExtra("airpressure", 0),

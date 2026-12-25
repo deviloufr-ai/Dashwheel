@@ -1,5 +1,6 @@
 package com.openauto.dash.unit
 
+import kotlinx.coroutines.flow.first
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -189,8 +190,11 @@ internal class ReglinkSurvival(private val app: Context) : SleepSurvival {
 
     override fun atBoot(context: Context) {
         // DuraSpeed comes back on at every boot; nothing else of this needs redoing.
-        if (!UnitCaps.needMet(Need.SETTINGS, PrivilegedShell.access.value, PrivilegedShell.settingsGranted)) return
-        kotlinx.coroutines.runBlocking { duraSpeedOff(context) }
+        kotlinx.coroutines.runBlocking {
+            // At boot the probe may not have answered yet.
+            kotlinx.coroutines.withTimeoutOrNull(9_000) { PrivilegedShell.access.first { it != PrivilegedShell.Access.UNKNOWN } }
+            if (UnitCaps.needMet(Need.SETTINGS, PrivilegedShell.access.value, PrivilegedShell.settingsGranted)) duraSpeedOff(context)
+        }
     }
 
     /** DuraSpeed off in both the global and the system table, the way the guide found it reads them. */

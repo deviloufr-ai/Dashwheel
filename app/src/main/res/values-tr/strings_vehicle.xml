@@ -87,7 +87,7 @@
     <string name="vehicle_lamp_on">Motor arıza lambası yanıyor</string>
     <string name="vehicle_lamp_off">Motor arıza lambası sönük</string>
     <string name="vehicle_engine_off_hint">Motor kapalı: kontak açıkken motor arıza lambası kendi kendini test etmek için yanar ve motor çalışınca söner. Motor çalışınca tarama kendiliğinden yinelenir.</string>
-    <string name="vehicle_obd_scope">Standart OBD yalnızca motor ve emisyon arızalarını görür; ABS, hava yastığı ve gövde uyarıları için Citroën\'in tanılama aracı gerekir.</string>
+    <string name="vehicle_obd_scope">Standart OBD yalnızca motor ve emisyon arızalarını görür; ABS, hava yastığı ve gövde uyarıları için üreticinin tanılama aracı gerekir.</string>
     <string name="vehicle_clear_rejected">Adaptör \"%1$s\" yanıtını verdi. Kontağı AÇIN (motor kapalı) ve yeniden deneyin.</string>
 
     <!-- Doors tile -->

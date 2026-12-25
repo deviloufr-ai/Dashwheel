@@ -1,5 +1,6 @@
 package com.openauto.dash
 
+import java.util.Locale
 import android.view.KeyEvent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -336,7 +337,7 @@ private fun ZoneCard(zone: WheelZone, buttons: List<WheelButton>, onOpen: (Strin
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            stringResource(zone.labelRes).uppercase(),
+            stringResource(zone.labelRes).uppercase(Locale.getDefault()),
             color = DashColors.TextSecondary,
             style = MaterialTheme.typography.labelSmall
         )

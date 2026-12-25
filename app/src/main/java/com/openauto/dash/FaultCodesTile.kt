@@ -34,7 +34,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DirectionsCar
@@ -614,11 +614,11 @@ private fun ProblemRow(
             if (onOpen != null && onSelect != null) {
                 Spacer(Modifier.width(4.dp))
                 IconButton(onClick = onOpen) {
-                    Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.car3d_details), tint = DashColors.Accent)
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.car3d_details), tint = DashColors.Accent)
                 }
             } else if (onOpen != null) {
                 Spacer(Modifier.width(4.dp))
-                Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = DashColors.Accent)
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = DashColors.Accent)
             }
         }
     } }

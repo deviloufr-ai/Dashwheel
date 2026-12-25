@@ -588,7 +588,7 @@ private fun RemoveButton(onRemove: () -> Unit) {
     ) {
         Icon(Icons.Filled.Delete, contentDescription = null, tint = DashColors.Critical, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.dash_tile_remove), color = DashColors.Critical, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(stringResource(R.string.dash_tile_remove), color = DashColors.CriticalInk, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 

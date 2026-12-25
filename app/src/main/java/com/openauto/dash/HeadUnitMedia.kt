@@ -221,6 +221,7 @@ object HeadUnitMedia {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (!intent.readable()) return
             when (intent.action) {
                 ACTION_BT_INFO -> bt = BtTrack(
                     intent.getStringExtra("songName").orEmpty().trim(),

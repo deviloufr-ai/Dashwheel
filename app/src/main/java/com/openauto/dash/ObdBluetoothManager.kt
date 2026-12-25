@@ -381,14 +381,6 @@ object ObdBluetoothManager {
         return false
     }
 
-    /** The saved adapter as the picker showed it: its Bluetooth name, else its address; null when none was chosen. */
-    @SuppressLint("MissingPermission")
-    fun savedDeviceLabel(): String? {
-        usbLabel()?.let { return it }
-        val address = savedDeviceAddress() ?: return null
-        return bondedDevices().firstOrNull { it.second == address }?.first ?: address
-    }
-
     fun setContext(context: Context) {
         appContext = context.applicationContext
         if (adapterWatched) return
@@ -1105,7 +1097,9 @@ object ObdBluetoothManager {
         if (silentPolls >= STALE_POLLS && silentFor >= STALE_MS) {
             // The engine really is stopped: revs, throttle and load are 0 on the bus, not unknown. The
             // speed too when the car was standing ([stoppedSpeedKnown]); else it is left to the GPS.
-            val still = if (stoppedSpeedKnown(lastSpeed)) setOf(Pid.SPEED) else emptySet()
+            // Not while the GPS says the car moves: a computer gone quiet at a light kept "0" over it for the rest of the drive.
+            val gpsMoving = (Vehicle.bus.now(K.GPS_SPEED) ?: 0.0) >= 10.0
+            val still = if (stoppedSpeedKnown(lastSpeed) && !gpsMoving) setOf(Pid.SPEED) else emptySet()
             setData(next.engineStopped(), fresh + still + setOf(Pid.RPM, Pid.THROTTLE, Pid.LOAD))
         } else {
             setData(next, fresh, voltsFromEcu = next.voltageFromEcu)

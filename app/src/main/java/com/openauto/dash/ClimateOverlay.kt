@@ -1,5 +1,6 @@
 package com.openauto.dash
 
+import java.util.Locale
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -270,7 +271,7 @@ private fun ClimatePanel(c: Climate) {
             verticalArrangement = Arrangement.SpaceEvenly
         ) {
             Text(
-                stringResource(R.string.alert_kind_ac).uppercase(), color = DashColors.Accent, letterSpacing = 1.5.sp,
+                stringResource(R.string.alert_kind_ac).uppercase(Locale.getDefault()), color = DashColors.Accent, letterSpacing = 1.5.sp,
                 fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {

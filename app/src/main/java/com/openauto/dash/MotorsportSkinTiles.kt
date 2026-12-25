@@ -254,7 +254,7 @@ private fun SpeedBlock(speed: Int?, obd: Boolean, gear: State<GearReading>, redl
             else -> DashColors.TextPrimary
         }
         val numSp = msFitSp("188", msHero(100.sp, color), maxWidth, numH.coerceAtLeast(20f).dp, 22f, 280f)
-        val noSignal = stringResource(R.string.info_speed_no_signal).uppercase()
+        val noSignal = stringResource(R.string.info_speed_no_signal).uppercase(Locale.getDefault())
         val source = speedSource(if (idle) stringResource(R.string.skin_motorsport_tap_connect_caps) else noSignal)
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
             Column {
@@ -779,13 +779,13 @@ internal fun MsTrackMap(env: SkinTileEnv) {
     val canTap = !env.editing
     when {
         !env.hasMediaAccess -> MsEmpty(
-            stringResource(R.string.info_directions_access_title).uppercase(),
+            stringResource(R.string.info_directions_access_title).uppercase(Locale.getDefault()),
             stringResource(R.string.skin_motorsport_tap_allow_caps),
             if (canTap) ({ CarMediaController.openNotificationAccessSettings(context) }) else null,
             track = true
         )
         !nav.active -> MsEmpty(
-            stringResource(R.string.info_directions_no_route).uppercase(),
+            stringResource(R.string.info_directions_no_route).uppercase(Locale.getDefault()),
             stringResource(R.string.skin_motorsport_tap_maps_caps),
             if (canTap) ({ openNavigationApp(context, nav) }) else null,
             track = true
@@ -1397,7 +1397,7 @@ internal fun MsWeather() {
             WeatherWait.NO_GPS -> R.string.info_waiting_gps
             WeatherWait.UNAVAILABLE -> R.string.info_weather_unavailable
         }
-        MsEmpty(stringResource(title).uppercase(), stringResource(R.string.skin_motorsport_conditions_caps), null)
+        MsEmpty(stringResource(title).uppercase(Locale.getDefault()), stringResource(R.string.skin_motorsport_conditions_caps), null)
         return
     }
     val units = LocalUnits.current

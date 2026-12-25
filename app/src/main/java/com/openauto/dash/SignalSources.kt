@@ -238,3 +238,10 @@ object SignalSources {
 
     private fun systemProperty(name: String): String? = SysProps.get(name)
 }
+
+/**
+ * Whether this intent's extras can be read at all. A vendor's own Parcelable among them throws at the first
+ * read of any extra (the whole bundle is unparcelled at once on Android 12 and older): such a broadcast is
+ * skipped, not a crash of the launcher.
+ */
+internal fun Intent.readable(): Boolean = runCatching { extras?.isEmpty }.isSuccess

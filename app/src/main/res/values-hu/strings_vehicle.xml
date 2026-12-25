@@ -87,7 +87,7 @@
     <string name="vehicle_lamp_on">Motorhiba-jelzőfény ég</string>
     <string name="vehicle_lamp_off">Motorhiba-jelzőfény nem ég</string>
     <string name="vehicle_engine_off_hint">A motor áll: ráadott gyújtásnál a motorhiba-jelzőfény öntesztként kigyullad, és a motor beindulása után kialszik. Járó motornál az olvasás magától megismétlődik.</string>
-    <string name="vehicle_obd_scope">A szabványos OBD csak a motor- és károsanyag-kibocsátási hibákat látja; az ABS-, légzsák- és karosszériahibákhoz a Citroën diagnosztikai eszköze kell.</string>
+    <string name="vehicle_obd_scope">A szabványos OBD csak a motor- és károsanyag-kibocsátási hibákat látja; az ABS-, légzsák- és karosszériahibákhoz a gyártó diagnosztikai eszköze kell.</string>
     <string name="vehicle_clear_rejected">Az adapter válasza: „%1$s”. Adja rá a gyújtást (a motor ne járjon), és próbálja újra.</string>
 
     <!-- Doors tile -->

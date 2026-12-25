@@ -43,6 +43,7 @@ class DisplayServer(
     private val screenFor: (requestKeyFrame: () -> Unit) -> Screen = { request -> Screen(config, ScreenMode(hello.width, hello.height), pairing, request) }
 ) {
     @Volatile private var current: LinkSession? = null
+    private val handshakes = java.util.concurrent.Semaphore(4)
     @Volatile private var lastKeyRequest = Long.MIN_VALUE / 2
     private val timer = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "display-stats").apply { isDaemon = true } }
     val screen: Screen = screenFor(::requestKeyFrame)
@@ -61,12 +62,16 @@ class DisplayServer(
                 } catch (e: IOException) {
                     if (server.isClosed) break else continue
                 }
+                // No more than a few strangers shaking hands at once, each for a few seconds: a host on the hotspot
+                // dripping a byte at a time into many sockets held a thread each until the Pi had none left.
+                if (!handshakes.tryAcquire()) { runCatching { socket.close() }; continue }
                 Thread({ serve(socket) }, "display-session").apply { isDaemon = true }.start()
             }
         }
     }
 
     private fun serve(socket: Socket) {
+        val deadline = timer.schedule({ runCatching { socket.close() } }, HANDSHAKE_MS, TimeUnit.MILLISECONDS)
         val session = try {
             socket.tcpNoDelay = true
             socket.soTimeout = READ_TIMEOUT_MS
@@ -75,6 +80,9 @@ class DisplayServer(
             log("refused ${socket.inetAddress.hostAddress}: ${e.message}")
             runCatching { socket.close() }
             return
+        } finally {
+            deadline.cancel(false)
+            handshakes.release()
         }
         synchronized(this) {
             current?.close()
@@ -199,6 +207,7 @@ class DisplayServer(
          * this long is dead, and the next connection is let in sooner.
          */
         const val READ_TIMEOUT_MS = 20_000
+        const val HANDSHAKE_MS = 20_000L
     }
 }
 

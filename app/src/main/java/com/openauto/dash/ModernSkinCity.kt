@@ -146,9 +146,6 @@ private val DayCity = CityColors(
     carBody = Color(0xFFFFFFFF), carGlass = Color(0xCC2A3950), carEdge = Color(0xFF1F55C0)
 )
 
-/** The skin's route blue, as the city draws it: the same in every tile that shows the plan. */
-internal fun cityRouteColor(light: Boolean): Color = if (light) DayCity.route else NightCity.route
-
 /** A stable 0..1 for a cell of the plan and a [salt]: the same plan at every size. */
 private fun hash(a: Int, b: Int, salt: Int): Float {
     var h = a * 73_856_093 xor b * 19_349_663 xor salt * 83_492_791

@@ -272,7 +272,7 @@ internal fun ObdCard(
                                     .background(DashColors.Good)
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.vehicle_live), color = DashColors.Good, style = MaterialTheme.typography.labelSmall)
+                            Text(stringResource(R.string.vehicle_live), color = DashColors.GoodInk, style = MaterialTheme.typography.labelSmall)
                         }
                     } else if (LocalObdPrompt.current) {
                         Button(

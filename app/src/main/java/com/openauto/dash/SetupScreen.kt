@@ -502,7 +502,7 @@ private fun AccessRow(
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.widthIn(min = 120.dp)) {
                 Icon(Icons.Filled.Check, contentDescription = null, tint = DashColors.Good, modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(grantedRes), color = DashColors.Good, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(grantedRes), color = DashColors.GoodInk, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
             }
         } else {
             if (note != null) {

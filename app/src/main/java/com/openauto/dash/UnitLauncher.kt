@@ -60,7 +60,7 @@ internal object UnitLauncher {
         if (!isDefaultHome(app) || HomeHandBack.released(app)) return
         HomeHandBack.rememberUnitLauncher(app, current)
         scope.launch {
-            if (!takeover.claim(app)) return@launch
+            if (!DockShell.unattended(app) || !takeover.claim(app)) return@launch
             UnitPlatform.markUsed(Cap.LAUNCHER_TAKEOVER)
             delay(SETTLE_MS)
             val now = takeover.ownChoice()

@@ -1,5 +1,6 @@
 package com.openauto.dash
 
+import java.util.Locale
 import android.content.Context
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -159,7 +160,7 @@ private fun TyreAlert(tyres: Map<TyrePos, Tyre>, style: AlertStyle) {
         }
         AlertStyle.PANEL -> AlertSurface(AlertStyle.PANEL, hide, tone = DashColors.Critical) {
             Column(Modifier.fillMaxSize().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(R.string.car_tyres_alert).uppercase(), color = DashColors.Critical, letterSpacing = 1.5.sp,
+                Text(stringResource(R.string.car_tyres_alert).uppercase(Locale.getDefault()), color = DashColors.Critical, letterSpacing = 1.5.sp,
                     fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(16.dp))
                 TyreGrid(tyres, problems, unit, Modifier.weight(1f).fillMaxWidth(), large = true)
