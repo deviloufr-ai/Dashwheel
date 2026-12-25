@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -149,7 +149,7 @@ private fun VerdictPill(verdict: CarVerdict, count: Int, modifier: Modifier, onO
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false)
         )
-        Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.car3d_details), tint = DashColors.Accent, modifier = Modifier.size(20.dp))
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.car3d_details), tint = DashColors.Accent, modifier = Modifier.size(20.dp))
     }
 }
 

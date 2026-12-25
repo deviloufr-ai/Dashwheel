@@ -1,5 +1,6 @@
 package com.openauto.dash
 
+import java.util.Locale
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
@@ -254,7 +255,7 @@ private fun NowChip(title: String, modifier: Modifier) {
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Box(Modifier.size(12.dp).clip(CircleShape).background(DashColors.Accent))
-        Text(stringResource(R.string.moments_now).uppercase(), color = DashColors.AccentInk, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.moments_now).uppercase(Locale.getDefault()), color = DashColors.AccentInk, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, style = MaterialTheme.typography.labelMedium)
         Text(title, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
     }
 }
@@ -264,7 +265,7 @@ private fun NowChip(title: String, modifier: Modifier) {
 private fun MomentDetail(moment: Moment, custom: Boolean, on: Boolean, onToggle: (Boolean) -> Unit, onChange: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Text(
-            stringResource(moment.titleRes).uppercase(),
+            stringResource(moment.titleRes).uppercase(Locale.getDefault()),
             color = DashColors.AccentInk,
             fontWeight = FontWeight.Bold,
             letterSpacing = 2.sp,
@@ -472,7 +473,7 @@ private fun AnyTimeCard(moment: Moment, items: List<DashboardItem>, selected: Bo
             .alpha(if (on) 1f else 0.5f)
             .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {
-        Text(stringResource(R.string.moments_any_time).uppercase(), color = red, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.moments_any_time).uppercase(Locale.getDefault()), color = red, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, style = MaterialTheme.typography.labelMedium)
         Spacer(Modifier.height(6.dp))
         val colors = categoryColors()
         val pageBg = DashColors.Background

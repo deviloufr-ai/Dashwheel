@@ -12,7 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowLeft
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowRight
 import androidx.compose.material.icons.filled.Traffic
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
@@ -280,7 +281,9 @@ internal val RoadWarning.text: Int
 private val RoadWarning.icon: ImageVector
     get() = when (this) {
         RoadWarning.COLLISION -> Icons.Filled.Warning
-        RoadWarning.LANE_LEFT, RoadWarning.LANE_RIGHT -> Icons.Filled.SwapHoriz
+        // Physical sides, so never mirrored.
+        RoadWarning.LANE_LEFT -> Icons.Filled.KeyboardDoubleArrowLeft
+        RoadWarning.LANE_RIGHT -> Icons.Filled.KeyboardDoubleArrowRight
         RoadWarning.TOO_CLOSE -> Icons.Filled.DirectionsCar
         RoadWarning.MOVED_OFF, RoadWarning.GREEN_LIGHT -> Icons.Filled.Traffic
     }

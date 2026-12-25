@@ -1,5 +1,6 @@
 package com.openauto.dash
 
+import java.util.Locale
 import android.content.Context
 import android.provider.Settings
 import androidx.compose.animation.core.Spring
@@ -126,9 +127,9 @@ object DoorAlertOverlay {
         }
         scope.launch {
             style.collect { style ->
-                if (style != null && !Settings.canDrawOverlays(app)) PipAnchor.grantOverlayPermission(app)
-                if (style != null && Settings.canDrawOverlays(app)) {
-                    val w = window ?: AlertWindow(app, "doors", AlertKind.DOORS.cardAt.gravity, rank = AlertKind.DOORS.rank).also { window = it }
+                if (style != null && !Settings.canDrawOverlays(app) && DockShell.unattended(app)) PipAnchor.grantOverlayPermission(app)
+                val w = window ?: AlertWindow(app, "doors", AlertKind.DOORS.cardAt.gravity, rank = AlertKind.DOORS.rank).also { window = it }
+                if (style != null && w.canShow()) {
                     _showing.value = w.show(style) { DoorAlertContent(style) }
                 } else {
                     window?.hide()
@@ -270,7 +271,7 @@ private fun DoorPanel(doors: McuReader.DoorState) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                stringResource(R.string.vehicle_door_any_open).uppercase(), color = DashColors.Warning, letterSpacing = 1.5.sp,
+                stringResource(R.string.vehicle_door_any_open).uppercase(Locale.getDefault()), color = DashColors.Warning, letterSpacing = 1.5.sp,
                 fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge
             )
             OpeningCar(doors, Modifier.weight(1f).fillMaxWidth().padding(vertical = 16.dp))

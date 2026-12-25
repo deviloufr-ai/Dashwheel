@@ -91,8 +91,10 @@ internal fun rememberMoving(enabled: Boolean, demo: Boolean): State<Boolean> {
     val moving = remember { mutableStateOf(false) }
     UseLocationFeed()
     LaunchedEffect(Unit) {
-        carSpeedKmh().map { speed ->
+        // No speed at all (a tunnel, the adapter gone) is not "stopped": the lock stays as it was.
+        speedKmhFlow().map { speed ->
             when {
+                speed == null -> null
                 speed >= MOVING_KMH -> true
                 speed <= STOPPED_KMH -> false
                 else -> null

@@ -125,6 +125,7 @@ internal object RadioPresets {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (!intent.readable()) return
             val freq = intent.getIntExtra("${UPDATE}_freq_key", 0).takeIf { it > 0 } ?: return
             band = intent.getIntExtra("${UPDATE}_band_key", -1)
             val name = intent.getStringExtra("${UPDATE}_name_key").orEmpty().trim()

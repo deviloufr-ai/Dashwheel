@@ -1,5 +1,6 @@
 package com.openauto.dash
 
+import java.util.Locale
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -264,7 +265,7 @@ private fun VolumeNumber(v: VolumeShown, size: Int) {
 @Composable
 private fun VolumeLabel(v: VolumeShown) {
     Text(
-        stringResource(if (v.muted) R.string.alert_volume_muted else v.source.label).uppercase(),
+        stringResource(if (v.muted) R.string.alert_volume_muted else v.source.label).uppercase(Locale.getDefault()),
         color = v.tone(), letterSpacing = 1.5.sp, fontWeight = FontWeight.SemiBold,
         style = MaterialTheme.typography.labelMedium
     )

@@ -45,10 +45,6 @@ internal class MtcCarManager private constructor(private val manager: Any, priva
         runCatching { detach?.invoke(manager) }
     }
 
-    fun intState(key: String): Int? = runCatching { getInt?.invoke(manager, key) as? Int }.getOrNull()
-
-    fun stringState(key: String): String? = runCatching { getString?.invoke(manager, key) as? String }.getOrNull()
-
     companion object {
         private const val TAG = "MtcCarManager"
 

@@ -168,6 +168,21 @@ data class DashPalette(
         ink
     }
 
+    /** [Good] and [Critical] for words: the same move toward [TextPrimary], until they read on the page and on a card. */
+    val GoodInk: Color by lazy { inkOf(Good) }
+    val CriticalInk: Color by lazy { inkOf(Critical) }
+
+    private fun inkOf(c: Color): Color {
+        val pages = listOf(Background, Card.compositeOver(Background)) + BackgroundStops
+        var t = 0f
+        var ink = c
+        while (t < 1f && pages.any { contrastRatio(ink.compositeOver(it), it) < TEXT_CONTRAST }) {
+            t += 0.05f
+            ink = lerp(c, TextPrimary, t.coerceAtMost(1f))
+        }
+        return ink
+    }
+
     /**
      * Text on [Accent] → [Accent2] (buttons, picked options): white or near
      * black, whichever reads better on the worse end of the gradient. A bright
@@ -219,7 +234,7 @@ enum class DashBarStyle { STANDARD, CLUSTER }
 
 /** The one amber: deep enough to read on a pale page by day, bright by night. */
 internal val AmberNight = Color(0xFFF2A33A)
-internal val AmberDay = Color(0xFFB86E0E)
+internal val AmberDay = Color(0xFF9A5A08)
 
 private val AutoDarkPalette = DashPalette(
     Background = Color(0xFF0B0C0F), Bar = Color(0xFF141518), Card = Color(0xFF1E2024), CardHi = Color(0xFF2A2D33),
@@ -874,6 +889,9 @@ object DashColors {
     val Accent get() = current.Accent
     /** [Accent] for words: reads at 4.5:1 on the page ([DashPalette.AccentInk]). */
     val AccentInk get() = current.AccentInk
+    /** [Good] and [Critical] for words rather than fills. */
+    val GoodInk get() = current.GoodInk
+    val CriticalInk get() = current.CriticalInk
     val Accent2 get() = current.Accent2
     val Secondary get() = current.Secondary
     /** Amber, in every theme: the tachometer, and readings warming up or running low. */

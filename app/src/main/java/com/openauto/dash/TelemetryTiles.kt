@@ -272,7 +272,7 @@ internal fun ObdCard(
                                     .background(DashColors.Good)
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.vehicle_live), color = DashColors.Good, style = MaterialTheme.typography.labelSmall)
+                            Text(stringResource(R.string.vehicle_live), color = DashColors.GoodInk, style = MaterialTheme.typography.labelSmall)
                         }
                     } else if (LocalObdPrompt.current) {
                         Button(
@@ -1240,7 +1240,7 @@ internal fun FuelFinderDialog(onDismiss: () -> Unit) {
                             val snap = snapshot(); capA = snap; pctA = currentPct
                             McuReader.saveFuelCaptureA(currentPct, snap)
                         },
-                        colors = ButtonDefaults.textButtonColors(contentColor = DashColors.Accent)
+                        colors = ButtonDefaults.textButtonColors(contentColor = DashColors.AccentInk)
                     ) { Text(if (capA == null) stringResource(R.string.vehicle_capture_a) else "A ✓ $pctA%") }
                     TextButton(
                         onClick = { capB = snapshot(); pctB = currentPct },

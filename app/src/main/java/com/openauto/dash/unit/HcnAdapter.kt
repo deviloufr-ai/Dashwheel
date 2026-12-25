@@ -1,5 +1,6 @@
 package com.openauto.dash.unit
 
+import com.openauto.dash.readable
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -149,7 +150,7 @@ internal object HcnBus : VehicleBusSource {
                 var doors = HcnProtocol.doors(SysProps::getOrNull)
                 var viaShell = false
                 var shellAsked = false
-                if (doors == null && PrivilegedShell.access.value.shell) {
+                if (doors == null && PrivilegedShell.access.value.shell && DockShell.unattended(app)) {
                     val props = shellProps(app)
                     doors = HcnProtocol.doors { props[it]?.takeIf(String::isNotBlank) }
                     viaShell = doors != null
@@ -208,6 +209,7 @@ internal object HcnBus : VehicleBusSource {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (!intent.readable()) return
             val o = out ?: return
             when (intent.action) {
                 HcnProtocol.ACTION_REVERSE -> if (intent.hasExtra(HcnProtocol.EXTRA_REVERSE)) {

@@ -35,12 +35,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.AirlineSeatReclineNormal
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.SensorDoor
 import androidx.compose.material.icons.filled.Sensors
@@ -317,7 +316,7 @@ private fun GridRow(
             }
         }
         Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
-            if (onOpen != null) Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = DashColors.Muted)
+            if (onOpen != null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = DashColors.Muted)
         }
     }
     HorizontalDivider(color = DashColors.Line, modifier = Modifier.padding(horizontal = 12.dp))
@@ -455,9 +454,9 @@ private fun AlertStyleDialog(kind: AlertKind, onDismiss: () -> Unit) {
                         icon = {
                             when (it) {
                                 CardAt.TOP -> Icons.Filled.KeyboardArrowUp
-                                CardAt.START -> Icons.Filled.KeyboardArrowLeft
+                                CardAt.START -> Icons.AutoMirrored.Filled.KeyboardArrowLeft
                                 CardAt.BOTTOM -> Icons.Filled.KeyboardArrowDown
-                                else -> Icons.Filled.KeyboardArrowRight
+                                else -> Icons.AutoMirrored.Filled.KeyboardArrowRight
                             }
                         },
                         title = {

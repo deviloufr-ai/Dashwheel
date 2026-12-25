@@ -117,6 +117,7 @@ import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.DashboardCustomize
 import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Lock
@@ -212,7 +213,7 @@ internal enum class SettingsTab(@StringRes val titleRes: Int, val icon: ImageVec
 /** The settings that open further into the pane. */
 internal enum class Deep {
     CAR, CAR_LOOK, REVERSE, SIGNALS, AI, UPKEEP, EXPLORER, WHEEL, PLACES, LANGUAGE, SECOND_SCREEN, LPG, MY_READINGS,
-    OBD, UNITS, ACCESS, ABOUT, UNIT_TOOLS, MAP_SERVERS, API_KEYS, HEAD_UNIT, TPMS, CAN, SENSOR_WATCH, KEPT_CAMERAS, KEPT_LIMITS
+    OBD, UNITS, ACCESS, ABOUT, UNIT_TOOLS, MAP_SERVERS, MAPBOX, API_KEYS, HEAD_UNIT, TPMS, CAN, SENSOR_WATCH, KEPT_CAMERAS, KEPT_LIMITS
 }
 
 /** Under this width the categories go along the top: a rail would leave the settings half a screen. */
@@ -308,6 +309,7 @@ internal fun SettingsScreen(
                         Deep.ABOUT -> AboutSheet(m, onDismiss = back)
                         Deep.UNIT_TOOLS -> UnitToolsSheet(m, onBootLogo = { bootLogo = true }, onDismiss = back)
                         Deep.MAP_SERVERS -> MapServersSheet(onDismiss = back)
+                        Deep.MAPBOX -> MapboxSheet(onDismiss = back)
                         Deep.API_KEYS -> ApiKeysSheet(onDismiss = back)
                         Deep.HEAD_UNIT -> HeadUnitSheet(onDismiss = back)
                         Deep.TPMS -> UsbTpmsSheet(onDismiss = back)
@@ -448,8 +450,7 @@ private fun SettingsRail(tab: SettingsTab, query: String, onQuery: (String) -> U
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    // Twelve categories under the title fit a 720 px screen.
-                    .heightIn(min = 44.dp)
+                    .heightIn(min = DashSize.Touch)
                     .clip(DashShape.Medium)
                     .then(if (chosen) Modifier.background(DashColors.AccentBrush) else Modifier)
                     .clickable(role = Role.Tab) { tap(); onChoose(t) }
@@ -1158,6 +1159,11 @@ private fun DrivingPane(m: TopBarModel, open: (Deep) -> Unit) {
         Icons.Filled.Dns, stringResource(R.string.map_servers_title),
         stringResource(if (servers.isDefault) R.string.map_servers_default else R.string.map_servers_custom)
     ) { open(Deep.MAP_SERVERS) }
+    // Only with a Mapbox token (Your API keys): without one there is no Mapbox map to set.
+    val context = LocalContext.current
+    if (remember { ApiKeys.get(context, ApiService.MAPBOX).isNotBlank() }) {
+        SettingsRow(Icons.Filled.Map, stringResource(R.string.mapbox_title), stringResource(R.string.mapbox_detail)) { open(Deep.MAPBOX) }
+    }
     // Every physical button together: what the wheel's do, then what the unit's own keys open.
     val keys = remember { Edition.full && KeyTargets.available() }
     val keysLocked = keys && !shellAccess().shell
@@ -2075,7 +2081,7 @@ internal fun SettingsToggle(icon: ImageVector, title: String, detail: String, ch
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = DashColors.TextPrimary, style = MaterialTheme.typography.bodyLarge)
-            Text(detail, color = DashColors.TextSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
+            if (detail.isNotEmpty()) Text(detail, color = DashColors.TextSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
         }
         Spacer(Modifier.width(12.dp))
         Switch(

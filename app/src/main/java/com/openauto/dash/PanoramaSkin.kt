@@ -124,9 +124,6 @@ internal val PanoramaShapes = skinShapes(28, 26, 16)
 /** Corners of the glass cards. */
 internal val PANO_CARD = 26.dp
 
-/** The lit ink of the segments, the arrows and the Talk button: ice blue at night, deep blue by day. */
-internal val panoLit: Color get() = DashColors.Accent
-
 /** The glow around lit things; none by day, where a glow only smears in the sun. */
 internal val panoGlow: Float get() = if (DashColors.Light) 0f else DashColors.Effects.scale
 

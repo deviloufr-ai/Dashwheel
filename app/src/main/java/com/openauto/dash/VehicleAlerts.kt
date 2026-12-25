@@ -79,6 +79,8 @@ internal class BatteryJudge {
     private var lastAt: Long? = null
     private var tripMin: Double? = null
     private var tripMax: Double? = null
+    private var unknownSince: Long? = null
+    private var held = BatteryState()
 
     /**
      * One look at the car: the revs and the volts on the bus now (null = not known), and whether the
@@ -87,12 +89,22 @@ internal class BatteryJudge {
     fun feed(rpm: Int?, v: Double?, trusted: Boolean, now: Long): BatteryState {
         // A gap (adapter dropped) empties the window: its readings are no longer "the last 30 s".
         if (lastAt.let { it != null && now - it > GAP_MS }) clearWindow()
+        // Revs unknown for a moment (a fault scan holds the adapter a few seconds) is not the engine stopped:
+        // the judgement stands. Unknown for longer is a gap like any other.
+        if (rpm == null && lastAt != null && runningSince != null) {
+            val since = unknownSince ?: now.also { unknownSince = it }
+            if (now - since <= UNKNOWN_MS) {
+                lastAt = now
+                return held
+            }
+        }
+        unknownSince = null
         lastAt = now
         val running = rpm != null && rpm > RUNNING_RPM
         if (!running) {
             runningSince = null
             clearWindow()
-            return BatteryState(tripMin = tripMin, tripMax = tripMax)
+            return BatteryState(tripMin = tripMin, tripMax = tripMax).also { held = it }
         }
         val since = runningSince ?: now.also {
             runningSince = it
@@ -111,7 +123,7 @@ internal class BatteryJudge {
             tripMax = maxOf(tripMax ?: v, v)
         }
         if (times.isEmpty() || times.last() - times.first() < MIN_SPAN_MS) {
-            return BatteryState(tripMin = tripMin, tripMax = tripMax)
+            return BatteryState(tripMin = tripMin, tripMax = tripMax).also { held = it }
         }
         val median = volts.sorted().let { it[it.size / 2] }
         val level = when {
@@ -119,7 +131,7 @@ internal class BatteryJudge {
             median < WARNING_LOW_V || median > WARNING_HIGH_V -> AlertLevel.WARNING
             else -> null
         }
-        return BatteryState(level, median, tripMin, tripMax)
+        return BatteryState(level, median, tripMin, tripMax).also { held = it }
     }
 
     private fun clearWindow() {
@@ -133,6 +145,8 @@ internal class BatteryJudge {
         const val WINDOW_MS = 30_000L
         const val MIN_SPAN_MS = 25_000L
         const val GAP_MS = 5_000L
+        /** Revs unknown no longer than this leaves the judgement standing (a fault scan takes about 6 s). */
+        const val UNKNOWN_MS = 10_000L
         const val MIN_PLAUSIBLE_V = 9.0
         const val MAX_PLAUSIBLE_V = 16.0
         /** Smart charging (e-HDi) runs as low as 12.5–13 V on purpose; below 12.5 V it is not charging. */

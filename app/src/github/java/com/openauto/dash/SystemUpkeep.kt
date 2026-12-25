@@ -1,6 +1,5 @@
 package com.openauto.dash
 
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -54,7 +53,7 @@ internal object SystemUpkeep {
         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         val current = context.packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
         if (current == context.packageName) return
-        val me = ComponentName(context, MainActivity::class.java).flattenToString()
+        val me = FloatingHome.component(context).flattenToString()
         val out = DockShell.shell(context, "cmd package set-home-activity $me").trim()
         Log.i(TAG, "default Home was $current, set back to Dashwheel: $out")
     }

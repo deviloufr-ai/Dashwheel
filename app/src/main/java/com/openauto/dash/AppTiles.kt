@@ -209,13 +209,13 @@ internal fun LaunchBarEditorDialog(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
                         )
-                        IconButton(onClick = { current = current.swap(i, i - 1) }, enabled = i > 0, modifier = Modifier.size(40.dp)) {
+                        IconButton(onClick = { current = current.swap(i, i - 1) }, enabled = i > 0, modifier = Modifier.size(DashSize.Touch)) {
                             Icon(Icons.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.apps_move_left), tint = if (i > 0) DashColors.TextSecondary else DashColors.Muted)
                         }
-                        IconButton(onClick = { current = current.swap(i, i + 1) }, enabled = i < current.lastIndex, modifier = Modifier.size(40.dp)) {
+                        IconButton(onClick = { current = current.swap(i, i + 1) }, enabled = i < current.lastIndex, modifier = Modifier.size(DashSize.Touch)) {
                             Icon(Icons.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.apps_move_right), tint = if (i < current.lastIndex) DashColors.TextSecondary else DashColors.Muted)
                         }
-                        IconButton(onClick = { current = current.filterIndexed { j, _ -> j != i } }, modifier = Modifier.size(40.dp)) {
+                        IconButton(onClick = { current = current.filterIndexed { j, _ -> j != i } }, modifier = Modifier.size(DashSize.Touch)) {
                             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.apps_remove), tint = DashColors.Warning)
                         }
                     }

@@ -267,7 +267,6 @@ enum class TileBorderColor(@StringRes val labelRes: Int) {
 
 /** How faint a tile may be drawn, and by how much per tap. */
 const val OPACITY_MIN = 0.2f
-const val OPACITY_STEP = 0.1f
 
 /** The opacity one step down ([steps] < 0) or up (> 0) from [opacity], on whole tenths so it never drifts. */
 fun opacityStep(opacity: Float, steps: Int): Float {
@@ -357,7 +356,6 @@ fun DashboardItem.minH(): Int =
 /** How far a tile's content can be zoomed out and in, and by how much per tap. */
 const val ZOOM_MIN = 0.5f
 const val ZOOM_MAX = 2f
-const val ZOOM_STEP = 0.1f
 
 /** The zoom one step out ([steps] < 0) or in (> 0) from [zoom], on whole tenths so it never drifts. */
 fun zoomStep(zoom: Float, steps: Int): Float {

@@ -1,5 +1,6 @@
 package com.openauto.dash.unit
 
+import com.openauto.dash.readable
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -96,6 +97,7 @@ internal object NwdBus : VehicleBusSource {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (!intent.readable()) return
             val o = out ?: return
             if (intent.action == NwdProtocol.ACTION_STATUSBAR_STRING) {
                 // Sent on change only ("7℃"), confirmed on a unit's recording 2026-11-06; the Settings key was absent there.

@@ -87,7 +87,7 @@
     <string name="vehicle_lamp_on">Variklio lemputė dega</string>
     <string name="vehicle_lamp_off">Variklio lemputė nedega</string>
     <string name="vehicle_engine_off_hint">Variklis išjungtas: įjungus degimą variklio lemputė užsidega savitikrai ir užgęsta, kai variklis užsiveda. Kai variklis veiks, skenavimas pasikartos savaime.</string>
-    <string name="vehicle_obd_scope">Standartinis OBD mato tik variklio ir išmetimo gedimus; ABS, oro pagalvių ir kėbulo įspėjimams reikia Citroën diagnostikos įrangos.</string>
+    <string name="vehicle_obd_scope">Standartinis OBD mato tik variklio ir išmetimo gedimus; ABS, oro pagalvių ir kėbulo įspėjimams reikia gamintojo diagnostikos įrangos.</string>
     <string name="vehicle_clear_rejected">Adapteris atsakė \"%1$s\". Įjunkite degimą (variklio neužveskite) ir bandykite vėl.</string>
 
     <!-- Doors tile -->

@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -98,14 +98,14 @@ internal fun ShareEtaCard(modifier: Modifier = Modifier) {
             val person = people[i]
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 IconButton(onClick = { who = (i - 1).mod(people.size); prefs.edit().putInt(KEY_WHO, who).apply() }, modifier = Modifier.size(DashSize.Touch)) {
-                    Icon(Icons.Filled.ChevronLeft, contentDescription = stringResource(R.string.widgets_eta_previous), tint = DashColors.TextPrimary)
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.widgets_eta_previous), tint = DashColors.TextPrimary)
                 }
                 Text(
                     person.name, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = { who = (i + 1).mod(people.size); prefs.edit().putInt(KEY_WHO, who).apply() }, modifier = Modifier.size(DashSize.Touch)) {
-                    Icon(Icons.Filled.ChevronRight, contentDescription = stringResource(R.string.widgets_eta_next), tint = DashColors.TextPrimary)
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.widgets_eta_next), tint = DashColors.TextPrimary)
                 }
             }
             Button(

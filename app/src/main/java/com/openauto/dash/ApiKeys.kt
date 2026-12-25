@@ -182,7 +182,7 @@ private fun ApiKeyField(service: ApiService, value: String, onChange: (String) -
             )
             Text(
                 if (value.isBlank()) stringResource(R.string.api_keys_not_set) else stringResource(R.string.api_keys_set),
-                color = if (value.isBlank()) DashColors.Muted else DashColors.Good,
+                color = if (value.isBlank()) DashColors.Muted else DashColors.GoodInk,
                 style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier.padding(top = 4.dp)
             )

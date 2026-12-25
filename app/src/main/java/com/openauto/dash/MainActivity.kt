@@ -128,7 +128,7 @@ open class MainActivity : ComponentActivity() {
                 Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(packageName)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     // A wheel button's "stay on this page" goes along.
-                    .apply { intent?.extras?.let(::putExtras) }
+                    .apply { runCatching { intent?.extras?.let(::putExtras) } }
             )
             finish()
             return false
@@ -335,6 +335,7 @@ open class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (!intent.readable()) return
         if (intent.getBooleanExtra(EXTRA_REFOCUS, false)) return
         val home = if (intent.hasExtra(EXTRA_KEEP_PAGE)) !intent.getBooleanExtra(EXTRA_KEEP_PAGE, false)
         else intent.hasCategory(Intent.CATEGORY_HOME) || intent.action == Intent.ACTION_MAIN

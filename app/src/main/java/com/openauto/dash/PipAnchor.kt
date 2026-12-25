@@ -813,8 +813,6 @@ object PipAnchor {
         if (changed) Log.i(TAG, if (focusable) "dashboard takes focus again" else "dashboard declines focus while Maps is docked")
     }
 
-    private fun dashboardTaskId(context: Context): Int? = context.findActivity()?.taskId
-
     /** Raises a task; needs the normal REORDER_TASKS permission and a foreground caller, both true here. */
     private fun bringToFront(context: Context, taskId: Int?): Boolean {
         taskId ?: return false

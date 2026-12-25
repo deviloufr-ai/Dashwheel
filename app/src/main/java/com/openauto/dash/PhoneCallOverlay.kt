@@ -152,7 +152,7 @@ object PhoneCallOverlay {
         scope.launch {
             // Again when reverse is engaged: the same design then moves above the camera.
             combine(style, reversingFlow()) { style, _ -> style }.collect { style ->
-                if (style != null && !Settings.canDrawOverlays(app)) PipAnchor.grantOverlayPermission(app)
+                if (style != null && !Settings.canDrawOverlays(app) && DockShell.unattended(app)) PipAnchor.grantOverlayPermission(app)
                 val w = window ?: AlertWindow(app, "call", AlertKind.CALL.cardAt.gravity, aboveCamera = { reversingNow() }, rank = AlertKind.CALL.rank).also { window = it }
                 if (style != null && w.canShow()) {
                     _showing.value = w.show(style) { CallAlertContent(style) }
@@ -461,7 +461,7 @@ private fun CallDuration(answeredAt: Long) {
     val total = ((now - answeredAt) / 1000).coerceAtLeast(0)
     val text = if (total >= 3600) "%d:%02d:%02d".format(total / 3600, total / 60 % 60, total % 60)
     else "%d:%02d".format(total / 60, total % 60)
-    Text(text, color = DashColors.Good, style = MaterialTheme.typography.bodyMedium)
+    Text(text, color = DashColors.GoodInk, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable

@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -465,7 +467,8 @@ internal class AlertWindow(
             }
         }
         v.setContent {
-            OpenAutoDashTheme {
+            // An alert's buttons are reached for while driving too: the dashboard's wider hit area, which a window of its own does not inherit.
+            OpenAutoDashTheme { CompositionLocalProvider(LocalViewConfiguration provides carTouchConfiguration(LocalViewConfiguration.current)) {
                 // Asked back while it animated out: it stays.
                 AlertMotion(style, state, onGone = { v.post { if (view === v && visible?.targetState == false) removeNow() } }) {
                     val underBar = with(LocalDensity.current) { barTop.intValue.toDp() }
@@ -475,7 +478,7 @@ internal class AlertWindow(
                         else -> content()
                     }
                 }
-            }
+            } }
         }
         v.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob -> if (r - l != or - ol || b - t != ob - ot) AlertStack.settle() }
         onOutsideTap?.let { tap ->

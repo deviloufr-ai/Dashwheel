@@ -174,6 +174,8 @@ object UnitLight {
             Settings.System.putInt(cr, Settings.System.SCREEN_BRIGHTNESS, level)
         }.getOrDefault(false)
         if (direct) return checkTook(context, level)
+        // Nobody asked (the headlights did): no shell that would raise the unit's "allow USB debugging" prompt.
+        if (!fromTap && !DockShell.unattended(context)) return
         try {
             DockShell.shell(context, "settings put system screen_brightness_mode 0; settings put system screen_brightness $level")
             checkTook(context, level)

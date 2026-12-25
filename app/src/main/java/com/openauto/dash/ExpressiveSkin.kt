@@ -262,17 +262,11 @@ internal class ExPolarShape(private val lobes: Int, private val depth: Float) : 
         Outline.Generic(polarPath(Path(), size, lobes, depth))
 }
 
-/** The 12-bump cookie: the car's badge. */
-internal val ExCookie: Shape = ExPolarShape(12, 0.075f)
-
 /** The 8-petal flower: the turn's arrow, the weather's sky, the gear. */
 internal val ExFlower: Shape = ExPolarShape(8, 0.15f)
 
 /** The tall pill: the speed, the toolbar, the chips. */
 internal val ExPill: Shape = RoundedCornerShape(50)
-
-/** The squircle: the app keys. */
-internal val ExSquircle: Shape = RoundedCornerShape(30)
 
 /** The cards' corners. */
 internal val EX_CARD: Dp = 36.dp

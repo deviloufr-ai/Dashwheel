@@ -400,7 +400,7 @@ internal fun KeptLimitsSheet(onDismiss: () -> Unit) {
                 }
                 Spacer(Modifier.width(8.dp))
                 TextButton(onClick = { scope.launch(Dispatchers.IO) { SpeedLimitStore.drop(context, a.lat, a.lng) } }) {
-                    Text(stringResource(R.string.cams_kept_remove), color = DashColors.Accent)
+                    Text(stringResource(R.string.cams_kept_remove), color = DashColors.AccentInk)
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.openauto.dash.unit.mtc
 
+import com.openauto.dash.readable
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -135,6 +136,7 @@ internal object MtcKeys : KeySource {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (!intent.readable()) return
             when (intent.action) {
                 MtcProtocol.ACTION_IR_KEY_DOWN -> press(intent.getIntExtra(MtcProtocol.EXTRA_KEY_CODE, -1), true)
                 MtcProtocol.ACTION_IR_KEY_UP -> press(intent.getIntExtra(MtcProtocol.EXTRA_KEY_CODE, -1), false)
@@ -207,6 +209,7 @@ internal object MtcSyncBus : VehicleBusSource {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (!intent.readable()) return
             val bytes = intent.getByteArrayExtra(MtcProtocol.EXTRA_SYNC) ?: return
             val o = out ?: return
             UnitPlatform.markUsed(Cap.VEHICLE_BUS)

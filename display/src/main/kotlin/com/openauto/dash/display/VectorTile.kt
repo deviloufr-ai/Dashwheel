@@ -219,7 +219,7 @@ object VectorTile {
 
         private fun length(): Int {
             val n = varint().toInt()
-            require(n >= 0 && pos + n <= end) { "bad length" }
+            require(n >= 0 && n <= end - pos) { "bad length" }
             return n
         }
 

@@ -2,7 +2,6 @@ package com.openauto.dash
 
 import android.content.Context
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -118,7 +117,7 @@ internal fun MessageAlertHost() {
     replying?.let { PhoneMessageSheet(it) { replying = null } }
     val n = item ?: return
     AlertPopup(AlertStyle.CARD, Alignment.TopCenter) {
-        AlertSurface(AlertStyle.CARD, Modifier.widthIn(min = 360.dp, max = 620.dp).clickable { MessageAlerts.dismiss() }) {
+        AlertSurface(AlertStyle.CARD, Modifier.widthIn(min = 360.dp, max = 620.dp)) {
             Row(
                 modifier = Modifier.padding(start = 16.dp, end = 10.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically

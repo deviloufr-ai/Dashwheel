@@ -361,7 +361,7 @@ internal fun KeptCamerasSheet(onDismiss: () -> Unit) {
                 }
                 Spacer(Modifier.width(8.dp))
                 TextButton(onClick = { scope.launch(Dispatchers.IO) { SpeedCameraStore.drop(context, c.code) } }) {
-                    Text(stringResource(R.string.cams_kept_remove), color = DashColors.Accent)
+                    Text(stringResource(R.string.cams_kept_remove), color = DashColors.AccentInk)
                 }
             }
         }

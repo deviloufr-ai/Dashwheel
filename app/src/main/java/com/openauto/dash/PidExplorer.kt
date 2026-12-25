@@ -528,9 +528,6 @@ object PidExplorer {
         }
     }
 
-    /** The soot load, when the car gave it up: the particle-filter tile's real reading. */
-    val sootLoad: Double? get() = _readings.value[ExtraReading.SOOT_LOAD]?.value
-
     /**
      * Tries the standard requests, then the AI's, on the connected adapter.
      * Only readings not yet verified are hunted for; the car's answer decides.

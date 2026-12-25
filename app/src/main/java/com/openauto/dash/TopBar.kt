@@ -741,7 +741,7 @@ internal fun ObdPill(state: ObdConnectionState, onConnect: () -> Unit, modifier:
         Row(
             modifier = Modifier
                 .padding(horizontal = 4.dp)
-                .height(40.dp)
+                .heightIn(min = DashSize.Touch)
                 .clip(shape)
                 .background(if (off) Color.Transparent else color.copy(alpha = 0.14f))
                 .border(1.dp, if (off) DashColors.Line else color.copy(alpha = 0.5f), shape)
@@ -826,7 +826,7 @@ internal fun PhonePill(modifier: Modifier = Modifier) {
     val shape = DashShape.Pill
     Row(
         modifier = modifier
-            .height(36.dp)
+            .heightIn(min = DashSize.Touch)
             .clip(shape)
             .border(1.dp, if (exact?.charging == true) DashColors.Good.copy(alpha = 0.6f) else DashColors.Line, shape)
             .semantics(mergeDescendants = true) {}

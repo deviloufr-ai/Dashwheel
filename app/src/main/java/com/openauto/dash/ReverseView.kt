@@ -634,15 +634,6 @@ private fun levelInk(level: Int?): Color? = when {
     else -> ReverseInk.Green
 }
 
-/** How many of a sensor's four bars are lit: all four when something is right there. */
-private fun litBars(level: Int?): Int = when {
-    level == null || level !in 1..Radar.MAX_LEVEL -> 0
-    level <= 3 -> 4
-    level <= 6 -> 3
-    level <= 8 -> 2
-    else -> 1
-}
-
 private fun DrawScope.outlined(path: Path, color: Color, width: Float, shadow: Boolean = true, ink: Boolean = true) {
     if (shadow) drawPath(path, ReverseInk.Shadow, style = Stroke(width + 5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
     if (ink) drawPath(path, color, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))

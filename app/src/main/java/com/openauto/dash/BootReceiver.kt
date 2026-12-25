@@ -19,6 +19,9 @@ import kotlinx.coroutines.launch
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in BOOT_ACTIONS) return
+        // A process started by this broadcast has not looked for its shell yet (the dashboard does that).
+        PrivilegedShell.setContext(context.applicationContext)
+        PrivilegedShell.probe()
         // Which launcher came up first, and who started it, for a bug report: gone from the log soon after.
         DebugLog.snapshot(context, "at boot")
         DebugLog.snapshotLater(context, "a minute after boot", BOOT_SNAPSHOT_MS)

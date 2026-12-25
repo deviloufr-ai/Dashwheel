@@ -71,7 +71,8 @@ internal object FloatingHome {
             // At start the shell's probe may not have answered yet.
             val access = withTimeoutOrNull(PROBE_WAIT_MS) { PrivilegedShell.access.first { it != PrivilegedShell.Access.UNKNOWN } }
             if (active(app)) return@launch
-            if (Edition.play || access?.shell != true) {
+            // A listening ADB port that never accepted this app's key is no shell: Home was lost to it.
+            if (Edition.play || access?.shell != true || !DockShell.unattended(app)) {
                 DebugLog.note(app, "home is a floating window: no shell to hand Home over, left as it is")
                 return@launch
             }

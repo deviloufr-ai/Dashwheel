@@ -113,6 +113,7 @@ internal object SystemDisplays {
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            if (!intent.readable()) return
             val got = intent.getStringExtra(SystemDisplayHelper.EXTRA_TOKEN)
             if (token.isEmpty() || got != token) return
             val b = intent.extras?.getBinder(SystemDisplayHelper.EXTRA_BINDER) ?: return

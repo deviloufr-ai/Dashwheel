@@ -66,7 +66,7 @@ internal fun LpgTankCard(modifier: Modifier = Modifier) {
             when {
                 !settings.enabled -> {
                     Text(stringResource(R.string.lpg_off), color = DashColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
-                    LpgButton(stringResource(R.string.lpg_set_up), Modifier.fillMaxWidth(), primary = true) { setup = true }
+                    TileStepButton(stringResource(R.string.lpg_set_up), Modifier.fillMaxWidth(), primary = true) { setup = true }
                 }
                 asking -> Pumped(
                     suggested = LpgTank.suggestedLiters(),
@@ -76,7 +76,7 @@ internal fun LpgTankCard(modifier: Modifier = Modifier) {
                 )
                 r == null -> {
                     Text(stringResource(R.string.lpg_first), color = DashColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
-                    LpgButton(stringResource(R.string.lpg_full), Modifier.fillMaxWidth(), primary = true) { LpgTank.fillUp(context) }
+                    TileStepButton(stringResource(R.string.lpg_full), Modifier.fillMaxWidth(), primary = true) { LpgTank.fillUp(context) }
                 }
                 else -> {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -103,7 +103,7 @@ internal fun LpgTankCard(modifier: Modifier = Modifier) {
                             color = DashColors.TextSecondary, style = MaterialTheme.typography.bodySmall, maxLines = 2,
                             modifier = Modifier.weight(1f)
                         )
-                        LpgButton(stringResource(R.string.lpg_full), Modifier.width(96.dp), primary = true) { LpgTank.fillUp(context) }
+                        TileStepButton(stringResource(R.string.lpg_full), Modifier.width(96.dp), primary = true) { LpgTank.fillUp(context) }
                     }
                 }
             }
@@ -167,25 +167,13 @@ private fun Pumped(suggested: Double, tankL: Double, onSave: (Double) -> Unit, o
     val max = tankL.roundToInt().coerceAtLeast(1)
     Text(stringResource(R.string.lpg_pumped), color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DashSpace.Sm)) {
-        LpgButton("-", Modifier.width(DashSize.Touch)) { liters = (liters - 1).coerceAtLeast(1) }
+        TileStepButton("-", Modifier.width(DashSize.Touch)) { liters = (liters - 1).coerceAtLeast(1) }
         Text("$liters L", color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        LpgButton("+", Modifier.width(DashSize.Touch)) { liters = (liters + 1).coerceAtMost(max) }
+        TileStepButton("+", Modifier.width(DashSize.Touch)) { liters = (liters + 1).coerceAtMost(max) }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(DashSpace.Sm)) {
-        LpgButton(stringResource(R.string.lpg_skip), Modifier.weight(1f)) { onSkip() }
-        LpgButton(stringResource(R.string.lpg_save), Modifier.weight(1f), primary = true) { onSave(liters.toDouble()) }
-    }
-}
-
-@Composable
-private fun LpgButton(label: String, modifier: Modifier, primary: Boolean = false, onClick: () -> Unit) {
-    val tap = rememberTapFeedback()
-    Box(
-        modifier = modifier.height(40.dp).clip(DashShape.Medium).background(if (primary) DashColors.Accent else DashColors.CardHi)
-            .clickable(role = Role.Button) { tap(); onClick() }.padding(horizontal = DashSpace.Sm),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(label, color = if (primary) DashColors.OnAccent else DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+        TileStepButton(stringResource(R.string.lpg_skip), Modifier.weight(1f)) { onSkip() }
+        TileStepButton(stringResource(R.string.lpg_save), Modifier.weight(1f), primary = true) { onSave(liters.toDouble()) }
     }
 }
 
