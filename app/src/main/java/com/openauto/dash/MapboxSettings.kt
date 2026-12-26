@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Landscape
+import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material.icons.filled.Map
@@ -93,6 +94,8 @@ object MapboxLook {
         LANDMARKS(R.string.mapbox_landmarks, Icons.Filled.AccountBalance, true, "show3dLandmarks"),
         TREES(R.string.mapbox_trees, Icons.Filled.Park, true, "show3dTrees"),
         FACADES(R.string.mapbox_facades, Icons.Filled.Window, false, "show3dFacades"),
+        /** Walls with windows of our own on every building, where Mapbox's facades are near its landmarks only ([MapboxMap]). */
+        WINDOWS(R.string.mapbox_windows, Icons.Filled.Business, false, detail = R.string.mapbox_windows_detail),
         LANDMARK_ICONS(R.string.mapbox_landmark_icons, Icons.Filled.Place, false, "showLandmarkIcons"),
         INDOOR(R.string.mapbox_indoor, Icons.Filled.MeetingRoom, false, "showIndoor"),
         HD_ROADS(R.string.mapbox_hd_roads, Icons.Filled.AltRoute, false, "showHdRoads"),

@@ -420,6 +420,8 @@
     <string name="mapbox_landmarks">Monuments 3D</string>
     <string name="mapbox_trees">Arbres 3D</string>
     <string name="mapbox_facades">Façades des bâtiments</string>
+    <string name="mapbox_windows">Fenêtres sur les bâtiments</string>
+    <string name="mapbox_windows_detail">Nos murs à fenêtres à la place des blocs unis de Mapbox. Plus lourd à afficher</string>
     <string name="mapbox_landmark_icons">Icônes des monuments</string>
     <string name="mapbox_indoor">Plans intérieurs</string>
     <string name="mapbox_hd_roads">Carrefours détaillés</string>

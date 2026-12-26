@@ -420,6 +420,8 @@
     <string name="mapbox_landmarks">3B simge yapılar</string>
     <string name="mapbox_trees">3B ağaçlar</string>
     <string name="mapbox_facades">Bina cepheleri</string>
+    <string name="mapbox_windows">Binalarda pencereler</string>
+    <string name="mapbox_windows_detail">Mapbox\'ın düz blokları yerine pencereli kendi duvarlarımız. Çizimi daha ağırdır</string>
     <string name="mapbox_landmark_icons">Simge yapı simgeleri</string>
     <string name="mapbox_indoor">İç mekân planları</string>
     <string name="mapbox_hd_roads">Ayrıntılı kavşaklar</string>

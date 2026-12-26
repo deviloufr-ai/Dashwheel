@@ -416,6 +416,8 @@
     <string name="mapbox_landmarks">3D-Wahrzeichen</string>
     <string name="mapbox_trees">3D-Bäume</string>
     <string name="mapbox_facades">Gebäudefassaden</string>
+    <string name="mapbox_windows">Fenster an Gebäuden</string>
+    <string name="mapbox_windows_detail">Eigene Wände mit Fenstern statt der schlichten Blöcke von Mapbox. Aufwendiger darzustellen</string>
     <string name="mapbox_landmark_icons">Symbole für Wahrzeichen</string>
     <string name="mapbox_indoor">Innenraumpläne</string>
     <string name="mapbox_hd_roads">Detaillierte Kreuzungen</string>

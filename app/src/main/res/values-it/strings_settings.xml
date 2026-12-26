@@ -420,6 +420,8 @@
     <string name="mapbox_landmarks">Monumenti 3D</string>
     <string name="mapbox_trees">Alberi 3D</string>
     <string name="mapbox_facades">Facciate degli edifici</string>
+    <string name="mapbox_windows">Finestre sugli edifici</string>
+    <string name="mapbox_windows_detail">Pareti nostre con finestre al posto dei blocchi lisci di Mapbox. Più pesante da disegnare</string>
     <string name="mapbox_landmark_icons">Icone dei monumenti</string>
     <string name="mapbox_indoor">Piante degli interni</string>
     <string name="mapbox_hd_roads">Incroci dettagliati</string>

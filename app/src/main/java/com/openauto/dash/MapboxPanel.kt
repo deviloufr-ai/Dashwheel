@@ -84,6 +84,27 @@ private const val ROUTE = "dw-route"
 private const val MARKS = "dw-marks"
 private const val RELIEF = "dw-relief"
 private const val TURNS = "dw-turns"
+private const val WALLS = "dw-walls"
+private const val WALL_DAY = "dw-wall-day"
+private const val WALL_NIGHT = "dw-wall-night"
+
+/**
+ * One storey and two bays of a wall, as Road watch's 3D map paints its buildings: by day the wall and its
+ * glass, darker; at night a dark wall, one window lit.
+ */
+private fun wallPattern(night: Boolean): android.graphics.Bitmap {
+    val bitmap = android.graphics.Bitmap.createBitmap(64, 64, android.graphics.Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bitmap)
+    val paint = android.graphics.Paint()
+    canvas.drawColor(if (night) Color.rgb(0x1A, 0x1D, 0x24) else Color.rgb(0xD5, 0xD8, 0xDE))
+    paint.color = if (night) Color.rgb(0x12, 0x15, 0x1A) else Color.rgb(0xAA, 0xAD, 0xB2)
+    canvas.drawRect(0f, 52f, 64f, 56f, paint)
+    listOf(8f, 40f).forEachIndexed { i, x ->
+        paint.color = if (!night) Color.rgb(0x3A, 0x46, 0x55) else if (i == 0) Color.rgb(0xFF, 0xD2, 0x7A) else Color.rgb(0x1C, 0x22, 0x2C)
+        canvas.drawRect(x, 14f, x + 16f, 46f, paint)
+    }
+    return bitmap
+}
 
 /** The speeds, km/h, where the camera changes its view of the car ([speedBand]). */
 private val SPEED_BOUNDS = intArrayOf(50, 90)
@@ -274,9 +295,15 @@ internal fun MapboxMap(
             set("font", Value.valueOf(look.font))
             set("densityPointOfInterestLabels", Value.valueOf(look.density.toLong()))
             MapboxLook.Flag.entries.forEach { flag -> flag.config?.let { set(it, Value.valueOf(flag in look)) } }
+            // Our own walls stand where Mapbox's plain buildings stood.
+            set("show3dBuildings", Value.valueOf(MapboxLook.Flag.WINDOWS !in look))
             look.colours.forEach { (tint, argb) -> set(tint.config, Value.valueOf(String.format("#%06X", argb and 0xFFFFFF))) }
         }
         style.setStyleLayerProperty(TRAFFIC, "visibility", Value.valueOf(if (MapboxLook.Flag.TRAFFIC in look) "visible" else "none"))
+        val walls = MapboxLook.Flag.WINDOWS in look && MapboxLook.Flag.BUILDINGS in look
+        style.setStyleLayerProperty(WALLS, "visibility", Value.valueOf(if (walls) "visible" else "none"))
+        val dark = (look.light.preset ?: if (light) "day" else "night").let { it == "night" || it == "dusk" }
+        style.setStyleLayerProperty(WALLS, "fill-extrusion-pattern", Value.valueOf(if (dark) WALL_NIGHT else WALL_DAY))
         style.setProjection(projection(if (MapboxLook.Flag.GLOBE in look) ProjectionName.GLOBE else ProjectionName.MERCATOR))
         // The ground's hills and valleys, from Mapbox's own heights of the world.
         runCatching {
@@ -470,6 +497,28 @@ private fun addOwnLayers(style: Style) {
             lineJoin(LineJoin.ROUND)
             lineEmissiveStrength(1.0)
         })
+    }
+    runCatching {
+        // Walls with windows on every building ([MapboxLook.Flag.WINDOWS]): Mapbox's streets' own outlines
+        // and heights, hidden until asked for.
+        // shortcut: a landmark keeps Mapbox's model with this box inside it, and how big a window comes out
+        // on a wall is Mapbox's doing, not yet seen on a unit. To set right from the first photo of it.
+        style.addImage(WALL_DAY, wallPattern(false))
+        style.addImage(WALL_NIGHT, wallPattern(true))
+        style.addSource(vectorSource(WALLS) { url("mapbox://mapbox.mapbox-streets-v8") })
+        style.addLayer(fillExtrusionLayer(WALLS, WALLS) {
+            sourceLayer("building")
+            slot("middle")
+            minZoom(15.0)
+            filter(Expression.fromRaw("""["all",["==",["get","extrude"],"true"],["!=",["get","underground"],"true"]]"""))
+            fillExtrusionPattern(WALL_DAY)
+            fillExtrusionHeight(Expression.fromRaw("""["get","height"]"""))
+            fillExtrusionBase(Expression.fromRaw("""["get","min_height"]"""))
+            fillExtrusionVerticalGradient(true)
+            visibility(com.mapbox.maps.extension.style.layers.properties.generated.Visibility.NONE)
+        })
+    }
+    runCatching {
         // The turns' arrows: slabs held a little over the road, lit, as a game's.
         style.addSource(geoJsonSource(TURNS))
         style.addLayer(fillExtrusionLayer(TURNS, TURNS) {

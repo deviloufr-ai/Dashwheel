@@ -425,6 +425,8 @@
     <string name="mapbox_landmarks">3D-достопримечательности</string>
     <string name="mapbox_trees">3D-деревья</string>
     <string name="mapbox_facades">Фасады зданий</string>
+    <string name="mapbox_windows">Окна на зданиях</string>
+    <string name="mapbox_windows_detail">Свои стены с окнами вместо гладких блоков Mapbox. Рисуется тяжелее</string>
     <string name="mapbox_landmark_icons">Значки достопримечательностей</string>
     <string name="mapbox_indoor">Планы помещений</string>
     <string name="mapbox_hd_roads">Подробные развязки</string>

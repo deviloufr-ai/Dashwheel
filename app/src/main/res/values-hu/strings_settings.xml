@@ -417,6 +417,8 @@
     <string name="mapbox_landmarks">3D nevezetességek</string>
     <string name="mapbox_trees">3D fák</string>
     <string name="mapbox_facades">Épülethomlokzatok</string>
+    <string name="mapbox_windows">Ablakok az épületeken</string>
+    <string name="mapbox_windows_detail">Saját, ablakos falak a Mapbox sima tömbjei helyett. Nehezebb kirajzolni</string>
     <string name="mapbox_landmark_icons">Nevezetességek ikonjai</string>
     <string name="mapbox_indoor">Beltéri alaprajzok</string>
     <string name="mapbox_hd_roads">Részletes csomópontok</string>

@@ -416,6 +416,8 @@
     <string name="mapbox_landmarks">3D-bezienswaardigheden</string>
     <string name="mapbox_trees">3D-bomen</string>
     <string name="mapbox_facades">Gevels van gebouwen</string>
+    <string name="mapbox_windows">Ramen op gebouwen</string>
+    <string name="mapbox_windows_detail">Eigen muren met ramen in plaats van de effen blokken van Mapbox. Zwaarder om te tekenen</string>
     <string name="mapbox_landmark_icons">Pictogrammen van bezienswaardigheden</string>
     <string name="mapbox_indoor">Plattegronden binnen</string>
     <string name="mapbox_hd_roads">Gedetailleerde kruispunten</string>
