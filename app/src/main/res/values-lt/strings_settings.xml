@@ -417,6 +417,8 @@
     <string name="mapbox_traffic_detail">Keliai nuspalvinti pagal eismo srautą</string>
     <string name="mapbox_tilted">Pakreiptas vaizdas</string>
     <string name="mapbox_tilted_detail">Išjungta: vaizdas tiesiai iš viršaus</string>
+    <string name="mapbox_relief">Reljefas</string>
+    <string name="mapbox_relief_detail">Žemė kyla ir leidžiasi kaip lauke. Sunkiau piešti</string>
     <string name="mapbox_globe">Gaublys atitolinus</string>
     <string name="mapbox_compass">Kompasas</string>
     <string name="mapbox_scale">Mastelio juosta</string>

@@ -407,6 +407,8 @@
     <string name="mapbox_traffic_detail">Wegen gekleurd naar de verkeersdrukte</string>
     <string name="mapbox_tilted">Gekantelde weergave</string>
     <string name="mapbox_tilted_detail">Uit: recht van boven gezien</string>
+    <string name="mapbox_relief">Reliëf</string>
+    <string name="mapbox_relief_detail">De grond stijgt en daalt zoals buiten. Zwaarder om te tekenen</string>
     <string name="mapbox_globe">Wereldbol bij uitzoomen</string>
     <string name="mapbox_compass">Kompas</string>
     <string name="mapbox_scale">Schaalbalk</string>

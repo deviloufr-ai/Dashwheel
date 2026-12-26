@@ -411,6 +411,8 @@
     <string name="mapbox_traffic_detail">Carreteras coloreadas según la circulación</string>
     <string name="mapbox_tilted">Vista inclinada</string>
     <string name="mapbox_tilted_detail">Desactivado: vista desde arriba</string>
+    <string name="mapbox_relief">Relieve</string>
+    <string name="mapbox_relief_detail">El suelo sube y baja como fuera. Más pesado de dibujar</string>
     <string name="mapbox_globe">Globo al alejar</string>
     <string name="mapbox_compass">Brújula</string>
     <string name="mapbox_scale">Escala</string>

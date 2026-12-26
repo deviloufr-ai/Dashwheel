@@ -411,6 +411,8 @@
     <string name="mapbox_traffic_detail">Yollar trafik akışına göre renklendirilir</string>
     <string name="mapbox_tilted">Eğik görünüm</string>
     <string name="mapbox_tilted_detail">Kapalı: tam yukarıdan görünüm</string>
+    <string name="mapbox_relief">Arazi kabartması</string>
+    <string name="mapbox_relief_detail">Zemin dışarıdaki gibi yükselir ve alçalır. Çizimi daha ağırdır</string>
     <string name="mapbox_globe">Uzaklaşınca küre</string>
     <string name="mapbox_compass">Pusula</string>
     <string name="mapbox_scale">Ölçek çubuğu</string>

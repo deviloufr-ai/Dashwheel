@@ -408,6 +408,8 @@
     <string name="mapbox_traffic_detail">Az utak a forgalom szerint színezve</string>
     <string name="mapbox_tilted">Döntött nézet</string>
     <string name="mapbox_tilted_detail">Kikapcsolva: egyenesen felülről nézve</string>
+    <string name="mapbox_relief">Domborzat</string>
+    <string name="mapbox_relief_detail">A talaj úgy emelkedik és süllyed, mint kint. Nehezebb kirajzolni</string>
     <string name="mapbox_globe">Földgömb kicsinyítéskor</string>
     <string name="mapbox_compass">Iránytű</string>
     <string name="mapbox_scale">Lépték</string>

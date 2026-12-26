@@ -416,6 +416,8 @@
     <string name="mapbox_traffic_detail">Дороги раскрашены по загруженности</string>
     <string name="mapbox_tilted">Наклонный вид</string>
     <string name="mapbox_tilted_detail">Выключено: вид строго сверху</string>
+    <string name="mapbox_relief">Рельеф</string>
+    <string name="mapbox_relief_detail">Земля поднимается и опускается, как снаружи. Рисуется тяжелее</string>
     <string name="mapbox_globe">Глобус при отдалении</string>
     <string name="mapbox_compass">Компас</string>
     <string name="mapbox_scale">Масштабная линейка</string>

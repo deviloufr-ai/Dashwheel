@@ -411,6 +411,8 @@
     <string name="mapbox_traffic_detail">Routes colorées selon la circulation</string>
     <string name="mapbox_tilted">Vue inclinée</string>
     <string name="mapbox_tilted_detail">Désactivé : vue du dessus</string>
+    <string name="mapbox_relief">Relief</string>
+    <string name="mapbox_relief_detail">Le sol monte et descend comme dehors. Plus lourd à afficher</string>
     <string name="mapbox_globe">Globe en dézoomant</string>
     <string name="mapbox_compass">Boussole</string>
     <string name="mapbox_scale">Échelle</string>

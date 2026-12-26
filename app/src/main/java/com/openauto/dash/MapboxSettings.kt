@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.DirectionsWalk
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Landscape
+import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MeetingRoom
@@ -83,6 +84,8 @@ object MapboxLook {
         /** Routes from Mapbox, worked out with the traffic ([drivingRoute]). */
         ROUTES(R.string.mapbox_routes, Icons.Filled.Directions, true, detail = R.string.mapbox_routes_detail),
         TILTED(R.string.mapbox_tilted, Icons.Filled.Landscape, true, detail = R.string.mapbox_tilted_detail),
+        /** The ground's own hills and valleys (Mapbox's terrain): off unless asked for, a weak GPU pays for it. */
+        RELIEF(R.string.mapbox_relief, Icons.Filled.Terrain, false, detail = R.string.mapbox_relief_detail),
         GLOBE(R.string.mapbox_globe, Icons.Filled.Public, false),
         COMPASS(R.string.mapbox_compass, Icons.Filled.Explore, false),
         SCALE(R.string.mapbox_scale, Icons.Filled.Straighten, false),

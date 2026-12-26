@@ -2040,6 +2040,8 @@
     <string name="mapbox_theme_monochrome">تک‌رنگ</string>
     <string name="mapbox_tilted">نمای کج</string>
     <string name="mapbox_tilted_detail">خاموش: نما از بالا</string>
+    <string name="mapbox_relief">پستی و بلندی</string>
+    <string name="mapbox_relief_detail">زمین مانند بیرون بالا و پایین می‌رود. ترسیم آن سنگین‌تر است</string>
     <string name="mapbox_title">نقشهٔ Mapbox</string>
     <string name="mapbox_traffic">ترافیک زنده</string>
     <string name="mapbox_traffic_detail">جاده‌ها بر اساس روانی ترافیک رنگ می‌شوند</string>

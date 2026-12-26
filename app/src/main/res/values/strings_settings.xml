@@ -411,6 +411,8 @@
     <string name="mapbox_traffic_detail">Roads coloured by how the traffic flows</string>
     <string name="mapbox_tilted">Tilted view</string>
     <string name="mapbox_tilted_detail">Off: seen from straight above</string>
+    <string name="mapbox_relief">Hills and valleys</string>
+    <string name="mapbox_relief_detail">The ground rises and falls as it does outside. Heavier to draw</string>
     <string name="mapbox_globe">Globe when zoomed out</string>
     <string name="mapbox_compass">Compass</string>
     <string name="mapbox_scale">Scale bar</string>

@@ -47,7 +47,11 @@ import com.mapbox.maps.extension.style.projection.generated.setProjection
 import com.mapbox.maps.extension.style.sources.addSource
 import com.mapbox.maps.extension.style.sources.generated.GeoJsonSource
 import com.mapbox.maps.extension.style.sources.generated.geoJsonSource
+import com.mapbox.maps.extension.style.sources.generated.rasterDemSource
 import com.mapbox.maps.extension.style.sources.generated.vectorSource
+import com.mapbox.maps.extension.style.terrain.generated.removeTerrain
+import com.mapbox.maps.extension.style.terrain.generated.setTerrain
+import com.mapbox.maps.extension.style.terrain.generated.terrain
 import com.mapbox.maps.extension.style.sources.getSourceAs
 import com.mapbox.maps.plugin.PuckBearing
 import com.mapbox.maps.plugin.animation.flyTo
@@ -75,6 +79,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 private const val TRAFFIC = "dw-traffic"
 private const val ROUTE = "dw-route"
 private const val MARKS = "dw-marks"
+private const val RELIEF = "dw-relief"
 
 /** The speeds, km/h, where the camera changes its view of the car ([speedBand]). */
 private val SPEED_BOUNDS = intArrayOf(50, 90)
@@ -264,6 +269,13 @@ internal fun MapboxMap(
         }
         style.setStyleLayerProperty(TRAFFIC, "visibility", Value.valueOf(if (MapboxLook.Flag.TRAFFIC in look) "visible" else "none"))
         style.setProjection(projection(if (MapboxLook.Flag.GLOBE in look) ProjectionName.GLOBE else ProjectionName.MERCATOR))
+        // The ground's hills and valleys, from Mapbox's own heights of the world.
+        runCatching {
+            if (MapboxLook.Flag.RELIEF in look) {
+                if (!style.styleSourceExists(RELIEF)) style.addSource(rasterDemSource(RELIEF) { url("mapbox://mapbox.mapbox-terrain-dem-v1"); tileSize(514) })
+                style.setTerrain(terrain(RELIEF))
+            } else style.removeTerrain()
+        }
         // Rain or snow over the map: Mapbox's own, still marked experimental in its SDK.
         runCatching {
             if (look.weather == MapboxLook.Weather.RAIN) style.setRain(rain { }) else style.removeRain()

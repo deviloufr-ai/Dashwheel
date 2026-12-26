@@ -415,6 +415,8 @@
     <string name="mapbox_traffic_detail">Drogi pokolorowane według natężenia ruchu</string>
     <string name="mapbox_tilted">Widok pochylony</string>
     <string name="mapbox_tilted_detail">Wyłączone: widok prosto z góry</string>
+    <string name="mapbox_relief">Rzeźba terenu</string>
+    <string name="mapbox_relief_detail">Teren wznosi się i opada jak na zewnątrz. Bardziej obciąża rysowanie</string>
     <string name="mapbox_globe">Globus po oddaleniu</string>
     <string name="mapbox_compass">Kompas</string>
     <string name="mapbox_scale">Podziałka</string>

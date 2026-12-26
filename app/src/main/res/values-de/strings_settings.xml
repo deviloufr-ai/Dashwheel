@@ -407,6 +407,8 @@
     <string name="mapbox_traffic_detail">Straßen nach Verkehrsfluss eingefärbt</string>
     <string name="mapbox_tilted">Geneigte Ansicht</string>
     <string name="mapbox_tilted_detail">Aus: Ansicht von oben</string>
+    <string name="mapbox_relief">Gelände</string>
+    <string name="mapbox_relief_detail">Der Boden hebt und senkt sich wie draußen. Aufwendiger darzustellen</string>
     <string name="mapbox_globe">Globus beim Herauszoomen</string>
     <string name="mapbox_compass">Kompass</string>
     <string name="mapbox_scale">Maßstab</string>
