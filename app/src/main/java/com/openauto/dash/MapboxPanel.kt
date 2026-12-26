@@ -77,14 +77,37 @@ private const val ROUTE = "dw-route"
 private const val MARKS = "dw-marks"
 
 /** The speeds, km/h, where the camera changes its view of the car ([speedBand]). */
-private val SPEED_BOUNDS = intArrayOf(15, 50, 90)
+private val SPEED_BOUNDS = intArrayOf(50, 90)
 /** A change of view waits until the speed is this far past a bound: none at each wobble around it. */
 private const val SPEED_MARGIN = 5
 /**
- * Zoom and tilt for each band: stopped or slow, the camera is low and close behind the car, the 3D
- * buildings standing against the horizon; faster, it rises and backs off to show more road ahead.
+ * How far the camera is from the car, in metres, and its tilt, for each band: up to town speeds it is
+ * low and close behind the car, as near as Road watch's 3D road is (its MAP_DIST_M and LOW_PITCH_DEG),
+ * the 3D buildings standing against the horizon; faster, it rises and backs off to show more road ahead.
  */
-private val SPEED_VIEWS = listOf(19.5 to 80.0, 18.0 to 72.0, 17.0 to 62.0, 16.0 to 52.0)
+private val SPEED_VIEWS = listOf(20.0 to 75.0, 150.0 to 64.0, 350.0 to 52.0)
+
+/**
+ * The zoom at which Mapbox's camera stands [distM] metres from the car on a map [heightDp] tall: it
+ * stands 1.5 heights away, and a 512-wide tile spans the world at zoom 0 (as the companion's zoomFor).
+ */
+internal fun zoomAt(distM: Double, lat: Double, heightDp: Double): Double =
+    (kotlin.math.ln(40_075_016.686 * kotlin.math.cos(Math.toRadians(lat)) * 1.5 * heightDp / (512.0 * distM)) / kotlin.math.ln(2.0)).coerceIn(3.0, 22.0)
+
+/**
+ * The driver's own car ([MyCarLook]'s model) in place of the arrow. Its true size from zoom 21, about
+ * the nearest view, then as many pixels at every zoom under it: true to scale it is a dot from further off.
+ * The model's nose is +x and Mapbox's north is -z, hence the quarter turn.
+ * shortcut: the turn, and the car's height over the road (its origin is above its wheels), are from
+ * Mapbox's papers, not yet seen on a unit. To set right from the first photo of it.
+ */
+@OptIn(com.mapbox.maps.MapboxExperimental::class)
+private fun carPuck(model: java.io.File) = com.mapbox.maps.plugin.LocationPuck3D(
+    modelUri = model.toURI().toString(),
+    modelRotation = listOf(0f, 0f, -90f),
+    modelScaleMode = com.mapbox.maps.plugin.ModelScaleMode.MAP,
+    modelScaleExpression = "[\"interpolate\",[\"exponential\",0.5],[\"zoom\"],10,[\"literal\",[2048,2048,2048]],21,[\"literal\",[1,1,1]],22,[\"literal\",[1,1,1]]]"
+)
 
 /** The band of [SPEED_VIEWS] for [kmh], coming from band [was]. */
 internal fun speedBand(kmh: Int, was: Int): Int {
@@ -166,11 +189,13 @@ internal fun MapboxMap(
     fun followCar() {
         // Read here: the first composition's followCar is the one the map's listeners keep.
         val view = SPEED_VIEWS[band]
+        val heightDp = mapView.height / context.resources.displayMetrics.density
+        val zoom = if (heightDp > 0f) zoomAt(view.first, fixes.last?.latitude ?: map.cameraState.center.latitude(), heightDp.toDouble()) else 17.0
         val viewport = mapView.viewport
         viewport.transitionTo(
             viewport.makeFollowPuckViewportState(
                 FollowPuckViewportStateOptions.Builder()
-                    .zoom(userZoom ?: view.first)
+                    .zoom(userZoom ?: zoom)
                     .pitch(if (MapboxLook.Flag.TILTED !in look) 0.0 else view.second)
                     .bearing(FollowPuckViewportStateBearing.SyncWithLocationPuck)
                     // A wallpaper's car sits in the lower part of the screen, between the panels.
@@ -272,12 +297,13 @@ internal fun MapboxMap(
 
     // The arrow follows Dashwheel's own fixes ([LocationFeed]), as on MapLibre's map: no second GPS listener,
     // and none of a parked car's wander.
-    LaunchedEffect(hasLocation) {
+    val carModel = rememberCar3DModel()
+    LaunchedEffect(hasLocation, carModel) {
         if (!hasLocation) return@LaunchedEffect
         mapView.location.setLocationProvider(fixes)
         mapView.location.updateSettings {
             enabled = true
-            locationPuck = createDefault2DPuck(withBearing = true)
+            locationPuck = carModel?.let(::carPuck) ?: createDefault2DPuck(withBearing = true)
             puckBearingEnabled = true
             puckBearing = PuckBearing.COURSE
         }
