@@ -81,7 +81,7 @@ class SplitAccessibilityService : AccessibilityService() {
         keyWatch = mainScope.launch {
             combine(
                 SteeringWheelStore.mapping, SteeringWheelStore.buttons, HeadUnitKeys.listeningFlow,
-                SecondScreenStore.config, SecondScreenController.status, EmbeddedApp.keysAwayFlow
+                SecondScreenStore.config, SecondScreenController.status, EmbeddedApp.keysAwayFlow, UnitPlatform.family
             ) { values ->
                 @Suppress("UNCHECKED_CAST")
                 val config = values[3] as SecondScreenConfig
@@ -92,7 +92,12 @@ class SplitAccessibilityService : AccessibilityService() {
                     unitKeys = values[2] as Boolean,
                     clusterKeys = (config.pageKeys.isNotEmpty() || config.mediaKeysTurnPages) &&
                         (status.output == SecondScreenOutput.VIDEO_CLUSTER || status.output == SecondScreenOutput.DATA),
-                    keysAway = values[5] as Boolean
+                    keysAway = values[5] as Boolean,
+                    // Allowed to touch the screen (the phone's touchpad), Android runs every key through its
+                    // accessibility filter whether this service asks for the keys or not, and the QF firmware
+                    // then acts on each twice: its screen-off key switched off and straight back on (the K706,
+                    // 2026-12-24). Asked for, the keys come here and [EmbeddedApp.firmwareKey] keeps that one.
+                    seenTwice = values[6] == com.openauto.unitproto.UnitFamily.QF && canGesture()
                 )
             }.distinctUntilChanged().collect { filterKeys(it) }
         }
@@ -766,5 +771,5 @@ class SplitAccessibilityService : AccessibilityService() {
 }
 
 /** See [SplitAccessibilityService.filterKeys]; pure, for the tests. */
-internal fun keysWanted(learning: Boolean, wheelBound: Boolean, unitKeys: Boolean, clusterKeys: Boolean, keysAway: Boolean): Boolean =
-    learning || clusterKeys || keysAway || (wheelBound && !unitKeys)
+internal fun keysWanted(learning: Boolean, wheelBound: Boolean, unitKeys: Boolean, clusterKeys: Boolean, keysAway: Boolean, seenTwice: Boolean = false): Boolean =
+    learning || clusterKeys || keysAway || seenTwice || (wheelBound && !unitKeys)

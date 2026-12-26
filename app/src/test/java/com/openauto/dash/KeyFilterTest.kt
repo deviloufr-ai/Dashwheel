@@ -17,5 +17,7 @@ class KeyFilterTest {
         assertTrue(keysWanted(learning = true, wheelBound = false, unitKeys = true, clusterKeys = false, keysAway = false))
         assertTrue(keysWanted(learning = false, wheelBound = false, unitKeys = true, clusterKeys = true, keysAway = false))
         assertTrue(keysWanted(learning = false, wheelBound = false, unitKeys = true, clusterKeys = false, keysAway = true))
+        // A unit whose firmware gets every key twice anyway: the service takes them, to keep the screen-off key.
+        assertTrue(keysWanted(learning = false, wheelBound = true, unitKeys = true, clusterKeys = false, keysAway = false, seenTwice = true))
     }
 }
