@@ -122,7 +122,8 @@ object PhoneMedia {
             album = meta?.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty(),
             playing = c?.playbackState?.state == PlaybackState.STATE_PLAYING,
             durationMs = meta?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L,
-            artKey = artKey
+            artKey = artKey,
+            packageName = c?.packageName.orEmpty()
         )
         if (message == last) return@Runnable
         last = message

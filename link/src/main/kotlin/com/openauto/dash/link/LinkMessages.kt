@@ -571,7 +571,8 @@ data class NowPlaying(
     val playing: Boolean = false,
     val durationMs: Long = 0,
     val artKey: Int = 0,
-    val artJpeg: String? = null
+    val artJpeg: String? = null,
+    val packageName: String = ""
 ) : LinkMessage
 
 /**

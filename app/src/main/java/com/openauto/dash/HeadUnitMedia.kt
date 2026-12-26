@@ -94,7 +94,16 @@ object HeadUnitMedia {
         rdsName = null
         rdsText = null
         radio = RadioStation(freq, band, was?.takeIf { it.freq == freq }?.name)
-        main.post { tell() }
+        main.post {
+            tell()
+            app?.sendBroadcast(
+                Intent("com.openauto.dash.PHONE_MEDIA_PLAYING")
+                    .putExtra("playing", message.playing)
+                    .putExtra("package", message.packageName)
+                    .putExtra("title", message.title)
+                    .putExtra("artist", message.artist)
+            )
+        }
     }
 
     /** RDS from the MCU: the station's name, its radio text, or [clear] when the station has none. */
