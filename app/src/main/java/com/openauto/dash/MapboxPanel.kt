@@ -111,7 +111,7 @@ internal fun MapboxMap(
             if (wallpaper) gestures.updateSettings {
                 scrollEnabled = false; pinchToZoomEnabled = false; rotateEnabled = false; pitchEnabled = false
                 doubleTapToZoomInEnabled = false; doubleTouchToZoomOutEnabled = false; quickZoomEnabled = false
-            }
+            } else keepsItsDrags()
         }
     }
     val map = mapView.mapboxMap

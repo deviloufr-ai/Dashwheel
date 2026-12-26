@@ -435,6 +435,15 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
 }
 
 /**
+ * A drag on the map pans the map: the dashboard's pages, which see it first, must not take it
+ * (as for an app in a tile, EmbeddedApp.kt). The pages' edges still turn them (PageEdgeSwipes).
+ */
+internal fun android.view.View.keepsItsDrags() = setOnTouchListener { v, event ->
+    if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) v.parent?.requestDisallowInterceptTouchEvent(true)
+    false
+}
+
+/**
  * What the map panel asks of the engine drawing its map: MapLibre's ([MapLibreMap]), or Mapbox's own
  * for a driver who gave a token ([MapboxMap]).
  */
@@ -473,7 +482,7 @@ private fun MapLibreMap(
         val mapbox = ApiKeys.get(context, ApiService.MAPBOX)
         if (mapbox.isBlank()) MapLibre.getInstance(context) else MapLibre.getInstance(context, mapbox, WellKnownTileServer.Mapbox)
         val options = MapLibreMapOptions.createFromAttributes(context, null).textureMode(true)
-        MapView(context, options).also { if (wallpaper) it.setMaximumFps(WALLPAPER_FPS) }
+        MapView(context, options).also { if (wallpaper) it.setMaximumFps(WALLPAPER_FPS) else it.keepsItsDrags() }
     }
 
     var mapRef by remember { mutableStateOf<MapLibreMap?>(null) }
