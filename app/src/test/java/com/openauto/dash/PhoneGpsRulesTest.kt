@@ -31,6 +31,15 @@ class PhoneGpsRulesTest {
     }
 
     @Test
+    fun theUnitsClockIsOffOnlyWhenThePhoneSaysSoByMoreThanTwoMinutes() {
+        assertTrue(PhoneGpsRules.clockOff(phoneMs = 1_798_300_000_000L, unitMs = 1_798_300_000_000L - 2 * 86_400_000L))
+        assertTrue(PhoneGpsRules.clockOff(phoneMs = 1_798_300_000_000L, unitMs = 1_798_300_000_000L + 121_000L))
+        assertFalse(PhoneGpsRules.clockOff(phoneMs = 1_798_300_000_000L, unitMs = 1_798_300_000_000L - 90_000L))
+        // An older companion says nothing of its clock.
+        assertFalse(PhoneGpsRules.clockOff(phoneMs = 0, unitMs = 1_798_300_000_000L))
+    }
+
+    @Test
     fun theFixIsDatedOnThisUnitsClocksByItsAge() {
         // 250 ms old: a quarter second before now on both clocks, whatever the phone's own say.
         assertEquals(9_750_000_000L to 1_790_000_000_000L - 250, PhoneGpsRules.fixTimes(250, 10_000_000_000L, 1_790_000_000_000L))

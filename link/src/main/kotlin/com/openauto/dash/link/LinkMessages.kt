@@ -593,7 +593,10 @@ data class PhoneBattery(val percent: Int, val charging: Boolean = false) : LinkM
  * Phone → head unit, about once a second while linked: the phone's own GPS
  * fix, for the head unit to use in place of its weaker receiver. [ageMs] is
  * how old the fix was when sent (the two clocks differ, so no timestamp);
- * [satellites] are the ones used in the fix, [seen] all in view.
+ * [satellites] are the ones used in the fix, [seen] all in view. [clockMs]
+ * is the phone's clock when sent (0 from a companion that does not say): a
+ * head unit standing in for its GPS no longer hears the satellites' time,
+ * and its own clock can be days behind after its sleeps.
  */
 @Serializable
 @SerialName("phone_fix")
@@ -606,7 +609,8 @@ data class PhoneFix(
     val bearingDeg: Float? = null,
     val altitudeM: Double? = null,
     val satellites: Int = 0,
-    val seen: Int = 0
+    val seen: Int = 0,
+    val clockMs: Long = 0
 ) : LinkMessage
 
 /** Phone → head unit: whether the [SendText] with [id] went. */

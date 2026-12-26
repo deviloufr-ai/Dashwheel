@@ -108,7 +108,8 @@ object PhoneGpsShare {
                 bearingDeg = l.bearing.takeIf { l.hasBearing() },
                 altitudeM = l.altitude.takeIf { l.hasAltitude() },
                 satellites = used,
-                seen = seen
+                seen = seen,
+                clockMs = System.currentTimeMillis()
             )
         )
     }
