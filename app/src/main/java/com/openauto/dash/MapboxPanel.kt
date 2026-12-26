@@ -23,6 +23,7 @@ import com.mapbox.common.MapboxOptions
 import com.mapbox.geojson.FeatureCollection
 import com.mapbox.geojson.LineString
 import com.mapbox.geojson.MultiPoint
+import com.mapbox.geojson.MultiPolygon
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.EdgeInsets
@@ -32,6 +33,7 @@ import com.mapbox.maps.Style
 import com.mapbox.maps.extension.style.expressions.generated.Expression
 import com.mapbox.maps.extension.style.layers.addLayer
 import com.mapbox.maps.extension.style.layers.generated.circleLayer
+import com.mapbox.maps.extension.style.layers.generated.fillExtrusionLayer
 import com.mapbox.maps.extension.style.layers.generated.lineLayer
 import com.mapbox.maps.extension.style.layers.properties.generated.LineCap
 import com.mapbox.maps.extension.style.layers.properties.generated.LineJoin
@@ -74,12 +76,14 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.maplibre.navigation.core.models.DirectionsRoute
+import org.maplibre.navigation.core.models.StepManeuver
 import java.util.concurrent.CopyOnWriteArraySet
 
 private const val TRAFFIC = "dw-traffic"
 private const val ROUTE = "dw-route"
 private const val MARKS = "dw-marks"
 private const val RELIEF = "dw-relief"
+private const val TURNS = "dw-turns"
 
 /** The speeds, km/h, where the camera changes its view of the car ([speedBand]). */
 private val SPEED_BOUNDS = intArrayOf(50, 90)
@@ -128,8 +132,8 @@ internal fun speedBand(kmh: Int, was: Int): Int {
  * mapbox:// style named there ([styleUri]); live traffic over the roads; the car's arrow from Dashwheel's
  * own fixes; the route as one line. Mapbox's mark and its (i) stay on the map, as its terms ask.
  *
- * shortcut: the guided route is one whole line, with no travelled part and no arrow at the next turn as
- * MapLibre's has; and the dark map's colour sets (Settings, Driving) do not reach it. To add when missed.
+ * shortcut: the guided route is one whole line, with no travelled part as MapLibre's has (its turns have
+ * their arrows, [turnArrow]); and the dark map's colour sets (Settings, Driving) do not reach it. To add when missed.
  */
 @Composable
 @OptIn(com.mapbox.maps.MapboxExperimental::class)
@@ -183,6 +187,7 @@ internal fun MapboxMap(
         style.getSourceAs<GeoJsonSource>(ROUTE)?.let {
             if (drawn.route.size > 1) it.geometry(LineString.fromLngLats(drawn.route)) else it.featureCollection(FeatureCollection.fromFeatures(emptyList()))
         }
+        style.getSourceAs<GeoJsonSource>(TURNS)?.geometry(MultiPolygon.fromLngLats(drawn.turns.map { listOf(it) }))
         style.getSourceAs<GeoJsonSource>(MARKS)?.geometry(MultiPoint.fromLngLats(drawn.marks.toList()))
     }
 
@@ -235,8 +240,12 @@ internal fun MapboxMap(
                 map.flyTo(CameraOptions.Builder().center(Point.fromLngLat(lng, lat)).zoom(zoom).build())
             }
             // shortcut: the first route only, not the other ways there MapLibre's map also draws.
-            override fun preview(routes: List<DirectionsRoute>) { drawn.route = routes.firstOrNull()?.let(::pointsOf).orEmpty(); push() }
-            override fun clear() { drawn.route = emptyList(); drawn.marks.clear(); push() }
+            override fun preview(routes: List<DirectionsRoute>) {
+                drawn.route = routes.firstOrNull()?.let(::pointsOf).orEmpty()
+                drawn.turns = routes.firstOrNull()?.let { runCatching { turnsOf(it) }.getOrNull() }.orEmpty()
+                push()
+            }
+            override fun clear() { drawn.route = emptyList(); drawn.turns = emptyList(); drawn.marks.clear(); push() }
             override fun follow() = followCar()
         })
         onDispose {
@@ -299,8 +308,10 @@ internal fun MapboxMap(
     LaunchedEffect(guidedRoute, styleLoads) {
         if (guidedRoute != null) {
             drawn.route = pointsOf(guidedRoute)
+            drawn.turns = runCatching { turnsOf(guidedRoute) }.getOrDefault(emptyList())
             wasGuiding = true
         } else if (wasGuiding) {
+            drawn.turns = emptyList()
             wasGuiding = false
             onGuidanceOver()
         }
@@ -336,11 +347,75 @@ internal fun MapboxMap(
 /** What the panel has asked to see over the map: put back after each style load. */
 private class Drawn {
     var route: List<Point> = emptyList()
+    /** An arrow over the road at each turn of the guided route ([turnArrow]). */
+    var turns: List<List<Point>> = emptyList()
     val marks = ArrayList<Point>()
 }
 
 private fun pointsOf(route: DirectionsRoute): List<Point> =
     Polyline.decode(route.geometry, 6).map { (lat, lon) -> Point.fromLngLat(lon, lat) }
+
+/** The arrows of [route]'s turns: none at its start, its end, or where the way goes straight on. */
+private fun turnsOf(route: DirectionsRoute): List<List<Point>> {
+    val line = Polyline.decode(route.geometry, 6)
+    return route.legs.flatMap { it.steps }.mapNotNull { step ->
+        val m = step.maneuver
+        if (m.type == StepManeuver.Type.DEPART || m.type == StepManeuver.Type.ARRIVE || m.modifier == null || m.modifier?.text == "straight") return@mapNotNull null
+        turnArrow(line, m.location.latitude, m.location.longitude)?.map { (lat, lon) -> Point.fromLngLat(lon, lat) }
+    }
+}
+
+/**
+ * An arrow lying along [line] (lat, lon points) through the turn at ([lat], [lon]), as a game paints one on
+ * the road: its shaft from [ARROW_BEFORE_M] before the turn to [ARROW_AFTER_M] past it, bent as the road
+ * bends, its head beyond. The outline's corners, closed; null where the line is too short for one.
+ */
+internal fun turnArrow(line: List<Pair<Double, Double>>, lat: Double, lon: Double): List<Pair<Double, Double>>? {
+    if (line.size < 2) return null
+    val kLat = 111_320.0
+    val kLon = 111_320.0 * kotlin.math.cos(Math.toRadians(lat))
+    val xs = DoubleArray(line.size) { (line[it].second - lon) * kLon }
+    val ys = DoubleArray(line.size) { (line[it].first - lat) * kLat }
+    val cum = DoubleArray(line.size)
+    for (i in 1 until line.size) cum[i] = cum[i - 1] + Math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1])
+    val at = cum[line.indices.minByOrNull { Math.hypot(xs[it], ys[it]) } ?: return null]
+    val from = (at - ARROW_BEFORE_M).coerceAtLeast(0.0)
+    val to = (at + ARROW_AFTER_M).coerceAtMost(cum.last())
+    if (to - from < ARROW_HEAD_M) return null
+    fun place(along: Double): DoubleArray {
+        val i = (1 until line.size).firstOrNull { cum[it] >= along } ?: line.lastIndex
+        val t = if (cum[i] > cum[i - 1]) (along - cum[i - 1]) / (cum[i] - cum[i - 1]) else 0.0
+        return doubleArrayOf(xs[i - 1] + (xs[i] - xs[i - 1]) * t, ys[i - 1] + (ys[i] - ys[i - 1]) * t)
+    }
+    val path = ArrayList<DoubleArray>()
+    path += place(from)
+    for (i in line.indices) if (cum[i] > from + 0.5 && cum[i] < to - 0.5) path += doubleArrayOf(xs[i], ys[i])
+    path += place(to)
+    // The way the road goes at each corner of the path: the mean of the stretch before it and the one after.
+    fun dir(a: DoubleArray, b: DoubleArray) = Math.hypot(b[0] - a[0], b[1] - a[1]).let { d -> if (d == 0.0) doubleArrayOf(0.0, 0.0) else doubleArrayOf((b[0] - a[0]) / d, (b[1] - a[1]) / d) }
+    val dirs = path.indices.map { i ->
+        val before = dir(path[maxOf(i - 1, 0)], path[minOf(maxOf(i, 1), path.lastIndex)])
+        val after = dir(path[minOf(i, path.lastIndex - 1)], path[minOf(i + 1, path.lastIndex)])
+        dir(doubleArrayOf(0.0, 0.0), doubleArrayOf(before[0] + after[0], before[1] + after[1])).takeIf { it[0] != 0.0 || it[1] != 0.0 } ?: after
+    }
+    // Left of the way is (-dy, dx).
+    fun side(i: Int, half: Double) = doubleArrayOf(path[i][0] - dirs[i][1] * half, path[i][1] + dirs[i][0] * half)
+    val last = path.lastIndex
+    val ring = ArrayList<DoubleArray>()
+    for (i in 0..last) ring += side(i, ARROW_SHAFT_M / 2)
+    ring += side(last, ARROW_WIDTH_M / 2)
+    ring += doubleArrayOf(path[last][0] + dirs[last][0] * ARROW_HEAD_M, path[last][1] + dirs[last][1] * ARROW_HEAD_M)
+    ring += side(last, -ARROW_WIDTH_M / 2)
+    for (i in last downTo 0) ring += side(i, -ARROW_SHAFT_M / 2)
+    ring += ring.first()
+    return ring.map { (lat + it[1] / kLat) to (lon + it[0] / kLon) }
+}
+
+private const val ARROW_BEFORE_M = 22.0
+private const val ARROW_AFTER_M = 10.0
+private const val ARROW_HEAD_M = 5.0
+private const val ARROW_SHAFT_M = 1.6
+private const val ARROW_WIDTH_M = 4.4
 
 /** Dashwheel's fixes handed to the map's arrow. */
 private class FeedFixes : LocationProvider {
@@ -394,6 +469,15 @@ private fun addOwnLayers(style: Style) {
             lineCap(LineCap.ROUND)
             lineJoin(LineJoin.ROUND)
             lineEmissiveStrength(1.0)
+        })
+        // The turns' arrows: slabs held a little over the road, lit, as a game's.
+        style.addSource(geoJsonSource(TURNS))
+        style.addLayer(fillExtrusionLayer(TURNS, TURNS) {
+            slot("middle")
+            fillExtrusionColor(Color.parseColor("#FFD84D"))
+            fillExtrusionBase(0.6)
+            fillExtrusionHeight(0.9)
+            fillExtrusionEmissiveStrength(1.0)
         })
         style.addSource(geoJsonSource(MARKS))
         style.addLayer(circleLayer(MARKS, MARKS) {
