@@ -505,7 +505,10 @@ private fun CarHero(m: TopBarModel, wide: Boolean, onGo: (SettingsTab, List<Deep
                 }
             }
             if (wide) {
-                if (picture != null) {
+                val model = rememberCar3DModel()
+                if (model != null) {
+                    Car3DProblems(model, emptyList(), null, interactive = false, onPick = {}, modifier = Modifier.fillMaxHeight().fillMaxWidth(0.42f), chips = false, turning = true)
+                } else if (picture != null) {
                     androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxHeight().fillMaxWidth(0.42f)) {
                         drawCarView(picture, style, fitCar(picture, androidx.compose.ui.geometry.Rect(androidx.compose.ui.geometry.Offset.Zero, size)), ink, warn)
                     }

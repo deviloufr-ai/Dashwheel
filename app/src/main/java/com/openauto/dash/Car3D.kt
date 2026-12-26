@@ -462,10 +462,13 @@ internal fun Car3DProblems(
     /** The problem chips and Whole car down the side; off where a look shows the car as scenery. */
     chips: Boolean = true,
     /** Experimental: the car as it is now, its open doors open and its lamps lit ([rememberCarLive]). */
-    live: CarLive = CarLive.None
+    live: CarLive = CarLive.None,
+    /** The car alone, turning slowly on itself, nothing behind it (the first page of the settings). */
+    turning: Boolean = false
 ) {
     val staged = rememberStage(model)
     val stage = staged.stage
+    stage.turning = turning
     val ready = staged.ready
     val failed = staged.failed
     var pin by remember { mutableStateOf<Offset?>(null) }
@@ -480,7 +483,7 @@ internal fun Car3DProblems(
     val backdrop by Car3DLook.backdrop.collectAsState()
     BoxWithConstraints(modifier.clip(DashShape.Medium)) {
         // The stage: what is behind the car ([Car3DLook]); at first a soft spot in the card's colour.
-        Car3DBackdropLayer(backdrop, DashColors.CardHi, Modifier.fillMaxSize())
+        if (!turning) Car3DBackdropLayer(backdrop, DashColors.CardHi, Modifier.fillMaxSize())
         if (!failed) {
             AndroidView(
                 factory = { TextureView(it).also(stage::attach) },
@@ -672,6 +675,9 @@ private class Stage(context: Context) : Choreographer.FrameCallback {
     /** The model this stage is framed for ([Car3D.loadedKey]'s form). */
     var modelKey: String? = null
     var onPin: (Offset?) -> Unit = {}
+    /** The whole car turns slowly on itself while nothing else is shown on it. */
+    var turning = false
+    private var lastTurn = 0L
 
     private var pose: CamPose? = null
     private var from: CamPose? = null
@@ -783,26 +789,29 @@ private class Stage(context: Context) : Choreographer.FrameCallback {
         val hi = Car3D.hi
         val c = Car3DSpots.WHOLE
         val t = floatArrayOf((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2)
-        val yaw = Math.toRadians(c.yaw.toDouble())
         val pitch = Math.toRadians(c.pitch.toDouble())
-        // From the target toward the eye, and the camera's own axes.
-        val back = floatArrayOf((cos(pitch) * cos(yaw)).toFloat(), sin(pitch).toFloat(), (cos(pitch) * sin(yaw)).toFloat())
-        val f = floatArrayOf(-back[0], -back[1], -back[2])
-        val r = norm(cross(f, floatArrayOf(0f, 1f, 0f)))
-        val u = cross(r, f)
         val aspect = if (height > 0) width.toFloat() / height else 1.6f
         val tanV = tan(Math.toRadians(FOV / 2)).toFloat()
         val tanH = tanV * aspect
         var dist = 0f
-        for (i in 0 until 8) {
-            val corner = floatArrayOf(
-                (if (i and 1 == 0) lo[0] else hi[0]) - t[0],
-                (if (i and 2 == 0) lo[1] else hi[1]) - t[1],
-                (if (i and 4 == 0) lo[2] else hi[2]) - t[2]
-            )
-            val z = dot(corner, f)
-            dist = max(dist, kotlin.math.abs(dot(corner, r)) / tanH - z)
-            dist = max(dist, kotlin.math.abs(dot(corner, u)) / tanV - z)
+        // Turning, the car has to fit seen from every side, not only from where the camera starts.
+        for (turned in if (turning) 0 until 360 step 15 else 0..0) {
+            val yaw = Math.toRadians((c.yaw + turned).toDouble())
+            // From the target toward the eye, and the camera's own axes.
+            val back = floatArrayOf((cos(pitch) * cos(yaw)).toFloat(), sin(pitch).toFloat(), (cos(pitch) * sin(yaw)).toFloat())
+            val f = floatArrayOf(-back[0], -back[1], -back[2])
+            val r = norm(cross(f, floatArrayOf(0f, 1f, 0f)))
+            val u = cross(r, f)
+            for (i in 0 until 8) {
+                val corner = floatArrayOf(
+                    (if (i and 1 == 0) lo[0] else hi[0]) - t[0],
+                    (if (i and 2 == 0) lo[1] else hi[1]) - t[1],
+                    (if (i and 4 == 0) lo[2] else hi[2]) - t[2]
+                )
+                val z = dot(corner, f)
+                dist = max(dist, kotlin.math.abs(dot(corner, r)) / tanH - z)
+                dist = max(dist, kotlin.math.abs(dot(corner, u)) / tanV - z)
+            }
         }
         // A car is rounder than its box: its corners can go a little past the edges.
         return CamPose(t[0], t[1], t[2], c.yaw, c.pitch, dist * 0.94f / Car3DLook.scale.value)
@@ -935,7 +944,8 @@ private class Stage(context: Context) : Choreographer.FrameCallback {
         // The frame the camera arrives on is drawn too: the pin waits for it.
         if (wasMoving && !moving) owed = true
         wasMoving = moving
-        if (!moving && !opening && !pulsing && !owed) return
+        val turns = turning && target == null && !moving
+        if (!moving && !opening && !pulsing && !owed && !turns) return
         // Nothing to draw into yet (no surface, or a card whose model has none of the hinges it
         // asks for and never attaches one): the surface's arrival wakes the stage again, so no
         // frame is posted meanwhile; otherwise every hinge and glow was set at vsync for nothing.
@@ -945,6 +955,12 @@ private class Stage(context: Context) : Choreographer.FrameCallback {
         val a = from
         val b = to
         if (a != null && b != null) pose = if (moving) lerp(a, b, smooth((now - moveStart).toFloat() / moveMs)) else b
+        // Once round in 30 s; after a pause it goes on from where it stood.
+        if (turns) pose?.let { p ->
+            val turned = p.copy(yaw = (p.yaw + (now - lastTurn).coerceIn(0L, 100L) * 0.012f) % 360f)
+            pose = turned; from = turned; to = turned
+        }
+        lastTurn = now
         for (h in Car3D.hinges.keys) Car3D.setHinge(h, hingeNow(h, now))
         // This card's light, and no other card's: the parts are shared.
         val k = when {
@@ -963,7 +979,7 @@ private class Stage(context: Context) : Choreographer.FrameCallback {
         }
         // The pin follows the part; while the camera travels it waits.
         onPin(if (moving || target == null) null else project(target!!))
-        if (moving || opening || pulsing || owed) post()
+        if (moving || opening || pulsing || owed || turns) post()
     }
 
     private fun draw(frameTimeNanos: Long): Boolean {
