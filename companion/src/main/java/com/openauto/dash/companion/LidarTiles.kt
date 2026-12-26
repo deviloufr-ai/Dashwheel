@@ -22,10 +22,12 @@ import kotlin.math.tan
  * licence, no key) measured about the car, for Road watch's 3D views: asked a square of the web map's zoom 17 at a time
  * (some 200 m across, its two pictures some 145 kB), read on the phone ([Lidar.find]) and only what was found kept, the
  * survey's squares for a year and those it has not reached for a month. Where it has a square, its trees and hedges
- * stand in for OpenStreetMap's ([StreetProps.around]).
+ * stand in for OpenStreetMap's ([StreetProps.around]), and its buildings are as tall as it measured them ([roofAt]).
  */
 internal object LidarTiles {
     private val squares = HashMap<Long, List<Props.Point>>()
+    /** How tall the buildings of each square stand ([Lidar.roofs]); none for a square with no building. */
+    private val roofs = HashMap<Long, ByteArray>()
     private val asking = HashSet<Long>()
     private var failedAt = -FAILED_WAIT_MS
     private var dir: File? = null
@@ -63,24 +65,42 @@ internal object LidarTiles {
             .filter { StreetGeo.metres(lat, lon, it.lat, it.lon) < radiusM }
     }
 
+    /**
+     * How tall the survey measured the building at ([lat], [lon]), in metres; null where its square is not on the
+     * phone, the survey has not been there, or it saw no building at that very place.
+     */
+    @Synchronized
+    fun roofAt(lat: Double, lon: Double): Float? {
+        val n = (1 shl ZOOM).toDouble()
+        val r = Math.toRadians(lat)
+        val fx = (lon + 180) / 360 * n; val fy = (1 - ln(tan(r) + 1 / cos(r)) / PI) / 2 * n
+        val grid = roofs[key(floor(fx).toInt(), floor(fy).toInt())] ?: return null
+        val side = PX / Lidar.ROOF_BLOCK
+        val half = grid[((fy - floor(fy)) * side).toInt().coerceIn(0, side - 1) * side + ((fx - floor(fx)) * side).toInt().coerceIn(0, side - 1)].toInt() and 0xFF
+        return if (half == 0) null else half / 2f
+    }
+
     private fun fetch(x: Int, y: Int, key: Long) {
-        val file = File(dir, "$x-$y.txt")
+        // The copies made before the buildings' heights were kept ("x-y.txt") are measured again.
+        val file = File(dir, "$x-$y.v2.txt")
+        var grid: ByteArray? = null
         val points = runCatching {
             val kept = file.takeIf { it.exists() }?.let { f ->
                 val text = f.readText()
                 val age = System.currentTimeMillis() - f.lastModified()
                 if (text.startsWith(NONE) && age > NONE_KEEP_MS || age > KEEP_MS) null else text
             }
-            (kept ?: measure(x, y).also { file.writeText(it) }).lineSequence().filter { it.isNotBlank() && it != NONE }.map { line ->
+            (kept ?: measure(x, y).also { file.writeText(it); File(dir, "$x-$y.txt").delete() }).lineSequence().filter { it.isNotBlank() && it != NONE }.mapNotNull { line ->
                 val p = line.split(',')
+                if (p[0] == ROOFS) { grid = android.util.Base64.decode(p[1], android.util.Base64.NO_WRAP); return@mapNotNull null }
                 Props.Point(p[0], p[1].toDouble(), p[2].toDouble(), p[3].toDouble(), p[4].toDouble(), 0, p[5].toDouble())
             }.toList()
         }.getOrNull()
         synchronized(this) {
             asking -= key
-            if (points == null) failedAt = SystemClock.elapsedRealtime() else squares[key] = points
+            if (points == null) failedAt = SystemClock.elapsedRealtime() else { squares[key] = points; grid?.let { roofs[key] = it } }
         }
-        if (!points.isNullOrEmpty()) StreetProps.changed()
+        if (!points.isNullOrEmpty() || (points != null && grid != null)) StreetProps.changed()
     }
 
     /** The square's two pictures asked of IGN and read: one line a prop (kind, lat, lon, turn, length, height), or [NONE]. */
@@ -92,10 +112,11 @@ internal object LidarTiles {
         val c = ByteArray(PX * PX) { Lidar.cls(classes[it]) }
         val north = lat(y + 0.5)
         val res = (2 * PI * EARTH_M / (1 shl ZOOM) * cos(Math.toRadians(north)) / PX).toFloat()
+        val built = Lidar.roofs(h, c, PX)
         return Lidar.find(h, c, PX, res).joinToString("") { f ->
             val px = x + f.east / res / PX; val py = y - f.north / res / PX
             "${f.kind},${lat(py.toDouble())},${lon(px.toDouble())},${f.turnDeg},${f.lenM},${f.heightM}\n"
-        }
+        } + if (built.any { it != 0.toByte() }) "$ROOFS,${android.util.Base64.encodeToString(built, android.util.Base64.NO_WRAP)}\n" else ""
     }
 
     private fun picture(x: Int, y: Int, layer: String, style: String): IntArray {
@@ -138,6 +159,8 @@ internal object LidarTiles {
     private const val EARTH_M = 6378137.0
     /** A square the survey has not reached yet. */
     private const val NONE = "none"
+    /** The line of a square's copy that holds its buildings' heights. */
+    private const val ROOFS = "roofs"
     private const val KEEP_MS = 365L * 24 * 3600 * 1000
     private const val NONE_KEEP_MS = 30L * 24 * 3600 * 1000
     private const val FAILED_WAIT_MS = 2 * 60_000L

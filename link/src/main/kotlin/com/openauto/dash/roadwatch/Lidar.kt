@@ -45,6 +45,28 @@ object Lidar {
         }
     }
 
+    /** Cells a side of [roofs]' squares. */
+    const val ROOF_BLOCK = 8
+
+    /**
+     * How tall the buildings stand, in half metres (0: none there, 255: 127 m or more), over squares of
+     * [ROOF_BLOCK] cells a side, rows from the north: the height four fifths of a square's built cells are
+     * under, so that a chimney or an aerial does not raise the house. [h] and [c] as [find]'s.
+     */
+    fun roofs(h: FloatArray, c: ByteArray, size: Int): ByteArray {
+        val side = size / ROOF_BLOCK
+        val built = ArrayList<Float>(ROOF_BLOCK * ROOF_BLOCK)
+        return ByteArray(side * side) { i ->
+            built.clear()
+            for (dy in 0 until ROOF_BLOCK) for (dx in 0 until ROOF_BLOCK) {
+                val cell = (i / side * ROOF_BLOCK + dy) * size + i % side * ROOF_BLOCK + dx
+                if (c[cell] == BUILT && !h[cell].isNaN()) built += h[cell]
+            }
+            // A square the wall only brushes says nothing of the roof.
+            if (built.size < ROOF_BLOCK) 0 else { built.sort(); (built[built.size * 4 / 5] * 2).toInt().coerceIn(1, 255).toByte() }
+        }
+    }
+
     /** Something found: its [kind] (one of [Props]'), where (metres east and north of the square's top left corner). */
     data class Found(val kind: String, val east: Float, val north: Float, val turnDeg: Float = 0f, val lenM: Float = 0f, val heightM: Float = 0f)
 

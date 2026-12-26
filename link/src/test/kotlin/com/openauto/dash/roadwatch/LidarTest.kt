@@ -22,6 +22,22 @@ class LidarTest {
     }
 
     @Test
+    fun aHouseIsAsTallAsMostOfItsRoofNotItsChimney() {
+        val size = 32
+        val h = FloatArray(size * size); val c = ByteArray(size * size)
+        // A 6 m house over the first square, a 9 m chimney on it; a wall brushing the next; grass beyond.
+        for (y in 0 until 8) for (x in 0 until 8) { h[y * size + x] = 6f; c[y * size + x] = Lidar.BUILT }
+        h[3 * size + 3] = 9f
+        for (y in 0 until 3) { h[y * size + 8] = 6f; c[y * size + 8] = Lidar.BUILT }
+        h[20 * size + 20] = 12f
+        val roofs = Lidar.roofs(h, c, size)
+        assertEquals(16, roofs.size)
+        assertEquals(12, roofs[0].toInt())
+        assertEquals(0, roofs[1].toInt())
+        assertEquals(0, roofs[10].toInt())
+    }
+
+    @Test
     fun aSquareOfSurveyReadsAsAPoleATreeANeedleTreeAndAHedge() {
         val size = 200; val res = 0.5f
         val h = FloatArray(size * size); val c = ByteArray(size * size)

@@ -266,7 +266,8 @@ private fun refreshBuildings(style: Style, dark: Boolean, own: OwnRoad?): Int =
             val look = styled?.first
             val base = num("render_min_height", "min_height") ?: 0.0
             // As tall as the road's painter draws it over the map ([BuildingStyle.heightM]).
-            val height = styled?.let { base + it.second.heightM } ?: num("render_height", "height") ?: DEFAULT_HEIGHT_M
+            // Else as France's laser survey measured it ([LidarTiles]), before the map's own word or none at all.
+            val height = styled?.let { base + it.second.heightM } ?: surveyed(outer) ?: num("render_height", "height") ?: DEFAULT_HEIGHT_M
             // Its roof as Gemini described it: slabs narrowing up to the ridge, or a thin one on a flat roof.
             if (look != null) {
                 val xs = FloatArray(ring.size / 2) { ring[it * 2] }
@@ -307,6 +308,20 @@ private fun refreshBuildings(style: Style, dark: Boolean, own: OwnRoad?): Int =
         ours.setGeoJson(FeatureCollection.fromFeatures(out + roofs))
         out.size
     }.getOrDefault(0)
+
+/**
+ * How tall the laser survey has the building of outline [outer]: the middle one of what it measured at its centre
+ * and a third of the way in from each corner (a corner itself is on the wall, where the survey sees the garden).
+ */
+private fun surveyed(outer: List<Point>): Double? {
+    if (outer.size < 4) return null
+    val ring = outer.dropLast(1)
+    val lat = ring.sumOf { it.latitude() } / ring.size
+    val lon = ring.sumOf { it.longitude() } / ring.size
+    val seen = (ring.map { LidarTiles.roofAt(it.latitude() + (lat - it.latitude()) / 3, it.longitude() + (lon - it.longitude()) / 3) } + LidarTiles.roofAt(lat, lon))
+        .filterNotNull().sorted()
+    return seen.getOrNull(seen.size / 2)?.toDouble()
+}
 
 /**
  * One storey and two bays of a wall: the wall's colour, two windows, a darker band under them. At night the wall is
