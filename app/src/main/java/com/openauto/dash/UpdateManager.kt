@@ -241,6 +241,9 @@ class UpdateManager(private val context: Context) {
 
             connection.inputStream.bufferedReader().use { it.readText() }
         } catch (e: Exception) {
+            // Not a car out of reach of any network, which is every other drive: GitHub refused over the
+            // certificate, as when the unit's clock is behind the day its certificate starts (the K706, 2026-12-26).
+            if (e is javax.net.ssl.SSLException) DebugLog.note(context, "update check refused, unit clock ${java.util.Date()}: ${e.message}")
             null
         } finally {
             connection?.disconnect()
