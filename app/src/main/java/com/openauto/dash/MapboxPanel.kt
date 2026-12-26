@@ -65,6 +65,7 @@ import com.mapbox.maps.plugin.viewport.data.FollowPuckViewportStateBearing
 import com.mapbox.maps.plugin.viewport.data.FollowPuckViewportStateOptions
 import com.mapbox.maps.plugin.viewport.data.ViewportStatusChangeReason
 import com.mapbox.maps.plugin.viewport.viewport
+import com.openauto.dash.vehicle.speedKmhFlow
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -74,6 +75,24 @@ import java.util.concurrent.CopyOnWriteArraySet
 private const val TRAFFIC = "dw-traffic"
 private const val ROUTE = "dw-route"
 private const val MARKS = "dw-marks"
+
+/** The speeds, km/h, where the camera changes its view of the car ([speedBand]). */
+private val SPEED_BOUNDS = intArrayOf(15, 50, 90)
+/** A change of view waits until the speed is this far past a bound: none at each wobble around it. */
+private const val SPEED_MARGIN = 5
+/**
+ * Zoom and tilt for each band: stopped or slow, the camera is low and close behind the car, the 3D
+ * buildings standing against the horizon; faster, it rises and backs off to show more road ahead.
+ */
+private val SPEED_VIEWS = listOf(18.0 to 78.0, 16.5 to 60.0, 15.5 to 50.0, 14.5 to 40.0)
+
+/** The band of [SPEED_VIEWS] for [kmh], coming from band [was]. */
+internal fun speedBand(kmh: Int, was: Int): Int {
+    var band = was.coerceIn(0, SPEED_BOUNDS.size)
+    while (band < SPEED_BOUNDS.size && kmh >= SPEED_BOUNDS[band] + SPEED_MARGIN) band++
+    while (band > 0 && kmh < SPEED_BOUNDS[band - 1] - SPEED_MARGIN) band--
+    return band
+}
 
 /**
  * The map drawn by Mapbox's own Maps SDK, for a driver who gave a Mapbox token (Your API keys): Mapbox's
@@ -141,13 +160,18 @@ internal fun MapboxMap(
 
     // The zoom the driver last pinched to: following comes back at it.
     var userZoom by remember { mutableStateOf<Double?>(null) }
+    // The map in a tile is seen from nearer or further as the car goes slower or faster ([SPEED_VIEWS]).
+    // shortcut: always on, and not for the map under a dashboard, whose view is set for its panels. A switch when asked for.
+    var band by remember { mutableIntStateOf(0) }
     fun followCar() {
+        // Read here: the first composition's followCar is the one the map's listeners keep.
+        val view = SPEED_VIEWS[band]
         val viewport = mapView.viewport
         viewport.transitionTo(
             viewport.makeFollowPuckViewportState(
                 FollowPuckViewportStateOptions.Builder()
-                    .zoom(userZoom ?: if (wallpaper) 17.0 else 16.5)
-                    .pitch(if (MapboxLook.Flag.TILTED !in look) 0.0 else if (wallpaper) 60.0 else 45.0)
+                    .zoom(userZoom ?: if (wallpaper) 17.0 else view.first)
+                    .pitch(if (MapboxLook.Flag.TILTED !in look) 0.0 else if (wallpaper) 60.0 else view.second)
                     .bearing(FollowPuckViewportStateBearing.SyncWithLocationPuck)
                     // A wallpaper's car sits in the lower part of the screen, between the panels.
                     .padding(EdgeInsets(if (wallpaper) mapView.height * 0.42 else 0.0, 0.0, 0.0, 0.0))
@@ -224,7 +248,15 @@ internal fun MapboxMap(
         mapView.scalebar.enabled = MapboxLook.Flag.SCALE in look
     }
     val tilted = MapboxLook.Flag.TILTED in look
-    LaunchedEffect(tilted) { if (fixes.last != null) followCar() }
+    // No speed known (a tunnel, no source): the view stays as it was. A new band forgets the driver's own zoom.
+    if (!wallpaper) LaunchedEffect(Unit) {
+        speedKmhFlow().collect { kmh ->
+            val now = speedBand(kmh ?: return@collect, band)
+            if (now != band) { userZoom = null; band = now }
+        }
+    }
+    // Not under the driver's finger or over a place just shown: the camera takes the new view when it comes back to the car.
+    LaunchedEffect(tilted, band) { if (fixes.last != null && mapView.viewport.status != ViewportStatus.Idle) followCar() }
 
     var wasGuiding by remember { mutableStateOf(false) }
     LaunchedEffect(guidedRoute, styleLoads) {
