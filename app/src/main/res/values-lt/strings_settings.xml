@@ -426,8 +426,6 @@
     <string name="mapbox_landmarks">3D įžymybės</string>
     <string name="mapbox_trees">3D medžiai</string>
     <string name="mapbox_facades">Pastatų fasadai</string>
-    <string name="mapbox_windows">Langai ant pastatų</string>
-    <string name="mapbox_windows_detail">Savos sienos su langais vietoj lygių Mapbox blokų. Sunkiau piešti</string>
     <string name="mapbox_landmark_icons">Įžymybių piktogramos</string>
     <string name="mapbox_indoor">Vidaus planai</string>
     <string name="mapbox_hd_roads">Detalios sankryžos</string>

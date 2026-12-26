@@ -2016,8 +2016,6 @@
     <string name="mapbox_engine">نقشهٔ خود Mapbox</string>
     <string name="mapbox_engine_detail">خاموش: موتور نقشهٔ آزاد آن را با خیابان‌های Mapbox رسم می‌کند</string>
     <string name="mapbox_facades">نمای ساختمان‌ها</string>
-    <string name="mapbox_windows">پنجره روی ساختمان‌ها</string>
-    <string name="mapbox_windows_detail">دیوارهای پنجره‌دار خودمان به جای بلوک‌های ساده Mapbox. ترسیم آن سنگین‌تر است</string>
     <string name="mapbox_font">قلم</string>
     <string name="mapbox_globe">کرهٔ زمین هنگام کوچک‌نمایی</string>
     <string name="mapbox_hd_roads">تقاطع‌های دقیق</string>

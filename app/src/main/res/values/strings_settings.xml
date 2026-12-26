@@ -420,8 +420,6 @@
     <string name="mapbox_landmarks">3D landmarks</string>
     <string name="mapbox_trees">3D trees</string>
     <string name="mapbox_facades">Building facades</string>
-    <string name="mapbox_windows">Windows on buildings</string>
-    <string name="mapbox_windows_detail">Our own walls with windows in place of Mapbox\'s plain blocks. Heavier to draw</string>
     <string name="mapbox_landmark_icons">Landmark icons</string>
     <string name="mapbox_indoor">Indoor plans</string>
     <string name="mapbox_hd_roads">Detailed junctions</string>
