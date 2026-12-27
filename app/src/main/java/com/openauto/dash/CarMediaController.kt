@@ -292,12 +292,14 @@ class CarMediaController(private val context: Context) {
         }
         val metadata = controller.heardMetadata()
         val playback = controller.heardPlayback()
-        val playing = playback?.state == PlaybackState.STATE_PLAYING
+        val sessionTitle = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
+        // Some units' Bluetooth session stays "playing" after the phone paused (#260): the linked phone knows.
+        val playing = playback?.state == PlaybackState.STATE_PLAYING &&
+            !pausedOnPhone(HeadUnitMedia.phone?.playing, HeadUnitMedia.phone?.title, sessionTitle)
         // What to play again at the next start, if the car is switched off now (MediaResume).
         MediaResume.note(controller.packageName, playing)
         // A new song by an app in a tile: its player comes up there.
         TilePlayer.noted(controller)
-        val sessionTitle = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
         // A factory music player's session can play with no title in it: what it says elsewhere.
         val untitled = if (sessionTitle.isNotBlank()) null else untitledFromPlayer(controller.packageName, metadata, playing)
         val title = untitled?.first ?: sessionTitle
@@ -721,6 +723,10 @@ internal fun stockTicks(shown: String?): Boolean =
 /** Whether the unit's session names the track the linked phone plays. */
 internal fun sameTrack(phoneTitle: String?, sessionTitle: String?): Boolean =
     !phoneTitle.isNullOrBlank() && phoneTitle.trim().equals(sessionTitle?.trim(), ignoreCase = true)
+
+/** Whether the linked phone says the track the unit's session names is paused. */
+internal fun pausedOnPhone(phonePlaying: Boolean?, phoneTitle: String?, sessionTitle: String?): Boolean =
+    phonePlaying == false && sameTrack(phoneTitle, sessionTitle)
 
 internal fun artistBesideStation(state: MediaState): String =
     state.artist.removeSuffix(" · " + state.station).takeUnless { it == state.station }.orEmpty()

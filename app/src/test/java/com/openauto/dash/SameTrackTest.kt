@@ -12,4 +12,11 @@ class SameTrackTest {
         assertFalse(sameTrack("", ""))
         assertFalse(sameTrack("Song A", null))
     }
+
+    @Test fun `a session still playing the track the phone paused is paused`() {
+        assertTrue(pausedOnPhone(false, "Song A", "Song A"))
+        assertFalse(pausedOnPhone(true, "Song A", "Song A"))
+        assertFalse(pausedOnPhone(false, "Song A", "Another player's song"))
+        assertFalse(pausedOnPhone(null, null, "Song A"))
+    }
 }
