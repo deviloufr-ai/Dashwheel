@@ -128,6 +128,11 @@ internal object HcnBus : VehicleBusSource {
     private var out: Publisher? = null
     private var job: Job? = null
     private var app: Context? = null
+    private var logJob: Job? = null
+    @Volatile private var logcat: Process? = null
+    /** The properties give the doors: the log's are then left alone. */
+    @Volatile private var propsSpeak = false
+    private const val LOG_RETRY_MS = 60_000L
 
     override fun start(context: Context, publisher: Publisher, raw: (String, String) -> Unit) {
         if (out != null) return
@@ -140,6 +145,7 @@ internal object HcnBus : VehicleBusSource {
         this.app = app
         ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_EXPORTED)
         _listening.value = true
+        if (UnitPlatform.hasPackage(app, HcnProtocol.PACKAGE_CAN)) logJob = scope.launch(Dispatchers.IO) { readLog(app, publisher, raw) }
         job = scope.launch {
             var seen = false
             var path: String? = null
@@ -156,6 +162,7 @@ internal object HcnBus : VehicleBusSource {
                     viaShell = doors != null
                     shellAsked = true
                 }
+                propsSpeak = doors != null
                 val now = if (doors == null) "neither" else if (viaShell) "shell" else "direct"
                 if (now != path) {
                     path = now
@@ -195,11 +202,56 @@ internal object HcnBus : VehicleBusSource {
             .mapNotNull { line -> PROP_LINE.find(line)?.let { it.groupValues[1] to it.groupValues[2] } }
             .toMap()
 
+    /**
+     * The canbox's frames from the CarInfo app's own log (#231): its CAN service logs each one, and READ_LOGS
+     * (granted once through the shell, or by adb) reads them without root. The doors of a HiWorld box whose
+     * decoder leaves the properties empty, and every frame raw for the Signal Finder (hcn:can:<command>).
+     * shortcut: the radar, the steering angle and the trip computer are only shown raw, to decode once a second car confirms them.
+     */
+    private suspend fun readLog(context: Context, publisher: Publisher, raw: (String, String) -> Unit) {
+        var seen = false
+        while (kotlin.coroutines.coroutineContext.isActive) {
+            val allowed = HlaLink.granted(context) ||
+                (PrivilegedShell.access.value.shell && DockShell.unattended(context) && HlaLink.logAccess(context))
+            if (allowed) runCatching {
+                // What is still in the log first (the doors as they stand), then live until the log closes.
+                for (span in listOf(listOf("-d"), listOf("-T", "1"))) {
+                    val p = ProcessBuilder(listOf("logcat", "-v", "brief") + span + listOf("-s", HcnProtocol.LOG_TAG + ":V"))
+                        .redirectErrorStream(true).start()
+                    logcat = p
+                    p.inputStream.bufferedReader().useLines { lines ->
+                        for (line in lines) {
+                            val frame = HcnProtocol.frameFromLog(line) ?: continue
+                            if (!seen) {
+                                seen = true
+                                Log.i(TAG, "the CarInfo app logs the canbox's frames: read from its log")
+                                UnitPlatform.markUsed(Cap.VEHICLE_BUS)
+                            }
+                            raw("hcn:can:%02x".format(frame.command), frame.hex)
+                            val doors = HcnProtocol.doors(frame)
+                            if (doors != null && !propsSpeak) {
+                                UnitPlatform.markUsed(Cap.DOORS)
+                                publisher.put(K.DOORS, McuReader.DoorState(doors[0], doors[1], doors[2], doors[3], doors[4]))
+                            }
+                        }
+                    }
+                }
+            }.onFailure { Log.i(TAG, "log closed: ${it.message}") }
+            delay(LOG_RETRY_MS)
+        }
+    }
+
     private val PROP_LINE = Regex("""^\[([^\]]+)]: \[(.*)]$""")
 
     override fun stop() {
         job?.cancel()
         job = null
+        logJob?.cancel()
+        logJob = null
+        // A read of the log only ends with its process.
+        logcat?.destroy()
+        logcat = null
+        propsSpeak = false
         // Cleared so a later start registers and polls again rather than returning at once.
         app?.let { runCatching { it.unregisterReceiver(receiver) } }
         app = null

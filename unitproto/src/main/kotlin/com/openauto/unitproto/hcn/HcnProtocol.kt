@@ -51,4 +51,36 @@ object HcnProtocol {
         if (values.all { it == null }) return null
         return values.map { it == DOOR_OPEN }
     }
+
+    /**
+     * The CarInfo app's CAN service logs every frame its canbox sends under this tag ("rev: 5AA50A12…"),
+     * whatever it mirrors elsewhere: measured on a Junsun V11 Plus with a HiWorld box (Renault Clio IV, #231).
+     */
+    const val LOG_TAG = "CanService"
+    private const val LOG_MARK = "rev: "
+    const val COMMAND_DOORS = 0x12
+
+    /** A HiWorld canbox frame (5A A5, length, [command], [data], checksum). */
+    class Frame(val command: Int, val data: IntArray) {
+        val hex: String get() = data.joinToString("") { "%02x".format(it) }
+    }
+
+    /** The frame logged on a [LOG_TAG] [line], or null: another line, or a box that is not HiWorld's. */
+    fun frameFromLog(line: String): Frame? {
+        val at = line.indexOf(LOG_MARK)
+        if (at < 0) return null
+        val hex = line.substring(at + LOG_MARK.length).trim().takeWhile { Character.digit(it, 16) >= 0 }
+        if (hex.length < 10 || hex.length % 2 != 0 || !hex.startsWith("5AA5", ignoreCase = true)) return null
+        val bytes = IntArray(hex.length / 2) { hex.substring(it * 2, it * 2 + 2).toInt(16) }
+        return Frame(bytes[3], bytes.copyOfRange(4, bytes.size - 1))
+    }
+
+    /**
+     * The doors of a [COMMAND_DOORS] frame, in [PROP_DOORS]'s order: bits 7 to 3 of its third byte, set when open.
+     * One car confirmed (Clio IV, HiWorld decoder LNP002).
+     */
+    fun doors(frame: Frame): List<Boolean>? {
+        if (frame.command != COMMAND_DOORS || frame.data.size < 3) return null
+        return (7 downTo 3).map { frame.data[2] shr it and 1 == 1 }
+    }
 }

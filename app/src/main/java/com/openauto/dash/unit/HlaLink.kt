@@ -199,14 +199,14 @@ internal object HlaLink {
         HlaProtocol.fromLog(line)?.let { deliver(it, history) }
     }
 
-    private suspend fun logAccess(context: Context): Boolean {
+    suspend fun logAccess(context: Context): Boolean {
         if (granted(context)) return true
         runCatching { DockShell.shell(context, "pm grant ${context.packageName} ${Manifest.permission.READ_LOGS}") }
             .onFailure { Log.w(TAG, "could not grant READ_LOGS", it) }
         return granted(context)
     }
 
-    private fun granted(context: Context) =
+    fun granted(context: Context) =
         context.checkSelfPermission(Manifest.permission.READ_LOGS) == PackageManager.PERMISSION_GRANTED
 }
 
