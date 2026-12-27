@@ -69,6 +69,22 @@ object WindowListing {
             a.top - margin < b.bottom && b.top - margin < a.bottom
 
     /**
+     * The part of a window's [tile] its window may keep while the [covered] areas are on screen: all of it when
+     * none comes near, what is above a bar across its bottom edge (the auto-hiding bottom bar come back up, #244),
+     * and null when the window has to step aside (a pop-up over it, or a bar that would leave it under half).
+     */
+    internal fun clearOf(tile: ScreenRect, covered: Collection<ScreenRect>, margin: Int = 0): ScreenRect? {
+        var bottom = tile.bottom
+        for (c in covered) {
+            if (!overlaps(c, tile, margin)) continue
+            val acrossTheBottom = c.left <= tile.left && c.right >= tile.right && c.bottom >= tile.bottom
+            if (!acrossTheBottom || c.top < (tile.top + tile.bottom) / 2) return null
+            bottom = minOf(bottom, c.top)
+        }
+        return if (bottom == tile.bottom) tile else tile.copy(bottom = bottom)
+    }
+
+    /**
      * Moves [b] so it fits in [limit] without changing its size. If it is too
      * tall, the bottom edge wins (the bar must stay clear) and the top overflows.
      */

@@ -96,12 +96,6 @@ internal fun PipAnchorCard(
     // exactly as if it were not composed at all.
     val onScreen = isDock || LocalPageOnScreen.current
     val onScreenNow by rememberUpdatedState(onScreen)
-    // An app's minimum window size can exceed the tile; let the tile grow to it
-    // rather than have the window spill over its neighbours.
-    LaunchedEffect(status.oversizePx) {
-        val (w, h) = status.oversizePx ?: return@LaunchedEffect
-        onWindowBiggerThanTile?.invoke(w, h)
-    }
     // Counted while on screen, so the window is never mistaken for a stray while
     // the tracking loop is between restarts. Counted down before the window is
     // hidden, so hide() can see whether another tile of the app still shows it.
@@ -146,9 +140,18 @@ internal fun PipAnchorCard(
     val steppedAside by PipAnchor.steppedAside.collectAsState()
     val pageSwiping by PipAnchor.pageSwiping.collectAsState()
     val covered by PipAnchor.coveredAreas.collectAsState()
-    val blocked = steppedAside || (pageSwiping && !isDock) || target?.let { t ->
-        covered.values.any { WindowListing.overlaps(it, t, margin = POPUP_MARGIN_PX) }
-    } == true
+    // The bottom bar come back up over the tile's foot only shortens the window (#244).
+    val clear = target?.let { WindowListing.clearOf(it, covered.values, POPUP_MARGIN_PX) }
+    // An app's minimum window size can exceed the tile; let the tile grow to it
+    // rather than have the window spill over its neighbours.
+    // A window made shorter for the bar is no reason for the tile to grow.
+    val shortened = clear != null && clear != target
+    LaunchedEffect(status.oversizePx, shortened) {
+        if (shortened) return@LaunchedEffect
+        val (w, h) = status.oversizePx ?: return@LaunchedEffect
+        onWindowBiggerThanTile?.invoke(w, h)
+    }
+    val blocked = steppedAside || (pageSwiping && !isDock) || (target != null && clear == null)
     // Parked once per pop-up or swipe, not once per frame: a page swipe moves
     // the tile (so its target) every frame, and each park is a shell round trip
     // that queued up behind the one before, so the window came back seconds
@@ -165,8 +168,8 @@ internal fun PipAnchorCard(
     // was last tracked is already settled, and is tracked at once.
     val settle = remember { SettleState() }
     // A page that has just come on screen counts as uncovered.
-    LaunchedEffect(target, started, blocked, onScreen) {
-        val rect = target ?: return@LaunchedEffect
+    LaunchedEffect(clear, started, blocked, onScreen) {
+        val rect = clear ?: return@LaunchedEffect
         val settled = settle.wasBlocked || rect == settle.tracked
         settle.wasBlocked = blocked || !onScreen
         if (!onScreen || !started || blocked) return@LaunchedEffect
@@ -208,7 +211,7 @@ internal fun PipAnchorCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .clickable(enabled = hiddenBehind) { target?.let { PipAnchor.nudge(context, it, packageName) } }
+                .clickable(enabled = hiddenBehind) { (clear ?: target)?.let { PipAnchor.nudge(context, it, packageName) } }
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center

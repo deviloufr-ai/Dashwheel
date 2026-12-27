@@ -397,6 +397,19 @@ class PipAnchorTest {
     }
 
     @Test
+    fun theBottomBarOnlyShortensAWindowAPopUpSendsItAside() {
+        val tile = ScreenRect(8, 80, 540, 630)
+        assertEquals(tile, WindowListing.clearOf(tile, listOf(ScreenRect(900, 300, 1270, 660)), margin = 12))
+        // The auto-hiding bar back up across the tile's foot.
+        assertEquals(ScreenRect(8, 80, 540, 560), WindowListing.clearOf(tile, listOf(ScreenRect(0, 560, 1280, 720)), margin = 12))
+        // The bar just under the tile takes nothing from it.
+        assertEquals(tile, WindowListing.clearOf(tile, listOf(ScreenRect(0, 636, 1280, 720)), margin = 12))
+        // A dialog over it, or a sheet up past its middle.
+        assertNull(WindowListing.clearOf(tile, listOf(ScreenRect(360, 150, 920, 570)), margin = 12))
+        assertNull(WindowListing.clearOf(tile, listOf(ScreenRect(0, 300, 1280, 720)), margin = 12))
+    }
+
+    @Test
     fun frontTaskIsTheTopOneOnTheScreenBesidesPictureInPicture() {
         // Dashwheel's stack is listed first on display 0; the pinned one never counts.
         assertEquals(41, WindowListing.frontTask(android10))
