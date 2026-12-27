@@ -118,7 +118,7 @@
     <string name="car_auto_none">Még nincs Bluetooth-eszköz párosítva ezzel a telefonnal. Először párosítsa az autót a Bluetooth-beállításokban.</string>
     <string name="car_auto_permission">Engedélyezze a Közeli eszközöket, hogy a Companion tudja, mikor ül be az autóba.</string>
     <string name="status_sleeping">Az autóban indul</string>
-    <string name="status_sleeping_detail">A megosztás magától elindul, amikor a telefon csatlakozik ehhez: %1$s.</string>
+    <string name="status_sleeping_detail">A megosztás magától elindul, amikor a telefon csatlakozik ehhez: %1$s. Már az autóban ül, és nem indul? Kapcsolja ki az „Indítás az autóban” beállítást.</string>
     <string name="obd_relay_title">OBD ezen a telefonon át</string>
     <string name="obd_relay_off">Ki: az autó a saját Bluetooth-át használja</string>
     <string name="obd_relay_ready">%1$s, készen áll, ha az autó kéri</string>

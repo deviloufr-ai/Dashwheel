@@ -118,7 +118,7 @@
     <string name="car_auto_none">Su šiuo telefonu dar nesusietas joks Bluetooth įrenginys. Pirmiausia susiekite automobilį per Bluetooth.</string>
     <string name="car_auto_permission">Leiskite „Įrenginiai netoliese“, kad programa žinotų, kada sėdate į automobilį.</string>
     <string name="status_sleeping">Pasileidžia automobilyje</string>
-    <string name="status_sleeping_detail">Bendrinimas prasideda savaime, kai telefonas prisijungia prie %1$s.</string>
+    <string name="status_sleeping_detail">Bendrinimas prasideda savaime, kai telefonas prisijungia prie %1$s. Jau automobilyje, bet niekas neprasideda? Išjunkite „Paleisti automobilyje“.</string>
     <string name="obd_relay_title">OBD per šį telefoną</string>
     <string name="obd_relay_off">Išjungta: automobilis naudoja savo Bluetooth</string>
     <string name="obd_relay_ready">%1$s, paruošta, kai automobilis paprašys</string>

@@ -117,7 +117,7 @@
     <string name="car_auto_none">Er is nog geen Bluetooth-apparaat gekoppeld aan deze telefoon. Koppel eerst de auto via Bluetooth.</string>
     <string name="car_auto_permission">Sta Apparaten in de buurt toe zodat de app weet wanneer je instapt.</string>
     <string name="status_sleeping">Start in de auto</string>
-    <string name="status_sleeping_detail">Delen start vanzelf als de telefoon verbinding maakt met %1$s.</string>
+    <string name="status_sleeping_detail">Delen start vanzelf als de telefoon verbinding maakt met %1$s. Al in de auto en er start niets? Zet ‘Starten in de auto’ uit.</string>
     <string name="obd_relay_title">OBD via deze telefoon</string>
     <string name="obd_relay_off">Uit: de auto gebruikt zijn eigen Bluetooth</string>
     <string name="obd_relay_ready">%1$s, klaar als de auto erom vraagt</string>

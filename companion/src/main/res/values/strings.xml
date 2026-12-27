@@ -118,7 +118,7 @@
     <string name="car_auto_none">No Bluetooth device is paired with this phone yet. Pair the car in Bluetooth first.</string>
     <string name="car_auto_permission">Allow Nearby devices so the companion knows when you get in the car.</string>
     <string name="status_sleeping">Starts in the car</string>
-    <string name="status_sleeping_detail">Sharing starts by itself when the phone connects to %1$s.</string>
+    <string name="status_sleeping_detail">Sharing starts by itself when the phone connects to %1$s. Already in the car and nothing starts? Turn off Start in the car.</string>
     <string name="obd_relay_title">OBD through this phone</string>
     <string name="obd_relay_off">Off: the car uses its own Bluetooth</string>
     <string name="obd_relay_ready">%1$s, ready when the car asks</string>

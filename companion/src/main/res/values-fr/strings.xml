@@ -117,7 +117,7 @@
     <string name="car_auto_none">Aucun appareil Bluetooth n\'est associé à ce téléphone. Associez d\'abord la voiture dans Bluetooth.</string>
     <string name="car_auto_permission">Autorisez Appareils à proximité pour que le compagnon sache quand vous montez en voiture.</string>
     <string name="status_sleeping">Démarre dans la voiture</string>
-    <string name="status_sleeping_detail">Le partage démarre tout seul quand le téléphone se connecte à %1$s.</string>
+    <string name="status_sleeping_detail">Le partage démarre tout seul quand le téléphone se connecte à %1$s. Déjà en voiture et rien ne démarre ? Désactivez « Démarrer dans la voiture ».</string>
     <string name="obd_relay_title">OBD par ce téléphone</string>
     <string name="obd_relay_off">Désactivé : la voiture utilise son propre Bluetooth</string>
     <string name="obd_relay_ready">%1$s, prêt quand la voiture le demande</string>

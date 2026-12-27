@@ -117,7 +117,7 @@
     <string name="car_auto_none">Ainda não há nenhum dispositivo Bluetooth emparelhado com este telemóvel. Emparelhe primeiro o carro no Bluetooth.</string>
     <string name="car_auto_permission">Permita Dispositivos próximos para a app saber quando entra no carro.</string>
     <string name="status_sleeping">Começa no carro</string>
-    <string name="status_sleeping_detail">A partilha começa sozinha quando o telemóvel se liga a %1$s.</string>
+    <string name="status_sleeping_detail">A partilha começa sozinha quando o telemóvel se liga a %1$s. Já está no carro e nada começa? Desative «Iniciar no carro».</string>
     <string name="obd_relay_title">OBD por este telemóvel</string>
     <string name="obd_relay_off">Desativado: o carro usa o seu próprio Bluetooth</string>
     <string name="obd_relay_ready">%1$s, pronto quando o carro pedir</string>

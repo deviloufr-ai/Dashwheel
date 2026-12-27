@@ -117,7 +117,7 @@
     <string name="car_auto_none">Mit diesem Handy ist noch kein Bluetooth-Gerät gekoppelt. Kopple zuerst das Auto unter Bluetooth.</string>
     <string name="car_auto_permission">Erlaube Geräte in der Nähe, damit die App weiß, wann du einsteigst.</string>
     <string name="status_sleeping">Startet im Auto</string>
-    <string name="status_sleeping_detail">Das Teilen startet von selbst, wenn sich das Handy mit %1$s verbindet.</string>
+    <string name="status_sleeping_detail">Das Teilen startet von selbst, wenn sich das Handy mit %1$s verbindet. Schon im Auto und nichts startet? Schalte „Im Auto starten“ aus.</string>
     <string name="obd_relay_title">OBD über dieses Handy</string>
     <string name="obd_relay_off">Aus: das Auto nutzt sein eigenes Bluetooth</string>
     <string name="obd_relay_ready">%1$s, bereit, wenn das Auto fragt</string>

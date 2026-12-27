@@ -117,7 +117,7 @@
     <string name="car_auto_none">Nessun dispositivo Bluetooth è associato a questo telefono. Associa prima l\'auto in Bluetooth.</string>
     <string name="car_auto_permission">Consenti Dispositivi nelle vicinanze perché l\'app sappia quando sali in auto.</string>
     <string name="status_sleeping">Parte in auto</string>
-    <string name="status_sleeping_detail">La condivisione parte da sola quando il telefono si collega a %1$s.</string>
+    <string name="status_sleeping_detail">La condivisione parte da sola quando il telefono si collega a %1$s. Sei già in auto e non parte? Disattiva «Avvia in auto».</string>
     <string name="obd_relay_title">OBD tramite questo telefono</string>
     <string name="obd_relay_off">Disattivato: l\'auto usa il suo Bluetooth</string>
     <string name="obd_relay_ready">%1$s, pronto quando l\'auto lo chiede</string>

@@ -118,7 +118,7 @@
     <string name="car_auto_none">С этим телефоном ещё не сопряжено ни одно Bluetooth-устройство. Сначала сопрягите автомобиль в настройках Bluetooth.</string>
     <string name="car_auto_permission">Разрешите доступ к Устройствам поблизости, чтобы приложение знало, когда вы садитесь в автомобиль.</string>
     <string name="status_sleeping">Запуск в автомобиле</string>
-    <string name="status_sleeping_detail">Передача включится сама, когда телефон подключится к %1$s.</string>
+    <string name="status_sleeping_detail">Передача включится сама, когда телефон подключится к %1$s. Уже в автомобиле, а передача не включается? Выключите «Запуск в автомобиле».</string>
     <string name="obd_relay_title">OBD через этот телефон</string>
     <string name="obd_relay_off">Выкл.: автомобиль использует свой Bluetooth</string>
     <string name="obd_relay_ready">%1$s: готов к запросу автомобиля</string>
