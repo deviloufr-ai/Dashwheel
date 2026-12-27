@@ -398,7 +398,7 @@ internal fun SettingsHeader(onClose: () -> Unit) {
         Text(
             stringResource(R.string.settings_title),
             color = DashColors.TextPrimary,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.titleLarge
         )
     }
@@ -1807,9 +1807,8 @@ internal fun updateTap(m: TopBarModel) {
 @Composable
 internal fun SettingsSection(title: String) {
     Text(
-        title.uppercase(),
+        title,
         color = DashColors.AccentInk,
-        letterSpacing = 0.08.em,
         style = MaterialTheme.typography.labelSmall,
         modifier = Modifier.searchTarget(title).padding(start = 12.dp, top = 4.dp, bottom = 8.dp)
     )
@@ -2008,7 +2007,7 @@ internal fun StepperRow(
         Text(
             value,
             color = valueColor,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
             maxLines = 1,
             style = MaterialTheme.typography.bodyLarge,

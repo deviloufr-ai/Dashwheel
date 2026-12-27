@@ -160,7 +160,7 @@ private fun TyreAlert(tyres: Map<TyrePos, Tyre>, style: AlertStyle) {
         }
         AlertStyle.PANEL -> AlertSurface(AlertStyle.PANEL, hide, tone = DashColors.Critical) {
             Column(Modifier.fillMaxSize().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(R.string.car_tyres_alert).uppercase(Locale.getDefault()), color = DashColors.Critical, letterSpacing = 1.5.sp,
+                Text(stringResource(R.string.car_tyres_alert), color = DashColors.Critical,
                     fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(16.dp))
                 TyreGrid(tyres, problems, unit, Modifier.weight(1f).fillMaxWidth(), large = true)
@@ -170,7 +170,7 @@ private fun TyreAlert(tyres: Map<TyrePos, Tyre>, style: AlertStyle) {
         }
         AlertStyle.FULL -> FullScreenModal(onTap = { tap(); TyreAlertOverlay.dismiss() }, tone = DashColors.Critical) {
             Column(Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(headline, color = DashColors.Critical, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium)
+                Text(headline, color = DashColors.Critical, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineMedium)
                 Spacer(Modifier.height(20.dp))
                 TyreGrid(tyres, problems, unit, Modifier.widthIn(max = 520.dp).fillMaxWidth(), large = true)
                 Spacer(Modifier.height(16.dp))
@@ -232,7 +232,7 @@ private fun TyreCell(pos: TyrePos, tyre: Tyre?, problem: TyreProblem?, unit: Pre
         Text(
             tyre?.let { formatPressure(it.kPa, unit) } ?: "--",
             color = if (problem != null) DashColors.Critical else DashColors.TextPrimary,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             style = if (large) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium
         )
         val note = when {

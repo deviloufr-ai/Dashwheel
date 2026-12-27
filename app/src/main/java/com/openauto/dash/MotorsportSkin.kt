@@ -480,7 +480,7 @@ private fun BarClock(clock: String) {
     Row(verticalAlignment = Alignment.Bottom) {
         MsText(digits, msHero(30.sp, DashColors.TextPrimary), Modifier.alignByBaseline(), clip = true)
         if (amPm != null) {
-            Spacer(Modifier.width(3.dp))
+            Spacer(Modifier.width(4.dp))
             MsText(amPm, msCaps(14.sp, DashColors.TextSecondary), Modifier.alignByBaseline())
         }
     }
@@ -755,7 +755,7 @@ private fun ObdLamp(state: ObdConnectionState, onConnect: () -> Unit) {
             Spacer(Modifier.width(8.dp))
             MsText(stringResource(R.string.dash_obd_short), msCaps(15.sp, if (off) DashColors.TextSecondary else DashColors.TextPrimary, FontWeight.ExtraBold))
             if (state == ObdConnectionState.ERROR) {
-                Spacer(Modifier.width(3.dp))
+                Spacer(Modifier.width(4.dp))
                 MsText("!", msCaps(15.sp, color, FontWeight.Black))
             }
         }

@@ -21,7 +21,7 @@
     <string name="units_weather_details_mph">Hőérzet %1$d° · Szél %2$d mph</string>
     <string name="units_weather_details_range_mph">Hőérzet %1$d° · Szél %2$d mph · %3$d° / %4$d°</string>
     <string name="units_speed_fix_now_mph">Jelenlegi sebesség: %1$d mph. Állítsa addig, amíg egyezik a sebességmérővel.</string>
-    <string name="units_mi_to_empty">MI HATÓTÁV</string>
+    <string name="units_mi_to_empty">mi hatótáv</string>
     <string name="units_upkeep_next_mi">%1$s %2$s mi múlva</string>
     <string name="units_upkeep_overdue_mi">%1$s: %2$s mi túllépés</string>
     <string name="units_upkeep_row_mi">%1$s mi</string>

@@ -179,8 +179,8 @@ internal fun DesignShelf(
                     item(key = "parked", span = { GridItemSpan(maxLineSpan) }) {
                         Column(modifier = Modifier.fillMaxWidth().padding(start = 2.dp, top = 6.dp)) {
                             Text(
-                                stringResource(R.string.design_parked_looks).uppercase(Locale.getDefault()),
-                                color = DashColors.Muted, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp,
+                                stringResource(R.string.design_parked_looks),
+                                color = DashColors.Muted, fontWeight = FontWeight.SemiBold,
                                 style = MaterialTheme.typography.labelMedium, maxLines = 1
                             )
                             Text(
@@ -252,7 +252,7 @@ private fun DesignThumb(
                 .clip(DashShape.Small)
                 .background(dashBackgroundBrush())
                 .border(if (selected) 2.dp else 1.dp, if (selected) DashColors.Accent else DashColors.Line, DashShape.Small)
-                .padding(3.dp)
+                .padding(4.dp)
         ) {
             preview()
             // Sees every touch without consuming it, so the card's click gets the tap.

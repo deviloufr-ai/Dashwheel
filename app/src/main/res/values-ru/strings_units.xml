@@ -23,7 +23,7 @@
     <string name="units_weather_details_mph">Ощущается %1$d° · Ветер %2$d миль/ч</string>
     <string name="units_weather_details_range_mph">Ощущается %1$d° · Ветер %2$d миль/ч · %3$d° / %4$d°</string>
     <string name="units_speed_fix_now_mph">Скорость сейчас: %1$d миль/ч. Подстройте, пока не совпадёт со спидометром.</string>
-    <string name="units_mi_to_empty">ЗАПАС ХОДА, МИЛЬ</string>
+    <string name="units_mi_to_empty">Запас хода, миль</string>
     <string name="units_upkeep_next_mi">%1$s через %2$s миль</string>
     <string name="units_upkeep_overdue_mi">%1$s: просрочено на %2$s миль</string>
     <string name="units_upkeep_row_mi">%1$s миль</string>

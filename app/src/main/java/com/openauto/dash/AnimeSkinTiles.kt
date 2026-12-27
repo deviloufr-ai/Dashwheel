@@ -238,7 +238,7 @@ private fun AnimeChip(spec: AnimeChipSpec, index: Int, w: Dp, h: Dp, valueSize: 
         corner = 18.dp,
         rotation = animeTilt(ChipTilts[index % ChipTilts.size], w, h)
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 5.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 4.dp)) {
             AnimeFigure(spec.value, animeComic(valueSize, on))
             AnimeText(spec.caption, animeRound(capSize, on), align = TextAlign.Center)
         }

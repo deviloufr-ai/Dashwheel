@@ -484,12 +484,12 @@ private fun BandRevs(h: Dp, readSize: Float) {
         val tailW = maxWidth * 0.6f
         Column {
             PanoLabel(stringResource(R.string.skin_panorama_revs))
-            Spacer(Modifier.height(7.dp))
+            Spacer(Modifier.height(8.dp))
             PanoSegments(count, lit, Modifier.fillMaxWidth().height((h * 0.16f).coerceIn(14.dp, 30.dp)), warmFrom = warmFrom)
-            Spacer(Modifier.height(7.dp))
+            Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.Bottom) {
                 PanoLine(rpm?.let { groupThousands(it) } ?: "--", panoText(readSize * 1.3f, DashColors.TextPrimary, FontWeight.Bold), Modifier.alignByBaseline())
-                Spacer(Modifier.width(5.dp))
+                Spacer(Modifier.width(4.dp))
                 val tail = firstFitting(listOf("$rpmUnit$DOT$gearWord", rpmUnit), readSize, FontWeight.Normal, tailW)
                 PanoLine(tail, panoText(readSize, DashColors.TextSecondary), Modifier.alignByBaseline())
             }
@@ -607,9 +607,9 @@ private fun BandFuel(env: SkinTileEnv, h: Dp, readSize: Float) {
     val lit = fuel?.let { (it.percent / 100f * FUEL_SEGMENTS).roundToInt().coerceIn(if (it.percent > 0) 1 else 0, FUEL_SEGMENTS) } ?: 0
     Column(horizontalAlignment = Alignment.End) {
         PanoLabel(label, align = TextAlign.End)
-        Spacer(Modifier.height(7.dp))
+        Spacer(Modifier.height(8.dp))
         PanoSegments(FUEL_SEGMENTS, lit, Modifier.fillMaxWidth(0.72f).height((h * 0.16f).coerceIn(14.dp, 30.dp)), fromEnd = true, warm = low)
-        Spacer(Modifier.height(7.dp))
+        Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.Bottom) {
             PanoLine(stringResource(R.string.skin_panorama_coolant), panoText(readSize, DashColors.TextSecondary), Modifier.alignByBaseline())
             Spacer(Modifier.width(6.dp))
@@ -699,7 +699,7 @@ private fun CardRevScale(modifier: Modifier) {
     val warmFrom = remember(profile.redlineRpm) { warmSegment(12, profile.redlineRpm) }
     Column(modifier) {
         PanoLabel(stringResource(R.string.skin_panorama_revs))
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(4.dp))
         PanoSegments(12, lit, Modifier.fillMaxWidth().height(14.dp), warmFrom = warmFrom)
     }
 }
@@ -710,7 +710,7 @@ private fun CardFuelScale(env: SkinTileEnv, modifier: Modifier) {
     val lit = fuel?.let { (it.percent / 100f * 8).roundToInt().coerceIn(if (it.percent > 0) 1 else 0, 8) } ?: 0
     Column(modifier, horizontalAlignment = Alignment.End) {
         PanoLabel(stringResource(R.string.skin_panorama_fuel), align = TextAlign.End)
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(4.dp))
         PanoSegments(8, lit, Modifier.fillMaxWidth().height(14.dp), fromEnd = true, warm = fuel != null && fuel.percent <= SKIN_LOW_FUEL_PCT)
     }
 }

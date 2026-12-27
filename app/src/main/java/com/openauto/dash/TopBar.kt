@@ -456,7 +456,7 @@ private fun BarClock(clock: String, style: TextStyle = MaterialTheme.typography.
     Text(
         text = clock,
         color = DashColors.TextPrimary,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         letterSpacing = (-0.02).em,
         style = style
     )
@@ -483,7 +483,7 @@ private fun ClusterReadout(speedKmh: Int) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
         FuelSegmentBar(label = stringResource(R.string.vehicle_fuel), percent = fuel?.percent)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 // On the car's own scale: a diesel's 4 500 red line lights the last segments, a petrol's 7 500 fits.
                 val scale = rememberRevScale()
                 val lit = g.rpm?.let { (scale.fraction(it) * TACHO_SEGMENTS).toInt().coerceIn(0, TACHO_SEGMENTS) } ?: 0
@@ -512,9 +512,8 @@ private fun ClusterReadout(speedKmh: Int) {
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    u.speedUnit.uppercase(),
+                    u.speedUnit,
                     color = DashColors.TextSecondary,
-                    letterSpacing = 0.1.em,
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.padding(bottom = 6.dp)
                 )
@@ -555,7 +554,7 @@ private fun FuelSegmentBar(label: String, percent: Int?) {
             }
             if (level != null) SegmentValue("$level %")
         }
-        Text(label.uppercase(), color = DashColors.TextSecondary, letterSpacing = 0.12.em, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        Text(label, color = DashColors.TextSecondary, style = MaterialTheme.typography.labelSmall, maxLines = 1)
     }
 }
 
@@ -584,7 +583,7 @@ private fun SegmentBar(label: String, fraction: Float, hot: Boolean, value: Stri
             }
             if (value != null) SegmentValue(value)
         }
-        Text(label.uppercase(), color = DashColors.TextSecondary, letterSpacing = 0.12.em, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        Text(label, color = DashColors.TextSecondary, style = MaterialTheme.typography.labelSmall, maxLines = 1)
     }
 }
 
@@ -772,14 +771,13 @@ internal fun ObdPill(state: ObdConnectionState, onConnect: () -> Unit, modifier:
             Text(
                 stringResource(R.string.dash_obd_short),
                 color = ink,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.1.em,
+                fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.labelMedium,
                 maxLines = 1
             )
             if (state == ObdConnectionState.ERROR) {
                 Spacer(Modifier.width(4.dp))
-                Text("!", color = color, fontWeight = FontWeight.Black, style = MaterialTheme.typography.labelMedium)
+                Text("!", color = color, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium)
             }
         }
     }
@@ -1109,7 +1107,7 @@ internal fun DriveLockChip(modifier: Modifier = Modifier) {
         Text(
             stringResource(R.string.dash_drive_lock_notice),
             color = DashColors.TextPrimary,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 1
         )
@@ -1264,7 +1262,7 @@ private fun AlertChip(alert: VehicleAlert, onAcknowledge: (() -> Unit)?) {
         Text(
             alert.text,
             color = colour,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.labelMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -1303,7 +1301,7 @@ internal fun DemoBadge(onStop: () -> Unit, modifier: Modifier = Modifier, compac
             Text(
                 stringResource(R.string.demo_badge),
                 color = DashColors.TextPrimary,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.labelMedium,
                 maxLines = 1
             )
@@ -1314,7 +1312,7 @@ internal fun DemoBadge(onStop: () -> Unit, modifier: Modifier = Modifier, compac
         Text(
             stringResource(if (compact) R.string.demo_menu_stop else R.string.demo_stop),
             color = DashColors.AccentInk,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.labelMedium,
             maxLines = 1
         )
@@ -1664,7 +1662,7 @@ internal fun ZoomStepper(zoom: Float, onZoom: (Float) -> Unit) {
         }
         Text(
             stringResource(R.string.zoom_percent, (zoom * 100).roundToInt()),
-            color = DashColors.TextPrimary, fontWeight = FontWeight.Bold,
+            color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center, modifier = Modifier.width(72.dp)
         )
         IconButton(onClick = { onZoom(zoomStep(zoom, 1)) }, enabled = zoom < ZOOM_MAX, modifier = Modifier.size(DashSize.Touch)) {

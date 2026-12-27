@@ -92,7 +92,7 @@ internal fun PidExplorerDialog(onDismiss: () -> Unit) {
                 val v = readings[c.reading]
                 Text(
                     v?.let { extraValueText(c.reading, it.value) } ?: "--",
-                    color = if (v != null) DashColors.Good else DashColors.Muted, fontWeight = FontWeight.Bold
+                    color = if (v != null) DashColors.Good else DashColors.Muted, fontWeight = FontWeight.SemiBold
                 )
             }
         }

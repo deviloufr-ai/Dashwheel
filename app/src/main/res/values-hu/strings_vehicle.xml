@@ -15,19 +15,19 @@
     <string name="vehicle_capture_b">B rögzítése</string>
 
     <!-- Telemetry tile -->
-    <string name="vehicle_telemetry_title">MOTORMŰSZEREK</string>
+    <string name="vehicle_telemetry_title">Motorműszerek</string>
     <string name="vehicle_live">Élő</string>
-    <string name="vehicle_speed_caps">SEBESSÉG</string>
+    <string name="vehicle_speed_caps">Sebesség</string>
     <string name="vehicle_rpm_caps">F/PERC</string>
     <string name="vehicle_load">Terhelés</string>
 
     <!-- Fault codes tile -->
-    <string name="vehicle_fault_codes_title">AUTÓHIBÁK</string>
+    <string name="vehicle_fault_codes_title">Autóhibák</string>
     <string name="vehicle_scan">Olvasás</string>
     <string name="vehicle_clear">Kódok törlése</string>
 
     <!-- OBD data tile -->
-    <string name="vehicle_obd_data_title">AUTÓADATOK</string>
+    <string name="vehicle_obd_data_title">Autóadatok</string>
     <string name="vehicle_intake_air">Szívott levegő</string>
     <string name="vehicle_throttle">Fojtószelep</string>
     <string name="vehicle_engine_load">Motorterhelés</string>
@@ -41,7 +41,7 @@
     <string name="vehicle_fuel_none">Még nincs üzemanyagszint. Csatlakoztassa az OBD-adaptert: nem minden autó jelenti.</string>
     <string name="vehicle_find_fuel_signal">Üzemanyagjel keresése</string>
     <string name="vehicle_try_obd_fuel_pid">OBD üzemanyag-PID kipróbálása</string>
-    <string name="vehicle_km_to_empty">MEGTEHETŐ KM</string>
+    <string name="vehicle_km_to_empty">Megtehető km</string>
     <string name="vehicle_range_approx">≈ hatótáv</string>
     <string name="vehicle_in_tank">A tankban</string>
     <string name="vehicle_avg_use">Átl. fogyasztás</string>
@@ -91,7 +91,7 @@
     <string name="vehicle_clear_rejected">Az adapter válasza: „%1$s”. Adja rá a gyújtást (a motor ne járjon), és próbálja újra.</string>
 
     <!-- Doors tile -->
-    <string name="vehicle_doors_title">AJTÓK</string>
+    <string name="vehicle_doors_title">Ajtók</string>
     <string name="vehicle_waiting_mcu">Várakozás a CAN-box adataira</string>
     <string name="vehicle_waiting_mcu_root">Várakozás a CAN-box adataira: ehhez root kell</string>
     <string name="vehicle_door_front_left">Bal első</string>
@@ -102,7 +102,7 @@
     <string name="vehicle_door_bonnet">Motorháztető</string>
     <string name="vehicle_door_any_open">Egy ajtó nyitva van</string>
     <string name="vehicle_doors_all_closed">Minden zárva</string>
-    <string name="vehicle_door_open_caps">NYITVA</string>
+    <string name="vehicle_door_open_caps">Nyitva</string>
     <string name="vehicle_door_closed">zárva</string>
 
     <!-- CAN monitor (debug tile) -->

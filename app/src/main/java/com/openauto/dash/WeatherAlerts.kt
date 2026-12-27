@@ -305,7 +305,7 @@ private fun WarningRow(w: WeatherWarning) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DashSpace.Sm)) {
         Box(Modifier.size(12.dp).background(levelColor(w.level), CircleShape))
         Text(
-            hazardName(LocalContext.current, w), color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium,
+            hazardName(LocalContext.current, w), color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
         )
         Text(w.area, color = DashColors.TextSecondary, style = MaterialTheme.typography.labelSmall, maxLines = 1)

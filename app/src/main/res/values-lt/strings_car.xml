@@ -26,7 +26,7 @@
     <string name="car_months">%1$d mėn.</string>
 
     <!-- Particle filter -->
-    <string name="car_filter_title">KIETŲJŲ DALELIŲ FILTRAS</string>
+    <string name="car_filter_title">Kietųjų dalelių filtras</string>
     <string name="car_filter_none">Šis automobilis neturi kietųjų dalelių filtro. Pakeiskite tai: Nustatymai → Automobilis → Mano automobilis.</string>
     <string name="car_filter_unknown">Nurodykite automobilį: Nustatymai → Automobilis → Mano automobilis.</string>
     <plurals name="car_filter_short_unit" tools:ignore="ImpliedQuantity">
@@ -46,13 +46,13 @@
     <string name="car_filter_additive_low">Priedo liko %1$d %%. Papildykite per kitą aptarnavimą</string>
 
     <!-- Warm-up -->
-    <string name="car_warmup_title">ĮŠILIMAS</string>
+    <string name="car_warmup_title">Įšilimas</string>
     <string name="car_warmup_cold">Šaltas: neviršykite %1$d rpm</string>
     <string name="car_warmup_warming">Šyla</string>
     <string name="car_warmup_warm">Įšilęs: galima visa galia</string>
 
     <!-- Battery -->
-    <string name="car_battery_title">AKUMULIATORIUS</string>
+    <string name="car_battery_title">Akumuliatorius</string>
     <string name="car_battery_charging">Kraunasi normaliai</string>
     <string name="car_battery_charging_low">Kraunasi šiek tiek per silpnai</string>
     <string name="car_battery_not_charging">Nesikrauna: patikrinkite generatorių</string>
@@ -65,8 +65,8 @@
     <string name="car_battery_capacity">%1$d Ah akumuliatorius</string>
 
     <!-- Eco driving -->
-    <string name="car_eco_title">EKONOMIŠKAS VAIRAVIMAS</string>
-    <string name="car_eco_title_last">PASKUTINIS VAŽIAVIMAS</string>
+    <string name="car_eco_title">Ekonomiškas vairavimas</string>
+    <string name="car_eco_title_last">Paskutinis važiavimas</string>
     <string name="car_eco_empty">Prasidės kito važiavimo metu</string>
     <string name="car_eco_too_early">Dar per anksti vertinti</string>
     <string name="car_eco_smooth">Sklandus vairavimas</string>
@@ -80,7 +80,7 @@
     <string name="car_eco_fuel_value">≈ %1$s L · %2$s %3$s</string>
 
     <!-- Fuel to destination -->
-    <string name="car_fuel_dest_title">DEGALAI IKI TIKSLO</string>
+    <string name="car_fuel_dest_title">Degalai iki tikslo</string>
     <string name="car_fuel_dest_no_range">Atstumas dar nežinomas: nustatykite plytelę „Degalai ir atstumas“</string>
     <string name="car_fuel_dest_no_nav">Likęs atstumas. Palyginimui pradėkite navigaciją Maps ar Waze.</string>
     <string name="car_fuel_dest_spare_unit">km atsarga</string>
@@ -90,13 +90,13 @@
     <string name="car_fuel_dest_detail">Atstumas %1$d km · liko %2$d km</string>
 
     <!-- Break reminder -->
-    <string name="car_break_title">VAIRAVIMO LAIKAS</string>
+    <string name="car_break_title">Vairavimo laikas</string>
     <string name="car_break_ok">Pertrauka kas 2 valandas</string>
     <string name="car_break_due">Laikas pailsėti</string>
     <string name="car_break_hint">15 min sustojimas nunulina laiką</string>
 
     <!-- My car tile -->
-    <string name="car_my_car_title">MANO AUTOMOBILIS</string>
+    <string name="car_my_car_title">Mano automobilis</string>
     <string name="car_my_car_fetch_hint">Palieskite, kad DI gautų visus duomenis</string>
     <string name="car_my_car_name_hint">Palieskite ir įveskite automobilį</string>
     <string name="car_source_preset">Iš anksto</string>
@@ -200,7 +200,7 @@
     <string name="car_battery_trip_range">Šią kelionę: nuo %1$s iki %2$s V</string>
     <string name="car_kind_status">Automobilio būsena</string>
     <string name="car_kind_status_blurb">Atstumas, sąnaudos, kelionės, rida ir žibintai, kaip skaičiuoja automobilis</string>
-    <string name="car_status_title">AUTOMOBILIO BŪSENA</string>
+    <string name="car_status_title">Automobilio būsena</string>
     <string name="car_status_waiting">Laukiama automobilio duomenų</string>
     <string name="car_status_lights">Žibintai</string>
     <string name="car_status_lights_off">Išjungti</string>
@@ -246,7 +246,7 @@
     <string name="car_warn_ice">Plikledžio pavojus</string>
     <string name="car_kind_tyres">Padangos</string>
     <string name="car_kind_tyres_blurb">Kiekvienos padangos slėgis ir temperatūra iš padangų jutiklių</string>
-    <string name="car_tyres_title">PADANGOS</string>
+    <string name="car_tyres_title">Padangos</string>
     <string name="car_tyres_waiting">Laukiama padangų jutiklių</string>
     <string name="car_tyres_spare">Atsarginė</string>
     <string name="car_tyres_leak">Nuotėkis</string>
@@ -319,7 +319,7 @@
     <string name="car_verdict_soon_hint">Netrukus suremontuokite</string>
     <string name="car_verdict_fine_hint">Nėra gedimų kodų ir automobilio įspėjimų</string>
     <string name="car_verdict_unread_hint">Prijunkite OBD adapterį, kad nuskaitytumėte variklį</string>
-    <string name="car_problem_from_car">AUTOMOBILIS</string>
-    <string name="car_problem_from_code">VARIKLIO KODAS</string>
+    <string name="car_problem_from_car">Automobilis</string>
+    <string name="car_problem_from_code">Variklio kodas</string>
     <string name="car_problem_with_ai">+ DI</string>
 </resources>

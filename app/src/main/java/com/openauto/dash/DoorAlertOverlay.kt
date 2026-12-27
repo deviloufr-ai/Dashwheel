@@ -271,12 +271,12 @@ private fun DoorPanel(doors: McuReader.DoorState) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                stringResource(R.string.vehicle_door_any_open).uppercase(Locale.getDefault()), color = DashColors.Warning, letterSpacing = 1.5.sp,
+                stringResource(R.string.vehicle_door_any_open), color = DashColors.Warning,
                 fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge
             )
             OpeningCar(doors, Modifier.weight(1f).fillMaxWidth().padding(vertical = 16.dp))
             Text(
-                openDoorNames(doors), color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                openDoorNames(doors), color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.headlineSmall
             )
             Spacer(Modifier.height(8.dp))
@@ -297,7 +297,7 @@ private fun DoorFullScreen(doors: McuReader.DoorState) {
             Spacer(Modifier.width(40.dp))
             Column(Modifier.widthIn(max = 460.dp)) {
                 Text(
-                    stringResource(R.string.vehicle_door_any_open), color = DashColors.Warning, fontWeight = FontWeight.Bold,
+                    stringResource(R.string.vehicle_door_any_open), color = DashColors.Warning, fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.displaySmall
                 )
                 Spacer(Modifier.height(12.dp))

@@ -29,8 +29,8 @@
     <string name="gear_needs_data">Demande l\'adaptateur OBD ou le boîtier CAN</string>
     <string name="design_gear_gate">Grille de vitesses</string>
     <string name="design_gear_gate_desc">Les rapports alignés, celui engagé allumé</string>
-    <string name="monitor_title">MONITEUR AUTORADIO</string>
-    <string name="gear_title">RAPPORT</string>
+    <string name="monitor_title">Moniteur autoradio</string>
+    <string name="gear_title">Rapport</string>
     <plurals name="monitor_cores">
         <item quantity="one">%1$d cœur</item>
         <item quantity="many">%1$d cœurs</item>

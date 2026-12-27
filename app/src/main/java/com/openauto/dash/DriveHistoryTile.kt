@@ -158,7 +158,7 @@ internal fun DriveHistoryCard(modifier: Modifier = Modifier) {
                         Text(stringResource(R.string.widgets_history_week), color = DashColors.TextSecondary, style = MaterialTheme.typography.labelSmall)
                         Text(
                             "${TripMath.figure(u.distance(week.km))} ${u.distanceUnit}",
-                            color = DashColors.TextPrimary, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleLarge, maxLines = 1
+                            color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleLarge, maxLines = 1
                         )
                     }
                     Text(weekCaption(week), color = DashColors.TextSecondary, style = MaterialTheme.typography.labelMedium, maxLines = 1)
@@ -174,7 +174,7 @@ private fun DriveRow(d: DriveSummary) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             startLabel(d.startedAt), color = if (d.ongoing) DashColors.Accent else DashColors.TextPrimary,
-            fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge, maxLines = 1
+            fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge, maxLines = 1
         )
         Spacer(Modifier.width(DashSpace.Md))
         Text(

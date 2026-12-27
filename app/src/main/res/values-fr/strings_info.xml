@@ -10,7 +10,7 @@
     <string name="info_connect">Connecter</string>
 
     <!-- Weather tile -->
-    <string name="info_weather_title">MÉTÉO</string>
+    <string name="info_weather_title">Météo</string>
     <string name="info_weather_refresh">Actualiser la météo</string>
     <string name="info_weather_details">Ressenti %1$d° · Vent %2$d km/h</string>
     <string name="info_weather_details_range">Ressenti %1$d° · Vent %2$d km/h · %3$d° / %4$d°</string>
@@ -39,7 +39,7 @@
     <string name="info_wx_unknown">Inconnu</string>
 
     <!-- Agenda tile -->
-    <string name="info_agenda_title">AGENDA</string>
+    <string name="info_agenda_title">Agenda</string>
     <string name="info_agenda_needs_access">Afficher les prochains événements de votre agenda</string>
     <string name="info_agenda_allow">Autoriser l\'agenda</string>
     <string name="info_agenda_empty">Rien dans les 36 prochaines heures</string>
@@ -47,7 +47,7 @@
     <string name="info_agenda_all_day">Toute la journée</string>
 
     <!-- Quick dial tile -->
-    <string name="info_quickdial_title">APPEL RAPIDE</string>
+    <string name="info_quickdial_title">Appel rapide</string>
     <string name="info_quickdial_dialer">Téléphone</string>
     <string name="info_quickdial_needs_access">Afficher vos contacts favoris ici</string>
     <string name="info_quickdial_allow">Autoriser les contacts</string>
@@ -55,23 +55,23 @@
     <string name="info_quickdial_no_phone_app">Aucune appli téléphone trouvée sur cet autoradio</string>
 
     <!-- Notifications tile -->
-    <string name="info_notif_title">NOTIFICATIONS</string>
+    <string name="info_notif_title">Notifications</string>
     <string name="info_notif_needs_access">Afficher les messages et alertes de vos applis</string>
     <string name="info_notif_empty">Aucune nouvelle notification</string>
     <string name="info_notif_phone_access">Autorise l\'accès aux notifications pour Dashwheel sur ton téléphone pour voir ses notifications ici.</string>
 
     <!-- Audio tile -->
-    <string name="info_audio_title">AUDIO</string>
+    <string name="info_audio_title">Audio</string>
     <string name="info_audio_mute">Couper le son</string>
     <string name="info_audio_unmute">Réactiver le son</string>
     <string name="info_audio_sound">Son</string>
 
     <!-- Speed HUD tile (the title is also the Original theme's speed gauge label) -->
-    <string name="info_speed_title">VITESSE</string>
+    <string name="info_speed_title">Vitesse</string>
     <string name="info_speed_no_signal">Pas de signal</string>
 
     <!-- Compass tile -->
-    <string name="info_compass_title">BOUSSOLE</string>
+    <string name="info_compass_title">Boussole</string>
     <string name="info_compass_no_heading">Roulez pour obtenir le cap</string>
     <string name="info_compass_altitude">Altitude</string>
     <string name="info_compass_gps_speed">Vitesse GPS</string>
@@ -88,7 +88,7 @@
     <string name="info_dir_nw">NO</string>
 
     <!-- Trip computer tile -->
-    <string name="info_trip_title">TRAJET</string>
+    <string name="info_trip_title">Trajet</string>
     <string name="info_trip_since">depuis %1$s</string>
     <string name="info_trip_time">Durée</string>
     <string name="info_trip_moving">En route</string>
@@ -103,14 +103,14 @@
     <string name="info_duration_ms">%1$dm %2$02ds</string>
 
     <!-- G-force tile -->
-    <string name="info_gforce_title">FORCE G</string>
+    <string name="info_gforce_title">Force G</string>
     <string name="info_gforce_reset_peaks">Réinit. pics</string>
     <string name="info_gforce_lateral">Latéral</string>
     <string name="info_gforce_accel_brake">Accélération / freinage</string>
     <string name="info_gforce_peaks">Pics</string>
 
     <!-- Parking tile -->
-    <string name="info_parking_title">PARKING</string>
+    <string name="info_parking_title">Parking</string>
     <string name="info_parking_prompt">Mémoriser l\'emplacement de la voiture</string>
     <string name="info_parking_save">Enregistrer la place</string>
     <string name="info_parking_dir_right">La voiture garée est à %1$d° à droite</string>
@@ -126,8 +126,8 @@
     <string name="info_ago_days">il y a %1$d j</string>
 
     <!-- Media tile (both the current and the Original theme) -->
-    <string name="info_now_playing">EN COURS DE LECTURE</string>
-    <string name="info_paused">EN PAUSE</string>
+    <string name="info_now_playing">En cours de lecture</string>
+    <string name="info_paused">En pause</string>
     <string name="info_nothing_playing">Aucune lecture</string>
     <string name="info_media_access_needed">Accès aux médias</string>
     <string name="info_media_tap_to_enable">Touchez pour activer</string>
@@ -137,7 +137,7 @@
     <string name="info_media_grant_access">Autoriser l\'accès aux médias</string>
 
     <!-- Original theme telemetry tile -->
-    <string name="info_telemetry_title">JAUGES MOTEUR</string>
+    <string name="info_telemetry_title">Jauges moteur</string>
     <string name="info_obd_live">En direct</string>
     <string name="info_gauge_rpm">TR/MIN</string>
     <string name="info_unit_rpm">tr/min</string>
@@ -146,7 +146,7 @@
     <string name="info_chip_battery">Batterie</string>
 
     <!-- Directions tile -->
-    <string name="info_directions_title">ITINÉRAIRE</string>
+    <string name="info_directions_title">Itinéraire</string>
     <string name="info_directions_no_route">Aucun itinéraire</string>
     <string name="info_directions_access_title">Accès aux notifications requis</string>
     <string name="info_directions_access_hint">L\'itinéraire provient de la notification de navigation de Google Maps.</string>

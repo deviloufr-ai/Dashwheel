@@ -20,7 +20,7 @@
     <string name="units_weather_details_mph">Sensación %1$d° · Viento %2$d mph</string>
     <string name="units_weather_details_range_mph">Sensación %1$d° · Viento %2$d mph · %3$d° / %4$d°</string>
     <string name="units_speed_fix_now_mph">Velocidad actual: %1$d mph. Ajuste hasta que coincida con el velocímetro.</string>
-    <string name="units_mi_to_empty">MI RESTANTES</string>
+    <string name="units_mi_to_empty">mi restantes</string>
     <string name="units_upkeep_next_mi">%1$s en %2$s mi</string>
     <string name="units_upkeep_overdue_mi">%1$s con %2$s mi de retraso</string>
     <string name="units_upkeep_row_mi">%1$s mi</string>

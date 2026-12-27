@@ -14,7 +14,7 @@
     <string name="upkeep_gearbox_oil">Váltóolaj</string>
     <string name="upkeep_spark_plugs">Gyújtógyertyák</string>
     <string name="upkeep_inspection">Műszaki vizsga</string>
-    <string name="upkeep_title">SZERVIZ</string>
+    <string name="upkeep_title">Szerviz</string>
     <string name="upkeep_no_odometer">Koppintson az óraállás megadásához</string>
     <string name="upkeep_needs_dates">Adja meg, mikor végezték el utoljára az egyes tételeket</string>
     <string name="upkeep_all_good">Nincs esedékes teendő</string>

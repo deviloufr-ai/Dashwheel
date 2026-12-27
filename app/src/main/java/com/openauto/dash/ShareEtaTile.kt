@@ -87,7 +87,7 @@ internal fun ShareEtaCard(modifier: Modifier = Modifier) {
             TileHeader(stringResource(R.string.widgets_eta)) {
                 Text(
                     arrival?.let { stringResource(R.string.widgets_eta_at, it) } ?: "",
-                    color = DashColors.Accent, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge
+                    color = DashColors.Accent, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge
                 )
             }
             if (people.isEmpty()) {
@@ -101,7 +101,7 @@ internal fun ShareEtaCard(modifier: Modifier = Modifier) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.widgets_eta_previous), tint = DashColors.TextPrimary)
                 }
                 Text(
-                    person.name, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium,
+                    person.name, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = { who = (i + 1).mod(people.size); prefs.edit().putInt(KEY_WHO, who).apply() }, modifier = Modifier.size(DashSize.Touch)) {
@@ -114,7 +114,7 @@ internal fun ShareEtaCard(modifier: Modifier = Modifier) {
                 shape = DashShape.Medium
             ) {
                 Icon(Icons.Filled.Send, contentDescription = null)
-                Text("  " + stringResource(R.string.widgets_eta_send), fontWeight = FontWeight.Bold)
+                Text("  " + stringResource(R.string.widgets_eta_send), fontWeight = FontWeight.SemiBold)
             }
         }
     }

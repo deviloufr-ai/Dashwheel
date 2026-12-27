@@ -10,7 +10,7 @@
     <string name="info_connect">Bağlan</string>
 
     <!-- Weather tile -->
-    <string name="info_weather_title">HAVA DURUMU</string>
+    <string name="info_weather_title">Hava durumu</string>
     <string name="info_weather_refresh">Hava durumunu yenile</string>
     <string name="info_weather_details">Hissedilen %1$d° · Rüzgar %2$d km/sa</string>
     <string name="info_weather_details_range">Hissedilen %1$d° · Rüzgar %2$d km/sa · %3$d° / %4$d°</string>
@@ -39,7 +39,7 @@
     <string name="info_wx_unknown">Bilinmiyor</string>
 
     <!-- Agenda tile -->
-    <string name="info_agenda_title">AJANDA</string>
+    <string name="info_agenda_title">Ajanda</string>
     <string name="info_agenda_needs_access">Takviminizdeki yaklaşan etkinlikleri gösterin</string>
     <string name="info_agenda_allow">Takvime izin ver</string>
     <string name="info_agenda_empty">Önümüzdeki 36 saatte bir şey yok</string>
@@ -47,7 +47,7 @@
     <string name="info_agenda_all_day">Tüm gün</string>
 
     <!-- Quick dial tile -->
-    <string name="info_quickdial_title">HIZLI ARAMA</string>
+    <string name="info_quickdial_title">Hızlı arama</string>
     <string name="info_quickdial_dialer">Telefon</string>
     <string name="info_quickdial_needs_access">Favori kişilerinizi burada gösterin</string>
     <string name="info_quickdial_allow">Rehbere izin ver</string>
@@ -55,23 +55,23 @@
     <string name="info_quickdial_no_phone_app">Bu ünitede telefon uygulaması bulunamadı</string>
 
     <!-- Notifications tile -->
-    <string name="info_notif_title">BİLDİRİMLER</string>
+    <string name="info_notif_title">Bildirimler</string>
     <string name="info_notif_needs_access">Uygulamalarınızdaki mesajları ve uyarıları gösterin</string>
     <string name="info_notif_empty">Yeni bildirim yok</string>
     <string name="info_notif_phone_access">Bildirimlerini burada görmek için telefonunuzda Dashwheel\'e Bildirim erişimi verin.</string>
 
     <!-- Audio tile -->
-    <string name="info_audio_title">SES</string>
+    <string name="info_audio_title">Ses</string>
     <string name="info_audio_mute">Sessize al</string>
     <string name="info_audio_unmute">Sesi aç</string>
     <string name="info_audio_sound">Ses</string>
 
     <!-- Speed HUD tile (the title is also the Original theme's speed gauge label) -->
-    <string name="info_speed_title">HIZ</string>
+    <string name="info_speed_title">Hız</string>
     <string name="info_speed_no_signal">Sinyal yok</string>
 
     <!-- Compass tile -->
-    <string name="info_compass_title">PUSULA</string>
+    <string name="info_compass_title">Pusula</string>
     <string name="info_compass_no_heading">Yön için hareket edin</string>
     <string name="info_compass_altitude">Rakım</string>
     <string name="info_compass_gps_speed">GPS hızı</string>
@@ -88,7 +88,7 @@
     <string name="info_dir_nw">KB</string>
 
     <!-- Trip computer tile -->
-    <string name="info_trip_title">YOLCULUK</string>
+    <string name="info_trip_title">Yolculuk</string>
     <string name="info_trip_since">%1$s itibarıyla</string>
     <string name="info_trip_time">Süre</string>
     <string name="info_trip_moving">Hareket</string>
@@ -103,14 +103,14 @@
     <string name="info_duration_ms">%1$ddk %2$02dsn</string>
 
     <!-- G-force tile -->
-    <string name="info_gforce_title">G KUVVETİ</string>
+    <string name="info_gforce_title">G kuvveti</string>
     <string name="info_gforce_reset_peaks">Zirveleri sıfırla</string>
     <string name="info_gforce_lateral">Yanal</string>
     <string name="info_gforce_accel_brake">Hızlanma / frenleme</string>
     <string name="info_gforce_peaks">Zirveler</string>
 
     <!-- Parking tile -->
-    <string name="info_parking_title">PARK</string>
+    <string name="info_parking_title">Park</string>
     <string name="info_parking_prompt">Aracın yerini hatırla</string>
     <string name="info_parking_save">Park yerini kaydet</string>
     <string name="info_parking_dir_right">Park edilen araç %1$d° sağda</string>
@@ -126,8 +126,8 @@
     <string name="info_ago_days">%1$d gün önce</string>
 
     <!-- Media tile (both the current and the Original theme) -->
-    <string name="info_now_playing">ŞİMDİ ÇALIYOR</string>
-    <string name="info_paused">DURAKLATILDI</string>
+    <string name="info_now_playing">Şimdi çalıyor</string>
+    <string name="info_paused">Duraklatıldı</string>
     <string name="info_nothing_playing">Bir şey çalmıyor</string>
     <string name="info_media_access_needed">Medya erişimi gerekiyor</string>
     <string name="info_media_tap_to_enable">Etkinleştirmek için dokunun</string>
@@ -137,7 +137,7 @@
     <string name="info_media_grant_access">Medya erişimine izin ver</string>
 
     <!-- Original theme telemetry tile -->
-    <string name="info_telemetry_title">MOTOR GÖSTERGELERİ</string>
+    <string name="info_telemetry_title">Motor göstergeleri</string>
     <string name="info_obd_live">Canlı</string>
     <string name="info_gauge_rpm">DEVİR</string>
     <string name="info_unit_rpm">d/dk</string>
@@ -146,7 +146,7 @@
     <string name="info_chip_battery">Akü</string>
 
     <!-- Directions tile -->
-    <string name="info_directions_title">YOL TARİFİ</string>
+    <string name="info_directions_title">Yol tarifi</string>
     <string name="info_directions_no_route">Rota yok</string>
     <string name="info_directions_access_title">Bildirim erişimi gerekiyor</string>
     <string name="info_directions_access_hint">Yol tarifi Google Haritalar\'ın navigasyon bildiriminden gelir.</string>

@@ -21,7 +21,7 @@
     <string name="units_weather_details_mph">Odczuwalna %1$d° · Wiatr %2$d mph</string>
     <string name="units_weather_details_range_mph">Odczuwalna %1$d° · Wiatr %2$d mph · %3$d° / %4$d°</string>
     <string name="units_speed_fix_now_mph">Prędkość teraz: %1$d mph. Dostosuj, aż zgodzi się z prędkościomierzem.</string>
-    <string name="units_mi_to_empty">POZOSTAŁE MI</string>
+    <string name="units_mi_to_empty">Pozostałe mi</string>
     <string name="units_upkeep_next_mi">%1$s za %2$s mi</string>
     <string name="units_upkeep_overdue_mi">%1$s spóźnione o %2$s mi</string>
     <string name="units_upkeep_row_mi">%1$s mi</string>

@@ -15,19 +15,19 @@
     <string name="vehicle_capture_b">Captura B</string>
 
     <!-- Telemetry tile -->
-    <string name="vehicle_telemetry_title">INDICADORES DEL MOTOR</string>
+    <string name="vehicle_telemetry_title">Indicadores del motor</string>
     <string name="vehicle_live">En directo</string>
-    <string name="vehicle_speed_caps">VELOCIDAD</string>
+    <string name="vehicle_speed_caps">Velocidad</string>
     <string name="vehicle_rpm_caps">RPM</string>
     <string name="vehicle_load">Carga</string>
 
     <!-- Fault codes tile -->
-    <string name="vehicle_fault_codes_title">PROBLEMAS DEL COCHE</string>
+    <string name="vehicle_fault_codes_title">Problemas del coche</string>
     <string name="vehicle_scan">Escanear</string>
     <string name="vehicle_clear">Borrar códigos</string>
 
     <!-- OBD data tile -->
-    <string name="vehicle_obd_data_title">DATOS DEL COCHE</string>
+    <string name="vehicle_obd_data_title">Datos del coche</string>
     <string name="vehicle_intake_air">Aire de admisión</string>
     <string name="vehicle_throttle">Mariposa</string>
     <string name="vehicle_engine_load">Carga del motor</string>
@@ -41,7 +41,7 @@
     <string name="vehicle_fuel_none">Aún no hay nivel de combustible. Conecta el adaptador OBD: no todos los coches lo informan.</string>
     <string name="vehicle_find_fuel_signal">Buscar señal de combustible</string>
     <string name="vehicle_try_obd_fuel_pid">Probar PID de combustible OBD</string>
-    <string name="vehicle_km_to_empty">KM RESTANTES</string>
+    <string name="vehicle_km_to_empty">km restantes</string>
     <string name="vehicle_range_approx">≈ autonomía</string>
     <string name="vehicle_in_tank">En depósito</string>
     <string name="vehicle_avg_use">Consumo medio</string>
@@ -91,7 +91,7 @@
     <string name="vehicle_clear_rejected">El adaptador respondió «%1$s». Pon el contacto (motor apagado) y vuelve a intentarlo.</string>
 
     <!-- Doors tile -->
-    <string name="vehicle_doors_title">PUERTAS</string>
+    <string name="vehicle_doors_title">Puertas</string>
     <string name="vehicle_waiting_mcu">Esperando datos de la caja CAN</string>
     <string name="vehicle_waiting_mcu_root">Esperando datos de la caja CAN: requiere root</string>
     <string name="vehicle_door_front_left">Delantera izquierda</string>
@@ -102,7 +102,7 @@
     <string name="vehicle_door_bonnet">Capó</string>
     <string name="vehicle_door_any_open">Hay una puerta abierta</string>
     <string name="vehicle_doors_all_closed">Todo cerrado</string>
-    <string name="vehicle_door_open_caps">ABIERTO</string>
+    <string name="vehicle_door_open_caps">Abierto</string>
     <string name="vehicle_door_closed">cerrado</string>
 
     <!-- CAN monitor (debug tile) -->

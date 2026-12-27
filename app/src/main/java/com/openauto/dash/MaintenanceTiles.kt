@@ -171,7 +171,7 @@ internal fun ServiceCard(modifier: Modifier = Modifier) {
     Card(modifier = modifier) { Box(Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.fillMaxSize().clickable { reveal.shown = !reveal.shown }.padding(DashSpace.Lg),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             TileHeader(stringResource(R.string.upkeep_title))
             val odo = state.odometer
@@ -180,7 +180,7 @@ internal fun ServiceCard(modifier: Modifier = Modifier) {
                 HeroNumber(text = odo?.let { formatKm(u.distance(it.nowKm)) } ?: "--", size = 34, dimmed = odo == null)
                 Spacer(Modifier.width(6.dp))
                 Text(u.distanceUnit, color = DashColors.TextSecondary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(bottom = 5.dp))
+                    modifier = Modifier.padding(bottom = 4.dp))
             }
             val (status, color) = when {
                 odo == null -> stringResource(R.string.upkeep_no_odometer) to DashColors.Accent
@@ -200,7 +200,7 @@ internal fun ServiceCard(modifier: Modifier = Modifier) {
                                 style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f, fill = false))
                             Spacer(Modifier.width(8.dp))
                             Text(upkeepLeft(d), color = if (d.stage == UpkeepStage.UNKNOWN) DashColors.Muted else d.stage.color,
-                                fontWeight = FontWeight.Bold, maxLines = 1, style = MaterialTheme.typography.labelMedium)
+                                fontWeight = FontWeight.SemiBold, maxLines = 1, style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
@@ -299,7 +299,7 @@ internal fun UpkeepDialog(onDismiss: () -> Unit) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(d.kind.labelRes), color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f))
-                Text(upkeepLeft(d), color = d.stage.color, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                Text(upkeepLeft(d), color = d.stage.color, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NumField(

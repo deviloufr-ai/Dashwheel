@@ -21,7 +21,7 @@
     <string name="units_weather_details_mph">Hissedilen %1$d° · Rüzgar %2$d mph</string>
     <string name="units_weather_details_range_mph">Hissedilen %1$d° · Rüzgar %2$d mph · %3$d° / %4$d°</string>
     <string name="units_speed_fix_now_mph">Şu anki hız: %1$d mph. Hız göstergenizle eşleşene kadar ayarlayın.</string>
-    <string name="units_mi_to_empty">BOŞA KADAR MİL</string>
+    <string name="units_mi_to_empty">boşa kadar mil</string>
     <string name="units_upkeep_next_mi">%1$s %2$s mil sonra</string>
     <string name="units_upkeep_overdue_mi">%1$s %2$s mil gecikti</string>
     <string name="units_upkeep_row_mi">%1$s mil</string>

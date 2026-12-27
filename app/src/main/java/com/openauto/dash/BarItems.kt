@@ -355,8 +355,8 @@ private fun BarReadout(item: BarItem, m: TopBarModel) {
                     fontFamily = DashColors.heroFamily(), fontWeight = DashColors.HeroWeight,
                     fontSize = 34.sp, lineHeight = 34.sp, letterSpacing = (-0.02).em, maxLines = 1
                 )
-                Spacer(Modifier.width(5.dp))
-                Caption(units.speedUnit, Modifier.padding(bottom = 5.dp))
+                Spacer(Modifier.width(4.dp))
+                Caption(units.speedUnit, Modifier.padding(bottom = 4.dp))
             }
         }
         BarItem.REVS -> {
@@ -389,7 +389,7 @@ private fun BarReadout(item: BarItem, m: TopBarModel) {
             ValueReadout(item, fuel?.let { units.distanceText(it.rangeKm) } ?: "–")
         }
         BarItem.CLOCK -> if (!m.merged) {
-            Text(m.clock, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, letterSpacing = (-0.02).em, style = MaterialTheme.typography.titleLarge)
+            Text(m.clock, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.02).em, style = MaterialTheme.typography.titleLarge)
         }
         BarItem.WIFI -> {
             val wifi by Radios.wifi.collectAsState()
@@ -429,11 +429,11 @@ private fun ValueReadout(item: BarItem, value: String) {
     if (LocalBarLook.current == BarLook.MINIMAL) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             LookIcon(item.icon)
-            Text(value, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            Text(value, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, maxLines = 1)
         }
     } else {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(value, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            Text(value, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, maxLines = 1)
             Caption(stringResource(item.label))
         }
     }
@@ -557,14 +557,14 @@ private fun ObdDot(state: ObdConnectionState, onConnect: () -> Unit, onOpen: () 
     ) {
         Spacer(Modifier.height(4.dp))
         Box(Modifier.size(10.dp).clip(CircleShape).background(if (state == ObdConnectionState.DISCONNECTED) DashColors.CardHi else color))
-        Spacer(Modifier.height(3.dp))
+        Spacer(Modifier.height(4.dp))
         Caption(stringResource(R.string.dash_obd_short), color = if (state == ObdConnectionState.DISCONNECTED) DashColors.Muted else color)
     }
 }
 
 @Composable
 private fun Caption(text: String, modifier: Modifier = Modifier, color: Color = DashColors.TextSecondary) {
-    Text(text.uppercase(), color = color, letterSpacing = 0.12.em, style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = modifier)
+    Text(text, color = color, style = MaterialTheme.typography.labelSmall, maxLines = 1, modifier = modifier)
 }
 
 /**

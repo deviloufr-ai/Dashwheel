@@ -28,8 +28,8 @@
     <string name="gear_needs_data">OBD-adapter vagy CAN-box szükséges</string>
     <string name="design_gear_gate">Váltókulissza</string>
     <string name="design_gear_gate_desc">A fokozatok egy sorban, a kapcsolt kiemelve</string>
-    <string name="monitor_title">FEJEGYSÉG-MONITOR</string>
-    <string name="gear_title">FOKOZAT</string>
+    <string name="monitor_title">Fejegység-monitor</string>
+    <string name="gear_title">Fokozat</string>
     <plurals name="monitor_cores">
         <item quantity="one">%1$d mag</item>
         <item quantity="other">%1$d mag</item>

@@ -213,7 +213,7 @@ private fun LookName(mode: DashThemeMode) {
     Text(
         stringResource(mode.titleRes),
         color = DashColors.TextPrimary,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         style = MaterialTheme.typography.headlineSmall,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis

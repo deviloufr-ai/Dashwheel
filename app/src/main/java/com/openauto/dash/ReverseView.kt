@@ -1245,7 +1245,7 @@ private fun Nearest(radar: Radar?, compact: Boolean = false) {
     ) {
         Box(Modifier.size(if (compact) 14.dp else 18.dp).clip(CircleShape).background(ink))
         Spacer(Modifier.width(if (compact) 10.dp else 12.dp))
-        Text(text, color = ink, fontSize = if (compact) 22.sp else 30.sp, fontWeight = FontWeight.Bold, lineHeight = if (compact) 24.sp else 34.sp)
+        Text(text, color = ink, fontSize = if (compact) 22.sp else 30.sp, fontWeight = FontWeight.SemiBold, lineHeight = if (compact) 24.sp else 34.sp)
     }
 }
 

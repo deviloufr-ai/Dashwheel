@@ -201,7 +201,7 @@ internal fun SetupScreen(
                     Text(
                         stringResource(R.string.setup_title),
                         color = DashColors.TextPrimary,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.titleLarge
                     )
                     Text(

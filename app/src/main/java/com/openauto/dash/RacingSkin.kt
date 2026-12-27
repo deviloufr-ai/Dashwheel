@@ -1780,7 +1780,7 @@ private fun StageCellView(cell: StageCell, valueSp: Float, labelSp: Float, cellW
     Column(Modifier.padding(end = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SkewTick(cell.labelInk, (labelSp * 0.85f).dp)
-            Spacer(Modifier.width(5.dp))
+            Spacer(Modifier.width(4.dp))
             HudText(cell.label, hud(fixedSp(labelSp), cell.labelInk, FontWeight.Black, 0.16f))
         }
         Row {
@@ -2103,7 +2103,7 @@ private fun TurnBanner(nav: NavState, side: TurnSide, modifier: Modifier) {
                     // Only the instruction stand-in (no distance) is words, and may end in an ellipsis.
                     if (distance.isEmpty()) HudText(head, hero(headSp.sp, BannerInk)) else NumText(head, hero(headSp.sp, BannerInk))
                     if (faceH >= 64.dp && nav.instruction.isNotBlank()) {
-                        Spacer(Modifier.height(3.dp))
+                        Spacer(Modifier.height(4.dp))
                         HudText(nav.instruction, hud(subSp.sp, BannerInk, FontWeight.Bold, 0.02f), maxLines = lines)
                     }
                 }
@@ -2549,7 +2549,7 @@ private fun RaceLaunchBar(item: DashboardItem.LaunchBar, env: SkinTileEnv) {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             AppGlyph(app, icon)
                                             if (labelUnder) {
-                                                Spacer(Modifier.height(5.dp))
+                                                Spacer(Modifier.height(4.dp))
                                                 HudText(name.caps(), style, align = TextAlign.Center)
                                             }
                                         }

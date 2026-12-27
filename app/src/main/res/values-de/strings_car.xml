@@ -26,7 +26,7 @@
     <string name="car_months">%1$d Monate</string>
 
     <!-- Particle filter -->
-    <string name="car_filter_title">PARTIKELFILTER</string>
+    <string name="car_filter_title">Partikelfilter</string>
     <string name="car_filter_none">Dieses Auto hat keinen Partikelfilter. Ändern unter Einstellungen → Auto → Mein Auto.</string>
     <string name="car_filter_unknown">Ihr Auto unter Einstellungen → Auto → Mein Auto angeben.</string>
     <plurals name="car_filter_short_unit">
@@ -44,13 +44,13 @@
     <string name="car_filter_additive_low">Additiv niedrig bei %1$d %%. Bei der nächsten Wartung auffüllen</string>
 
     <!-- Warm-up -->
-    <string name="car_warmup_title">WARMLAUF</string>
+    <string name="car_warmup_title">Warmlauf</string>
     <string name="car_warmup_cold">Kalt: unter %1$d U/min bleiben</string>
     <string name="car_warmup_warming">Wärmt auf</string>
     <string name="car_warmup_warm">Warm: volle Leistung OK</string>
 
     <!-- Battery -->
-    <string name="car_battery_title">BATTERIE</string>
+    <string name="car_battery_title">Batterie</string>
     <string name="car_battery_charging">Lädt normal</string>
     <string name="car_battery_charging_low">Lädt etwas schwach</string>
     <string name="car_battery_not_charging">Lädt nicht: Lichtmaschine prüfen</string>
@@ -63,8 +63,8 @@
     <string name="car_battery_capacity">%1$d-Ah-Batterie</string>
 
     <!-- Eco driving -->
-    <string name="car_eco_title">SPARSAM FAHREN</string>
-    <string name="car_eco_title_last">LETZTE FAHRT</string>
+    <string name="car_eco_title">Sparsam fahren</string>
+    <string name="car_eco_title_last">Letzte Fahrt</string>
     <string name="car_eco_empty">Startet mit der nächsten Fahrt</string>
     <string name="car_eco_too_early">Noch zu früh</string>
     <string name="car_eco_smooth">Ruhige Fahrweise</string>
@@ -78,7 +78,7 @@
     <string name="car_eco_fuel_value">≈ %1$s L · %2$s %3$s</string>
 
     <!-- Fuel to destination -->
-    <string name="car_fuel_dest_title">KRAFTSTOFF BIS ZIEL</string>
+    <string name="car_fuel_dest_title">Kraftstoff bis Ziel</string>
     <string name="car_fuel_dest_no_range">Reichweite noch unbekannt: Kachel „Kraftstoff &amp; Reichweite“ einrichten</string>
     <string name="car_fuel_dest_no_nav">Restreichweite. Navigation in Maps oder Waze starten, um zu vergleichen.</string>
     <string name="car_fuel_dest_spare_unit">km Reserve</string>
@@ -88,13 +88,13 @@
     <string name="car_fuel_dest_detail">%1$d km Reichweite · noch %2$d km</string>
 
     <!-- Break reminder -->
-    <string name="car_break_title">FAHRZEIT</string>
+    <string name="car_break_title">Fahrzeit</string>
     <string name="car_break_ok">Alle 2 Stunden eine Pause</string>
     <string name="car_break_due">Zeit für eine Pause</string>
     <string name="car_break_hint">15 Min. Halt setzt sie zurück</string>
 
     <!-- My car tile -->
-    <string name="car_my_car_title">MEIN AUTO</string>
+    <string name="car_my_car_title">Mein Auto</string>
     <string name="car_my_car_fetch_hint">Tippen, um alle Daten per KI zu holen</string>
     <string name="car_my_car_name_hint">Tippen, um dein Auto einzutragen</string>
     <string name="car_source_preset">Vorgabe</string>
@@ -194,7 +194,7 @@
     <string name="car_battery_trip_range">Diese Fahrt: %1$s bis %2$s V</string>
     <string name="car_kind_status">Fahrzeugstatus</string>
     <string name="car_kind_status_blurb">Reichweite, Verbrauch, Fahrten, Kilometerstand und Licht, vom Auto gezählt</string>
-    <string name="car_status_title">FAHRZEUGSTATUS</string>
+    <string name="car_status_title">Fahrzeugstatus</string>
     <string name="car_status_waiting">Warte auf die Daten des Autos</string>
     <string name="car_status_lights">Licht</string>
     <string name="car_status_lights_off">Aus</string>
@@ -240,7 +240,7 @@
     <string name="car_warn_ice">Glättegefahr</string>
     <string name="car_kind_tyres">Reifen</string>
     <string name="car_kind_tyres_blurb">Druck und Temperatur jedes Reifens, von den Reifensensoren</string>
-    <string name="car_tyres_title">REIFEN</string>
+    <string name="car_tyres_title">Reifen</string>
     <string name="car_tyres_waiting">Warte auf die Reifensensoren</string>
     <string name="car_tyres_spare">Reserverad</string>
     <string name="car_tyres_leak">Leck</string>
@@ -313,7 +313,7 @@
     <string name="car_verdict_soon_hint">Bald reparieren lassen</string>
     <string name="car_verdict_fine_hint">Kein Fehlercode und keine Warnung vom Auto</string>
     <string name="car_verdict_unread_hint">OBD-Adapter verbinden, um den Motor auszulesen</string>
-    <string name="car_problem_from_car">DAS AUTO</string>
-    <string name="car_problem_from_code">MOTORCODE</string>
+    <string name="car_problem_from_car">Das Auto</string>
+    <string name="car_problem_from_code">Motorcode</string>
     <string name="car_problem_with_ai">+ KI</string>
 </resources>

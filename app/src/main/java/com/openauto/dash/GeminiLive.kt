@@ -606,7 +606,7 @@ private fun GeminiOrb(style: AlertStyle, onEnd: () -> Unit) {
     }
     AlertSurface(AlertStyle.BUBBLE, Modifier.size(96.dp).then(tap)) {
         Box(contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize().padding(5.dp)) {
+            Canvas(Modifier.fillMaxSize().padding(4.dp)) {
                 rotate(turn) { drawCircle(Brush.sweepGradient(GeminiColours), style = Stroke(width = 5.dp.toPx())) }
             }
             Listening(DashColors.Accent, 36.dp)

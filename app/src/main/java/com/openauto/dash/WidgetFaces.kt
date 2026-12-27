@@ -346,8 +346,8 @@ internal fun FaceHeader(f: WidgetFace, look: FaceLook, m: FaceMetrics, trailing:
         Icon(f.icon, contentDescription = null, tint = look.accent, modifier = Modifier.size(m.dp(8.5f).coerceIn(14.dp, 22.dp)))
         Spacer(Modifier.width(6.dp))
         FaceText(
-            f.title.uppercase(Locale.getDefault()), look, m.label, Modifier.weight(1f),
-            color = look.dim, weight = look.labelWeight, letterSpacing = 0.12.em, fit = true
+            look.label(f.title), look, m.label, Modifier.weight(1f),
+            color = look.dim, weight = look.labelWeight, letterSpacing = look.tracking(0.12f), fit = true
         )
         trailing?.invoke(this)
     }
@@ -459,7 +459,7 @@ internal fun FaceActions(f: WidgetFace, look: FaceLook, m: FaceMetrics, max: Int
 @Composable
 internal fun FaceStatBlock(stat: FaceStat, look: FaceLook, m: FaceMetrics, modifier: Modifier = Modifier, align: Alignment.Horizontal = Alignment.Start) {
     Column(modifier = modifier, horizontalAlignment = align) {
-        FaceText(stat.label.uppercase(Locale.getDefault()), look, m.sp(max(m.u * 5.2f, 9f)), color = look.dim, weight = look.labelWeight, letterSpacing = 0.1.em, fit = true)
+        FaceText(look.label(stat.label), look, m.sp(max(m.u * 5.2f, 9f)), color = look.dim, weight = look.labelWeight, letterSpacing = look.tracking(0.1f), fit = true)
         FaceText(stat.value, look, m.sp(max(m.u * 8.2f, 12f)), weight = look.numWeight.coerceAtLeast(FontWeight.Medium), family = look.numFont, italic = look.numItalic)
     }
 }
@@ -467,7 +467,7 @@ internal fun FaceStatBlock(stat: FaceStat, look: FaceLook, m: FaceMetrics, modif
 @Composable
 internal fun FaceRows(f: WidgetFace, look: FaceLook, m: FaceMetrics, max: Int, modifier: Modifier = Modifier) {
     if (f.rows.isEmpty()) return
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(m.dp(1.8f).coerceAtLeast(3.dp))) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(m.dp(1.8f).coerceAtLeast(4.dp))) {
         f.rows.take(max).forEachIndexed { i, r ->
             // A notification goes with a swipe; its key keeps the next row from taking over the swiped one's state.
             key(r.key ?: i) {
@@ -585,7 +585,7 @@ private fun ArcLayout(f: WidgetFace, look: FaceLook, m: FaceMetrics) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 FaceValue(f, look, m, g * 0.2f, stacked = true)
-                if (!wide) FaceText(f.title.uppercase(Locale.getDefault()), look, m.sp(max(g * 0.05f, 9f)), color = look.dim, weight = look.labelWeight, letterSpacing = 0.1.em)
+                if (!wide) FaceText(look.label(f.title), look, m.sp(max(g * 0.05f, 9f)), color = look.dim, weight = look.labelWeight, letterSpacing = look.tracking(0.1f))
             }
         }
     }
@@ -769,7 +769,7 @@ private fun BarsLayout(f: WidgetFace, look: FaceLook, m: FaceMetrics) {
                         Modifier.weight(1f, fill = false)
                             .clip(controlShape(look))
                             .background(look.fill)
-                            .padding(horizontal = m.dp(3f).coerceAtLeast(8.dp), vertical = m.dp(1.6f).coerceAtLeast(3.dp))
+                            .padding(horizontal = m.dp(3f).coerceAtLeast(8.dp), vertical = m.dp(1.6f).coerceAtLeast(4.dp))
                     )
                 }
             }
@@ -796,7 +796,7 @@ private fun StatsLayout(f: WidgetFace, look: FaceLook, m: FaceMetrics) {
             modifier = modifier.fillMaxSize().then(cellMod).padding(m.dp(3f).coerceAtLeast(6.dp)),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            FaceText(stat.label.uppercase(Locale.getDefault()), look, m.sp(max(m.u * 5.2f, 9f)), color = look.dim, weight = look.labelWeight, letterSpacing = 0.1.em, fit = true)
+            FaceText(look.label(stat.label), look, m.sp(max(m.u * 5.2f, 9f)), color = look.dim, weight = look.labelWeight, letterSpacing = look.tracking(0.1f), fit = true)
             FaceText(stat.value, look, m.sp(max(m.u * 8.5f, 12f)), weight = look.numWeight, family = look.numFont, italic = look.numItalic)
         }
     }
@@ -1137,7 +1137,7 @@ private fun FrameLabel(icon: ImageVector, title: String, look: FaceLook, big: Bo
     ) {
         Icon(icon, contentDescription = null, tint = look.accent, modifier = Modifier.size(if (big) 18.dp else 14.dp))
         Spacer(Modifier.width(6.dp))
-        FaceText(title.uppercase(Locale.getDefault()), look, size, weight = look.labelWeight, letterSpacing = 0.1.em, glow = true)
+        FaceText(look.label(title), look, size, weight = look.labelWeight, letterSpacing = look.tracking(0.1f), glow = true)
         Spacer(Modifier.width(6.dp))
         FaceText("· $time", look, size, color = look.dim, family = look.numFont)
     }

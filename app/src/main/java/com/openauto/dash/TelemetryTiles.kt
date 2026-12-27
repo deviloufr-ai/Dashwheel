@@ -200,7 +200,7 @@ internal fun PhoneAaHelpDialog(onConnect: () -> Unit, onDismiss: () -> Unit) {
                 Text(stringResource(R.string.vehicle_phone_aa_body), color = DashColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
                 steps.forEachIndexed { i, step ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("${i + 1}", color = DashColors.AccentInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                        Text("${i + 1}", color = DashColors.AccentInk, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
                         Text(stringResource(step), color = DashColors.TextPrimary, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
@@ -249,8 +249,7 @@ internal fun ObdCard(
                     Text(
                         stringResource(R.string.vehicle_telemetry_title),
                         color = DashColors.AccentInk,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.5.sp,
+                        fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.weight(1f)
                     )
@@ -442,11 +441,11 @@ internal fun RpmBar(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(stringResource(R.string.vehicle_rpm_caps), color = DashColors.TextSecondary, letterSpacing = 1.5.sp, style = MaterialTheme.typography.labelSmall)
+            Text(stringResource(R.string.vehicle_rpm_caps), color = DashColors.TextSecondary, style = MaterialTheme.typography.labelSmall)
             Text(
                 text = if (dimmed) "--" else rpm.toString(),
                 color = if (dimmed) DashColors.Muted else if (overRedline) warning else DashColors.Tacho,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1
             )
@@ -732,7 +731,7 @@ internal fun AnalogGauge(
                 text = valueText,
                 color = if (numeralBrush != null) Color.Unspecified else if (dimmed) DashColors.Muted else DashColors.TextPrimary,
                 fontSize = valueSize,
-                fontWeight = if (hero) FontWeight.ExtraBold else FontWeight.Bold,
+                fontWeight = if (hero) FontWeight.SemiBold else FontWeight.SemiBold,
                 letterSpacing = if (hero) (-0.06).em else (-0.04).em,
                 maxLines = 1,
                 // Numerals glow in the accent colour on glowing themes.
@@ -748,11 +747,10 @@ internal fun AnalogGauge(
             val inner = Modifier.widthIn(max = (gaugePx * 0.66f).dp)
             if (hero || gaugePx >= 150f) {
                 Text(
-                    text = if (hero) unit.uppercase() else unit,
+                    text = unit,
                     color = if (hero) DashColors.TextSecondary else DashColors.Muted,
                     fontSize = unitSize,
-                    fontWeight = if (hero) FontWeight.SemiBold else FontWeight.Normal,
-                    letterSpacing = if (hero) 0.3.em else 0.15.em,
+                    fontWeight = if (hero) FontWeight.Medium else FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = inner
@@ -800,7 +798,7 @@ internal fun MeterChip(
             Text(
                 valueText,
                 color = if (dimmed) DashColors.Muted else DashColors.TextPrimary,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1
             )
@@ -835,7 +833,7 @@ internal fun ObdAllCard(
     val connected = connection == ObdConnectionState.CONNECTED
     Card(modifier = modifier) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
-            Text(stringResource(R.string.vehicle_obd_data_title), color = DashColors.AccentInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.vehicle_obd_data_title), color = DashColors.AccentInk, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium)
             Spacer(Modifier.height(10.dp))
             if (!connected) {
                 ObdNotConnected(connection, onConnect, onPickDevice)
@@ -921,7 +919,7 @@ internal fun RangeCard(
         ) {
             TitleWithTrailing(
                 Modifier.fillMaxWidth(),
-                title = { Text(stringResource(R.string.vehicle_fuel_range_title), color = DashColors.AccentInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium) },
+                title = { Text(stringResource(R.string.vehicle_fuel_range_title), color = DashColors.AccentInk, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium) },
                 trailing = {
                     source?.let {
                         Text(it, color = if (fromCan) DashColors.Good else DashColors.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
@@ -1093,7 +1091,7 @@ internal fun RangeFinderDialog(onDismiss: () -> Unit) {
                     found.isEmpty() ->
                         Text(stringResource(R.string.vehicle_range_none), color = DashColors.Warning, style = MaterialTheme.typography.bodySmall)
                     else -> {
-                        Text(stringResource(R.string.vehicle_range_candidates), color = DashColors.AccentInk, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.vehicle_range_candidates), color = DashColors.AccentInk, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(6.dp))
                         val live = entries.associate { it.key to it.bytes }
                         LazyColumn(modifier = Modifier.fillMaxWidth().height(210.dp)) {
@@ -1102,7 +1100,7 @@ internal fun RangeFinderDialog(onDismiss: () -> Unit) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(vertical = 3.dp)
+                                        .padding(vertical = 4.dp)
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(DashColors.CardHi)
                                         .clickable {
@@ -1124,7 +1122,7 @@ internal fun RangeFinderDialog(onDismiss: () -> Unit) {
                                     Text(
                                         now?.let { "$it km" } ?: "—",
                                         color = DashColors.AccentInk,
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.SemiBold,
                                         style = MaterialTheme.typography.bodyMedium
                                     )
                                 }
@@ -1226,7 +1224,7 @@ internal fun FuelFinderDialog(onDismiss: () -> Unit) {
                         modifier = Modifier.size(DashSize.Touch),
                         colors = IconButtonDefaults.filledIconButtonColors(containerColor = DashColors.CardHi, contentColor = DashColors.TextPrimary)
                     ) { Text("−") }
-                    Text("$currentPct%", color = DashColors.TextPrimary, fontWeight = FontWeight.Bold)
+                    Text("$currentPct%", color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold)
                     FilledIconButton(
                         onClick = { currentPct = (currentPct + 5).coerceAtMost(100) },
                         modifier = Modifier.size(DashSize.Touch),
@@ -1270,14 +1268,14 @@ internal fun FuelFinderDialog(onDismiss: () -> Unit) {
                     candidates.isEmpty() ->
                         Text(stringResource(R.string.vehicle_finder_none), color = DashColors.Warning, style = MaterialTheme.typography.bodySmall)
                     else -> {
-                        Text(stringResource(R.string.vehicle_finder_candidates), color = DashColors.AccentInk, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.vehicle_finder_candidates), color = DashColors.AccentInk, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(6.dp))
                         LazyColumn(modifier = Modifier.fillMaxWidth().height(210.dp)) {
                             lazyColumnItems(candidates, key = { "${it.key}#${it.index}" }) { c ->
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(vertical = 3.dp)
+                                        .padding(vertical = 4.dp)
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(DashColors.CardHi)
                                         .clickable {

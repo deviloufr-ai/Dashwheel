@@ -229,7 +229,7 @@ private fun RadioButton(icon: ImageVector, name: String, state: RadioSwitches.St
             if (bars != null) WifiStrength(wifiLit(bars), DashColors.Accent, Modifier.size(34.dp))
             else Icon(icon, contentDescription = null, tint = if (state.on) DashColors.Accent else DashColors.Muted, modifier = Modifier.size(34.dp))
             Spacer(Modifier.height(6.dp))
-            Text(name, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            Text(name, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, maxLines = 1)
             Text(line, color = DashColors.TextSecondary, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

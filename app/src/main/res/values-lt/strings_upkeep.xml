@@ -14,7 +14,7 @@
     <string name="upkeep_gearbox_oil">Pavarų dėžės alyva</string>
     <string name="upkeep_spark_plugs">Uždegimo žvakės</string>
     <string name="upkeep_inspection">Techninė apžiūra</string>
-    <string name="upkeep_title">PRIEŽIŪRA</string>
+    <string name="upkeep_title">Priežiūra</string>
     <string name="upkeep_no_odometer">Palieskite ir įveskite ridą</string>
     <string name="upkeep_needs_dates">Nurodykite, kada kas buvo daryta paskutinį kartą</string>
     <string name="upkeep_all_good">Nieko nereikia</string>

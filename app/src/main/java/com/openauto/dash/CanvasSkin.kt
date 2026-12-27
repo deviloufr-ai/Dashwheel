@@ -505,7 +505,7 @@ private fun CanvasMedia(env: SkinTileEnv) {
         }
         if (access && ms.durationMs > 0L) {
             // The progress: a hairline along the foot, inside the rounded ends.
-            MediaHairline(ms, env.mediaController, Modifier.align(Alignment.BottomStart).padding(start = radius, end = radius, bottom = 3.dp).fillMaxWidth().height(3.dp))
+            MediaHairline(ms, env.mediaController, Modifier.align(Alignment.BottomStart).padding(start = radius, end = radius, bottom = 4.dp).fillMaxWidth().height(3.dp))
         }
     }
 }

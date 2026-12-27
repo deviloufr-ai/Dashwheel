@@ -360,7 +360,7 @@ private fun SkewChip(stat: FaceStat, look: FaceLook, m: FaceMetrics, modifier: M
             .clip(SkewShape)
             .background(look.fill)
             .border(1.dp, look.accent.copy(alpha = 0.35f), SkewShape)
-            .padding(horizontal = m.dp(4.5f).coerceAtLeast(12.dp), vertical = m.dp(1.4f).coerceAtLeast(3.dp))
+            .padding(horizontal = m.dp(4.5f).coerceAtLeast(12.dp), vertical = m.dp(1.4f).coerceAtLeast(4.dp))
     ) {
         FaceText(stat.label.upper(), look, m.sp(max(m.u * 4.6f, 9f)), color = look.dim, weight = look.labelWeight, letterSpacing = 0.12.em)
         FaceText(stat.value, look, m.sp(max(m.u * 7.4f, 12f)), weight = FontWeight.SemiBold, family = look.numFont, italic = true)

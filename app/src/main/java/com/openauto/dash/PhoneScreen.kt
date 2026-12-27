@@ -182,8 +182,8 @@ internal fun PhoneDialog(onDismiss: () -> Unit) {
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         if (!narrow) {
                             Text(
-                                stringResource(R.string.settings_section_phone).uppercase(Locale.getDefault()),
-                                color = DashColors.AccentInk, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp,
+                                stringResource(R.string.settings_section_phone),
+                                color = DashColors.AccentInk, fontWeight = FontWeight.SemiBold,
                                 style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = DashSpace.Xs)
                             )
                         }
@@ -303,7 +303,7 @@ private fun ContactsPane(call: (name: String, number: String) -> Unit) {
 @Composable
 private fun SectionHeader(text: String) {
     Text(
-        text.uppercase(Locale.getDefault()), color = DashColors.AccentInk, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp,
+        text, color = DashColors.AccentInk, fontWeight = FontWeight.SemiBold,
         style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = DashSpace.Md, top = DashSpace.Md, bottom = DashSpace.Xs)
     )
 }
@@ -327,7 +327,7 @@ private fun ContactLine(
             contentAlignment = Alignment.Center
         ) {
             if (photo != null) photo() else Text(
-                initials(name), color = DashColors.OnAccent, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 1
+                initials(name), color = DashColors.OnAccent, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, maxLines = 1
             )
         }
         Spacer(Modifier.width(DashSpace.Md))
@@ -356,7 +356,7 @@ private fun LetterIndex(letters: List<String>, onLetter: (Int) -> Unit) {
         Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             letters.forEachIndexed { i, l ->
                 Box(modifier = Modifier.height(row).fillMaxWidth().clickable { onLetter(i) }, contentAlignment = Alignment.Center) {
-                    Text(l, color = DashColors.AccentInk, fontWeight = FontWeight.Bold, fontSize = (row.value * 0.55f).coerceIn(10f, 14f).sp, maxLines = 1)
+                    Text(l, color = DashColors.AccentInk, fontWeight = FontWeight.SemiBold, fontSize = (row.value * 0.55f).coerceIn(10f, 14f).sp, maxLines = 1)
                 }
             }
         }
@@ -403,7 +403,7 @@ private fun RecentsPane(call: (name: String, number: String) -> Unit) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         c.name ?: c.number, color = DashColors.TextPrimary, style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = if (c.type == RecentCall.Type.MISSED) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis
+                        fontWeight = if (c.type == RecentCall.Type.MISSED) FontWeight.SemiBold else FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         if (c.name != null) "${stringResource(kind)} · ${c.number}" else stringResource(kind),
@@ -490,7 +490,7 @@ private fun KeypadPane(onCall: (String) -> Unit) {
             ) {
                 Icon(Icons.Filled.Call, contentDescription = null, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(DashSpace.Sm))
-                Text(stringResource(R.string.phone_keypad_call), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.phone_keypad_call), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
         }
     }

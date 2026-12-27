@@ -10,7 +10,7 @@
     <string name="info_connect">Prijungti</string>
 
     <!-- Weather tile -->
-    <string name="info_weather_title">ORAI</string>
+    <string name="info_weather_title">Orai</string>
     <string name="info_weather_refresh">Atnaujinti orus</string>
     <string name="info_weather_details">Juntama %1$d° · Vėjas %2$d km/h</string>
     <string name="info_weather_details_range">Juntama %1$d° · Vėjas %2$d km/h · %3$d° / %4$d°</string>
@@ -39,7 +39,7 @@
     <string name="info_wx_unknown">Nežinoma</string>
 
     <!-- Agenda tile -->
-    <string name="info_agenda_title">DARBOTVARKĖ</string>
+    <string name="info_agenda_title">Darbotvarkė</string>
     <string name="info_agenda_needs_access">Rodyti artimiausius įvykius iš kalendoriaus</string>
     <string name="info_agenda_allow">Leisti kalendorių</string>
     <string name="info_agenda_empty">Per 36 valandas nieko nėra</string>
@@ -47,7 +47,7 @@
     <string name="info_agenda_all_day">Visą dieną</string>
 
     <!-- Quick dial tile -->
-    <string name="info_quickdial_title">GREITAS RINKIMAS</string>
+    <string name="info_quickdial_title">Greitas rinkimas</string>
     <string name="info_quickdial_dialer">Telefonas</string>
     <string name="info_quickdial_needs_access">Rodyti čia žvaigždute pažymėtus kontaktus</string>
     <string name="info_quickdial_allow">Leisti kontaktus</string>
@@ -55,23 +55,23 @@
     <string name="info_quickdial_no_phone_app">Šiame įrenginyje nerasta telefono programos</string>
 
     <!-- Notifications tile -->
-    <string name="info_notif_title">PRANEŠIMAI</string>
+    <string name="info_notif_title">Pranešimai</string>
     <string name="info_notif_needs_access">Rodyti žinutes ir įspėjimus iš programų</string>
     <string name="info_notif_empty">Naujų pranešimų nėra</string>
     <string name="info_notif_phone_access">Leisk Dashwheel prieigą prie pranešimų telefone, kad jo pranešimai būtų rodomi čia.</string>
 
     <!-- Audio tile -->
-    <string name="info_audio_title">GARSAS</string>
+    <string name="info_audio_title">Garsas</string>
     <string name="info_audio_mute">Nutildyti</string>
     <string name="info_audio_unmute">Įjungti garsą</string>
     <string name="info_audio_sound">Garsas</string>
 
     <!-- Speed HUD tile (the title is also the Original theme's speed gauge label) -->
-    <string name="info_speed_title">GREITIS</string>
+    <string name="info_speed_title">Greitis</string>
     <string name="info_speed_no_signal">Nėra signalo</string>
 
     <!-- Compass tile -->
-    <string name="info_compass_title">KOMPASAS</string>
+    <string name="info_compass_title">Kompasas</string>
     <string name="info_compass_no_heading">Pajudėkite, kad būtų nustatyta kryptis</string>
     <string name="info_compass_altitude">Aukštis</string>
     <string name="info_compass_gps_speed">GPS greitis</string>
@@ -88,7 +88,7 @@
     <string name="info_dir_nw">ŠV</string>
 
     <!-- Trip computer tile -->
-    <string name="info_trip_title">KELIONĖ</string>
+    <string name="info_trip_title">Kelionė</string>
     <string name="info_trip_since">nuo %1$s</string>
     <string name="info_trip_time">Laikas</string>
     <string name="info_trip_moving">Judant</string>
@@ -103,14 +103,14 @@
     <string name="info_duration_ms">%1$dm %2$02ds</string>
 
     <!-- G-force tile -->
-    <string name="info_gforce_title">G JĖGA</string>
+    <string name="info_gforce_title">G jėga</string>
     <string name="info_gforce_reset_peaks">Atstatyti piką</string>
     <string name="info_gforce_lateral">Šoninė</string>
     <string name="info_gforce_accel_brake">Greitėjimas / stabdymas</string>
     <string name="info_gforce_peaks">Pikai</string>
 
     <!-- Parking tile -->
-    <string name="info_parking_title">STOVĖJIMAS</string>
+    <string name="info_parking_title">Stovėjimas</string>
     <string name="info_parking_prompt">Įsiminti, kur yra automobilis</string>
     <string name="info_parking_save">Išsaugoti stovėjimo vietą</string>
     <string name="info_parking_dir_right">Automobilis yra %1$d° į dešinę</string>
@@ -126,8 +126,8 @@
     <string name="info_ago_days">prieš %1$d d.</string>
 
     <!-- Media tile (both the current and the Original theme) -->
-    <string name="info_now_playing">DABAR GROJA</string>
-    <string name="info_paused">PRISTABDYTA</string>
+    <string name="info_now_playing">Dabar groja</string>
+    <string name="info_paused">Pristabdyta</string>
     <string name="info_nothing_playing">Niekas negroja</string>
     <string name="info_media_access_needed">Reikia prieigos prie medijos</string>
     <string name="info_media_tap_to_enable">Palieskite, kad įjungtumėte</string>
@@ -137,7 +137,7 @@
     <string name="info_media_grant_access">Suteikti prieigą prie medijos</string>
 
     <!-- Original theme telemetry tile -->
-    <string name="info_telemetry_title">VARIKLIO PRIETAISAI</string>
+    <string name="info_telemetry_title">Variklio prietaisai</string>
     <string name="info_obd_live">Tiesiogiai</string>
     <string name="info_gauge_rpm">RPM</string>
     <string name="info_unit_rpm">rpm</string>
@@ -146,7 +146,7 @@
     <string name="info_chip_battery">Akumuliatorius</string>
 
     <!-- Directions tile -->
-    <string name="info_directions_title">NURODYMAI</string>
+    <string name="info_directions_title">Nurodymai</string>
     <string name="info_directions_no_route">Nėra maršruto</string>
     <string name="info_directions_access_title">Reikia prieigos prie pranešimų</string>
     <string name="info_directions_access_hint">Nurodymai gaunami iš Google Maps navigacijos pranešimo.</string>

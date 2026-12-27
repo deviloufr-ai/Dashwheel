@@ -78,12 +78,12 @@ internal fun GpsStatusCard(modifier: Modifier = Modifier) {
                 val fromPhone by PhoneGps.inUse.collectAsState()
                 Text(
                     stringResource(if (!fixed) R.string.widgets_gps_no_fix else if (fromPhone != null) R.string.widgets_gps_phone else R.string.widgets_gps_fix),
-                    color = if (fixed) DashColors.Good else DashColors.Warning, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge
+                    color = if (fixed) DashColors.Good else DashColors.Warning, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge
                 )
             }
             Text(
                 stringResource(R.string.widgets_gps_sats, used, seen),
-                color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall
+                color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineSmall
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Stat(stringResource(R.string.widgets_gps_accuracy), loc?.takeIf { it.hasAccuracy() }?.let { "± ${units.shortDistance(it.accuracy.toDouble())}" } ?: "--")
@@ -99,7 +99,7 @@ internal fun GpsStatusCard(modifier: Modifier = Modifier) {
 private fun Stat(label: String, value: String) {
     Column {
         Text(label, color = DashColors.TextSecondary, style = MaterialTheme.typography.labelSmall)
-        Text(value, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+        Text(value, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

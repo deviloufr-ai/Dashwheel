@@ -311,14 +311,14 @@ internal fun RoadAlert(style: AlertStyle, warning: RoadWarning) {
                 Spacer(Modifier.width(14.dp))
                 Icon(warning.icon, contentDescription = null, tint = tint, modifier = Modifier.size(34.dp))
                 Spacer(Modifier.width(14.dp))
-                Text(text, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall)
+                Text(text, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineSmall)
             }
         }
         AlertStyle.CARD -> AlertSurface(AlertStyle.CARD, tone = tint) {
             Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(warning.icon, contentDescription = null, tint = tint, modifier = Modifier.size(44.dp))
                 Spacer(Modifier.width(14.dp))
-                Text(text, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall)
+                Text(text, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineSmall)
             }
         }
         else -> AlertSurface(AlertStyle.PILL, tone = tint) {

@@ -181,7 +181,7 @@ internal fun ScreenLightCard(modifier: Modifier = Modifier) {
                 Text(
                     stringResource(if (day) R.string.second_screen_light_day else R.string.second_screen_light_night),
                     color = if (here) DashColors.TextPrimary else DashColors.Muted,
-                    fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge
+                    fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge
                 )
             }
             Row(modifier = Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -206,7 +206,7 @@ internal fun ScreenLightCard(modifier: Modifier = Modifier) {
             Text(
                 dragged.roundToInt().toString(),
                 color = if (here) DashColors.TextPrimary else DashColors.Muted,
-                fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
             )
         }

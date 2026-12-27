@@ -30,8 +30,8 @@
     <string name="gear_needs_data">Нужен OBD-адаптер или CAN-модуль</string>
     <string name="design_gear_gate">Кулиса</string>
     <string name="design_gear_gate_desc">Передачи в ряд, включённая подсвечена</string>
-    <string name="monitor_title">МОНИТОР МАГНИТОЛЫ</string>
-    <string name="gear_title">ПЕРЕДАЧА</string>
+    <string name="monitor_title">Монитор магнитолы</string>
+    <string name="gear_title">Передача</string>
     <plurals name="monitor_cores">
         <item quantity="one">%1$d ядро</item>
         <item quantity="few">%1$d ядра</item>

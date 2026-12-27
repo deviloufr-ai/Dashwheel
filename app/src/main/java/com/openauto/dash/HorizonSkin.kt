@@ -860,7 +860,7 @@ private fun HorizonObdDot(state: ObdConnectionState, onConnect: () -> Unit) {
             )
             SceneText(stringResource(R.string.dash_obd_short), ui(14f, ink))
             if (state == ObdConnectionState.ERROR) {
-                Spacer(Modifier.width(3.dp))
+                Spacer(Modifier.width(4.dp))
                 SceneText("!", ui(14f, ink, FontWeight.Black))
             }
         }
@@ -1478,7 +1478,7 @@ private fun HorizonApp(item: DashboardItem.AppShortcut, env: SkinTileEnv) {
         val labelSp = (iconSize.value * 0.36f).coerceIn(11f, 15f)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             AppGlyph(app, iconSize)
-            Spacer(Modifier.height(5.dp))
+            Spacer(Modifier.height(4.dp))
             SceneText(
                 label,
                 ui(labelSp, DashColors.TextPrimary),

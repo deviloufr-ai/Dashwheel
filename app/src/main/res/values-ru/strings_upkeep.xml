@@ -14,7 +14,7 @@
     <string name="upkeep_gearbox_oil">Масло коробки передач</string>
     <string name="upkeep_spark_plugs">Свечи зажигания</string>
     <string name="upkeep_inspection">Техосмотр</string>
-    <string name="upkeep_title">ОБСЛУЖИВАНИЕ</string>
+    <string name="upkeep_title">Обслуживание</string>
     <string name="upkeep_no_odometer">Нажмите, чтобы ввести пробег</string>
     <string name="upkeep_needs_dates">Укажите, когда что делалось в последний раз</string>
     <string name="upkeep_all_good">Ничего не требуется</string>

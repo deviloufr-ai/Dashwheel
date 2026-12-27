@@ -121,7 +121,7 @@ internal fun MomentsScreen(
                     Text(
                         stringResource(R.string.moments_title),
                         color = DashColors.TextPrimary,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.headlineSmall,
                         maxLines = 1
                     )
@@ -255,7 +255,7 @@ private fun NowChip(title: String, modifier: Modifier) {
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Box(Modifier.size(12.dp).clip(CircleShape).background(DashColors.Accent))
-        Text(stringResource(R.string.moments_now).uppercase(Locale.getDefault()), color = DashColors.AccentInk, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.moments_now), color = DashColors.AccentInk, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium)
         Text(title, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
     }
 }
@@ -265,16 +265,15 @@ private fun NowChip(title: String, modifier: Modifier) {
 private fun MomentDetail(moment: Moment, custom: Boolean, on: Boolean, onToggle: (Boolean) -> Unit, onChange: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Text(
-            stringResource(moment.titleRes).uppercase(Locale.getDefault()),
+            stringResource(moment.titleRes),
             color = DashColors.AccentInk,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 2.sp,
+            fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.labelLarge
         )
         Text(
             stringResource(if (custom) R.string.moments_custom else moment.showsRes),
             color = DashColors.TextPrimary,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.titleLarge,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -320,7 +319,7 @@ private fun ChangeList(moment: Moment, custom: Boolean, dashboards: List<Pair<In
         Text(
             stringResource(R.string.moments_change),
             color = DashColors.TextPrimary,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.titleLarge
         )
         Text(
@@ -421,7 +420,7 @@ private fun DriveLine(
                     Text(
                         stringResource(moment.titleRes),
                         color = if (moment == selected) DashColors.AccentInk else DashColors.TextPrimary,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.titleSmall,
                         maxLines = 1,
                         modifier = Modifier.padding(top = 10.dp)
@@ -473,7 +472,7 @@ private fun AnyTimeCard(moment: Moment, items: List<DashboardItem>, selected: Bo
             .alpha(if (on) 1f else 0.5f)
             .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {
-        Text(stringResource(R.string.moments_any_time).uppercase(Locale.getDefault()), color = red, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, style = MaterialTheme.typography.labelMedium)
+        Text(stringResource(R.string.moments_any_time), color = red, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium)
         Spacer(Modifier.height(6.dp))
         val colors = categoryColors()
         val pageBg = DashColors.Background
@@ -484,7 +483,7 @@ private fun AnyTimeCard(moment: Moment, items: List<DashboardItem>, selected: Bo
         Text(
             stringResource(moment.titleRes),
             color = DashColors.TextPrimary,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.titleSmall,
             maxLines = 1,
             modifier = Modifier.padding(top = 6.dp)

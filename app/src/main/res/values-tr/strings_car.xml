@@ -26,7 +26,7 @@
     <string name="car_months">%1$d ay</string>
 
     <!-- Particle filter -->
-    <string name="car_filter_title">PARTİKÜL FİLTRESİ</string>
+    <string name="car_filter_title">Partikül filtresi</string>
     <string name="car_filter_none">Bu araçta partikül filtresi yok. Ayarlar → Araç → Aracım bölümünden değiştirin.</string>
     <string name="car_filter_unknown">Aracınızı Ayarlar → Araç → Aracım bölümünden ayarlayın.</string>
     <plurals name="car_filter_short_unit">
@@ -44,13 +44,13 @@
     <string name="car_filter_additive_low">Katkı %%%1$d ile düşük. Bir sonraki serviste doldurtun</string>
 
     <!-- Warm-up -->
-    <string name="car_warmup_title">ISINMA</string>
+    <string name="car_warmup_title">Isınma</string>
     <string name="car_warmup_cold">Soğuk: %1$d d/dk altında tutun</string>
     <string name="car_warmup_warming">Isınıyor</string>
     <string name="car_warmup_warm">Sıcak: tam güç uygun</string>
 
     <!-- Battery -->
-    <string name="car_battery_title">BATARYA</string>
+    <string name="car_battery_title">Batarya</string>
     <string name="car_battery_charging">Normal şarj oluyor</string>
     <string name="car_battery_charging_low">Şarj biraz düşük</string>
     <string name="car_battery_not_charging">Şarj olmuyor: alternatörü kontrol edin</string>
@@ -63,8 +63,8 @@
     <string name="car_battery_capacity">%1$d Ah batarya</string>
 
     <!-- Eco driving -->
-    <string name="car_eco_title">EKONOMİK SÜRÜŞ</string>
-    <string name="car_eco_title_last">SON SÜRÜŞ</string>
+    <string name="car_eco_title">Ekonomik sürüş</string>
+    <string name="car_eco_title_last">Son sürüş</string>
     <string name="car_eco_empty">Bir sonraki sürüşünüzle başlar</string>
     <string name="car_eco_too_early">Söylemek için çok erken</string>
     <string name="car_eco_smooth">Yumuşak sürüş</string>
@@ -78,7 +78,7 @@
     <string name="car_eco_fuel_value">≈ %1$s L · %2$s %3$s</string>
 
     <!-- Fuel to destination -->
-    <string name="car_fuel_dest_title">VARIŞA KADAR YAKIT</string>
+    <string name="car_fuel_dest_title">Varışa kadar yakıt</string>
     <string name="car_fuel_dest_no_range">Menzil henüz bilinmiyor: Yakıt &amp; menzil kutucuğunu ayarlayın</string>
     <string name="car_fuel_dest_no_nav">Kalan menzil. Karşılaştırmak için Haritalar ya da Waze ile navigasyonu başlatın.</string>
     <string name="car_fuel_dest_spare_unit">km fazla</string>
@@ -88,13 +88,13 @@
     <string name="car_fuel_dest_detail">%1$d km menzil · %2$d km kaldı</string>
 
     <!-- Break reminder -->
-    <string name="car_break_title">SÜRÜŞ ZAMANI</string>
+    <string name="car_break_title">Sürüş zamanı</string>
     <string name="car_break_ok">Her 2 saatte bir mola</string>
     <string name="car_break_due">Mola zamanı</string>
     <string name="car_break_hint">15 dk duruş sıfırlar</string>
 
     <!-- My car tile -->
-    <string name="car_my_car_title">ARACIM</string>
+    <string name="car_my_car_title">Aracım</string>
     <string name="car_my_car_fetch_hint">Tüm özellikleri yapay zeka ile almak için dokunun</string>
     <string name="car_my_car_name_hint">Aracınızı girmek için dokunun</string>
     <string name="car_source_preset">Hazır ayar</string>
@@ -194,7 +194,7 @@
     <string name="car_battery_trip_range">Bu yolculuk: %1$s ila %2$s V</string>
     <string name="car_kind_status">Araç durumu</string>
     <string name="car_kind_status_blurb">Aracın hesapladığı değerler: menzil, yakıt tüketimi, yolculuk sayısı, kilometre ve farlar</string>
-    <string name="car_status_title">ARAÇ DURUMU</string>
+    <string name="car_status_title">Araç durumu</string>
     <string name="car_status_waiting">Aracın verisi bekleniyor</string>
     <string name="car_status_lights">Farlar</string>
     <string name="car_status_lights_off">Kapalı</string>
@@ -240,7 +240,7 @@
     <string name="car_warn_ice">Buzlanma riski</string>
     <string name="car_kind_tyres">Lastikler</string>
     <string name="car_kind_tyres_blurb">Lastik sensörlerinden her lastiğin basıncı ve sıcaklığı</string>
-    <string name="car_tyres_title">LASTİKLER</string>
+    <string name="car_tyres_title">Lastikler</string>
     <string name="car_tyres_waiting">Lastik sensörleri bekleniyor</string>
     <string name="car_tyres_spare">Yedek</string>
     <string name="car_tyres_leak">Kaçak</string>
@@ -313,7 +313,7 @@
     <string name="car_verdict_soon_hint">Yakında tamir ettirin</string>
     <string name="car_verdict_fine_hint">Araçtan arıza kodu ya da uyarı yok</string>
     <string name="car_verdict_unread_hint">Motoru okumak için OBD adaptörünü bağlayın</string>
-    <string name="car_problem_from_car">ARAÇ</string>
-    <string name="car_problem_from_code">MOTOR KODU</string>
+    <string name="car_problem_from_car">Araç</string>
+    <string name="car_problem_from_code">Motor kodu</string>
     <string name="car_problem_with_ai">+ YZ</string>
 </resources>

@@ -57,7 +57,7 @@ internal fun DoorsCard(modifier: Modifier = Modifier) {
         Column(
             modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())
         ) {
-            Text(stringResource(R.string.vehicle_doors_title), color = DashColors.AccentInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.vehicle_doors_title), color = DashColors.AccentInk, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium)
             Spacer(Modifier.height(10.dp))
             val d = doors
             if (d == null) {
@@ -91,7 +91,7 @@ internal fun DoorStatusRow(label: String, open: Boolean) {
         Text(
             stringResource(if (open) R.string.vehicle_door_open_caps else R.string.vehicle_door_closed),
             color = if (open) DashColors.Warning else DashColors.Good,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.SemiBold
         )
     }
 }
@@ -153,7 +153,7 @@ internal fun CanMonitorCard(modifier: Modifier = Modifier) {
 
     Card(modifier = modifier) {
         Column(modifier = Modifier.fillMaxSize().padding(DashSpace.Lg)) {
-            Text(stringResource(R.string.vehicle_can_monitor_title), color = DashColors.AccentInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.vehicle_can_monitor_title), color = DashColors.AccentInk, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium)
             Text(
                 stringResource(R.string.vehicle_can_monitor_help),
                 color = DashColors.Muted,
@@ -199,7 +199,7 @@ internal fun CanMonitorCard(modifier: Modifier = Modifier) {
                                 .background(DashColors.Accent.copy(alpha = 0.2f))
                                 .padding(horizontal = 8.dp, vertical = 6.dp)
                         ) {
-                            Text(row.first, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold)
+                            Text(row.first, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold)
                             Text(stringResource(R.string.vehicle_can_row_closed, row.second), color = DashColors.Muted, style = MaterialTheme.typography.labelSmall)
                             Text(stringResource(R.string.vehicle_can_row_open, row.third), color = DashColors.AccentInk, style = MaterialTheme.typography.bodySmall)
                         }

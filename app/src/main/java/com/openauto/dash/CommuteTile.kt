@@ -92,7 +92,7 @@ private fun CommuteRow(icon: ImageVector, c: Commute, modifier: Modifier) {
         }
         // Oldest on the left, so the bars read like a calendar.
         val top = c.minutes.max().coerceAtLeast(1)
-        Row(modifier = Modifier.weight(1f).fillMaxHeight(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(modifier = Modifier.weight(1f).fillMaxHeight(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             c.minutes.reversed().forEachIndexed { i, m ->
                 val latest = i == c.minutes.size - 1
                 Box(
@@ -102,7 +102,7 @@ private fun CommuteRow(icon: ImageVector, c: Commute, modifier: Modifier) {
             }
         }
         Column(horizontalAlignment = Alignment.End) {
-            Text(stringResource(R.string.info_map_duration_min, c.minutes.first()), color = DashColors.TextPrimary, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.info_map_duration_min, c.minutes.first()), color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
             Text(
                 stringResource(R.string.widgets_commute_stats, c.average ?: 0, c.best ?: 0),
                 color = DashColors.TextSecondary, style = MaterialTheme.typography.labelSmall

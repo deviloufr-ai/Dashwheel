@@ -28,8 +28,8 @@
     <string name="gear_needs_data">OBD adaptörü veya araç kutusu gerekir</string>
     <string name="design_gear_gate">Vites kapısı</string>
     <string name="design_gear_gate_desc">Vitesler sıra halinde, takılı olan yanar</string>
-    <string name="monitor_title">CİHAZ MONİTÖRÜ</string>
-    <string name="gear_title">VİTES</string>
+    <string name="monitor_title">Cihaz monitörü</string>
+    <string name="gear_title">Vites</string>
     <plurals name="monitor_cores">
         <item quantity="one">%1$d çekirdek</item>
         <item quantity="other">%1$d çekirdek</item>

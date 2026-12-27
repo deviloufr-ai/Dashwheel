@@ -30,8 +30,8 @@
     <string name="gear_needs_data">Reikia OBD adapterio arba CAN-box</string>
     <string name="design_gear_gate">Pavarų eilė</string>
     <string name="design_gear_gate_desc">Pavaros eilėje, įjungta šviečia</string>
-    <string name="monitor_title">MAGNETOLOS STEBĖJIMAS</string>
-    <string name="gear_title">PAVARA</string>
+    <string name="monitor_title">Magnetolos stebėjimas</string>
+    <string name="gear_title">Pavara</string>
     <plurals name="monitor_cores">
         <item quantity="one">%1$d branduolys</item>
         <item quantity="few">%1$d branduoliai</item>

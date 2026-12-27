@@ -213,7 +213,7 @@ internal fun PerfTimerCard(modifier: Modifier = Modifier) {
                     }
                 ),
                 color = if (phase == PerfRun.Phase.READY) DashColors.Good else DashColors.TextSecondary,
-                fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge
+                fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge
             )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Times("0–50", last.to50, best.to50)
@@ -228,7 +228,7 @@ internal fun PerfTimerCard(modifier: Modifier = Modifier) {
 private fun Times(label: String, last: Long?, best: Long?) {
     Column {
         Text(label, color = DashColors.TextSecondary, style = MaterialTheme.typography.labelSmall)
-        Text(seconds(last), color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+        Text(seconds(last), color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleLarge)
         Text(stringResource(R.string.widgets_perf_best, seconds(best)), color = DashColors.Muted, style = MaterialTheme.typography.labelSmall)
     }
 }

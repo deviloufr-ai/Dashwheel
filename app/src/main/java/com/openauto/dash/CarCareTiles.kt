@@ -200,7 +200,7 @@ private fun Reading(value: String, unit: String = "", dimmed: Boolean = false) {
         HeroNumber(text = value, size = 40, dimmed = dimmed)
         if (unit.isNotEmpty()) {
             Spacer(Modifier.width(6.dp))
-            Text(unit, color = DashColors.TextSecondary, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.em,
+            Text(unit, color = DashColors.TextSecondary, fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = 6.dp))
         }
     }
@@ -240,7 +240,7 @@ private fun InfoRow(label: String, value: String, valueColor: Color = DashColors
         Text(label, color = DashColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f, fill = false))
         Spacer(Modifier.width(8.dp))
-        Text(value, color = valueColor, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        Text(value, color = valueColor, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelMedium)
     }
 }
@@ -462,12 +462,12 @@ internal fun MyCarCard(modifier: Modifier = Modifier) {
     Card(modifier = modifier) {
         Column(
             modifier = Modifier.fillMaxSize().clickable { lock.whenParked { editing = true } }.padding(DashSpace.Lg),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             TileHeader(stringResource(R.string.car_my_car_title)) {
                 if (car.known) Text(stringResource(car.source.labelRes), color = DashColors.Muted, style = MaterialTheme.typography.labelSmall)
             }
-            Text(car.displayName(LocalContext.current), color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            Text(car.displayName(LocalContext.current), color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyMedium)
             InfoRow(stringResource(R.string.car_spec_engine), car.engine.ifBlank { unknown })
             InfoRow(stringResource(R.string.car_spec_gearbox), gearboxText(car).ifBlank { unknown })
@@ -491,7 +491,7 @@ private fun MyCarPicture(car: CarProfile, picture: CarView, style: CarLookStyle,
     Card(modifier = modifier) {
         Column(modifier = Modifier.fillMaxSize().clickable(onClick = onOpen).padding(DashSpace.Lg)) {
             TileHeader(stringResource(R.string.car_my_car_title))
-            Text(car.displayName(LocalContext.current), color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            Text(car.displayName(LocalContext.current), color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleLarge)
             car.engine.takeIf { it.isNotBlank() }?.let {
                 Text(it, color = DashColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
@@ -559,7 +559,7 @@ private fun serviceText(car: CarProfile): String = listOfNotNull(
 internal fun CarStatusCard(modifier: Modifier = Modifier) {
     val trip = rememberPsaTrip()
     Card(modifier = modifier) {
-        Column(modifier = Modifier.fillMaxSize().padding(DashSpace.Lg), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Column(modifier = Modifier.fillMaxSize().padding(DashSpace.Lg), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             TileHeader(stringResource(R.string.car_status_title))
             val rows = carStatusRows(trip)
             if (rows.isEmpty()) {

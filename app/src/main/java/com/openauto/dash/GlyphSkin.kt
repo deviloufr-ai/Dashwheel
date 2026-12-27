@@ -557,8 +557,8 @@ internal fun GlyphKey(
             verticalArrangement = Arrangement.Center
         ) {
             if (dot != null) {
-                Spacer(Modifier.size(7.dp).cachedDraw(dot) { onDrawBehind { drawCircle(dot) } })
-                Spacer(Modifier.height(5.dp))
+                Spacer(Modifier.size(8.dp).cachedDraw(dot) { onDrawBehind { drawCircle(dot) } })
+                Spacer(Modifier.height(4.dp))
             }
             when {
                 content != null -> content()

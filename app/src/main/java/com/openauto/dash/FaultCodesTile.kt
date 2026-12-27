@@ -187,7 +187,7 @@ internal fun ObdDtcCard(
             Text(
                 stringResource(R.string.vehicle_fault_codes_title),
                 color = DashColors.AccentInk,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.labelMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -415,14 +415,14 @@ private fun CompactFaults(
                 Spacer(Modifier.width(12.dp))
             }
             if (count > 0) {
-                Text(count.toString(), color = colour, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.displaySmall)
+                Text(count.toString(), color = colour, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.displaySmall)
                 Spacer(Modifier.width(12.dp))
             }
             Column(Modifier.weight(1f)) {
                 Text(
                     failed?.text ?: stringResource(if (thinking && verdict == CarVerdict.UNREAD) R.string.ai_thinking else verdict.titleRes),
                     color = if (failed != null) DashColors.Warning else DashColors.TextPrimary,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -464,7 +464,7 @@ private fun CompactFaults(
             Text(
                 stringResource(R.string.vehicle_fault_codes_title),
                 color = DashColors.AccentInk,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.labelMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -552,7 +552,7 @@ private fun VerdictBanner(verdict: CarVerdict, count: Int, lampOn: Boolean) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (count > 0) {
-            Text(count.toString(), color = colour, fontWeight = FontWeight.Black, style = MaterialTheme.typography.displaySmall)
+            Text(count.toString(), color = colour, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.displaySmall)
             Spacer(Modifier.width(14.dp))
         } else {
             Icon(
@@ -562,7 +562,7 @@ private fun VerdictBanner(verdict: CarVerdict, count: Int, lampOn: Boolean) {
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(stringResource(verdict.titleRes), color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(verdict.titleRes), color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleLarge)
             val hint = stringResource(verdict.hintRes)
             Text(
                 if (lampOn) hint + " · " + stringResource(R.string.vehicle_lamp_on) else hint,
@@ -592,7 +592,7 @@ private fun ProblemRow(
         val wide = maxWidth >= 380.dp
         Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(30.dp).clip(CircleShape).background(colour), contentAlignment = Alignment.Center) {
-                Text(number.toString(), color = if (serious == 2) Color.White else Color(0xFF111111), fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleSmall)
+                Text(number.toString(), color = if (serious == 2) Color.White else Color(0xFF111111), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -607,7 +607,7 @@ private fun ProblemRow(
             if (wide) {
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    source, color = DashColors.Muted, style = MaterialTheme.typography.labelSmall, letterSpacing = 0.06.em,
+                    source, color = DashColors.Muted, style = MaterialTheme.typography.labelSmall,
                     textAlign = androidx.compose.ui.text.style.TextAlign.End
                 )
             }
@@ -676,7 +676,6 @@ private fun RecentAlerts() {
         Text(
             stringResource(R.string.vehicle_recent_alerts),
             color = DashColors.TextSecondary,
-            letterSpacing = 0.08.em,
             style = MaterialTheme.typography.labelSmall
         )
         AlertCenter.history.take(3).forEach { event ->
@@ -719,7 +718,7 @@ private fun CodeBadge(code: String, severity: Severity?, large: Boolean = false)
             code,
             color = if (severity == Severity.STOP) Color.White else Color(0xFF111111),
             fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             style = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleSmall
         )
     }
@@ -978,7 +977,7 @@ private fun DetailSection(icon: ImageVector, title: String, body: @Composable ()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, contentDescription = null, tint = DashColors.Accent, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(title, color = DashColors.AccentInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+            Text(title, color = DashColors.AccentInk, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
         }
         Spacer(Modifier.height(6.dp))
         body()
@@ -999,7 +998,7 @@ private fun DetailList(items: List<String>, numbered: Boolean) {
                 Text(
                     if (numbered) "${i + 1}." else "•",
                     color = DashColors.AccentInk,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.width(26.dp)
                 )
@@ -1022,7 +1021,7 @@ private fun CheckFirstBox(text: String, aiText: Resources) {
             Icon(Icons.Filled.TaskAlt, contentDescription = null, tint = DashColors.Good, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(10.dp))
             Column {
-                Text(aiText.getString(R.string.ai_detail_check_first), color = DashColors.Good, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                Text(aiText.getString(R.string.ai_detail_check_first), color = DashColors.Good, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(4.dp))
                 Text(text, color = DashColors.TextPrimary, style = MaterialTheme.typography.bodyLarge)
             }

@@ -20,7 +20,7 @@
     <string name="units_weather_details_mph">Percepita %1$d° · Vento %2$d mph</string>
     <string name="units_weather_details_range_mph">Percepita %1$d° · Vento %2$d mph · %3$d° / %4$d°</string>
     <string name="units_speed_fix_now_mph">Velocità attuale: %1$d mph. Regola finché coincide con il tachimetro.</string>
-    <string name="units_mi_to_empty">MI RESIDUE</string>
+    <string name="units_mi_to_empty">mi residue</string>
     <string name="units_upkeep_next_mi">%1$s tra %2$s mi</string>
     <string name="units_upkeep_overdue_mi">%1$s in ritardo di %2$s mi</string>
     <string name="units_upkeep_row_mi">%1$s mi</string>

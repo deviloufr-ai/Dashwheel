@@ -316,7 +316,7 @@ private fun UnitKeysStatus() {
                 modifier = Modifier.weight(1f)
             )
             TextButton(onClick = { keys.setTaking(true) }) {
-                Text(stringResource(R.string.wheel_unit_keys_take), color = DashColors.Warning, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.wheel_unit_keys_take), color = DashColors.Warning, fontWeight = FontWeight.SemiBold)
             }
         }
         listening -> Text(stringResource(R.string.wheel_unit_keys_live), color = DashColors.Good, style = MaterialTheme.typography.bodySmall)
@@ -337,7 +337,7 @@ private fun ZoneCard(zone: WheelZone, buttons: List<WheelButton>, onOpen: (Strin
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            stringResource(zone.labelRes).uppercase(Locale.getDefault()),
+            stringResource(zone.labelRes),
             color = DashColors.TextSecondary,
             style = MaterialTheme.typography.labelSmall
         )
@@ -507,7 +507,7 @@ private fun SilentTips() {
             R.string.wheel_silent_tip_other
         ).forEachIndexed { i, tip ->
             Row {
-                Text("${i + 1}.", color = DashColors.AccentInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(20.dp))
+                Text("${i + 1}.", color = DashColors.AccentInk, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(20.dp))
                 Text(stringResource(tip), color = DashColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
             }
         }
@@ -648,7 +648,7 @@ private fun AccessibilityHint(text: String) {
             modifier = Modifier.weight(1f)
         )
         Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.wheel_accessibility_enable), color = DashColors.Warning, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.wheel_accessibility_enable), color = DashColors.Warning, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -732,7 +732,7 @@ private fun MonitorPanel() {
                 Text(
                     line.source.name,
                     color = if (learn != null) DashColors.Accent else DashColors.Muted,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     fontFamily = FontFamily.Monospace,
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.width(48.dp)

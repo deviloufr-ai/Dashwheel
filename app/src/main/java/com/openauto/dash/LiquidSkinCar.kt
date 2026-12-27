@@ -108,7 +108,7 @@ private fun HeroChip(label: String, value: String, warn: Boolean, size: Float, m
         Modifier
             .widthIn(max = maxW)
             .liquidGlass(24.dp)
-            .padding(start = 20.dp, end = 26.dp, top = 9.dp, bottom = 10.dp)
+            .padding(start = 20.dp, end = 26.dp, top = 8.dp, bottom = 10.dp)
     ) {
         LqReading(label, value, warn, size)
     }

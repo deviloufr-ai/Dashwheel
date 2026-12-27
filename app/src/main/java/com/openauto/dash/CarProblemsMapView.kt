@@ -228,7 +228,7 @@ private fun DrawScope.glowMark(at: Offset, r: Float, tone: Color, pulse: Float, 
         drawCircle(tone, r * 1.1f, at)
         val text = tm.measure(
             number.toString(),
-            TextStyle(color = Color(0xFF111111), fontWeight = FontWeight.Black, fontSize = (r * 1.25f / density / fontScale).sp)
+            TextStyle(color = Color(0xFF111111), fontWeight = FontWeight.SemiBold, fontSize = (r * 1.25f / density / fontScale).sp)
         )
         drawText(text, topLeft = Offset(at.x - text.size.width / 2f, at.y - text.size.height / 2f))
         return

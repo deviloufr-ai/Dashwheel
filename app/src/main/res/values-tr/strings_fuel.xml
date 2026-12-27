@@ -3,7 +3,7 @@
     <!-- Fuel prices nearby (FuelPrices.kt, FuelPricesTile.kt) -->
     <string name="fuel_kind">Yakıt fiyatları</string>
     <string name="fuel_kind_blurb">Yakındaki en ucuz istasyonlar, yol tarifi için dokunun</string>
-    <string name="fuel_title">YAKINDAKİ YAKIT</string>
+    <string name="fuel_title">Yakındaki yakıt</string>
     <string name="fuel_loading">İstasyonlar aranıyor…</string>
     <string name="fuel_none">%1$d km içinde bu yakıtı satan istasyon yok. Fiyatlar Fransa\'yı, İspanya\'yı ve Tankerkönig anahtarıyla Almanya\'yı kapsar.</string>
     <string name="fuel_error">Fiyatlar şu an alınamıyor</string>

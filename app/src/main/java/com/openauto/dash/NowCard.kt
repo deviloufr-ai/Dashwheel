@@ -545,14 +545,14 @@ internal fun NowCard(modifier: Modifier = Modifier) {
                             Icon(item.icon, contentDescription = null, tint = tint, modifier = Modifier.size(if (compact) 20.dp else 24.dp))
                             Spacer(Modifier.width(DashSpace.Sm))
                             Text(
-                                item.label.uppercase(Locale.getDefault()), color = tint, fontWeight = FontWeight.Bold, fontSize = 14.sp,
-                                letterSpacing = 1.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
+                                item.label, color = tint, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
                             )
                             if (view.parked && view.items.count { it.priority > NowRules.CALM } > 1) PageDots(view)
                         }
                         Spacer(Modifier.weight(1f))
                         Text(
-                            item.title, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold,
+                            item.title, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold,
                             fontSize = if (compact) 22.sp else if (wide) 34.sp else 28.sp,
                             lineHeight = if (compact) 26.sp else if (wide) 38.sp else 32.sp,
                             maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis

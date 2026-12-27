@@ -15,19 +15,19 @@
     <string name="vehicle_capture_b">Zapis B</string>
 
     <!-- Telemetry tile -->
-    <string name="vehicle_telemetry_title">WSKAŹNIKI SILNIKA</string>
+    <string name="vehicle_telemetry_title">Wskaźniki silnika</string>
     <string name="vehicle_live">Na żywo</string>
-    <string name="vehicle_speed_caps">PRĘDKOŚĆ</string>
+    <string name="vehicle_speed_caps">Prędkość</string>
     <string name="vehicle_rpm_caps">OBR/MIN</string>
     <string name="vehicle_load">Obciążenie</string>
 
     <!-- Fault codes tile -->
-    <string name="vehicle_fault_codes_title">PROBLEMY AUTA</string>
+    <string name="vehicle_fault_codes_title">Problemy auta</string>
     <string name="vehicle_scan">Skanuj</string>
     <string name="vehicle_clear">Skasuj kody</string>
 
     <!-- OBD data tile -->
-    <string name="vehicle_obd_data_title">DANE AUTA</string>
+    <string name="vehicle_obd_data_title">Dane auta</string>
     <string name="vehicle_intake_air">Powietrze dolotowe</string>
     <string name="vehicle_throttle">Przepustnica</string>
     <string name="vehicle_engine_load">Obciążenie silnika</string>
@@ -41,7 +41,7 @@
     <string name="vehicle_fuel_none">Brak jeszcze poziomu paliwa. Podłącz adapter OBD: nie każde auto go podaje.</string>
     <string name="vehicle_find_fuel_signal">Znajdź sygnał paliwa</string>
     <string name="vehicle_try_obd_fuel_pid">Spróbuj PID paliwa OBD</string>
-    <string name="vehicle_km_to_empty">POZOSTAŁE KM</string>
+    <string name="vehicle_km_to_empty">Pozostałe km</string>
     <string name="vehicle_range_approx">≈ zasięg</string>
     <string name="vehicle_in_tank">W baku</string>
     <string name="vehicle_avg_use">Śr. zużycie</string>
@@ -91,7 +91,7 @@
     <string name="vehicle_clear_rejected">Adapter odpowiedział „%1$s”. Włącz zapłon (silnik wyłączony) i spróbuj ponownie.</string>
 
     <!-- Doors tile -->
-    <string name="vehicle_doors_title">DRZWI</string>
+    <string name="vehicle_doors_title">Drzwi</string>
     <string name="vehicle_waiting_mcu">Oczekiwanie na dane ze skrzynki CAN</string>
     <string name="vehicle_waiting_mcu_root">Oczekiwanie na dane ze skrzynki CAN: wymaga roota</string>
     <string name="vehicle_door_front_left">Przednie lewe</string>
@@ -102,7 +102,7 @@
     <string name="vehicle_door_bonnet">Maska</string>
     <string name="vehicle_door_any_open">Otwarte drzwi</string>
     <string name="vehicle_doors_all_closed">Wszystko zamknięte</string>
-    <string name="vehicle_door_open_caps">OTWARTE</string>
+    <string name="vehicle_door_open_caps">Otwarte</string>
     <string name="vehicle_door_closed">zamknięte</string>
 
     <!-- CAN monitor (debug tile) -->

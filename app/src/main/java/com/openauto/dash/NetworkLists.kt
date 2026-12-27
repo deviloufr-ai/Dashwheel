@@ -361,7 +361,7 @@ private fun ListRow(icon: androidx.compose.ui.graphics.vector.ImageVector, name:
     ) {
         Icon(icon, contentDescription = null, tint = if (on) DashColors.Accent else DashColors.Muted, modifier = Modifier.size(20.dp))
         Text(
-            "  $name", color = DashColors.TextPrimary, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+            "  $name", color = DashColors.TextPrimary, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
             maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f)
         )
         if (state.isNotEmpty()) Text(state, color = DashColors.TextSecondary, style = MaterialTheme.typography.labelSmall)

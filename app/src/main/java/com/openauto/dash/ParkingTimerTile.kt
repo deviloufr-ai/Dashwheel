@@ -166,7 +166,7 @@ internal fun ParkingTimerCard(modifier: Modifier = Modifier) {
             }
             if (running) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(remaining(endsAt - now), color = DashColors.TextPrimary, fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineMedium)
+                    Text(remaining(endsAt - now), color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineMedium)
                     Text(
                         "  " + stringResource(R.string.widgets_park_until, units.time(Date(endsAt))),
                         color = DashColors.TextSecondary, style = MaterialTheme.typography.bodyMedium
@@ -200,7 +200,7 @@ private fun ParkButton(label: String, modifier: Modifier, onClick: () -> Unit) {
             .clickable(role = Role.Button) { tap(); onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Text(label, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+        Text(label, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
     }
 }
 

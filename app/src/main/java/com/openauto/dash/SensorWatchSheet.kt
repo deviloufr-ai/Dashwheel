@@ -88,7 +88,7 @@ internal fun SensorWatchSheet(onDismiss: () -> Unit) {
                         s.usual == null -> DashColors.Muted
                         else -> DashColors.Good
                     },
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.SemiBold
                 )
                 // Only where it drifted: a part just replaced. A slip elsewhere would throw away weeks of drives.
                 if (s.finding != null) {
