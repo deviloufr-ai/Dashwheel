@@ -43,6 +43,8 @@
     <!-- The 3D car's staging (Car3DLook.kt) -->
     <string name="car3d_look_title">Carro em 3D</string>
     <string name="car3d_size">Tamanho: %1$d%%</string>
+    <string name="car3d_turn_off">Rotação: desativada</string>
+    <string name="car3d_turn">Rotação: %1$d%%</string>
     <string name="car3d_floor_title">Chão</string>
     <string name="car3d_floor_none">Nenhum</string>
     <string name="car3d_floor_none_hint">O carro flutua, como antes</string>

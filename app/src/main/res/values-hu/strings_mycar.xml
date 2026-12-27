@@ -43,6 +43,8 @@
     <!-- The 3D car's staging (Car3DLook.kt) -->
     <string name="car3d_look_title">3D autó</string>
     <string name="car3d_size">Méret: %1$d%%</string>
+    <string name="car3d_turn_off">Forgás: ki</string>
+    <string name="car3d_turn">Forgás: %1$d%%</string>
     <string name="car3d_floor_title">Padló</string>
     <string name="car3d_floor_none">Nincs</string>
     <string name="car3d_floor_none_hint">Az autó lebeg, mint eddig</string>

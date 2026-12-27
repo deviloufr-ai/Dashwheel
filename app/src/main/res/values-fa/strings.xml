@@ -707,6 +707,8 @@
     <string name="car3d_look_title">خودروی سه‌بعدی</string>
     <string name="car3d_problem">مشکل %1$d</string>
     <string name="car3d_size">اندازه: %1$d%%</string>
+    <string name="car3d_turn_off">چرخش: خاموش</string>
+    <string name="car3d_turn">چرخش: %1$d%%</string>
     <string name="car3d_tile_no_model">برای مشاهده خودرو در اینجا، یک بسته خودرو دارای مدل سه‌بعدی در %1$s اضافه کنید.</string>
     <string name="car3d_whole_car">کل خودرو</string>
     <string name="car_ai_car">خودرو</string>

@@ -77,19 +77,24 @@ internal enum class Car3DBackdrop(
 internal object Car3DLook {
     private val FILE = PrefFile("car3d_look")
     private val SCALE = FILE.float("scale", 1f)
+    private val TURN = FILE.float("turn", 0f)
     private val FLOOR = FILE.text("floor", Car3DFloor.NONE.name)
     private val BACKDROP = FILE.text("backdrop", Car3DBackdrop.CLASSIC.name)
 
     const val MIN_SCALE = 0.8f
     const val MAX_SCALE = 1.8f
+    const val MAX_TURN = 4f
 
     private var loaded = false
     private val _scale = MutableStateFlow(1f)
+    private val _turn = MutableStateFlow(0f)
     private val _floor = MutableStateFlow(Car3DFloor.NONE)
     private val _backdrop = MutableStateFlow(Car3DBackdrop.CLASSIC)
 
     /** How much bigger than fitted the whole car is drawn (1: its box just fits the view). */
     val scale: StateFlow<Float> = _scale.asStateFlow()
+    /** How fast the car turns on itself when nothing is shown on it (#251): 0 not at all, 1 once round in 30 s. */
+    val turn: StateFlow<Float> = _turn.asStateFlow()
     val floor: StateFlow<Car3DFloor> = _floor.asStateFlow()
     val backdrop: StateFlow<Car3DBackdrop> = _backdrop.asStateFlow()
 
@@ -97,6 +102,7 @@ internal object Car3DLook {
         if (loaded) return
         loaded = true
         _scale.value = FILE[context, SCALE].coerceIn(MIN_SCALE, MAX_SCALE)
+        _turn.value = FILE[context, TURN].coerceIn(0f, MAX_TURN)
         _floor.value = Car3DFloor.entries.firstOrNull { it.name == FILE[context, FLOOR] } ?: Car3DFloor.NONE
         _backdrop.value = Car3DBackdrop.entries.firstOrNull { it.name == FILE[context, BACKDROP] } ?: Car3DBackdrop.CLASSIC
     }
@@ -104,6 +110,11 @@ internal object Car3DLook {
     fun setScale(context: Context, v: Float) {
         _scale.value = v.coerceIn(MIN_SCALE, MAX_SCALE)
         FILE[context, SCALE] = _scale.value
+    }
+
+    fun setTurn(context: Context, v: Float) {
+        _turn.value = v.coerceIn(0f, MAX_TURN)
+        FILE[context, TURN] = _turn.value
     }
 
     fun setFloor(context: Context, v: Car3DFloor) {
@@ -259,6 +270,8 @@ internal fun Car3DLookSettings() {
     val floor by Car3DLook.floor.collectAsState()
     val backdrop by Car3DLook.backdrop.collectAsState()
     var size by androidx.compose.runtime.remember(scale) { androidx.compose.runtime.mutableFloatStateOf(scale) }
+    val turn by Car3DLook.turn.collectAsState()
+    var speed by androidx.compose.runtime.remember(turn) { androidx.compose.runtime.mutableFloatStateOf(turn) }
 
     SettingsSection(androidx.compose.ui.res.stringResource(R.string.car3d_look_title))
     androidx.compose.foundation.layout.Row(
@@ -276,6 +289,31 @@ internal fun Car3DLookSettings() {
             onValueChange = { size = (it * 20).roundToInt() / 20f },
             onValueChangeFinished = { Car3DLook.setScale(context, size) },
             valueRange = Car3DLook.MIN_SCALE..Car3DLook.MAX_SCALE,
+            colors = androidx.compose.material3.SliderDefaults.colors(
+                thumbColor = if (DashColors.Light) DashColors.Accent else Color.White,
+                activeTrackColor = DashColors.Accent,
+                inactiveTrackColor = DashColors.CardHi
+            ),
+            modifier = Modifier.weight(1f)
+        )
+    }
+
+    androidx.compose.foundation.layout.Row(
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        modifier = Modifier.padding(horizontal = 12.dp)
+    ) {
+        androidx.compose.material3.Text(
+            if (speed == 0f) androidx.compose.ui.res.stringResource(R.string.car3d_turn_off)
+            else androidx.compose.ui.res.stringResource(R.string.car3d_turn, (speed * 100).roundToInt()),
+            color = DashColors.TextPrimary,
+            style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.widthIn(min = 130.dp)
+        )
+        androidx.compose.material3.Slider(
+            value = speed,
+            onValueChange = { speed = (it * 4).roundToInt() / 4f },
+            onValueChangeFinished = { Car3DLook.setTurn(context, speed) },
+            valueRange = 0f..Car3DLook.MAX_TURN,
             colors = androidx.compose.material3.SliderDefaults.colors(
                 thumbColor = if (DashColors.Light) DashColors.Accent else Color.White,
                 activeTrackColor = DashColors.Accent,

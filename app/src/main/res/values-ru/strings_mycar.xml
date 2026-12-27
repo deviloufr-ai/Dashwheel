@@ -43,6 +43,8 @@
     <!-- The 3D car's staging (Car3DLook.kt) -->
     <string name="car3d_look_title">3D-автомобиль</string>
     <string name="car3d_size">Размер: %1$d%%</string>
+    <string name="car3d_turn_off">Вращение: выкл.</string>
+    <string name="car3d_turn">Вращение: %1$d%%</string>
     <string name="car3d_floor_title">Пол</string>
     <string name="car3d_floor_none">Нет</string>
     <string name="car3d_floor_none_hint">Машина висит в воздухе, как раньше</string>

@@ -571,7 +571,9 @@ private fun rememberStage(model: File): Staged {
             stage.redraw()
         }
     }
-    LaunchedEffect(scale, ready) { if (ready) stage.rescale() }
+    val turn by Car3DLook.turn.collectAsState()
+    // The turning speed too: a car that turns is fitted seen from every side.
+    LaunchedEffect(scale, turn, ready) { if (ready) stage.rescale() }
     // A pack imported again puts its model at the same path: the file alone is the same key, so
     // the car as published is one too, and the file's date tells a new model from a picture added.
     val look by MyCarLook.shown.collectAsState()
@@ -678,6 +680,8 @@ private class Stage(context: Context) : Choreographer.FrameCallback {
     /** The whole car turns slowly on itself while nothing else is shown on it. */
     var turning = false
     private var lastTurn = 0L
+    /** Once round in 30 s on the settings' first page; elsewhere as fast as the driver set it, or not at all. */
+    private fun turnSpeed() = if (turning) 1f else Car3DLook.turn.value
 
     private var pose: CamPose? = null
     private var from: CamPose? = null
@@ -795,7 +799,7 @@ private class Stage(context: Context) : Choreographer.FrameCallback {
         val tanH = tanV * aspect
         var dist = 0f
         // Turning, the car has to fit seen from every side, not only from where the camera starts.
-        for (turned in if (turning) 0 until 360 step 15 else 0..0) {
+        for (turned in if (turnSpeed() > 0f) 0 until 360 step 15 else 0..0) {
             val yaw = Math.toRadians((c.yaw + turned).toDouble())
             // From the target toward the eye, and the camera's own axes.
             val back = floatArrayOf((cos(pitch) * cos(yaw)).toFloat(), sin(pitch).toFloat(), (cos(pitch) * sin(yaw)).toFloat())
@@ -944,7 +948,7 @@ private class Stage(context: Context) : Choreographer.FrameCallback {
         // The frame the camera arrives on is drawn too: the pin waits for it.
         if (wasMoving && !moving) owed = true
         wasMoving = moving
-        val turns = turning && target == null && !moving
+        val turns = turnSpeed() > 0f && target == null && !moving
         if (!moving && !opening && !pulsing && !owed && !turns) return
         // Nothing to draw into yet (no surface, or a card whose model has none of the hinges it
         // asks for and never attaches one): the surface's arrival wakes the stage again, so no
@@ -957,7 +961,7 @@ private class Stage(context: Context) : Choreographer.FrameCallback {
         if (a != null && b != null) pose = if (moving) lerp(a, b, smooth((now - moveStart).toFloat() / moveMs)) else b
         // Once round in 30 s; after a pause it goes on from where it stood.
         if (turns) pose?.let { p ->
-            val turned = p.copy(yaw = (p.yaw + (now - lastTurn).coerceIn(0L, 100L) * 0.012f) % 360f)
+            val turned = p.copy(yaw = (p.yaw + (now - lastTurn).coerceIn(0L, 100L) * 0.012f * turnSpeed()) % 360f)
             pose = turned; from = turned; to = turned
         }
         lastTurn = now

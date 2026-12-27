@@ -43,6 +43,8 @@
     <!-- The 3D car's staging (Car3DLook.kt) -->
     <string name="car3d_look_title">3D-auto</string>
     <string name="car3d_size">Grootte: %1$d%%</string>
+    <string name="car3d_turn_off">Draaien: uit</string>
+    <string name="car3d_turn">Draaien: %1$d%%</string>
     <string name="car3d_floor_title">Vloer</string>
     <string name="car3d_floor_none">Geen</string>
     <string name="car3d_floor_none_hint">De auto zweeft, zoals voorheen</string>
