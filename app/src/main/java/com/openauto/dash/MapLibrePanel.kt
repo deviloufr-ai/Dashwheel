@@ -1,5 +1,14 @@
 package com.openauto.dash
 
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ComponentCallbacks2
@@ -388,7 +397,7 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
 
             val guiding = guidance
             if (guiding != null) {
-                GuidancePanel(guiding, modifier = Modifier.align(Alignment.BottomStart).padding(10.dp))
+                GuidancePanel(guiding, modifier = Modifier.align(Alignment.BottomStart).padding(10.dp).heldToMove())
                 return@Box
             }
             // Route info / error + Start (on this map; or in Google Maps / Waze).
@@ -399,7 +408,7 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
                 Surface(
                     color = OverlayBg,
                     shape = DashShape.Medium,
-                    modifier = Modifier.align(Alignment.BottomStart).padding(10.dp)
+                    modifier = Modifier.align(Alignment.BottomStart).padding(10.dp).heldToMove()
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
@@ -640,6 +649,32 @@ private fun MapLibreMap(
 
     // A layer of its own: each map frame re-records only this view, not the page over it.
     AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize().graphicsLayer())
+}
+
+/**
+ * Held, then dragged: the route bar goes where the driver wants it in the map tile and stays there,
+ * so another tile can lie over the corner it left (#252). Kept inside the tile, also after a resize.
+ */
+@Composable
+private fun Modifier.heldToMove(): Modifier {
+    val prefs = LocalContext.current.getSharedPreferences("map_route_bar", Context.MODE_PRIVATE)
+    var moved by remember { mutableStateOf(Offset(prefs.getFloat("x", 0f), prefs.getFloat("y", 0f))) }
+    // How far it may go from where the layout puts it: up to each edge of the tile.
+    var room by remember { mutableStateOf<Rect?>(null) }
+    fun inRoom(o: Offset) = room?.let { Offset(o.x.coerceIn(it.left, it.right), o.y.coerceIn(it.top, it.bottom)) } ?: o
+    return absoluteOffset { IntOffset(moved.x.roundToInt(), moved.y.roundToInt()) }
+        .onGloballyPositioned { c ->
+            val tile = c.parentLayoutCoordinates?.size ?: return@onGloballyPositioned
+            val home = c.positionInParent() - moved
+            room = Rect(-home.x, -home.y, maxOf(-home.x, tile.width - c.size.width - home.x), maxOf(-home.y, tile.height - c.size.height - home.y))
+            moved = inRoom(moved)
+        }
+        .pointerInput(Unit) {
+            detectDragGesturesAfterLongPress(onDragEnd = { prefs.edit().putFloat("x", moved.x).putFloat("y", moved.y).apply() }) { change, drag ->
+                change.consume()
+                moved = inRoom(moved + drag)
+            }
+        }
 }
 
 /** Under the map while guiding: time, distance and arrival left, the voice switch and Stop. */
