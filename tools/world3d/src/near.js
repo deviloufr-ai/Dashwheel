@@ -1,7 +1,7 @@
 // A sharp aerial photo of the few hundred metres around the car, laid on the ground and on the roofs.
 import * as T from 'three';
 const IGN=(z,x,y)=>`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}`;
-const MODES=[{z:19,n:8},{z:19,n:6},{z:18,n:4}]; // 19 is the sharpest the photo comes in: 20 cm a pixel
+const MODES=[{z:19,n:8},{z:19,n:6},{z:18,n:4},{z:18,n:4}]; // 19 is the sharpest the photo comes in: 20 cm a pixel
 export function nearPhoto(renderer){
   const u={uNear:{value:null},uNr:{value:new T.Vector4(0,0,1,0)}},tiles=new Map();let cur=null,want=null,busy=0,miss=0,shown=null;
   const cv=document.createElement('canvas');const g=cv.getContext('2d');let tex=null;

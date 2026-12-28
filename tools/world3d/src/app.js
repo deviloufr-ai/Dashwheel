@@ -15,7 +15,9 @@ const LIVE=location.hash==='#live';
 const TEST=/test/.test(location.hash);
 
 /* ---------- renderer and quality ---------- */
-const LV=[{n:'High',pr:1.6,sh:2048,near:170,far:1350,grass:1},{n:'Medium',pr:1.15,sh:1024,near:95,far:1000,grass:1},{n:'Low',pr:.8,sh:0,near:55,far:750,grass:0}];
+const LV=[{n:'High',pr:1.6,sh:2048,near:170,far:1350,grass:1},{n:'Medium',pr:1.15,sh:1024,near:95,far:1000,grass:1},{n:'Low',pr:.8,sh:0,near:55,far:750,grass:0},
+ // The last step down for a screen that still struggles: coarser, a shorter view, no sharp photo by the car, the country less far ahead.
+ {n:'Lowest',pr:.55,sh:0,near:35,far:520,grass:0}];
 let lv=0,auto=true;
 const R=new T.WebGLRenderer({canvas:$('view'),antialias:true,powerPreference:'high-performance'});R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(58,1,.4,14000);
@@ -41,11 +43,13 @@ const skyM=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,tone
  gl_FragColor=vec4(o,1.);}`});
 const sky=new T.Mesh(new T.SphereGeometry(100,32,20),skyM);sky.frustumCulled=false;sky.renderOrder=-10;scene.add(sky);
 const raw=(c,h)=>{const n=parseInt(h.slice(1),16);c.setRGB((n>>16)/255,(n>>8&255)/255,(n&255)/255,T.LinearSRGBColorSpace)};
-const pm=new T.PMREMGenerator(R),envS=new T.Scene();let env=null,car=null,rain=null;
+const pm=new T.PMREMGenerator(R),envS=new T.Scene();let env=null,car=null,rain=null,mine=null;
+// The driver's own car lights its lamps at night and in the wet.
+const glow=()=>{const s=SKIES[sk],k=s.n>.3||s.wet?2.2:0;mine?.userData.lamps.forEach(m=>{m.emissiveIntensity=k})};
 function setSky(n){sk=n;const s=SKIES[n];if(typeof flat!=='undefined'&&booted)flat.look(s.n>.5);raw(skyM.uniforms.a.value,s.top);raw(skyM.uniforms.b.value,s.hor);raw(skyM.uniforms.c.value,s.sun);skyM.uniforms.k.value=s.cloud;scene.fog.color.set(s.hor);scene.fog.density=s.fog;
  sun.color.set(s.sun);sun.intensity=s.si;hemi.color.set(s.sky);hemi.groundColor.set(s.gr);hemi.intensity=s.hi;R.toneMappingExposure=s.exp;U.uN.value=s.n;U.uWet.value=s.wet;U.uSky.value.set(s.hor);
  U.uSun.value.set(Math.sin(s.az*rad)*Math.cos(s.el*rad),Math.sin(s.el*rad),-Math.cos(s.az*rad)*Math.cos(s.el*rad));
- envS.add(sky);const e=pm.fromScene(envS,0,.1,200).texture;scene.add(sky);if(car){for(const o of[car])o.traverse(m=>{if(m.material&&m.material.envMap)m.material.envMap=e});car.userData.red.emissiveIntensity=s.n>.3||s.wet?2.2:.5;car.userData.lamp.emissiveIntensity=s.n>.3||s.wet?3:.5}if(env)env.dispose();env=e;
+ envS.add(sky);const e=pm.fromScene(envS,0,.1,200).texture;scene.add(sky);if(car){for(const o of[car])o.traverse(m=>{if(m.material&&m.material.envMap)m.material.envMap=e});car.userData.red.emissiveIntensity=s.n>.3||s.wet?2.2:.5;car.userData.lamp.emissiveIntensity=s.n>.3||s.wet?3:.5;glow()}if(env)env.dispose();env=e;
  if(rain)rain.visible=!!s.wet;head.intensity=s.n>.3?s.n*260:0;$('sky').textContent=n}
 
 /* ---------- materials ---------- */
@@ -222,7 +226,7 @@ const retry=new Map();
 function drop(c){if(!c.g)return;scene.remove(c.g);c.g.traverse(m=>{if(!m.geometry)return;if(m.geometry.index===gridIx)m.geometry.setIndex(null);m.geometry.dispose()});c.g.children[0].material.dispose();c.tex.image?.close?.();c.tex.dispose()}
 const trouble=()=>{if(LIVE){L.off=true;return}$('wait').hidden=false;$('wait').textContent='The live map did not load. Check the connection, and open this file in Chrome, not in a chat preview.'};
 function need(){if(!rt||!tiles)return;const s=TSZ(),want=new Map(),bx=W.ox*2**14,by=W.oy*2**14,add=(x,z,pr)=>{const k=(Math.floor(bx+x/s))+'/'+(Math.floor(by+z/s));if(!want.has(k)||want.get(k)>pr)want.set(k,pr)};
- const x=pose.x,z=pose.z,r=[420,330,240][lv];add(x,z,0);for(const d of(lv>1?[250,700]:[250,700,1200]))if(rt.free)add(x+Math.sin(S.hd)*d,z-Math.cos(S.hd)*d,d);else if(S.d+d<rt.len+200)add(smp(rt.x,S.d+d),smp(rt.z,S.d+d),d);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]])add(x+a*r,z+b*r,900);
+ const x=pose.x,z=pose.z,r=[420,330,240,160][lv];add(x,z,0);for(const d of(lv>2?[250]:lv>1?[250,700]:[250,700,1200]))if(rt.free)add(x+Math.sin(S.hd)*d,z-Math.cos(S.hd)*d,d);else if(S.d+d<rt.len+200)add(smp(rt.x,S.d+d),smp(rt.z,S.d+d),d);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]])add(x+a*r,z+b*r,900);
  const now=performance.now();for(const[k]of[...want].sort((a,b)=>a[1]-b[1])){if(pend>=1)break;if(chunks.has(k)||(retry.get(k)||0)>now)continue;const[a,b]=k.split('/').map(Number);chunks.set(k,{});pend++;worker.postMessage({key:k,x:a,y:b,hi:lv===0&&want.get(k)<300,lv})}
  for(const[k,c]of chunks)if(c.g&&!want.has(k)&&Math.max(Math.abs(c.x0+c.S/2-x),Math.abs(c.z0+c.S/2-z))>c.S*(chunks.size>5?.9:1.4)){drop(c);chunks.delete(k)}
  if(!farAt||Math.hypot(farAt[0]-x,farAt[1]-z)>1600){farAt=[x,z];worker.postMessage({far:[Math.round(x),Math.round(z)]})}}
@@ -333,7 +337,7 @@ function drive1(dt){const ready=chunkAt(pose.x,pose.z);
  const[x,z]=lane(S.d);let y=yAt(S.d);if(Number.isNaN(y))y=pose.y;pose.x=x;pose.z=z;pose.y=y}
 function show(dt){const q=ahead(1.5),e=1-Math.exp(-dt*8*S.rate),dh=wrap(q-S.hd);S.hd=wrap(S.hd+dh*(camS?e:1));S.steer=mix(S.steer,clamp(wrap(ahead(7)-S.hd)*1.5,-.5,.5),.12);
  const free=LIVE&&!L.on,r2=o=>roadAt(pose.x+Math.sin(S.hd)*o,pose.z-Math.cos(S.hd)*o,Math.sin(S.hd),-Math.cos(S.hd))?.y??NaN,ya=free?r2(5):yAt(S.d+2),yb=free?r2(-5):yAt(Math.max(0,S.d-2));if(ya===ya&&yb===yb)S.pitch=mix(S.pitch,Math.atan2(ya-yb,free?10:4),.15);
- car.position.set(0,0,0);car.rotation.set(S.pitch,-S.hd,-S.steer*S.v*.004,'YXZ');car.userData.wheels.forEach((w,i)=>{w.rotation.order='YXZ';w.rotation.x-=S.v*dt*S.rate/.335;w.rotation.y=i%2===0?-S.steer:0});
+ car.position.set(0,0,0);car.rotation.set(S.pitch,-S.hd,-S.steer*S.v*.004,'YXZ');car.userData.wheels.forEach((w,i)=>{w.rotation.order='YXZ';w.rotation.x-=S.v*dt*S.rate/.335;w.rotation.y=i%2===0?-S.steer:0});mine?.userData.wheels.forEach(p=>{p.rotation.z-=S.v*dt*S.rate/p.userData.r;if(p.userData.front)p.rotation.y=-S.steer});
  // camera
  const wide=innerWidth>innerHeight,V={close:[wide?8.4:9.6,3.1,wide?1.35:1.25,.045],high:[wide?19:24,wide?9:12,1.2,.3],bird:[70,120,0,.5]}[S.view],tgt=[V[0],V[1],V[2]];if(!camS)camS={a:S.hd,b:tgt.slice()};
  camS.a=wrap(camS.a+wrap(ahead(S.view==='close'?5:16)-camS.a)*(1-Math.exp(-dt*2.7*S.rate)));camS.b=camS.b.map((v,i)=>v+(tgt[i]-v)*(1-Math.exp(-dt*2.6)));const[bk,up,ty]=camS.b,fx=Math.sin(camS.a),fz=-Math.cos(camS.a);
@@ -350,16 +354,16 @@ function size(){R.setPixelRatio(Math.min(devicePixelRatio||1,LV[lv].pr));R.setSi
 function quality(i){lv=i;try{localStorage.setItem('dw3d',JSON.stringify({...JSON.parse(localStorage.getItem('dw3d')||'{}'),lv:i}))}catch{}const L=LV[i];sun.castShadow=!!L.sh;if(L.sh&&sun.shadow.mapSize.x!==L.sh){sun.shadow.mapSize.set(L.sh,L.sh);sun.shadow.map?.dispose();sun.shadow.map=null}near[0].castShadow=near[1].castShadow=near[2].castShadow=near[3].castShadow=i===0;size();origin=null}
 const MEM='dw3d',mem=()=>{try{return JSON.parse(localStorage.getItem(MEM))||{}}catch{return{}}},keep=o=>{try{localStorage.setItem(MEM,JSON.stringify({...mem(),...o}))}catch{}};
 const touch=matchMedia('(pointer:coarse)').matches,past=mem();let first=touch||LIVE?1:0,topLv=touch||LIVE?1:0;
-if(past.busy){first=topLv=Math.min(2,Math.max(first,(past.lv??first)+1))}else if(past.max!=null&&touch)first=topLv=Math.max(first,past.max);
+if(past.busy){first=topLv=Math.min(3,Math.max(first,(past.lv??first)+1))}else if(past.max!=null&&touch)first=topLv=Math.max(first,past.max);
 quality(first);keep({busy:1,lv:first});if(first>1&&past.busy)keep({max:first});
 addEventListener('pagehide',()=>keep({busy:0}));document.addEventListener('visibilitychange',()=>keep({busy:document.hidden?0:1}));
 $('view').addEventListener('webglcontextlost',e=>{e.preventDefault();window.__stop=1;keep({busy:1,lv});$('wait').hidden=false;$('wait').textContent=lv<2?'The graphics ran out of memory. Restarting at a lower quality…':'This device ran out of graphics memory.';if(lv<2)setTimeout(()=>location.reload(),1800)});
 let wAt=0,good=0;const inFrance=()=>{const h=here();return h.lat>41.2&&h.lat<51.2&&h.lon>-5.3&&h.lon<9.7};
 let t0=performance.now(),fr=0,fAt=t0,hAt=0,bad=0,since=t0;
 function loop(now){if(window.__stop)return;requestAnimationFrame(loop);if(LIVE&&now-t0<30)return;const dt=Math.min(.1,(now-t0)/1e3);t0=now;U.uT.value=now/1e3;fr++;if(!$('studio').hidden)return;step(dt);if(mode==='map'){if(now-hAt>240)flat.car(here())}else{lively(now);R.render(scene,cam)}
- if(now-hAt>180){hAt=now;if(!LIVE)hud();need();life(now);if(rt)near0.follow(W,pose.x,pose.z,S.hd,lv,inFrance());if(rt&&now-wAt>900){wAt=now;wallPics.wear(chunks.values(),pose.x,pose.z)}}
+ if(now-hAt>180){hAt=now;if(!LIVE)hud();need();life(now);if(rt)near0.follow(W,pose.x,pose.z,S.hd,lv,lv<3&&inFrance());if(rt&&now-wAt>900){wAt=now;wallPics.wear(chunks.values(),pose.x,pose.z)}}
  if(now-fAt>1000){const f=Math.round(fr*1e3/(now-fAt));fr=0;fAt=now;let b=0,t=0;for(const c of chunks.values()){b+=c.nb||0;t+=c.nt||0}$('fps').textContent=`${f} fps · ${LV[lv].n}${auto?' (auto)':''}`;$('cnt').textContent=`${wallPics.shown?wallPics.shown+' real walls · ':''}${b.toLocaleString('en')} buildings · ${t.toLocaleString('en')} plants${[...chunks.values()].some(c=>c.src?.ign)?' · IGN data':' · basic data'}`;
-  if(auto&&chunkAt(pose.x,pose.z)&&!document.hidden&&f<27&&!pend){if(++bad>3&&lv<2){quality(lv+1);topLv=lv;bad=0;good=-1}}else bad=0;if(auto&&!LIVE&&lv===1&&good>=0&&f>=56&&(navigator.deviceMemory||4)>=6&&past.max==null&&!pend){if(++good>7){topLv=0;quality(0)}}else if(good>0)good=0}}
+  if(auto&&chunkAt(pose.x,pose.z)&&!document.hidden&&f<27&&!pend){if(++bad>3&&lv<3){quality(lv+1);topLv=lv;bad=0;good=-1}}else bad=0;if(auto&&!LIVE&&lv===1&&good>=0&&f>=56&&(navigator.deviceMemory||4)>=6&&past.max==null&&!pend){if(++good>7){topLv=0;quality(0)}}else if(good>0)good=0}}
 Object.assign(window,{__app:{W:()=>W,lv:()=>lv,go(){requestAnimationFrame(loop)},film(X,Y,h,hf){const f=cam;if(S.film==null){S.film=1;car.visible=rl.visible=beacon.visible=beacon.userData.l.visible=false;for(const n of names)n.s.visible=false;f.clearViewOffset()}const o=TESTXY(X,Y);pose.x=o[0];pose.z=o[1];const c=chunkAt(o[0],o[1]);const q=roadY(o[0],o[1]);pose.y=q;S.hd=h;place();f.position.set(0,1.3,0);f.fov=2*Math.atan(Math.tan(hf/2*rad)/f.aspect)/rad;f.up.set(0,1,0);f.lookAt(Math.sin(h)*50,1.3,-Math.cos(h)*50);f.updateProjectionMatrix();sky.position.copy(f.position);R.render(scene,f)},unfilm(){car.visible=true;S.film=null},L,Walls,wallPics,near0,flat,setMode,rematch,fromClip,life,lively,S,step,hud,need,setSky,chunks,cam,R,scene,pose,quality,line,get rt(){return rt},render(){R.render(scene,cam)},setRoute,changed,world}});
 
 /* ---------- map or drive ---------- */
@@ -376,11 +380,17 @@ $('cam').onclick=()=>{const o=['close','high','bird'];S.view=o[(o.indexOf(S.view
 async function pullWalls(){try{const j=await(await fetch('walls/index.json',{cache:'no-store'})).json(),have=new Set(Walls.list.map(w=>w.id+w.q)),seen=new Set(j.map(w=>w.id+w.q));let ch=false;for(let i=Walls.list.length-1;i>=0;i--)if(!seen.has(Walls.list[i].id+Walls.list[i].q)){Walls.list.splice(i,1);ch=true}for(const w of j)if(!have.has(w.id+w.q)){Walls.list.push({...w,src:`walls/${w.tex||w.id}.jpg?q=${w.q}`});ch=true}if(ch)rematch()}catch(e){console.warn('walls',e)}}
 const rematch=()=>{for(const c of chunks.values())if(c.g){wallPics.match(c,world);c.lent=0}wAt=0};
 // The driver's own car (car.glb: nose to +x, y up, wheels on the ground) in place of the drawn one; the drawn one stays when there is none.
-// shortcut: its wheels do not turn and its lamps do not light, the model names no parts for that here.
-let mine=null;function pullCar(){new GLTFLoader().load('car.glb?'+Date.now(),g=>{if(mine)car.remove(mine);mine=g.scene;mine.rotation.y=Math.PI/2;mine.traverse(m=>{if(m.isMesh){m.castShadow=true;m.material.envMap=env;m.material.envMapIntensity=.5}});for(const c of car.children)c.visible=false;car.add(mine)},null,()=>{if(mine){car.remove(mine);mine=null;for(const c of car.children)c.visible=true}})}
+// Its parts are named as tools/mycar/bake_car.py asks: Wheel_fl/fr/rl/rr turn and steer, Lamp_head_* and Lamp_tail_* light.
+function pullCar(){new GLTFLoader().load('car.glb?'+Date.now(),g=>{if(mine)car.remove(mine);mine=g.scene;const wheels=[],lamps=[],W=[];mine.updateMatrixWorld(true);
+  mine.traverse(m=>{if(m.name.startsWith('Wheel_'))W.push(m);const lamp=m.name.startsWith('Lamp_head')?[.7,.62,.45]:m.name.startsWith('Lamp_tail')?[.75,.05,.03]:null;
+    if(lamp)m.traverse(q=>{if(q.isMesh){q.material=q.material.clone();q.material.emissive.setRGB(...lamp);lamps.push(q.material)}});
+    if(m.isMesh){m.castShadow=true;m.material.envMap=env;m.material.envMapIntensity=.5}});
+  // A wheel turns about its own middle, wherever the model put its origin.
+  for(const w of W){const bx=new T.Box3().setFromObject(w),p=new T.Group();bx.getCenter(p.position);p.userData={r:Math.max(.15,(bx.max.y-bx.min.y)/2),front:/^Wheel_f/.test(w.name)};mine.add(p);p.attach(w);wheels.push(p)}
+  mine.userData={wheels,lamps};mine.rotation.y=Math.PI/2;for(const c of car.children)c.visible=false;car.add(mine);glow()},null,()=>{if(mine){car.remove(mine);mine=null;for(const c of car.children)c.visible=true}})}
 if(LIVE){document.body.classList.add('live');window.dashwheel={car:pullCar,fix:fixAt,route(g,s){wantJam=s||'';wantRoute=g?decode(g,1e6):null;if(wantRoute&&wantRoute.length<2)wantRoute=null;useRoute();if(L.fix&&W){const f=L.fix,p=rt.free?null:project(f.x,f.z,true);if(p&&p.off<26){S.d=p.d;L.on=true;L.p={d:p.d,t:f.t}}}},look(n){if(sk!==n&&SKIES[n])setSky(n)},view(n){S.view=n;origin=null},mode:setMode,walls:pullWalls,state:()=>[...chunks.values()].some(c=>c.g)?'ready':L.off?'offline':'loading'}}
 $('sky').onclick=()=>{const o=Object.keys(SKIES);setSky(o[(o.indexOf(sk)+1)%o.length])};
-$('q').onclick=()=>{if(auto){auto=false;quality(0)}else if(lv<2)quality(lv+1);else{auto=true;quality(topLv)}};
+$('q').onclick=()=>{if(auto){auto=false;quality(0)}else if(lv<3)quality(lv+1);else{auto=true;quality(topLv)}};
 $('more').onclick=()=>{const o=$('extra').hidden;$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o)};
 $('go').onclick=()=>{$('dest').hidden=false;$('dmsg').textContent=''};$('dclose').onclick=()=>$('dest').hidden=true;
 const here=()=>{const x=pose.x/W.K+W.ox,y=pose.z/W.K+W.oy;return{lon:x*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*y)))/rad,hd:((S.hd/rad)%360+360)%360}};
