@@ -192,4 +192,10 @@
     <string name="widgets_world3d_view">Nézet váltása</string>
     <string name="widgets_world3d_map">Térkép</string>
     <string name="widgets_world3d_drive">Vezetés</string>
+    <string name="widgets_world3d_options">Beállítások</string>
+    <string name="widgets_world3d_quality">Minőség</string>
+    <string name="widgets_world3d_opt_walls">Kerti falak és sövények</string>
+    <string name="widgets_world3d_opt_sharp">Éles talaj az autó körül</string>
+    <string name="widgets_world3d_opt_shadows">Árnyékok</string>
+    <string name="widgets_world3d_opt_car">Saját autóm</string>
 </resources>

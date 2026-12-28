@@ -1,5 +1,10 @@
 package com.openauto.dash
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material.icons.filled.Tune
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -109,6 +114,9 @@ internal object World3DScript {
 
     const val WALLS = "dashwheel.walls()"
 
+    /** What the driver chose in the tile's options. */
+    fun options(o: World3DOptions): String = "dashwheel.options({q:${o.quality},walls:${o.walls},sharp:${o.sharp},shadows:${o.shadows},car:${o.car}})"
+
     /** The driver's own car changed, came or went: the page asks for car.glb again. */
     const val CAR = "dashwheel.car()"
 
@@ -164,6 +172,9 @@ private fun World3DPage(onGone: () -> Unit) {
     val walls by WorldWalls.version.collectAsState()
     val carModel = MyCarLook.shown.collectAsState().value?.model
     var flat by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    var options by remember { mutableStateOf(World3DOptions.load(context)) }
+    var choosing by remember { mutableStateOf(false) }
     DisposableEffect(Unit) {
         ShadowRoute.mapsShown.update { it + 1 }
         onDispose { ShadowRoute.mapsShown.update { it - 1 } }
@@ -206,6 +217,7 @@ private fun World3DPage(onGone: () -> Unit) {
     }
     LaunchedEffect(web, up, guided) { if (up) web?.run(World3DScript.route(guided?.geometry, guided?.let(World3DScript::traffic).orEmpty())) }
     LaunchedEffect(web, up, walls) { if (up) web?.run(World3DScript.WALLS) }
+    LaunchedEffect(web, up, options) { if (up) web?.run(World3DScript.options(options)) }
     LaunchedEffect(web, up, carModel) { if (up) web?.run(World3DScript.CAR) }
     // The world is there before its flat map can be: the map centres on the car.
     LaunchedEffect(web, state, flat) { if (state == World3DState.READY) web?.run(World3DScript.mode(flat)) }
@@ -228,6 +240,15 @@ private fun World3DPage(onGone: () -> Unit) {
                 if (nav.active && nav.instruction.isNotBlank()) Turn(nav, Modifier.align(Alignment.TopCenter))
                 // Above the flat map's credits, which stand in that corner.
                 Switch(flat, Modifier.align(Alignment.BottomStart).padding(bottom = 28.dp)) { flat = it }
+                if (!flat) Box(
+                    Modifier.align(Alignment.BottomEnd).padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 36.dp).size(DashSize.TouchPrimary).clip(DashShape.Medium).background(PANEL)
+                        .clickable(onClickLabel = stringResource(R.string.widgets_world3d_options)) { choosing = !choosing },
+                    contentAlignment = Alignment.Center
+                ) { Icon(Icons.Filled.Tune, contentDescription = stringResource(R.string.widgets_world3d_options), tint = SIGN_TEXT) }
+                if (choosing && !flat) Options(options, Modifier.align(Alignment.Center), onClose = { choosing = false }) {
+                    options = it
+                    World3DOptions.save(context, it)
+                }
             }
         }
         when {
@@ -308,6 +329,56 @@ private fun Switch(flat: Boolean, modifier: Modifier, onPick: (Boolean) -> Unit)
                 contentAlignment = Alignment.Center
             ) { Text(stringResource(label), color = SIGN_TEXT, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall) }
         }
+    }
+}
+
+/** What the driver chose for this tile: the quality ([AUTO] for the page to choose, else 0 the best to 2) and the heavy parts left on. */
+internal data class World3DOptions(val quality: Int = AUTO, val walls: Boolean = true, val sharp: Boolean = true, val shadows: Boolean = true, val car: Boolean = true) {
+    companion object {
+        const val AUTO = -1
+        private val FILE = PrefFile("world3d")
+        private val QUALITY = FILE.int("quality", AUTO)
+        private val WALLS = FILE.bool("walls", true)
+        private val SHARP = FILE.bool("sharp", true)
+        private val SHADOWS = FILE.bool("shadows", true)
+        private val CAR = FILE.bool("car", true)
+
+        fun load(context: Context) = FILE.open(context).let { World3DOptions(it[QUALITY], it[WALLS], it[SHARP], it[SHADOWS], it[CAR]) }
+
+        fun save(context: Context, o: World3DOptions) = FILE.edit(context) {
+            put(QUALITY, o.quality); put(WALLS, o.walls); put(SHARP, o.sharp); put(SHADOWS, o.shadows); put(CAR, o.car)
+        }
+    }
+}
+
+/** The tile's options over the world: the quality, then each heavy part, a tap switching it. */
+@Composable
+private fun Options(o: World3DOptions, modifier: Modifier, onClose: () -> Unit, onChange: (World3DOptions) -> Unit) {
+    Column(modifier.padding(8.dp).widthIn(max = 420.dp).clip(DashShape.Medium).background(PANEL).padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.widgets_world3d_quality), color = SIGN_TEXT, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 8.dp))
+        Row {
+            for ((q, label) in listOf(
+                World3DOptions.AUTO to R.string.settings_screen_auto, 0 to R.string.second_screen_mapview_tilt_high,
+                1 to R.string.second_screen_mapview_tilt_medium, 2 to R.string.second_screen_mapview_tilt_low
+            )) Box(
+                Modifier.weight(1f).heightIn(min = DashSize.TouchPrimary).clip(DashShape.Medium)
+                    .background(if (q == o.quality) SIGN else androidx.compose.ui.graphics.Color.Transparent).clickable { onChange(o.copy(quality = q)) },
+                contentAlignment = Alignment.Center
+            ) { Text(stringResource(label), color = SIGN_TEXT, style = MaterialTheme.typography.titleSmall, maxLines = 1) }
+        }
+        for ((label, on, flip) in listOf(
+            Triple(R.string.widgets_world3d_opt_walls, o.walls) { o.copy(walls = !o.walls) },
+            Triple(R.string.widgets_world3d_opt_sharp, o.sharp) { o.copy(sharp = !o.sharp) },
+            Triple(R.string.widgets_world3d_opt_shadows, o.shadows) { o.copy(shadows = !o.shadows) },
+            Triple(R.string.widgets_world3d_opt_car, o.car) { o.copy(car = !o.car) }
+        )) Row(
+            Modifier.fillMaxWidth().heightIn(min = DashSize.TouchPrimary).clip(DashShape.Medium).toggleable(on, role = Role.Switch) { onChange(flip()) }.padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(stringResource(label), color = SIGN_TEXT, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            androidx.compose.material3.Switch(checked = on, onCheckedChange = null)
+        }
+        TextButton(onClick = onClose, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.dash_done), color = SIGN_TEXT) }
     }
 }
 

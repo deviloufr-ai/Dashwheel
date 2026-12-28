@@ -191,4 +191,10 @@
     <string name="widgets_world3d_view">Changer de vue</string>
     <string name="widgets_world3d_map">Carte</string>
     <string name="widgets_world3d_drive">Conduite</string>
+    <string name="widgets_world3d_options">Options</string>
+    <string name="widgets_world3d_quality">Qualité</string>
+    <string name="widgets_world3d_opt_walls">Murs et haies des jardins</string>
+    <string name="widgets_world3d_opt_sharp">Sol net près de la voiture</string>
+    <string name="widgets_world3d_opt_shadows">Ombres</string>
+    <string name="widgets_world3d_opt_car">Ma voiture</string>
 </resources>

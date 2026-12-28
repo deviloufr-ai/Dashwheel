@@ -196,4 +196,10 @@
     <string name="widgets_world3d_view">Keisti vaizdą</string>
     <string name="widgets_world3d_map">Žemėlapis</string>
     <string name="widgets_world3d_drive">Vairavimas</string>
+    <string name="widgets_world3d_options">Parinktys</string>
+    <string name="widgets_world3d_quality">Kokybė</string>
+    <string name="widgets_world3d_opt_walls">Sodų sienos ir gyvatvorės</string>
+    <string name="widgets_world3d_opt_sharp">Ryški žemė prie automobilio</string>
+    <string name="widgets_world3d_opt_shadows">Šešėliai</string>
+    <string name="widgets_world3d_opt_car">Mano automobilis</string>
 </resources>

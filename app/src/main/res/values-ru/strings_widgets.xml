@@ -196,4 +196,10 @@
     <string name="widgets_world3d_view">Сменить вид</string>
     <string name="widgets_world3d_map">Карта</string>
     <string name="widgets_world3d_drive">Поездка</string>
+    <string name="widgets_world3d_options">Параметры</string>
+    <string name="widgets_world3d_quality">Качество</string>
+    <string name="widgets_world3d_opt_walls">Садовые стены и изгороди</string>
+    <string name="widgets_world3d_opt_sharp">Чёткая земля у машины</string>
+    <string name="widgets_world3d_opt_shadows">Тени</string>
+    <string name="widgets_world3d_opt_car">Моя машина</string>
 </resources>

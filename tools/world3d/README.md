@@ -15,7 +15,7 @@ Façades nobody photographed, single trees where the laser survey has not flown,
 
 ## Walls, hedges and trees from the laser survey
 
-Where the plots are small (houses and gardens), the worker reads the survey's heights a metre a pixel, 400 m at a time, as its tinted picture (`heights` in `worker.js`). A piece of a plot's boundary with something 0.5 to 2.6 m tall on it is a hedge where the aerial photo is green, else a wall. Green things that tall inside the plots are bushes, taller ones trees, and a tree from the map is dropped where the survey saw none. A wire fence is too thin for the survey and is not drawn. On the lowest quality none of this is fetched or drawn. Outside France nothing of this is drawn: the map tiles used carry no walls or fences.
+Where the plots are small (houses and gardens), the worker reads the survey's heights a metre a pixel, 400 m at a time, as its tinted picture (`heights` in `worker.js`). A piece of a plot's boundary with something 0.5 to 2.6 m tall on it is a hedge where the aerial photo is green, else a wall. Up to 6 m it is a tall hedge when the photo is green or dark, and left out otherwise. Nothing is drawn on a road. Green things that tall inside the plots are bushes, taller ones trees, and a tree from the map is dropped where the survey saw none. A wire fence is too thin for the survey and is not drawn. On the lowest quality none of this is fetched or drawn. Outside France nothing of this is drawn: the map tiles used carry no walls or fences.
 
 ## Real walls
 
@@ -35,6 +35,7 @@ With `#live` the page has no controls of its own. Dashwheel calls `window.dashwh
 - `route(polyline6, traffic)` the guided route, `null` without one; `traffic` a letter for each stretch of its line (`l` flows, `m`, `h`, `s` stands, `u` not known), empty without word of it
 - `look('Day' | 'Night')` and `view('close' | 'high' | 'bird')`
 - `mode('map' | 'drive')` the flat map or the 3D drive
+- `options({q,walls,sharp,shadows,car})` what the driver chose: the quality (0 the best to 3, -1 for the page to choose) and the heavy parts left on
 - `car()` the driver's own 3D car came, changed or went: it reads `car.glb` again and keeps its drawn car when there is none; parts named `Wheel_*` turn and `Lamp_head_*`, `Lamp_tail_*` light at night
 - `walls()` new wall photos came: it reads `walls/index.json` and `walls/<id>.jpg` again (`tex` in the list names another wall's photo to wear)
 - `state()` answers `loading`, `ready`, `offline` or `nogl`

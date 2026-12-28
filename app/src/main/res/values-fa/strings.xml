@@ -4239,4 +4239,10 @@
     <string name="widgets_world3d_view">تغییر نما</string>
     <string name="widgets_world3d_map">نقشه</string>
     <string name="widgets_world3d_drive">رانندگی</string>
+    <string name="widgets_world3d_options">گزینه‌ها</string>
+    <string name="widgets_world3d_quality">کیفیت</string>
+    <string name="widgets_world3d_opt_walls">دیوارها و پرچین‌های باغ</string>
+    <string name="widgets_world3d_opt_sharp">زمین واضح کنار خودرو</string>
+    <string name="widgets_world3d_opt_shadows">سایه‌ها</string>
+    <string name="widgets_world3d_opt_car">خودروی من</string>
 </resources>

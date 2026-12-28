@@ -192,4 +192,10 @@
     <string name="widgets_world3d_view">Görünümü değiştir</string>
     <string name="widgets_world3d_map">Harita</string>
     <string name="widgets_world3d_drive">Sürüş</string>
+    <string name="widgets_world3d_options">Seçenekler</string>
+    <string name="widgets_world3d_quality">Kalite</string>
+    <string name="widgets_world3d_opt_walls">Bahçe duvarları ve çitler</string>
+    <string name="widgets_world3d_opt_sharp">Arabanın yanında net zemin</string>
+    <string name="widgets_world3d_opt_shadows">Gölgeler</string>
+    <string name="widgets_world3d_opt_car">Kendi arabam</string>
 </resources>

@@ -191,4 +191,10 @@
     <string name="widgets_world3d_view">Ansicht wechseln</string>
     <string name="widgets_world3d_map">Karte</string>
     <string name="widgets_world3d_drive">Fahrt</string>
+    <string name="widgets_world3d_options">Optionen</string>
+    <string name="widgets_world3d_quality">Qualität</string>
+    <string name="widgets_world3d_opt_walls">Gartenmauern und Hecken</string>
+    <string name="widgets_world3d_opt_sharp">Scharfer Boden am Auto</string>
+    <string name="widgets_world3d_opt_shadows">Schatten</string>
+    <string name="widgets_world3d_opt_car">Mein Auto</string>
 </resources>

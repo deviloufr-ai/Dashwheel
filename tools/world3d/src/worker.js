@@ -40,7 +40,7 @@ async function heights(x0,z0,n){const M=40075016.686,k=M/W.K,L=(x0+W.ox*W.K)*k-M
   const b=await get(`${IGN}wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.WGS84G&STYLES=hypso_mnh&FORMAT=image/png&CRS=EPSG:3857&BBOX=${L},${T-n*k},${L+n*k},${T}&WIDTH=${n}&HEIGHT=${n}`,'blob'),i=await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'});
   const c=new OffscreenCanvas(n,n).getContext('2d',{willReadFrequently:true});c.drawImage(i,0,0);i.close();const d=c.getImageData(0,0,n,n).data,o=new Float32Array(n*n);let any=0;for(let j=0;j<n*n;j++){o[j]=d[j*4+3]?(d[j*4]-148)/10.4:0;if(d[j*4+3])any=1}return any?o:null}
 /**
- * Pieces of the small plots' boundaries where something 0.5 to 2.6 m tall stands, as [ax,az,bx,bz,height]: those [first]
+ * Pieces of the small plots' boundaries where something 0.5 to 6 m tall stands, as [ax,az,bx,bz,height]: those [first]
  * says yes to before the others, [max] at most. [h] gives the height standing at a place, null where no picture was read;
  * [sq] the squares read.
  */
@@ -55,7 +55,7 @@ async function fences(par,x0,z0,ok,first,max){const T=400,seen=new Set(),E=[],sq
   const out=[];for(const e of E){const q=await sq.get(key(e));if(!q)continue;const at=(x,z)=>q.g[clamp(z-q.z|0,0,q.n-1)*q.n+clamp(x-q.x|0,0,q.n-1)];
     // the tallest thing within a metre of the line, at three places along the piece; the middle one of the three
     const h=[.17,.5,.83].map(t=>{const x=mix(e[0],e[2],t),z=mix(e[1],e[3],t);return Math.max(at(x,z),at(x+e[4],z+e[5]),at(x-e[4],z-e[5]))}).sort((a,b)=>a-b)[1];
-    if(h>=.5&&h<=2.6&&out.length<max)out.push([e[0],e[1],e[2],e[3],h])}
+    if(h>=.5&&h<=6&&out.length<max)out.push([e[0],e[1],e[2],e[3],h])}
   const got=new Map();for(const[k,q]of sq){const v=await q;if(v)got.set(k,v)}
   return{walls:out,sq:[...got.values()],h(x,z){const q=got.get(Math.floor((x-x0)/T)+'/'+Math.floor((z-z0)/T));return q?q.g[clamp(z-q.z|0,0,q.n-1)*q.n+clamp(x-q.x|0,0,q.n-1)]:null}}}
 async function ortho(tx,ty,z,P){ // aerial photo tiles, stitched
@@ -289,11 +289,14 @@ async function build(tx,ty,hi,P){
       if(f.c==='wood')put(px,pz,u<.6?0:u<.86?1:u<.92?2:3,.95+rand()*.6);else if(f.c==='orchard')put(px,pz,0,.45);else if(f.c==='res')put(px,pz,u<.5?3:u<.85?0:u<.93?1:2,.5+rand()*.4);else put(px,pz,u<.3?3:0,.75+rand()*.5)}}
 
   // garden walls and hedges around the houses: a hedge where the aerial photo is green there, else a wall, of brick, render or stone by the plot
-  for(const[ax,az,bx,bz,h]of LZ.walls){const cx=(ax+bx)/2,cz=(az+bz)/2,L=Math.hypot(bx-ax,bz-az),y=hAt(cx,cz),q=px?shot(cx,cz):[0,0,0],k=Math.abs(Math.round(ax/9)*31+Math.round(az/9)*17)%5;
-    if(q[1]>q[0]*1.06&&q[1]>q[2]*1.1)m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2+.2,.45,y-.5,y+h,[q[0]*.55+18,q[1]*.5+30,q[2]*.5+12],7);
+  for(const[ax,az,bx,bz,h]of LZ.walls){const cx=(ax+bx)/2,cz=(az+bz)/2;if(at(rid,cx,cz))continue; // a plot's edge that crosses a road: a hedge there would stand in the car's way and over the camera
+   const L=Math.hypot(bx-ax,bz-az),y=hAt(cx,cz),q=px?shot(cx,cz):[0,0,0],k=Math.abs(Math.round(ax/9)*31+Math.round(az/9)*17)%5;
+    // Taller than a garden wall is built: a tall hedge if the photo is green or in its own shade, else something unknown, left out.
+    const tall=h>2.6;if(tall&&!(q[1]>=q[0]&&q[0]+q[1]+q[2]<420))continue;
+    if(tall||q[1]>q[0]*1.06&&q[1]>q[2]*1.1)m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2+.2,tall?.7:.45,y-.5,y+h,[q[0]*.55+18,q[1]*.5+30,q[2]*.5+12],7);
     else m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2,.11,y-.5,y+h,k<2?[152,88,66]:k<4?[206,198,182]:[150,146,138],k<2?6:4);nf++}
   // the gardens' bushes and trees: something green, 0.6 to 2.5 m tall, or over 4 m and green or in its own shade, off the roads and the houses
-  if(px){let n=0,nb2=0;for(const q of LZ.sq)for(let j=3;j<q.n;j+=4)for(let i=3;i<q.n;i+=4){const h=q.g[j*q.n+i],x=q.x+i+.5,z=q.z+j+.5,tree=h>=4&&(i-3)%8==0&&(j-3)%8==0;if(h<.6||h>2.5&&!tree||(tree?n>2500:nb2>1500)||!inb(x,z)||at(occ,x,z)||!at(verge,x,z)||nt>13000)continue;const c=shot(x,z);if(tree?c[1]>=c[0]&&c[0]+c[1]+c[2]<420:c[1]>c[0]*1.06&&c[1]>c[2]*1.1){if(tree){put(x,z,h>16?1:0,clamp(h/10,.45,1.9));n++}else{put(x,z,3,clamp(h/1.7,.45,1.4));nb2++}}}}
+  if(px){let n=0,nb2=0;for(const q of LZ.sq)for(let j=3;j<q.n;j+=4)for(let i=3;i<q.n;i+=4){const h=q.g[j*q.n+i],x=q.x+i+.5,z=q.z+j+.5,tree=h>=4&&(i-3)%8==0&&(j-3)%8==0;if(h<.6||h>2.5&&!tree||(tree?n>2500:nb2>1500)||!inb(x,z)||at(occ,x,z)||!at(verge,x,z)||nt>13000)continue;if(tree&&(at(rid,x+3,z)||at(rid,x-3,z)||at(rid,x,z+3)||at(rid,x,z-3)))continue;/* its crown would hang over the road and hide the car */const c=shot(x,z);if(tree?c[1]>=c[0]&&c[0]+c[1]+c[2]<420:c[1]>c[0]*1.06&&c[1]>c[2]*1.1){if(tree){put(x,z,h>16?1:0,clamp(h/10,.45,1.9));n++}else{put(x,z,3,clamp(h/1.7,.45,1.4));nb2++}}}}
 
   // ground picture
   const cv=new OffscreenCanvas(P,P),c=cv.getContext('2d'),k=P/S;c.setTransform(k,0,0,k,-x0*k,-z0*k);
