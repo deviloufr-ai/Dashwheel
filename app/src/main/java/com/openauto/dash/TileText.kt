@@ -37,7 +37,7 @@ import kotlin.coroutines.resume
  * Kept cheap: each tile's picture is drawn into the same bitmap read after
  * read, no read is taken while the pages slide, and a picture equal to the
  * last one ([frameSignature]) gives the last words again without asking the
- * recognizer; the sums and the recognizer run off the main thread.
+ * recognizer; the copy of the picture, the sums and the recognizer run off the main thread.
  */
 internal object TileText {
     private const val TAG = "TileText"
@@ -110,7 +110,9 @@ internal object TileText {
         if (frames == tile.frames) return
         tile.frames = frames
         val kept = tile.bitmap
-        val bitmap = EmbeddedApp.tileBitmap(pkg, MAX_WIDTH, kept) ?: return
+        // Off the main thread: the copy waits for the drawing thread, a fifth of a second when a 3D tile keeps it busy,
+        // and the whole dashboard froze that long at every read (measured on a K706, 2026-12-28).
+        val bitmap = withContext(Dispatchers.Default) { EmbeddedApp.tileBitmap(pkg, MAX_WIDTH, kept) } ?: return
         if (bitmap !== kept) {
             // A new size: the old picture's last read is over, it can go.
             kept?.recycle()

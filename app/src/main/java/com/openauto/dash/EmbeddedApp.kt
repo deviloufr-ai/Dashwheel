@@ -279,7 +279,7 @@ internal object EmbeddedApp {
     /**
      * What [packageName]'s tile shows now, no wider than [maxWidth] (the same
      * shape), for reading its words ([TileText]); null without a picture.
-     * Main thread. Drawn into [reuse] when it has the right size (no new
+     * Any thread, and best not the main one: the copy waits for the drawing thread. Drawn into [reuse] when it has the right size (no new
      * 1.6 MB picture every read), else into a new one; the caller recycles
      * whichever it no longer needs.
      */
