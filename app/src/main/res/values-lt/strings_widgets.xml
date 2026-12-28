@@ -187,4 +187,11 @@
     <string name="widgets_drawn_blurb">Kelias priekyje, kaip jį mato telefono Kelio sargas: transporto priemonės, žmonės, šviesoforai, pastatai. Eksperimentinis</string>
     <string name="widgets_drawn_idle">Paleiskite Kelio sargą telefone, kad čia matytumėte kelią</string>
     <string name="widgets_wx_rain_say">Lietus maždaug už %1$s.</string>
+    <string name="widgets_world3d">Pasaulis 3D</string>
+    <string name="widgets_world3d_blurb">Kraštovaizdis aplink automobilį: reljefas, pastatai, miškai ir jūsų maršrutas. Naudoja mobiliuosius duomenis. Eksperimentinis</string>
+    <string name="widgets_world3d_loading">Kraunamas kraštovaizdis…</string>
+    <string name="widgets_world3d_gps">Laukiama GPS</string>
+    <string name="widgets_world3d_offline">Nėra ryšio su žemėlapių serveriais</string>
+    <string name="widgets_world3d_cannot">Šis įrenginys negali rodyti pasaulio 3D</string>
+    <string name="widgets_world3d_view">Keisti vaizdą</string>
 </resources>

@@ -187,4 +187,11 @@
     <string name="widgets_drawn_blurb">Дорога впереди, как её видит Дозор дороги на телефоне: машины, люди, светофоры, здания. Эксперимент</string>
     <string name="widgets_drawn_idle">Запустите Дозор дороги на телефоне, чтобы видеть дорогу здесь</string>
     <string name="widgets_wx_rain_say">Дождь примерно через %1$s.</string>
+    <string name="widgets_world3d">Мир в 3D</string>
+    <string name="widgets_world3d_blurb">Местность вокруг машины: рельеф, здания, леса и ваш маршрут. Расходует мобильный трафик. Экспериментально</string>
+    <string name="widgets_world3d_loading">Загрузка местности…</string>
+    <string name="widgets_world3d_gps">Ожидание GPS</string>
+    <string name="widgets_world3d_offline">Нет связи с серверами карт</string>
+    <string name="widgets_world3d_cannot">Это устройство не может показать мир в 3D</string>
+    <string name="widgets_world3d_view">Сменить вид</string>
 </resources>

@@ -183,4 +183,11 @@
     <string name="widgets_drawn_blurb">Az előtte lévő út, ahogy a telefon Útfigyelője látja: járművek, emberek, lámpák, épületek. Kísérleti</string>
     <string name="widgets_drawn_idle">Indítsa el az Útfigyelőt a telefonon, hogy itt lássa az utat</string>
     <string name="widgets_wx_rain_say">Eső körülbelül %1$s múlva.</string>
+    <string name="widgets_world3d">Világ 3D-ben</string>
+    <string name="widgets_world3d_blurb">A táj az autó körül: domborzat, épületek, erdők és az útvonal. Mobiladatot használ. Kísérleti</string>
+    <string name="widgets_world3d_loading">Táj betöltése…</string>
+    <string name="widgets_world3d_gps">Várakozás a GPS-re</string>
+    <string name="widgets_world3d_offline">Nincs kapcsolat a térképszerverekkel</string>
+    <string name="widgets_world3d_cannot">Ez az egység nem tudja 3D-ben mutatni a világot</string>
+    <string name="widgets_world3d_view">Nézet váltása</string>
 </resources>

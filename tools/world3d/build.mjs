@@ -1,0 +1,16 @@
+// Builds the one-file page the World in 3D tile shows (World3DTile.kt): npm install && npm run build
+import { buildSync } from 'esbuild'
+import fs from 'node:fs'
+
+const here = new URL('.', import.meta.url)
+const bundle = (file, extra = {}) => buildSync({
+  entryPoints: [new URL(`src/${file}`, here).pathname.replace(/^\/([A-Za-z]:)/, '$1')], bundle: true, write: false, format: 'iife',
+  target: 'chrome80', minify: true, legalComments: 'none', ...extra
+}).outputFiles[0].text
+
+const worker = bundle('worker.js')
+const app = bundle('app.js', { define: { WORKER_SRC: '__W' } })
+const script = `const __W=${JSON.stringify(worker)};\n${app}`.replace(/<\/script/gi, '<\\/script')
+const page = fs.readFileSync(new URL('src/index.html', here), 'utf8').replace('/*APP*/', () => script)
+fs.writeFileSync(new URL('../../app/src/main/assets/world3d/index.html', here), page)
+console.log(`${(page.length / 1e6).toFixed(2)} MB`)

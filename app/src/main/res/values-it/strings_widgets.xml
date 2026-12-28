@@ -182,4 +182,11 @@
     <string name="widgets_drawn_blurb">La strada davanti come la vede Vedetta strada sul telefono: veicoli, persone, semafori, edifici. Sperimentale</string>
     <string name="widgets_drawn_idle">Avvia Vedetta strada sul telefono per vedere qui la strada</string>
     <string name="widgets_wx_rain_say">Pioggia tra circa %1$s.</string>
+    <string name="widgets_world3d">Mondo in 3D</string>
+    <string name="widgets_world3d_blurb">Il paesaggio intorno all’auto: rilievo, edifici, boschi e il percorso. Usa i dati mobili. Sperimentale</string>
+    <string name="widgets_world3d_loading">Caricamento del paesaggio…</string>
+    <string name="widgets_world3d_gps">In attesa del GPS</string>
+    <string name="widgets_world3d_offline">Nessuna connessione ai server delle mappe</string>
+    <string name="widgets_world3d_cannot">Questa unità non può mostrare il mondo in 3D</string>
+    <string name="widgets_world3d_view">Cambia vista</string>
 </resources>

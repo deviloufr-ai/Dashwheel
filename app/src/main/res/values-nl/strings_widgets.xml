@@ -182,4 +182,11 @@
     <string name="widgets_drawn_blurb">De weg vooruit zoals de Wegwachter op de telefoon hem ziet: voertuigen, mensen, verkeerslichten, gebouwen. Experimenteel</string>
     <string name="widgets_drawn_idle">Start de Wegwachter op de telefoon om de weg hier te zien</string>
     <string name="widgets_wx_rain_say">Regen over ongeveer %1$s.</string>
+    <string name="widgets_world3d">Wereld in 3D</string>
+    <string name="widgets_world3d_blurb">Het landschap rond de auto: reliëf, gebouwen, bossen en uw route. Gebruikt mobiele data. Experimenteel</string>
+    <string name="widgets_world3d_loading">Landschap laden…</string>
+    <string name="widgets_world3d_gps">Wachten op GPS</string>
+    <string name="widgets_world3d_offline">Geen verbinding met de kaartservers</string>
+    <string name="widgets_world3d_cannot">Dit apparaat kan de wereld niet in 3D tonen</string>
+    <string name="widgets_world3d_view">Ander beeld</string>
 </resources>

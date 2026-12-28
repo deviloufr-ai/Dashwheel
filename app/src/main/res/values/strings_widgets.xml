@@ -183,4 +183,11 @@
     <string name="widgets_drawn_blurb">The road ahead as the phone’s Road watch sees it: vehicles, people, lights, buildings. Experimental</string>
     <string name="widgets_drawn_idle">Start Road watch on the phone to see the road here</string>
     <string name="widgets_wx_rain_say">Rain in about %1$s.</string>
+    <string name="widgets_world3d">World in 3D</string>
+    <string name="widgets_world3d_blurb">The country around the car: relief, buildings, woods, and your route. Uses mobile data. Experimental</string>
+    <string name="widgets_world3d_loading">Loading the landscape…</string>
+    <string name="widgets_world3d_gps">Waiting for GPS</string>
+    <string name="widgets_world3d_offline">No connection to the map servers</string>
+    <string name="widgets_world3d_cannot">This unit can’t show the world in 3D</string>
+    <string name="widgets_world3d_view">Change the view</string>
 </resources>

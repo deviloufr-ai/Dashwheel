@@ -274,7 +274,7 @@
     <string name="settings_section_taps_music">Tocchi e musica</string>
     <string name="settings_section_more_tools">Altri strumenti</string>
     <string name="lab_experimental_title">Funzioni sperimentali</string>
-    <string name="lab_experimental_detail">Luci e porte aperte sull\'auto 3D, una città al crepuscolo sulla mappa 3D, una strada disegnata in Road watch sul telefono</string>
+    <string name="lab_experimental_detail">Luci e porte aperte sull\'auto 3D, una città al crepuscolo sulla mappa 3D, una strada disegnata in Road watch sul telefono, il riquadro Mondo in 3D</string>
     <string name="dead_strip_title">Striscia touch morta</string>
     <string name="dead_strip_detail">Per uno schermo che non sente i tocchi in una striscia verticale: le Impostazioni si aprono alla sua destra</string>
     <string name="dead_strip_found">Nessun tocco da %1$d a %2$d px: le Impostazioni si aprono alla sua destra</string>

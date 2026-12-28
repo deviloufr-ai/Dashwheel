@@ -1,0 +1,256 @@
+package com.openauto.dash
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Color
+import android.location.Location
+import android.os.SystemClock
+import android.util.Log
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Terrain
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.update
+import java.util.Locale
+
+/**
+ * The World in 3D tile (experimental, offered while Experimental features are
+ * on): the country around the car, its relief, buildings, woods and roads,
+ * drawn from open data by a page of ours in a WebView (tools/world3d, built
+ * into assets/world3d). The page is given the car's fixes and the guided
+ * route, and nothing else; it asks the map servers for the area itself.
+ */
+private const val TAG = "World3D"
+
+/** The page is served from the app's own assets under this address: a real origin, which its worker and its map requests need. */
+private const val HOST = "appassets.androidplatform.net"
+private const val PAGE = "https://$HOST/world3d/index.html#live"
+
+/** A fix older than this says where the car was, not how fast it goes. */
+private const val SPEED_FRESH_NS = 4_000_000_000L
+
+/** The page is started again this many times after its process died, then the tile says it can't. */
+private const val MAX_RESTARTS = 2
+
+/** The page answers within this long, or it never will (a WebView too old for it). */
+private const val ANSWER_MS = 20_000L
+
+/** What the page says of itself (`dashwheel.state()`). */
+internal enum class World3DState { LOADING, READY, OFFLINE, CANNOT }
+
+/** The calls the tile makes to the page, as script. */
+internal object World3DScript {
+    val VIEWS = listOf("close", "high", "bird")
+
+    fun fix(lat: Double, lon: Double, headingDeg: Float?, speedMs: Float): String =
+        String.format(Locale.ROOT, "dashwheel.fix(%.7f,%.7f,%s,%.2f)", lat, lon, headingDeg?.let { String.format(Locale.ROOT, "%.1f", it) } ?: "null", speedMs)
+
+    /** [polyline6]: the route's line, encoded with six decimals; null without a route. */
+    fun route(polyline6: String?): String =
+        if (polyline6 == null) "dashwheel.route(null)" else "dashwheel.route(\"${polyline6.replace("\\", "\\\\").replace("\"", "\\\"")}\")"
+
+    fun look(light: Boolean): String = "dashwheel.look('${if (light) "Day" else "Night"}')"
+
+    fun view(index: Int): String = "dashwheel.view('${VIEWS[index.mod(VIEWS.size)]}')"
+
+    const val STATE = "window.dashwheel?dashwheel.state():''"
+
+    /** [answer] is evaluateJavascript's: the word in quotes, or "null". Null while the page has not come up. */
+    fun state(answer: String?): World3DState? = when (answer?.trim('"')) {
+        "ready" -> World3DState.READY
+        "loading" -> World3DState.LOADING
+        "offline" -> World3DState.OFFLINE
+        "nogl" -> World3DState.CANNOT
+        else -> null
+    }
+}
+
+@Composable
+internal fun World3DTile(modifier: Modifier = Modifier) {
+    val perm = rememberPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+    Card(modifier = modifier) {
+        if (!perm.granted) {
+            Note(stringResource(R.string.widgets_world3d_gps), stringResource(if (perm.blocked) R.string.dash_open_settings else R.string.fuel_allow_location), perm.request)
+            return@Card
+        }
+        UseLocationFeed()
+        var restarts by remember { mutableIntStateOf(0) }
+        if (!gpuOk || restarts > MAX_RESTARTS) {
+            Note(stringResource(R.string.widgets_world3d_cannot))
+            return@Card
+        }
+        // A new page, with a process of its own, after the last one's died.
+        key(restarts) { World3DPage(onGone = { restarts++ }) }
+    }
+}
+
+@Composable
+private fun World3DPage(onGone: () -> Unit) {
+    var web by remember { mutableStateOf<WebView?>(null) }
+    var state by remember { mutableStateOf(World3DState.LOADING) }
+    var up by remember { mutableStateOf(false) }
+    var view by rememberSaveable { mutableIntStateOf(0) }
+    val active = LocalPageActive.current
+    val light = DashColors.Light
+    val hasFix by LocationFeed.hasFix.collectAsState()
+    val guidance by InAppNav.guidance.collectAsState()
+    val shadow by ShadowRoute.drawn.collectAsState()
+    // The in-app guidance's route, else the one worked out for Maps or Waze: asked for while this tile is up, as the map does.
+    val line = guidance?.route?.geometry ?: shadow?.geometry
+    DisposableEffect(Unit) {
+        ShadowRoute.mapsShown.update { it + 1 }
+        onDispose { ShadowRoute.mapsShown.update { it - 1 } }
+    }
+
+    // The page stands still while nobody sees it.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var resumed by remember { mutableStateOf(true) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) resumed = true
+            if (event == Lifecycle.Event.ON_PAUSE) resumed = false
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val running = active && resumed
+    LaunchedEffect(web, running) { web?.let { if (running) it.onResume() else it.onPause() } }
+
+    LaunchedEffect(web, running) {
+        val page = web ?: return@LaunchedEffect
+        val since = SystemClock.elapsedRealtime()
+        while (running) {
+            page.evaluateJavascript(World3DScript.STATE) { answer ->
+                val said = World3DScript.state(answer)
+                if (said != null) {
+                    up = true
+                    state = said
+                } else if (!up && SystemClock.elapsedRealtime() - since > ANSWER_MS) {
+                    state = World3DState.CANNOT
+                }
+            }
+            delay(1_000)
+        }
+    }
+    LaunchedEffect(web, up, running) {
+        val page = web ?: return@LaunchedEffect
+        if (!up || !running) return@LaunchedEffect
+        LocationFeed.location.collect { fix -> if (fix != null) page.run(script(fix)) }
+    }
+    LaunchedEffect(web, up, line) { if (up) web?.run(World3DScript.route(line)) }
+    LaunchedEffect(web, up, light) { if (up) web?.run(World3DScript.look(light)) }
+    LaunchedEffect(web, up, view) { if (up) web?.run(World3DScript.view(view)) }
+
+    Box(Modifier.fillMaxSize().clipToBounds()) {
+        if (state != World3DState.CANNOT) {
+            AndroidView(
+                factory = { context -> worldView(context, onGone)?.also { web = it } ?: View(context).also { state = World3DState.CANNOT } },
+                modifier = Modifier.fillMaxSize(),
+                onRelease = { released ->
+                    web = null
+                    (released as? WebView)?.destroy()
+                }
+            )
+            // Over the page, not in it: a tap changes the view, and a swipe still turns the dashboard's page.
+            Box(Modifier.fillMaxSize().clickable(onClickLabel = stringResource(R.string.widgets_world3d_view)) { view = (view + 1) % World3DScript.VIEWS.size })
+        }
+        when {
+            state == World3DState.CANNOT -> Note(stringResource(R.string.widgets_world3d_cannot))
+            !hasFix -> Note(stringResource(R.string.widgets_world3d_gps))
+            state == World3DState.OFFLINE -> Note(stringResource(R.string.widgets_world3d_offline))
+            state == World3DState.LOADING -> Note(stringResource(R.string.widgets_world3d_loading))
+        }
+    }
+}
+
+private fun WebView.run(script: String) = evaluateJavascript("window.dashwheel&&$script", null)
+
+private fun script(fix: Location): String {
+    val fresh = SystemClock.elapsedRealtimeNanos() - fix.elapsedRealtimeNanos < SPEED_FRESH_NS
+    return World3DScript.fix(fix.latitude, fix.longitude, LocationFeed.headingDeg.value ?: fix.bearing.takeIf { fix.hasBearing() }, if (fresh && fix.hasSpeed()) fix.speed else 0f)
+}
+
+/** The page's view; null on a unit without a WebView. */
+@SuppressLint("SetJavaScriptEnabled")
+private fun worldView(context: Context, onGone: () -> Unit): WebView? = runCatching {
+    WebView(context).apply {
+        layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        setBackgroundColor(Color.TRANSPARENT)
+        settings.javaScriptEnabled = true
+        // The page keeps the quality that suited the unit.
+        settings.domStorageEnabled = true
+        settings.allowFileAccess = false
+        settings.allowContentAccess = false
+        webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                if (request.url.host != HOST) return null
+                val page = if (request.url.path == "/world3d/index.html") runCatching { context.assets.open("world3d/index.html") }.getOrNull() else null
+                return if (page != null) WebResourceResponse("text/html", "utf-8", page) else WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), null)
+            }
+
+            // The page never leaves itself.
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
+
+            // Its process ran out of memory or crashed: without this the whole launcher would go with it.
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                Log.w(TAG, "the page's process is gone, crashed: ${detail.didCrash()}")
+                onGone()
+                return true
+            }
+        }
+        loadUrl(PAGE)
+    }
+}.onFailure { Log.w(TAG, "no WebView: ${it.message}") }.getOrNull()
+
+/** One line in the middle of the tile, with what to do about it. */
+@Composable
+private fun Note(text: String, action: String? = null, onAction: () -> Unit = {}) {
+    Column(
+        Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(Icons.Filled.Terrain, contentDescription = null, tint = DashColors.Muted, modifier = Modifier.size(32.dp))
+        Text(text, color = DashColors.TextSecondary, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        if (action != null) TextButton(onClick = onAction) { Text(action, color = DashColors.Accent) }
+    }
+}

@@ -182,4 +182,11 @@
     <string name="widgets_drawn_blurb">La carretera por delante tal como la ve Vigía de carretera en el teléfono: vehículos, personas, semáforos, edificios. Experimental</string>
     <string name="widgets_drawn_idle">Inicie Vigía de carretera en el teléfono para ver la carretera aquí</string>
     <string name="widgets_wx_rain_say">Lluvia en unos %1$s.</string>
+    <string name="widgets_world3d">Mundo en 3D</string>
+    <string name="widgets_world3d_blurb">El paisaje alrededor del coche: relieve, edificios, bosques y su ruta. Usa datos móviles. Experimental</string>
+    <string name="widgets_world3d_loading">Cargando el paisaje…</string>
+    <string name="widgets_world3d_gps">Esperando el GPS</string>
+    <string name="widgets_world3d_offline">Sin conexión con los servidores de mapas</string>
+    <string name="widgets_world3d_cannot">Este equipo no puede mostrar el mundo en 3D</string>
+    <string name="widgets_world3d_view">Cambiar la vista</string>
 </resources>

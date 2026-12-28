@@ -99,6 +99,7 @@ import androidx.compose.runtime.key
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -893,6 +894,10 @@ internal fun TileContent(
             BuiltinKind.DRIVE_HISTORY -> DriveHistoryCard(modifier = Modifier.fillMaxSize())
             BuiltinKind.NOW -> NowCard(modifier = Modifier.fillMaxSize())
             BuiltinKind.DRAWN_ROAD -> DrawnRoadTile(modifier = Modifier.fillMaxSize())
+            // A live 3D view: it waits while the tiles are arranged, like the map.
+            BuiltinKind.WORLD_3D -> if (editing) {
+                EditPlaceholder(icon = Icons.Filled.Terrain, label = BuiltinKind.WORLD_3D.label)
+            } else World3DTile(modifier = Modifier.fillMaxSize())
             BuiltinKind.WEB_RADIO -> WebRadioCard(modifier = Modifier.fillMaxSize())
             BuiltinKind.LPG_TANK -> LpgTankCard(modifier = Modifier.fillMaxSize())
             BuiltinKind.MY_READINGS -> MyReadingsCard(modifier = Modifier.fillMaxSize())

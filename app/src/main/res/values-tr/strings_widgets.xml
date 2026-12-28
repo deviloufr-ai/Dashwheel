@@ -183,4 +183,11 @@
     <string name="widgets_drawn_blurb">Telefondaki Yol izleme önünüzdeki yolu nasıl görüyorsa: araçlar, insanlar, ışıklar, binalar. Deneysel</string>
     <string name="widgets_drawn_idle">Yolu burada görmek için telefonda Yol izleme uygulamasını başlatın</string>
     <string name="widgets_wx_rain_say">Yaklaşık %1$s sonra yağmur.</string>
+    <string name="widgets_world3d">3D Dünya</string>
+    <string name="widgets_world3d_blurb">Aracın çevresindeki manzara: arazi, binalar, ormanlar ve rotanız. Mobil veri kullanır. Deneysel</string>
+    <string name="widgets_world3d_loading">Manzara yükleniyor…</string>
+    <string name="widgets_world3d_gps">GPS bekleniyor</string>
+    <string name="widgets_world3d_offline">Harita sunucularına bağlantı yok</string>
+    <string name="widgets_world3d_cannot">Bu ünite dünyayı 3D gösteremiyor</string>
+    <string name="widgets_world3d_view">Görünümü değiştir</string>
 </resources>

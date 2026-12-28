@@ -277,7 +277,7 @@
     <string name="settings_section_taps_music">Dokunmalar ve müzik</string>
     <string name="settings_section_more_tools">Daha fazla araç</string>
     <string name="lab_experimental_title">Deneysel özellikler</string>
-    <string name="lab_experimental_detail">3D araçta farlar ve açık kapılar, 3D haritada alacakaranlık şehir, telefondaki Road watch\'ta çizilmiş yol</string>
+    <string name="lab_experimental_detail">3D araçta farlar ve açık kapılar, 3D haritada alacakaranlık şehir, telefondaki Road watch\'ta çizilmiş yol, 3D Dünya kutucuğu</string>
     <!-- Lab: a touchscreen that misses touches in one upright strip (DeadTouchStrip.kt) -->
     <string name="dead_strip_title">Ölü dokunma şeridi</string>
     <string name="dead_strip_detail">Dikey bir şeritte dokunmaları kaçıran bir ekran için: Ayarlar onun sağında açılır</string>

@@ -1867,7 +1867,7 @@
     <string name="kinetic_usual_drive">اگر همین حالا حرکت کنید، زمان معمول سفرتان</string>
     <string name="kinetic_where_to">مقصد کجاست؟</string>
     <string name="kinetic_yards">یارد</string>
-    <string name="lab_experimental_detail">چراغ‌ها و درهای باز روی خودروی سه‌بعدی، شهر غروب روی نقشهٔ سه‌بعدی، جادهٔ ترسیم‌شده در «پایش جاده» روی تلفن</string>
+    <string name="lab_experimental_detail">چراغ‌ها و درهای باز روی خودروی سه‌بعدی، شهر غروب روی نقشهٔ سه‌بعدی، جادهٔ ترسیم‌شده در «پایش جاده» روی تلفن، کاشی جهان سه‌بعدی</string>
     <string name="lab_experimental_title">امکانات آزمایشی</string>
     <string name="language_close">بستن</string>
     <string name="language_menu">زبان</string>
@@ -4230,4 +4230,11 @@
     <string name="webradio_stop">توقف</string>
     <string name="webradio_search">جستجوی ایستگاه</string>
     <string name="webradio_failed">فهرست ایستگاه‌ها خوانده نشد. اتصال اینترنت را بررسی کنید.</string>
+    <string name="widgets_world3d">جهان سه‌بعدی</string>
+    <string name="widgets_world3d_blurb">چشم‌انداز پیرامون خودرو: ناهمواری‌ها، ساختمان‌ها، جنگل‌ها و مسیر شما. از دادهٔ همراه استفاده می‌کند. آزمایشی</string>
+    <string name="widgets_world3d_loading">در حال بارگیری چشم‌انداز…</string>
+    <string name="widgets_world3d_gps">در انتظار GPS</string>
+    <string name="widgets_world3d_offline">اتصال به سرورهای نقشه برقرار نیست</string>
+    <string name="widgets_world3d_cannot">این دستگاه نمی‌تواند جهان را سه‌بعدی نشان دهد</string>
+    <string name="widgets_world3d_view">تغییر نما</string>
 </resources>

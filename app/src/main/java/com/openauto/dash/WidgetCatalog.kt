@@ -70,6 +70,7 @@ import androidx.compose.material.icons.filled.SensorDoor
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Commute
 import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.TireRepair
@@ -171,7 +172,7 @@ internal val BuiltinKind.needs: Set<WidgetSource>
             if (carDataFrom(obd = false, keys = UnitPlatform.suppliedKeys())) emptySet() else setOf(WidgetSource.OBD)
         BuiltinKind.SHARE_ETA -> setOf(WidgetSource.PHONE)
         BuiltinKind.WEATHER, BuiltinKind.WEATHER_ALERTS, BuiltinKind.FUEL_PRICES, BuiltinKind.SPEED_CAMERAS,
-        BuiltinKind.SPEED_LIMIT, BuiltinKind.HOME_WORK -> setOf(WidgetSource.INTERNET)
+        BuiltinKind.SPEED_LIMIT, BuiltinKind.HOME_WORK, BuiltinKind.WORLD_3D -> setOf(WidgetSource.INTERNET)
         BuiltinKind.CAN_MON -> setOf(WidgetSource.ROOT)
         BuiltinKind.DOORS -> if (carDataFrom(obd = false, keys = UnitPlatform.suppliedKeys())) emptySet() else setOf(WidgetSource.ROOT)
         BuiltinKind.CAR_STATUS -> setOf(WidgetSource.CARBOX)
@@ -267,6 +268,7 @@ internal fun kindIcon(kind: BuiltinKind): ImageVector = when (kind) {
     BuiltinKind.MY_READINGS -> Icons.Filled.Calculate
     BuiltinKind.DRIVE_HISTORY -> Icons.Filled.History
     BuiltinKind.DRAWN_ROAD -> Icons.Filled.Traffic
+    BuiltinKind.WORLD_3D -> Icons.Filled.Terrain
     BuiltinKind.WEB_RADIO -> Icons.Filled.Radio
     BuiltinKind.NOW -> Icons.Filled.Layers
 }

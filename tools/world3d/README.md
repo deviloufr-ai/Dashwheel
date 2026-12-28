@@ -1,0 +1,32 @@
+# World in 3D
+
+The page behind the World in 3D tile (`World3DTile.kt`), experimental. It draws the country around the car in WebGL 2, from open data fetched as the car moves.
+
+| Source | Used for |
+|---|---|
+| OpenFreeMap, OpenStreetMap | Roads, land, places, buildings outside France |
+| IGN BD TOPO | France: building heights, roads with their altitude, hedges, church towers, pylons, wind turbines |
+| IGN BD ORTHO | France: the ground and the roof colours |
+| IGN RGE ALTI, else the Terrarium tiles | Terrain |
+| IGN RPG | France: crops and pasture |
+
+Façades, single trees outside the mapped woods, animals and the car are made up.
+
+## Build
+
+`npm install && npm run build` writes `app/src/main/assets/world3d/index.html`. The built page is committed: the Android build needs no Node.
+
+## What the app calls
+
+With `#live` the page has no controls of its own. Dashwheel calls `window.dashwheel`:
+
+- `fix(lat, lon, headingDeg, speedMs)` at each GPS fix
+- `route(polyline6)` the guided route, `null` without one
+- `look('Day' | 'Night')` and `view('close' | 'high' | 'bird')`
+- `state()` answers `loading`, `ready`, `offline` or `nogl`
+
+Without `#live` the page is a simulated drive for trying it in a browser on a computer.
+
+## Libraries
+
+three.js (MIT), earcut (ISC), pbf and vector-tile (BSD-3-Clause): their notices ship in `app/src/main/assets/world3d/LICENSES.txt`.

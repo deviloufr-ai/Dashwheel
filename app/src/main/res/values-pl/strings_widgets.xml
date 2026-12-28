@@ -186,4 +186,11 @@
     <string name="widgets_drawn_blurb">Droga przed tobą tak, jak widzi ją Strażnik drogi w telefonie: pojazdy, ludzie, światła, budynki. Eksperymentalne</string>
     <string name="widgets_drawn_idle">Uruchom Strażnika drogi w telefonie, aby zobaczyć tu drogę</string>
     <string name="widgets_wx_rain_say">Deszcz za około %1$s.</string>
+    <string name="widgets_world3d">Świat w 3D</string>
+    <string name="widgets_world3d_blurb">Krajobraz wokół auta: rzeźba terenu, budynki, lasy i trasa. Zużywa dane komórkowe. Eksperymentalne</string>
+    <string name="widgets_world3d_loading">Wczytywanie krajobrazu…</string>
+    <string name="widgets_world3d_gps">Czekam na GPS</string>
+    <string name="widgets_world3d_offline">Brak połączenia z serwerami map</string>
+    <string name="widgets_world3d_cannot">To urządzenie nie może pokazać świata w 3D</string>
+    <string name="widgets_world3d_view">Zmień widok</string>
 </resources>

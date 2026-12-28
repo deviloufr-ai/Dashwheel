@@ -182,4 +182,11 @@
     <string name="widgets_drawn_blurb">A estrada à frente como a vê a Vigia da estrada no telemóvel: veículos, pessoas, semáforos, edifícios. Experimental</string>
     <string name="widgets_drawn_idle">Inicie a Vigia da estrada no telemóvel para ver a estrada aqui</string>
     <string name="widgets_wx_rain_say">Chuva daqui a cerca de %1$s.</string>
+    <string name="widgets_world3d">Mundo em 3D</string>
+    <string name="widgets_world3d_blurb">A paisagem à volta do carro: relevo, edifícios, bosques e o seu percurso. Usa dados móveis. Experimental</string>
+    <string name="widgets_world3d_loading">A carregar a paisagem…</string>
+    <string name="widgets_world3d_gps">À espera do GPS</string>
+    <string name="widgets_world3d_offline">Sem ligação aos servidores de mapas</string>
+    <string name="widgets_world3d_cannot">Esta unidade não consegue mostrar o mundo em 3D</string>
+    <string name="widgets_world3d_view">Mudar a vista</string>
 </resources>

@@ -182,4 +182,11 @@
     <string name="widgets_drawn_blurb">Die Straße voraus, wie der Straßenwächter des Telefons sie sieht: Fahrzeuge, Menschen, Ampeln, Gebäude. Experimentell</string>
     <string name="widgets_drawn_idle">Starten Sie den Straßenwächter auf dem Telefon, um die Straße hier zu sehen</string>
     <string name="widgets_wx_rain_say">Regen in etwa %1$s.</string>
+    <string name="widgets_world3d">Welt in 3D</string>
+    <string name="widgets_world3d_blurb">Die Landschaft um das Auto: Relief, Gebäude, Wälder und Ihre Route. Verbraucht mobile Daten. Experimentell</string>
+    <string name="widgets_world3d_loading">Landschaft wird geladen…</string>
+    <string name="widgets_world3d_gps">Warten auf GPS</string>
+    <string name="widgets_world3d_offline">Keine Verbindung zu den Kartenservern</string>
+    <string name="widgets_world3d_cannot">Dieses Gerät kann die Welt in 3D nicht anzeigen</string>
+    <string name="widgets_world3d_view">Ansicht wechseln</string>
 </resources>

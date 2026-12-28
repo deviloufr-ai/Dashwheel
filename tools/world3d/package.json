@@ -1,0 +1,13 @@
+{
+  "name": "world3d",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": {
+    "@mapbox/vector-tile": "2.0.4",
+    "earcut": "3.0.2",
+    "esbuild": "0.25.0",
+    "pbf": "4.0.1",
+    "three": "0.160.0"
+  }
+}
