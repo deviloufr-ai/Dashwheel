@@ -301,6 +301,7 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
         DrawnLog.load(app)
         BuildingLooks.load(app)
         BuildingWalls.load(app)
+        WallTextures.load(app)
         RoadLanes.load(app)
         val ok = ContextCompat.checkSelfPermission(app, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
         val lm = app.getSystemService(LocationManager::class.java)
@@ -702,6 +703,17 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
                     val style = if (b.id == 0L) null else StreetLooks.styleFor(b.id)
                     if (style != null) com.openauto.dash.roadwatch.rebuilt(b, style).takeIf { it.style != null }?.let { return@map it }
                     if (clear && b.id != 0L) WallPhoto.best(b, view)?.let { p ->
+                        // Sharper, for the car's World in 3D: once a wall, where the whole of it is seen.
+                        val wide = (p.width * uprightW).toInt()
+                        if (!map.originLat.isNaN() && WallTextures.wanted(b.id, p.wall, wide, now) &&
+                            found.orEmpty().none { it.box.right > p.left && it.box.left < p.right && it.box.bottom > p.top && it.box.top < p.bottom } &&
+                            !WallPhoto.hidden(b, p.wall, map.buildings)
+                        ) {
+                            WallTextures.keep(b.id, p.wall, wide, WallPhoto.place(b, p.wall, map.originLat, map.originLon, map.frameDeg), WallPhoto.texture(b, p.wall, view) { u, v ->
+                                val i = Upright.index((u * uprightW).toInt().coerceIn(0, uprightW - 1), (v * uprightH).toInt().coerceIn(0, uprightH - 1), w, h, rowStride, rotation)
+                                ((buffer.get(i).toInt() and 255) shl 16) or ((buffer.get(i + 1).toInt() and 255) shl 8) or (buffer.get(i + 2).toInt() and 255)
+                            }, now)
+                        }
                         // Wider than the one held, and no vehicle before the wall.
                         if (BuildingWalls.wanted(b.id, p.width) && found.orEmpty().none { it.box.right > p.left && it.box.left < p.right && it.box.bottom > p.top && it.box.top < p.bottom }) {
                             BuildingWalls.save(b.id, p.wall, p.width, WallPhoto.sample(b, p.wall, view) { u, v ->
@@ -772,6 +784,8 @@ class RoadWatch(context: Context) : ImageAnalysis.Analyzer {
             if (!logging) DrawnLog.start(app, now).also { logging = true }
             DrawnLog.frame(picture, now, speed)
         }
+        // The walls photographed, to the linked car's World in 3D.
+        if (RoadTelemetry.experimental.value && LinkServer.state.value is LinkState.Connected) WallTextures.send(now)
         // To the linked car's Drawn road tile, a few times a second.
         if (RoadTelemetry.experimental.value && now - sketchAt >= SKETCH_EVERY_MS && LinkServer.state.value is LinkState.Connected && !sketchWaiting.get()) {
             sketchAt = now

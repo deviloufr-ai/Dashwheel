@@ -190,4 +190,6 @@
     <string name="widgets_world3d_offline">No connection to the map servers</string>
     <string name="widgets_world3d_cannot">This unit can’t show the world in 3D</string>
     <string name="widgets_world3d_view">Change the view</string>
+    <string name="widgets_world3d_map">Map</string>
+    <string name="widgets_world3d_drive">Drive</string>
 </resources>

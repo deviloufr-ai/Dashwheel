@@ -24,7 +24,8 @@ import kotlin.math.abs
  * goes to [NavHandoff], so the second screen's shadow route ([ShadowRoute])
  * follows a trip typed into Waze, not only one started from Dashwheel.
  *
- * Only while Waze runs and a second screen is linked, and only with root (the
+ * Only while Waze runs and something shows the shadow route (a second screen, the map under the
+ * dashboard, the World in 3D: [ShadowRoute.mapsShown]), and only with root (the
  * GitHub edition). A place counts once chosen while Waze runs: an old trip
  * left in the files is not taken for the one under way.
  */
@@ -43,8 +44,8 @@ internal object WazeDestination {
         if (!Edition.full) return
         val app = context.applicationContext
         scope.launch {
-            combine(NavDirections.running, DisplayLink.state) { running, link ->
-                running == NavHandoff.WAZE && link is DisplayLinkState.Connected
+            combine(NavDirections.running, DisplayLink.state, ShadowRoute.mapsShown) { running, link, maps ->
+                running == NavHandoff.WAZE && (link is DisplayLinkState.Connected || maps > 0)
             }
                 .distinctUntilChanged()
                 .collectLatest { on -> if (on) watch(app) }

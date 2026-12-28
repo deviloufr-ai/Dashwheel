@@ -4237,4 +4237,6 @@
     <string name="widgets_world3d_offline">اتصال به سرورهای نقشه برقرار نیست</string>
     <string name="widgets_world3d_cannot">این دستگاه نمی‌تواند جهان را سه‌بعدی نشان دهد</string>
     <string name="widgets_world3d_view">تغییر نما</string>
+    <string name="widgets_world3d_map">نقشه</string>
+    <string name="widgets_world3d_drive">رانندگی</string>
 </resources>

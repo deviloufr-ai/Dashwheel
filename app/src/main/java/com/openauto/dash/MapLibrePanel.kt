@@ -1080,19 +1080,23 @@ private fun PlaceChips(places: Places, onPick: (Place) -> Unit) {
  */
 internal fun drivingRoute(origin: Point, dest: Point, language: String): DirectionsResponse {
     val token = ApiKeys.current(ApiService.MAPBOX)
-    if (token.isNotBlank() && MapboxLook.Flag.ROUTES in MapboxLook.current.value && MapServers.current.value.routing == MapServers.DEFAULT_ROUTING) {
+    if (trafficRoutes()) {
         runCatching { return mapboxRoute(origin, dest, language, token) }
             .onFailure { Log.w("MapLibrePanel", "Mapbox route failed, Valhalla's instead: ${it.message}") }
     }
     return valhallaRoute(origin, dest, language)
 }
 
+/** Whether routes come with the live traffic ([drivingRoute]): from Mapbox, with the driver's own token. */
+internal fun trafficRoutes(): Boolean =
+    ApiKeys.current(ApiService.MAPBOX).isNotBlank() && MapboxLook.Flag.ROUTES in MapboxLook.current.value && MapServers.current.value.routing == MapServers.DEFAULT_ROUTING
+
 /** Mapbox's Directions address for a drive with traffic, its turns written and spoken as Valhalla's are. */
 internal fun mapboxDirectionsUrl(origin: Point, dest: Point, language: String, imperial: Boolean, token: String): String {
     fun at(p: Point) = String.format(Locale.US, "%.6f,%.6f", p.longitude(), p.latitude())
     fun q(s: String) = java.net.URLEncoder.encode(s, "UTF-8")
     return "https://api.mapbox.com/directions/v5/mapbox/driving-traffic/${at(origin)};${at(dest)}" +
-        "?geometries=polyline6&overview=full&steps=true&alternatives=true&voice_instructions=true&banner_instructions=true" +
+        "?geometries=polyline6&overview=full&steps=true&alternatives=true&annotations=congestion&voice_instructions=true&banner_instructions=true" +
         "&voice_units=${if (imperial) "imperial" else "metric"}&language=${q(language)}&access_token=${q(token)}"
 }
 

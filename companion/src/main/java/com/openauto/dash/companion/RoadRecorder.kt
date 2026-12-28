@@ -569,6 +569,8 @@ class RoadRecorder(context: Context) {
                 if (roads.isNotEmpty()) File(dir, ClipInfo.ROAD_FILE).bufferedWriter().use { out ->
                     for (d in roads) {
                         out.write("{\"offsetMs\":${d.elapsedMs - first},\"horizonY\":${d.horizonY},\"carX\":${d.carX},\"hfov\":${d.hfov},")
+                        // Where the drawing's frame stands on the Earth, for the walls in the video to be placed (tools/world3d).
+                        d.picture.around?.takeIf { !it.originLat.isNaN() }?.let { out.write("\"lat\":${it.originLat},\"lon\":${it.originLon},\"deg\":${it.frameDeg},") }
                         d.noMap?.let { out.write("\"noMap\":${JSONObject.quote(it)},") }
                         out.write("\"sketch\":")
                         out.write(LinkCodec.encode(RoadSketch(d.picture)).decodeToString())

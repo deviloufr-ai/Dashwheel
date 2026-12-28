@@ -999,6 +999,7 @@ object PhoneLink {
             // What the phone's camera reads of the road ahead, while Road watch runs on it.
             is RoadScene -> RoadWatch.feed(message)
             is RoadSketch -> RoadWatch.feed(message)
+            is com.openauto.dash.link.WallTexture -> WorldWalls.receive(context, message) { send(com.openauto.dash.link.WallTextureAck(message.id)) }
             // The phone scanned a second-screen display's code for this car.
             is DisplayPair -> DisplayLink.pair(context, message.uri)
             // A way out for a driver locked out of the screen: only from a phone paired here, never one being shown the code.

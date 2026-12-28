@@ -189,4 +189,6 @@
     <string name="widgets_world3d_offline">Sin conexión con los servidores de mapas</string>
     <string name="widgets_world3d_cannot">Este equipo no puede mostrar el mundo en 3D</string>
     <string name="widgets_world3d_view">Cambiar la vista</string>
+    <string name="widgets_world3d_map">Mapa</string>
+    <string name="widgets_world3d_drive">Conducción</string>
 </resources>

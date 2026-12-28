@@ -190,4 +190,6 @@
     <string name="widgets_world3d_offline">Harita sunucularına bağlantı yok</string>
     <string name="widgets_world3d_cannot">Bu ünite dünyayı 3D gösteremiyor</string>
     <string name="widgets_world3d_view">Görünümü değiştir</string>
+    <string name="widgets_world3d_map">Harita</string>
+    <string name="widgets_world3d_drive">Sürüş</string>
 </resources>

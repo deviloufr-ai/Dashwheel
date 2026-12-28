@@ -269,6 +269,19 @@ class RoadPictureTest {
         fun blue(i: Int) = photo[i] and 255
         assertTrue(red(0) < red(n - 1))
         assertTrue(blue(0) < blue(n * (n - 1)))
+        // For the World in 3D it always runs left to right as seen: here from the wall's far end to its near one.
+        val texture = WallPhoto.texture(house, pick.wall, view) { u, v -> ((u * 255).toInt() shl 16) or (v * 255).toInt() }
+        assertEquals(WallPhoto.TEXTURE * WallPhoto.TEXTURE, texture.size)
+        assertTrue((texture[0] shr 16 and 255) < (texture[WallPhoto.TEXTURE - 1] shr 16 and 255))
+        // The car heads east: what is right of it is south, and the wall along the road faces it, north.
+        val place = WallPhoto.place(house, pick.wall, 49.0, 2.0, 90.0)
+        assertEquals(49.0 - 8 / 111_320.0, place.lat, 1e-7)
+        assertTrue(place.lon > 2.0003)
+        assertTrue(place.facingDeg < 0.1f || place.facingDeg > 359.9f)
+        assertEquals(12f, place.widthM, 0.01f)
+        // Seen whole when alone; a shed between the camera and it hides it.
+        assertFalse(WallPhoto.hidden(house, pick.wall, listOf(house)))
+        assertTrue(WallPhoto.hidden(house, pick.wall, listOf(house, Block(listOf(3f, 10f, 5f, 10f, 5f, 13f, 3f, 13f), 3f))))
         // Too near, part of it is out of the picture: no photo.
         assertNull(WallPhoto.best(Block(listOf(3f, 2f, 13f, 2f, 13f, 9f, 3f, 9f), 7f), view))
         // Painted by day where the phone holds it, not by night.

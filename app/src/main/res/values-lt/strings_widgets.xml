@@ -194,4 +194,6 @@
     <string name="widgets_world3d_offline">Nėra ryšio su žemėlapių serveriais</string>
     <string name="widgets_world3d_cannot">Šis įrenginys negali rodyti pasaulio 3D</string>
     <string name="widgets_world3d_view">Keisti vaizdą</string>
+    <string name="widgets_world3d_map">Žemėlapis</string>
+    <string name="widgets_world3d_drive">Vairavimas</string>
 </resources>

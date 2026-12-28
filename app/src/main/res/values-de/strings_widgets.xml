@@ -189,4 +189,6 @@
     <string name="widgets_world3d_offline">Keine Verbindung zu den Kartenservern</string>
     <string name="widgets_world3d_cannot">Dieses Gerät kann die Welt in 3D nicht anzeigen</string>
     <string name="widgets_world3d_view">Ansicht wechseln</string>
+    <string name="widgets_world3d_map">Karte</string>
+    <string name="widgets_world3d_drive">Fahrt</string>
 </resources>

@@ -46,6 +46,7 @@ When you pair the Companion with the car, the two apps talk over the phone's hot
 - your phone's GPS position, for a head unit with a poor GPS
 - an "On my way" text message, sent from your phone when you ask for it on the car's screen
 - your phone's battery level, and parking reminders
+- photos of the building walls Road watch drives past, for the car's 3D landscape, while Experimental features are on in the car
 
 None of this reaches the internet. It goes from your phone to your head unit and is shown there.
 

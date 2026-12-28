@@ -189,4 +189,6 @@
     <string name="widgets_world3d_offline">Geen verbinding met de kaartservers</string>
     <string name="widgets_world3d_cannot">Dit apparaat kan de wereld niet in 3D tonen</string>
     <string name="widgets_world3d_view">Ander beeld</string>
+    <string name="widgets_world3d_map">Kaart</string>
+    <string name="widgets_world3d_drive">Rijden</string>
 </resources>

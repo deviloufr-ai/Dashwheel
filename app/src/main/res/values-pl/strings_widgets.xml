@@ -193,4 +193,6 @@
     <string name="widgets_world3d_offline">Brak połączenia z serwerami map</string>
     <string name="widgets_world3d_cannot">To urządzenie nie może pokazać świata w 3D</string>
     <string name="widgets_world3d_view">Zmień widok</string>
+    <string name="widgets_world3d_map">Mapa</string>
+    <string name="widgets_world3d_drive">Jazda</string>
 </resources>

@@ -190,4 +190,6 @@
     <string name="widgets_world3d_offline">Nincs kapcsolat a térképszerverekkel</string>
     <string name="widgets_world3d_cannot">Ez az egység nem tudja 3D-ben mutatni a világot</string>
     <string name="widgets_world3d_view">Nézet váltása</string>
+    <string name="widgets_world3d_map">Térkép</string>
+    <string name="widgets_world3d_drive">Vezetés</string>
 </resources>

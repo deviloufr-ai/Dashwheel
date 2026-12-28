@@ -189,4 +189,6 @@
     <string name="widgets_world3d_offline">Pas de connexion aux serveurs de carte</string>
     <string name="widgets_world3d_cannot">Cet autoradio ne peut pas afficher le monde en 3D</string>
     <string name="widgets_world3d_view">Changer de vue</string>
+    <string name="widgets_world3d_map">Carte</string>
+    <string name="widgets_world3d_drive">Conduite</string>
 </resources>

@@ -100,6 +100,23 @@ data class KeepClip(val reason: String) : LinkMessage
 data class RoadSketch(val picture: RoadPicture) : LinkMessage
 
 /**
+ * Phone → head unit: a wall Road watch's camera saw, laid flat ([com.openauto.dash.roadwatch.WallPhoto.texture]), for
+ * the World in 3D to wear. Sent once for each wall, and again only when the camera saw it a fifth wider. [lat], [lon]:
+ * its middle; [facing]: the way it faces, degrees from north; [seen]: how many pixels wide the camera saw it; [jpeg] in
+ * base64. Answered with a [WallTextureAck]: until then the phone keeps it to send again.
+ */
+@Serializable
+@SerialName("wall_texture")
+data class WallTexture(
+    val id: String, val lat: Double, val lon: Double, val facing: Float, val widthM: Float, val heightM: Float, val seen: Int, val jpeg: String
+) : LinkMessage
+
+/** Head unit → phone: the [WallTexture] [id] is kept (or was no better than the one held). */
+@Serializable
+@SerialName("wall_texture_ack")
+data class WallTextureAck(val id: String) : LinkMessage
+
+/**
  * Head unit → phone, when the phone starts watching the road: the driver's own
  * car from behind (its car pack's picture, a small PNG, base64), for the
  * phone's 3D road to show in place of its drawn car.
