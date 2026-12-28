@@ -41,6 +41,7 @@ import kotlinx.coroutines.sync.withLock
 object FreeformBar {
     private const val TAG = "FreeformBar"
     private const val SWITCH = "sys.freeform.fullscreen"
+    private const val TOP_EDGE = "sys.freeform.locky"
     private const val PREFS = "freeform_bar"
     private const val KEY_HIDE = "hide_unit_bar"
 
@@ -139,7 +140,14 @@ object FreeformBar {
             val s = state.value
             // The stock launcher's process sets the switch whenever it starts.
             val undone = s.on && systemProperty(SWITCH) == "0"
-            apply(context.applicationContext, s.copy(tops = s.tops + (packageName to top), on = s.on && !undone))
+            // A tile that moved again while its command ran cancelled the caller: the
+            // command still took, unrecorded, and the window stayed lower than its tile.
+            val drifted = topEdgeDrifted(s.lockedTop, systemProperty(TOP_EDGE))
+            if (s.on && drifted) Log.i(TAG, "the firmware holds another top edge than ${s.lockedTop}: written again")
+            apply(
+                context.applicationContext,
+                s.copy(tops = s.tops + (packageName to top), on = s.on && !undone, lockedTop = s.lockedTop.takeUnless { drifted })
+            )
         }
     }
 
@@ -277,6 +285,16 @@ object FreeformBar {
 
 /** The top edge every window on screen shares; null when they differ, or when none is on screen. */
 internal fun sharedTopEdge(tops: Collection<Int>): Int? = tops.distinct().singleOrNull()
+
+/**
+ * Whether the firmware holds another top edge ([held], its property as read)
+ * than the one last recorded ([recorded]). A property that can't be read, or
+ * is no number, tells nothing.
+ */
+internal fun topEdgeDrifted(recorded: Int?, held: String?): Boolean {
+    val now = held?.trim()?.toIntOrNull() ?: return false
+    return recorded != null && now != recorded
+}
 
 /**
  * Whether app windows bring the status bar up. Without the firmware's switch
