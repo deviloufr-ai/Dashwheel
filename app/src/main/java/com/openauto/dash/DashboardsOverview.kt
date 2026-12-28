@@ -130,7 +130,7 @@ internal fun DashboardsOverview(
                 Text(
                     stringResource(R.string.dash_dashboards),
                     color = DashColors.TextPrimary,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.headlineSmall
                 )
                 Spacer(Modifier.width(16.dp))
@@ -298,7 +298,7 @@ private fun RemoveBadge(label: String, modifier: Modifier, onClick: () -> Unit) 
                 .size(42.dp)
                 .clip(CircleShape)
                 .background(DashColors.Background)
-                .padding(3.dp)
+                .padding(4.dp)
                 .clip(CircleShape)
                 .background(DashColors.Critical),
             contentAlignment = Alignment.Center
@@ -330,7 +330,7 @@ internal fun UndoBar(text: String, modifier: Modifier, onUndo: () -> Unit) {
                 .padding(horizontal = 22.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text(stringResource(R.string.dash_undo), color = DashColors.AccentInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.dash_undo), color = DashColors.AccentInk, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
         }
     }
 }

@@ -186,8 +186,7 @@ internal fun MediaCard(
                             },
                             color = DashColors.AccentInk,
                             style = if (station.isNotEmpty()) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = if (station.isNotEmpty()) 0.5.sp else 1.5.sp,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )

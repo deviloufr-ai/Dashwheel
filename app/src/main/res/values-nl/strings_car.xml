@@ -26,7 +26,7 @@
     <string name="car_months">%1$d maanden</string>
 
     <!-- Particle filter -->
-    <string name="car_filter_title">ROETFILTER</string>
+    <string name="car_filter_title">Roetfilter</string>
     <string name="car_filter_none">Deze auto heeft geen roetfilter. Wijzig dit via Instellingen → Auto → Mijn auto.</string>
     <string name="car_filter_unknown">Stel je auto in via Instellingen → Auto → Mijn auto.</string>
     <plurals name="car_filter_short_unit">
@@ -44,13 +44,13 @@
     <string name="car_filter_additive_low">Additief laag, %1$d %%. Laat het bijvullen bij de volgende beurt</string>
 
     <!-- Warm-up -->
-    <string name="car_warmup_title">WARMDRAAIEN</string>
+    <string name="car_warmup_title">Warmdraaien</string>
     <string name="car_warmup_cold">Koud: blijf onder %1$d tpm</string>
     <string name="car_warmup_warming">Wordt warm</string>
     <string name="car_warmup_warm">Warm: vol vermogen OK</string>
 
     <!-- Battery -->
-    <string name="car_battery_title">ACCU</string>
+    <string name="car_battery_title">Accu</string>
     <string name="car_battery_charging">Laadt normaal</string>
     <string name="car_battery_charging_low">Laadt wat zwak</string>
     <string name="car_battery_not_charging">Laadt niet: controleer de dynamo</string>
@@ -63,8 +63,8 @@
     <string name="car_battery_capacity">Accu van %1$d Ah</string>
 
     <!-- Eco driving -->
-    <string name="car_eco_title">ZUINIG RIJDEN</string>
-    <string name="car_eco_title_last">LAATSTE RIT</string>
+    <string name="car_eco_title">Zuinig rijden</string>
+    <string name="car_eco_title_last">Laatste rit</string>
     <string name="car_eco_empty">Begint bij je volgende rit</string>
     <string name="car_eco_too_early">Nog te vroeg</string>
     <string name="car_eco_smooth">Soepel gereden</string>
@@ -78,7 +78,7 @@
     <string name="car_eco_fuel_value">≈ %1$s L · %2$s %3$s</string>
 
     <!-- Fuel to destination -->
-    <string name="car_fuel_dest_title">BRANDSTOF → BESTEMMING</string>
+    <string name="car_fuel_dest_title">Brandstof → bestemming</string>
     <string name="car_fuel_dest_no_range">Actieradius nog onbekend: stel de tegel Brandstof &amp; actieradius in</string>
     <string name="car_fuel_dest_no_nav">Resterende actieradius. Start navigatie in Maps of Waze om te vergelijken.</string>
     <string name="car_fuel_dest_spare_unit">km over</string>
@@ -88,13 +88,13 @@
     <string name="car_fuel_dest_detail">%1$d km actieradius · nog %2$d km</string>
 
     <!-- Break reminder -->
-    <string name="car_break_title">RIJTIJD</string>
+    <string name="car_break_title">Rijtijd</string>
     <string name="car_break_ok">Elke 2 uur een pauze</string>
     <string name="car_break_due">Tijd voor een pauze</string>
     <string name="car_break_hint">15 min stoppen reset de teller</string>
 
     <!-- My car tile -->
-    <string name="car_my_car_title">MIJN AUTO</string>
+    <string name="car_my_car_title">Mijn auto</string>
     <string name="car_my_car_fetch_hint">Tik om alle gegevens met AI op te halen</string>
     <string name="car_my_car_name_hint">Tik om je auto in te voeren</string>
     <string name="car_source_preset">Standaard</string>
@@ -194,7 +194,7 @@
     <string name="car_battery_trip_range">Deze rit: %1$s tot %2$s V</string>
     <string name="car_kind_status">Autostatus</string>
     <string name="car_kind_status_blurb">Actieradius, verbruik, ritten, kilometerstand en lichten, zoals de auto ze telt</string>
-    <string name="car_status_title">AUTOSTATUS</string>
+    <string name="car_status_title">Autostatus</string>
     <string name="car_status_waiting">Wachten op de gegevens van de auto</string>
     <string name="car_status_lights">Verlichting</string>
     <string name="car_status_lights_off">Uit</string>
@@ -240,7 +240,7 @@
     <string name="car_warn_ice">Kans op gladheid</string>
     <string name="car_kind_tyres">Banden</string>
     <string name="car_kind_tyres_blurb">Druk en temperatuur van elke band, van de bandensensoren</string>
-    <string name="car_tyres_title">BANDEN</string>
+    <string name="car_tyres_title">Banden</string>
     <string name="car_tyres_waiting">Wachten op de bandensensoren</string>
     <string name="car_tyres_spare">Reservewiel</string>
     <string name="car_tyres_leak">Lek</string>
@@ -313,7 +313,7 @@
     <string name="car_verdict_soon_hint">Laat het binnenkort repareren</string>
     <string name="car_verdict_fine_hint">Geen foutcode en geen waarschuwing van de auto</string>
     <string name="car_verdict_unread_hint">Verbind de OBD-adapter om de motor uit te lezen</string>
-    <string name="car_problem_from_car">DE AUTO</string>
-    <string name="car_problem_from_code">MOTORCODE</string>
+    <string name="car_problem_from_car">De auto</string>
+    <string name="car_problem_from_code">Motorcode</string>
     <string name="car_problem_with_ai">+ AI</string>
 </resources>

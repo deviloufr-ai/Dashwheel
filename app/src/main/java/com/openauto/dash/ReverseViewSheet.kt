@@ -314,7 +314,7 @@ private fun CarPaintPicker() {
                     modifier = Modifier
                         .size(44.dp)
                         .border(if (selected) 3.dp else 1.dp, ring, CircleShape)
-                        .padding(5.dp)
+                        .padding(4.dp)
                         .clip(CircleShape)
                         .background(
                             p.color?.let { SolidColor(it) }

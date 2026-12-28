@@ -227,11 +227,11 @@ internal fun SpeedCamerasCard(modifier: Modifier = Modifier) {
                     Icon(Icons.Filled.CameraAlt, contentDescription = null, tint = if (a.distanceM <= SpeedCameras.WARN_M) DashColors.Warning else DashColors.Accent)
                     Text(
                         "  " + units.shortDistance(a.distanceM.toDouble()),
-                        color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall,
+                        color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineSmall,
                         modifier = Modifier.weight(1f)
                     )
                     a.camera.limitKmh?.let {
-                        Text(units.speed(it).toString(), color = DashColors.Critical, fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineSmall)
+                        Text(units.speed(it).toString(), color = DashColors.Critical, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineSmall)
                     }
                 }
             }

@@ -15,19 +15,19 @@
     <string name="vehicle_capture_b">Opname B</string>
 
     <!-- Telemetry tile -->
-    <string name="vehicle_telemetry_title">MOTORMETERS</string>
+    <string name="vehicle_telemetry_title">Motormeters</string>
     <string name="vehicle_live">Live</string>
-    <string name="vehicle_speed_caps">SNELHEID</string>
+    <string name="vehicle_speed_caps">Snelheid</string>
     <string name="vehicle_rpm_caps">TPM</string>
     <string name="vehicle_load">Belasting</string>
 
     <!-- Fault codes tile -->
-    <string name="vehicle_fault_codes_title">AUTOPROBLEMEN</string>
+    <string name="vehicle_fault_codes_title">Autoproblemen</string>
     <string name="vehicle_scan">Uitlezen</string>
     <string name="vehicle_clear">Codes wissen</string>
 
     <!-- OBD data tile -->
-    <string name="vehicle_obd_data_title">AUTOGEGEVENS</string>
+    <string name="vehicle_obd_data_title">Autogegevens</string>
     <string name="vehicle_intake_air">Inlaatlucht</string>
     <string name="vehicle_throttle">Gasklep</string>
     <string name="vehicle_engine_load">Motorbelasting</string>
@@ -41,7 +41,7 @@
     <string name="vehicle_fuel_none">Nog geen brandstofniveau. Sluit de OBD-adapter aan: niet elke auto geeft het door.</string>
     <string name="vehicle_find_fuel_signal">Brandstofsignaal zoeken</string>
     <string name="vehicle_try_obd_fuel_pid">OBD-brandstof-PID proberen</string>
-    <string name="vehicle_km_to_empty">KM TOT LEEG</string>
+    <string name="vehicle_km_to_empty">km tot leeg</string>
     <string name="vehicle_range_approx">≈ actieradius</string>
     <string name="vehicle_in_tank">In tank</string>
     <string name="vehicle_avg_use">Gem. verbruik</string>
@@ -91,7 +91,7 @@
     <string name="vehicle_clear_rejected">Adapter antwoordde \"%1$s\". Zet het contact AAN (motor uit) en probeer opnieuw.</string>
 
     <!-- Doors tile -->
-    <string name="vehicle_doors_title">PORTIEREN</string>
+    <string name="vehicle_doors_title">Portieren</string>
     <string name="vehicle_waiting_mcu">Wachten op gegevens van de CAN-box</string>
     <string name="vehicle_waiting_mcu_root">Wachten op gegevens van de CAN-box: root vereist</string>
     <string name="vehicle_door_front_left">Linksvoor</string>
@@ -102,7 +102,7 @@
     <string name="vehicle_door_bonnet">Motorkap</string>
     <string name="vehicle_door_any_open">Er staat een portier open</string>
     <string name="vehicle_doors_all_closed">Alles dicht</string>
-    <string name="vehicle_door_open_caps">OPEN</string>
+    <string name="vehicle_door_open_caps">Open</string>
     <string name="vehicle_door_closed">dicht</string>
 
     <!-- CAN monitor (debug tile) -->

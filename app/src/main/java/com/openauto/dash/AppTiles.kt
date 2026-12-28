@@ -470,7 +470,7 @@ internal fun AppDrawer(
                 Text(
                     text = stringResource(R.string.apps_all_apps),
                     color = DashColors.TextPrimary,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.titleLarge
                 )
                 Spacer(Modifier.width(20.dp))
@@ -545,7 +545,7 @@ internal fun AppDrawer(
 @Composable
 private fun DrawerSection(title: String) {
     Text(
-        title.uppercase(),
+        title,
         color = DashColors.AccentInk,
         style = MaterialTheme.typography.labelSmall,
         modifier = Modifier.padding(start = 4.dp, top = 2.dp)

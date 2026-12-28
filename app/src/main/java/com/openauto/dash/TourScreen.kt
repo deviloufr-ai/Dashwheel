@@ -465,7 +465,7 @@ private fun TourCard(
         Text(
             stringResource(text.title),
             color = DashColors.TextPrimary,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             fontSize = if (step == TourStep.WELCOME || step == TourStep.DONE) 34.sp else 28.sp,
             lineHeight = 36.sp,
             modifier = Modifier.padding(top = 10.dp, bottom = 8.dp)
@@ -499,7 +499,7 @@ private fun CardHead(step: TourStep, tips: List<TourStep>, readAloud: Boolean, o
             tip >= 0 -> stringResource(R.string.tour_tip, tip + 1, tips.size)
             else -> ""
         }
-        Text(kicker.uppercase(), color = DashColors.AccentInk, fontWeight = FontWeight.Bold, fontSize = 13.sp, letterSpacing = 2.sp)
+        Text(kicker, color = DashColors.AccentInk, fontWeight = FontWeight.Medium, fontSize = 14.sp)
         if (tip >= 0) {
             Spacer(Modifier.width(10.dp))
             tips.forEachIndexed { i, _ ->
@@ -587,7 +587,7 @@ private fun CardFoot(step: TourStep, onNext: () -> Unit, onBack: (() -> Unit)?, 
                 .clickable(role = Role.Button) { tap(); onNext() }
                 .padding(horizontal = 26.dp)
         ) {
-            Text(label, color = DashColors.OnAccent, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+            Text(label, color = DashColors.OnAccent, fontWeight = FontWeight.SemiBold, fontSize = 19.sp)
             if (step != TourStep.DONE) {
                 Spacer(Modifier.width(8.dp))
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = DashColors.OnAccent, modifier = Modifier.size(22.dp))

@@ -164,8 +164,7 @@ internal fun DirectionsCard(
                     Text(
                         stringResource(R.string.info_directions_title),
                         color = DashColors.AccentInk,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.5.sp,
+                        fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.labelMedium
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -224,7 +223,7 @@ internal fun DirectionsCard(
                                             color = if (glow > 0f) Color.Unspecified else DashColors.TextPrimary,
                                             fontSize = 44.sp,
                                             lineHeight = 44.sp,
-                                            fontWeight = FontWeight.ExtraBold,
+                                            fontWeight = FontWeight.SemiBold,
                                             letterSpacing = (-0.05).em,
                                             maxLines = 1,
                                             style = TextStyle(
@@ -237,10 +236,9 @@ internal fun DirectionsCard(
                                         if (unit.isNotEmpty()) {
                                             Spacer(Modifier.width(6.dp))
                                             Text(
-                                                text = unit.uppercase(),
+                                                text = unit,
                                                 color = DashColors.TextSecondary,
-                                                fontWeight = FontWeight.SemiBold,
-                                                letterSpacing = 0.2.em,
+                                                fontWeight = FontWeight.Medium,
                                                 style = MaterialTheme.typography.labelLarge,
                                                 modifier = Modifier.padding(bottom = 8.dp)
                                             )
@@ -325,7 +323,6 @@ private fun DirectionsIdleClock() {
             Text(
                 dateFmt.format(now).replaceFirstChar { it.titlecase(locale) },
                 color = DashColors.TextSecondary,
-                letterSpacing = 1.sp,
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -536,7 +533,7 @@ internal fun DirectionsBanner(nav: NavState, modifier: Modifier = Modifier) {
                     Text(
                         text = nav.distance,
                         color = DashColors.TextPrimary,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.titleLarge,
                         maxLines = 1
                     )
@@ -549,7 +546,7 @@ internal fun DirectionsBanner(nav: NavState, modifier: Modifier = Modifier) {
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(bottom = 3.dp)
+                    modifier = Modifier.padding(bottom = 4.dp)
                 )
             }
             if (nav.eta.isNotEmpty()) {

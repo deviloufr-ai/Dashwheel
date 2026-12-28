@@ -304,7 +304,7 @@ private fun WsWeatherTag(env: SkinTileEnv) {
                 Icon(Icons.Filled.Umbrella, contentDescription = null, tint = skyInk, modifier = Modifier.size((size * 1.05f).dp))
                 Spacer(Modifier.width(10.dp))
                 WsLine(stringResource(R.string.windshield_rain), wsText(size, DashColors.TextPrimary, FontWeight.Bold), Modifier.alignByBaseline())
-                Spacer(Modifier.width(7.dp))
+                Spacer(Modifier.width(8.dp))
                 WsLine(rainWhen.orEmpty(), wsText(size, DashColors.TextPrimary), Modifier.alignByBaseline())
             }
         }

@@ -26,7 +26,7 @@
     <string name="car_months">%1$d мес.</string>
 
     <!-- Particle filter -->
-    <string name="car_filter_title">САЖЕВЫЙ ФИЛЬТР</string>
+    <string name="car_filter_title">Сажевый фильтр</string>
     <string name="car_filter_none">В этом автомобиле нет сажевого фильтра. Изменить: Настройки → Автомобиль → Мой автомобиль.</string>
     <string name="car_filter_unknown">Укажите автомобиль: Настройки → Автомобиль → Мой автомобиль.</string>
     <plurals name="car_filter_short_unit" tools:ignore="ImpliedQuantity">
@@ -46,13 +46,13 @@
     <string name="car_filter_additive_low">Присадки мало: %1$d %%. Долейте на ближайшем ТО</string>
 
     <!-- Warm-up -->
-    <string name="car_warmup_title">ПРОГРЕВ</string>
+    <string name="car_warmup_title">Прогрев</string>
     <string name="car_warmup_cold">Холодный: не выше %1$d об/мин</string>
     <string name="car_warmup_warming">Прогревается</string>
     <string name="car_warmup_warm">Прогрет: можно на полную мощность</string>
 
     <!-- Battery -->
-    <string name="car_battery_title">АККУМУЛЯТОР</string>
+    <string name="car_battery_title">Аккумулятор</string>
     <string name="car_battery_charging">Зарядка в норме</string>
     <string name="car_battery_charging_low">Зарядка слегка понижена</string>
     <string name="car_battery_not_charging">Нет зарядки: проверьте генератор</string>
@@ -65,8 +65,8 @@
     <string name="car_battery_capacity">Аккумулятор %1$d А·ч</string>
 
     <!-- Eco driving -->
-    <string name="car_eco_title">ЭКО-ВОЖДЕНИЕ</string>
-    <string name="car_eco_title_last">ПОСЛЕДНЯЯ ПОЕЗДКА</string>
+    <string name="car_eco_title">Эко-вождение</string>
+    <string name="car_eco_title_last">Последняя поездка</string>
     <string name="car_eco_empty">Начнётся со следующей поездки</string>
     <string name="car_eco_too_early">Пока рано судить</string>
     <string name="car_eco_smooth">Плавное вождение</string>
@@ -80,7 +80,7 @@
     <string name="car_eco_fuel_value">≈ %1$s л · %2$s %3$s</string>
 
     <!-- Fuel to destination -->
-    <string name="car_fuel_dest_title">ТОПЛИВО ДО ЦЕЛИ</string>
+    <string name="car_fuel_dest_title">Топливо до цели</string>
     <string name="car_fuel_dest_no_range">Запас хода пока неизвестен: настройте плитку «Топливо и запас хода»</string>
     <string name="car_fuel_dest_no_nav">Оставшийся запас хода. Запустите навигацию в Maps или Waze для сравнения.</string>
     <string name="car_fuel_dest_spare_unit">км в запасе</string>
@@ -90,13 +90,13 @@
     <string name="car_fuel_dest_detail">Запас хода %1$d км · осталось %2$d км</string>
 
     <!-- Break reminder -->
-    <string name="car_break_title">ВРЕМЯ В ПУТИ</string>
+    <string name="car_break_title">Время в пути</string>
     <string name="car_break_ok">Перерыв каждые 2 часа</string>
     <string name="car_break_due">Пора сделать перерыв</string>
     <string name="car_break_hint">Остановка на 15 мин сбрасывает счёт</string>
 
     <!-- My car tile -->
-    <string name="car_my_car_title">МОЙ АВТОМОБИЛЬ</string>
+    <string name="car_my_car_title">Мой автомобиль</string>
     <string name="car_my_car_fetch_hint">Нажмите, чтобы получить все данные через ИИ</string>
     <string name="car_my_car_name_hint">Нажмите, чтобы указать автомобиль</string>
     <string name="car_source_preset">Шаблон</string>
@@ -200,7 +200,7 @@
     <string name="car_battery_trip_range">Эта поездка: от %1$s до %2$s В</string>
     <string name="car_kind_status">Состояние автомобиля</string>
     <string name="car_kind_status_blurb">Запас хода, расход, поездки, пробег и фары по данным автомобиля</string>
-    <string name="car_status_title">СОСТОЯНИЕ АВТОМОБИЛЯ</string>
+    <string name="car_status_title">Состояние автомобиля</string>
     <string name="car_status_waiting">Ожидание данных автомобиля</string>
     <string name="car_status_lights">Свет</string>
     <string name="car_status_lights_off">Выкл.</string>
@@ -246,7 +246,7 @@
     <string name="car_warn_ice">Риск гололёда</string>
     <string name="car_kind_tyres">Шины</string>
     <string name="car_kind_tyres_blurb">Давление и температура каждой шины от датчиков</string>
-    <string name="car_tyres_title">ШИНЫ</string>
+    <string name="car_tyres_title">Шины</string>
     <string name="car_tyres_waiting">Ожидание датчиков шин</string>
     <string name="car_tyres_spare">Запаска</string>
     <string name="car_tyres_leak">Утечка</string>
@@ -319,7 +319,7 @@
     <string name="car_verdict_soon_hint">Скоро нужен ремонт</string>
     <string name="car_verdict_fine_hint">Нет кодов ошибок и предупреждений машины</string>
     <string name="car_verdict_unread_hint">Подключите адаптер OBD, чтобы считать двигатель</string>
-    <string name="car_problem_from_car">МАШИНА</string>
-    <string name="car_problem_from_code">КОД ДВИГАТЕЛЯ</string>
+    <string name="car_problem_from_car">Машина</string>
+    <string name="car_problem_from_code">Код двигателя</string>
     <string name="car_problem_with_ai">+ ИИ</string>
 </resources>

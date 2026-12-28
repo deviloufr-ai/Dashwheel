@@ -147,8 +147,8 @@ private fun ClimateTemp.text(): String = when (this) {
 @Composable
 private fun Temp(t: ClimateTemp, size: Int) {
     Box(contentAlignment = Alignment.Center) {
-        Text("88.5°", color = Color.Transparent, fontWeight = FontWeight.Bold, fontSize = size.sp, maxLines = 1)
-        Text(t.text(), color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, fontSize = size.sp, maxLines = 1)
+        Text("88.5°", color = Color.Transparent, fontWeight = FontWeight.SemiBold, fontSize = size.sp, maxLines = 1)
+        Text(t.text(), color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = size.sp, maxLines = 1)
     }
 }
 
@@ -156,7 +156,7 @@ private fun Temp(t: ClimateTemp, size: Int) {
 @Composable
 private fun FanBars(fan: Int, height: Dp) {
     val bars = maxOf(7, fan)
-    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Icon(Icons.Filled.Air, contentDescription = null, tint = DashColors.TextSecondary, modifier = Modifier.size(height))
         Spacer(Modifier.width(4.dp))
         repeat(bars) { i ->
@@ -189,7 +189,7 @@ private fun TextChip(label: String, on: Boolean) {
         style = MaterialTheme.typography.labelMedium,
         modifier = Modifier
             .background(if (on) DashColors.Accent else DashColors.CardHi, DashShape.Pill)
-            .padding(horizontal = 8.dp, vertical = 3.dp)
+            .padding(horizontal = 8.dp, vertical = 4.dp)
     )
 }
 
@@ -271,7 +271,7 @@ private fun ClimatePanel(c: Climate) {
             verticalArrangement = Arrangement.SpaceEvenly
         ) {
             Text(
-                stringResource(R.string.alert_kind_ac).uppercase(Locale.getDefault()), color = DashColors.Accent, letterSpacing = 1.5.sp,
+                stringResource(R.string.alert_kind_ac), color = DashColors.Accent,
                 fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {

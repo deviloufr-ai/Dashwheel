@@ -113,7 +113,7 @@ internal fun AddSheet(
                 Text(
                     stringResource(R.string.apps_add_title, pageName(page)),
                     color = DashColors.TextPrimary,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.titleLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -307,10 +307,9 @@ private fun WidgetsTab(
 @Composable
 private fun SectionTitle(title: String) {
     Text(
-        title.uppercase(),
+        title,
         color = DashColors.Muted,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 1.5.sp,
+        fontWeight = FontWeight.Medium,
         style = MaterialTheme.typography.labelMedium,
         maxLines = 1,
         modifier = Modifier.fillMaxWidth().padding(start = 6.dp, top = 6.dp)
@@ -398,7 +397,7 @@ private fun WidgetCard(
                         modifier = Modifier
                             .clip(DashShape.Pill)
                             .border(1.dp, DashColors.Line, DashShape.Pill)
-                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
             }

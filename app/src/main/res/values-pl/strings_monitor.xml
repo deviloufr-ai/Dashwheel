@@ -30,8 +30,8 @@
     <string name="gear_needs_data">Wymaga adaptera OBD lub skrzynki CAN</string>
     <string name="design_gear_gate">Kulisa biegów</string>
     <string name="design_gear_gate_desc">Biegi w rzędzie, włączony podświetlony</string>
-    <string name="monitor_title">MONITOR RADIA</string>
-    <string name="gear_title">BIEG</string>
+    <string name="monitor_title">Monitor radia</string>
+    <string name="gear_title">Bieg</string>
     <plurals name="monitor_cores">
         <item quantity="one">%1$d rdzeń</item>
         <item quantity="few">%1$d rdzenie</item>

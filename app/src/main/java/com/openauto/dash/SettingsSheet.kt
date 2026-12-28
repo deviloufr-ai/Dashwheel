@@ -160,7 +160,7 @@ internal fun SettingsSheet(
             Text(
                 title,
                 color = DashColors.TextPrimary,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

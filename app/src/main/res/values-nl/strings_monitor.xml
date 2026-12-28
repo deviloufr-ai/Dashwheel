@@ -28,8 +28,8 @@
     <string name="gear_needs_data">Heeft de OBD-adapter of de CAN-box nodig</string>
     <string name="design_gear_gate">Schakelpatroon</string>
     <string name="design_gear_gate_desc">De versnellingen op een rij, de ingeschakelde verlicht</string>
-    <string name="monitor_title">RADIOMONITOR</string>
-    <string name="gear_title">VERSNELLING</string>
+    <string name="monitor_title">Radiomonitor</string>
+    <string name="gear_title">Versnelling</string>
     <plurals name="monitor_cores">
         <item quantity="one">%1$d kern</item>
         <item quantity="other">%1$d kernen</item>

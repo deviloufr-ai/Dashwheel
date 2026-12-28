@@ -253,7 +253,7 @@ internal fun RadioPresetsCard(modifier: Modifier = Modifier) {
                 Icon(Icons.Filled.Radio, contentDescription = null, tint = DashColors.Accent)
                 Text(
                     "  " + (playing?.let { p -> listOf(p.name, p.mhz).filter { it.isNotEmpty() }.joinToString("  ") } ?: stringResource(R.string.widgets_radio)),
-                    color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = { tap(); RadioPresets.previous(context) }, modifier = Modifier.size(DashSize.Touch)) {
@@ -286,7 +286,7 @@ internal fun RadioPresetsCard(modifier: Modifier = Modifier) {
                                 // The name when the radio has told us one, the frequency under it.
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = DashSpace.Xs)) {
                                     Text(
-                                        s.name.ifEmpty { s.mhz }, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium,
+                                        s.name.ifEmpty { s.mhz }, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium,
                                         maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
                                     )
                                     if (s.name.isNotEmpty()) Text(s.mhz, color = DashColors.TextSecondary, style = MaterialTheme.typography.labelSmall, maxLines = 1)

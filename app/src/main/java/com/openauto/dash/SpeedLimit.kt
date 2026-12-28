@@ -339,7 +339,7 @@ internal fun SpeedLimitCard(modifier: Modifier = Modifier) {
             ) {
                 Text(
                     limit?.let { units.speed(it).toString() } ?: "--",
-                    color = Color.Black, fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineMedium
+                    color = Color.Black, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineMedium
                 )
             }
             RoadSignBadges(DashSize.Touch)
@@ -353,7 +353,7 @@ internal fun SpeedLimitCard(modifier: Modifier = Modifier) {
                             else -> R.string.widgets_limit_ok
                         }
                     ),
-                    color = if (over) DashColors.Critical else DashColors.TextSecondary, fontWeight = if (over) FontWeight.Bold else FontWeight.Normal,
+                    color = if (over) DashColors.Critical else DashColors.TextSecondary, fontWeight = if (over) FontWeight.SemiBold else FontWeight.Normal,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }

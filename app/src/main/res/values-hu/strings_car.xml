@@ -26,7 +26,7 @@
     <string name="car_months">%1$d hónap</string>
 
     <!-- Particle filter -->
-    <string name="car_filter_title">RÉSZECSKESZŰRŐ</string>
+    <string name="car_filter_title">Részecskeszűrő</string>
     <string name="car_filter_none">Ennek az autónak nincs részecskeszűrője. Módosítás: Beállítások → Autó → Saját autó.</string>
     <string name="car_filter_unknown">Adja meg az autóját: Beállítások → Autó → Saját autó.</string>
     <plurals name="car_filter_short_unit">
@@ -44,13 +44,13 @@
     <string name="car_filter_additive_low">Kevés az adalék: %1$d %%. Töltesse fel a következő szerviznél</string>
 
     <!-- Warm-up -->
-    <string name="car_warmup_title">BEMELEGEDÉS</string>
+    <string name="car_warmup_title">Bemelegedés</string>
     <string name="car_warmup_cold">Hideg: maradjon %1$d f/perc alatt</string>
     <string name="car_warmup_warming">Melegszik</string>
     <string name="car_warmup_warm">Meleg: teljes erő mehet</string>
 
     <!-- Battery -->
-    <string name="car_battery_title">AKKUMULÁTOR</string>
+    <string name="car_battery_title">Akkumulátor</string>
     <string name="car_battery_charging">Töltés rendben</string>
     <string name="car_battery_charging_low">Töltés kissé alacsony</string>
     <string name="car_battery_not_charging">Nem tölt: ellenőrizze a generátort</string>
@@ -63,8 +63,8 @@
     <string name="car_battery_capacity">%1$d Ah akkumulátor</string>
 
     <!-- Eco driving -->
-    <string name="car_eco_title">ÖKOVEZETÉS</string>
-    <string name="car_eco_title_last">UTOLSÓ ÚT</string>
+    <string name="car_eco_title">Ökovezetés</string>
+    <string name="car_eco_title_last">Utolsó út</string>
     <string name="car_eco_empty">A következő úttal indul</string>
     <string name="car_eco_too_early">Még korai megítélni</string>
     <string name="car_eco_smooth">Egyenletes vezetés</string>
@@ -78,7 +78,7 @@
     <string name="car_eco_fuel_value">≈ %1$s l · %2$s %3$s</string>
 
     <!-- Fuel to destination -->
-    <string name="car_fuel_dest_title">ÜZEMANYAG A CÉLIG</string>
+    <string name="car_fuel_dest_title">Üzemanyag a célig</string>
     <string name="car_fuel_dest_no_range">A hatótáv még nem ismert: állítsa be az Üzemanyag és hatótáv csempét</string>
     <string name="car_fuel_dest_no_nav">Hátralévő hatótáv. Az összevetéshez indítson navigációt a Mapsben vagy a Waze-ben.</string>
     <string name="car_fuel_dest_spare_unit">km tartalék</string>
@@ -88,13 +88,13 @@
     <string name="car_fuel_dest_detail">%1$d km hatótáv · még %2$d km</string>
 
     <!-- Break reminder -->
-    <string name="car_break_title">VEZETÉSI IDŐ</string>
+    <string name="car_break_title">Vezetési idő</string>
     <string name="car_break_ok">2 óránként egy szünet</string>
     <string name="car_break_due">Ideje szünetet tartani</string>
     <string name="car_break_hint">Egy 15 perces megálló nullázza</string>
 
     <!-- My car tile -->
-    <string name="car_my_car_title">SAJÁT AUTÓ</string>
+    <string name="car_my_car_title">Saját autó</string>
     <string name="car_my_car_fetch_hint">Koppintson a teljes adatlap AI-os lekéréséhez</string>
     <string name="car_my_car_name_hint">Koppintson az autó megadásához</string>
     <string name="car_source_preset">Előbeállítás</string>
@@ -194,7 +194,7 @@
     <string name="car_battery_trip_range">Ez az út: %1$s–%2$s V</string>
     <string name="car_kind_status">Autó állapota</string>
     <string name="car_kind_status_blurb">Hatótáv, fogyasztás, utak, futásteljesítmény és fények, ahogy az autó méri őket</string>
-    <string name="car_status_title">AUTÓ ÁLLAPOTA</string>
+    <string name="car_status_title">Autó állapota</string>
     <string name="car_status_waiting">Várakozás az autó adataira</string>
     <string name="car_status_lights">Fények</string>
     <string name="car_status_lights_off">Ki</string>
@@ -240,7 +240,7 @@
     <string name="car_warn_ice">Jegesedés veszélye</string>
     <string name="car_kind_tyres">Gumik</string>
     <string name="car_kind_tyres_blurb">Minden gumi nyomása és hőmérséklete a guminyomás-érzékelőkből</string>
-    <string name="car_tyres_title">GUMIK</string>
+    <string name="car_tyres_title">Gumik</string>
     <string name="car_tyres_waiting">Várakozás a gumiérzékelőkre</string>
     <string name="car_tyres_spare">Pótkerék</string>
     <string name="car_tyres_leak">Szivárgás</string>
@@ -313,7 +313,7 @@
     <string name="car_verdict_soon_hint">Javíttassa meg hamarosan</string>
     <string name="car_verdict_fine_hint">Nincs hibakód, és az autó sem jelez semmit</string>
     <string name="car_verdict_unread_hint">A motor kiolvasásához csatlakoztassa az OBD-adaptert</string>
-    <string name="car_problem_from_car">AZ AUTÓ</string>
-    <string name="car_problem_from_code">MOTORKÓD</string>
+    <string name="car_problem_from_car">Az autó</string>
+    <string name="car_problem_from_code">Motorkód</string>
     <string name="car_problem_with_ai">+ AI</string>
 </resources>

@@ -202,7 +202,7 @@ internal fun PaperStampBox(text: String) {
     PaperLine(
         text,
         paperText(14f, DashColors.TextPrimary, FontWeight.Normal, mono = true, caps = true),
-        Modifier.paperFrame(fill = true).padding(horizontal = 12.dp, vertical = 7.dp),
+        Modifier.paperFrame(fill = true).padding(horizontal = 12.dp, vertical = 8.dp),
         caps = true
     )
 }
@@ -219,7 +219,7 @@ private fun StreetLabel(street: String, junction: PaperJunction, modifier: Modif
             PaperLine(
                 street,
                 paperText(16f, paperBlank, FontWeight.Bold, caps = true),
-                Modifier.drawBehind { drawRect(paperInk) }.padding(horizontal = 9.dp, vertical = 4.dp),
+                Modifier.drawBehind { drawRect(paperInk) }.padding(horizontal = 8.dp, vertical = 4.dp),
                 caps = true
             )
         },

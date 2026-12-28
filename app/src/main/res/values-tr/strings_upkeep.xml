@@ -14,7 +14,7 @@
     <string name="upkeep_gearbox_oil">Şanzıman yağı</string>
     <string name="upkeep_spark_plugs">Bujiler</string>
     <string name="upkeep_inspection">Araç muayenesi</string>
-    <string name="upkeep_title">SERVİS</string>
+    <string name="upkeep_title">Servis</string>
     <string name="upkeep_no_odometer">Kilometre bilgisini girin</string>
     <string name="upkeep_needs_dates">Her öğenin en son ne zaman yapıldığını ayarlayın</string>
     <string name="upkeep_all_good">Gereken yok</string>

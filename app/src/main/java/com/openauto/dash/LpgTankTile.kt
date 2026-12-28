@@ -83,12 +83,12 @@ internal fun LpgTankCard(modifier: Modifier = Modifier) {
                         Text(
                             "${r.percent} %",
                             color = if (r.low) DashColors.Warning else DashColors.TextPrimary,
-                            fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineMedium
+                            fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineMedium
                         )
                         Column(horizontalAlignment = Alignment.End) {
                             Text(
                                 stringResource(R.string.lpg_left, String.format(Locale.getDefault(), "%.0f", r.liters)),
-                                color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall
+                                color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall
                             )
                             Text(
                                 stringResource(R.string.lpg_range, units.distance(r.rangeKm).roundToInt(), units.distanceUnit),
@@ -129,7 +129,7 @@ private fun LpgMark(status: LpgStatus, onClick: () -> Unit) {
                 LpgStatus.LPG_OFF -> DashColors.Warning
                 else -> DashColors.TextSecondary
             },
-            fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge, maxLines = 1
+            fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge, maxLines = 1
         )
     }
 }
@@ -165,10 +165,10 @@ private fun LevelBar(fraction: Float, low: Boolean) {
 private fun Pumped(suggested: Double, tankL: Double, onSave: (Double) -> Unit, onSkip: () -> Unit) {
     var liters by remember { mutableIntStateOf(suggested.roundToInt().coerceAtLeast(1)) }
     val max = tankL.roundToInt().coerceAtLeast(1)
-    Text(stringResource(R.string.lpg_pumped), color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.lpg_pumped), color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DashSpace.Sm)) {
         TileStepButton("-", Modifier.width(DashSize.Touch)) { liters = (liters - 1).coerceAtLeast(1) }
-        Text("$liters L", color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text("$liters L", color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         TileStepButton("+", Modifier.width(DashSize.Touch)) { liters = (liters + 1).coerceAtMost(max) }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(DashSpace.Sm)) {

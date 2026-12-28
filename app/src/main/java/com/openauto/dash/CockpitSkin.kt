@@ -562,7 +562,7 @@ private fun ChromePill(
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
             .then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)
             .graphicsLayer { translationY = if (pressed) 2.dp.toPx() else 0f }
-            .padding(start = 14.dp, end = 14.dp, bottom = 3.dp),
+            .padding(start = 14.dp, end = 14.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) { content() }
@@ -709,7 +709,7 @@ private fun ObdLamp(state: ObdConnectionState, onConnect: () -> Unit) {
                         }
                     }
             )
-            Spacer(Modifier.width(7.dp))
+            Spacer(Modifier.width(8.dp))
             Text("OBD", style = engraved(15.sp), maxLines = 1)
         }
     }
@@ -2410,7 +2410,7 @@ private fun ToggleLabel(label: String, ledOn: Boolean, labelSize: Dp) {
                 .then(if (ledOn) Modifier.glowHalo(amber.copy(alpha = 0.6f * Halo), 1.6f) else Modifier)
                 .drawBehind { drawCircle(if (ledOn) amber else LampOff) }
         )
-        Spacer(Modifier.width(5.dp))
+        Spacer(Modifier.width(4.dp))
         Text(
             label.uppercase(),
             style = engraved(labelSize.fixedSp()),

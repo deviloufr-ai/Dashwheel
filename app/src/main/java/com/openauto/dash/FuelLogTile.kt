@@ -114,14 +114,14 @@ internal fun FuelLogCard(modifier: Modifier = Modifier) {
                     Text(units.economyUnit, color = DashColors.TextSecondary, style = MaterialTheme.typography.labelSmall)
                     Text(
                         FuelFills.litersPer100(fills)?.let { units.economy(it) }?.let { String.format(Locale.getDefault(), "%.1f", it) } ?: "--",
-                        color = DashColors.TextPrimary, fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineSmall
+                        color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineSmall
                     )
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(stringResource(R.string.widgets_fuel_per100), color = DashColors.TextSecondary, style = MaterialTheme.typography.labelSmall)
                     Text(
                         costPer100(fills)?.let { money(it, last.currency) } ?: "--",
-                        color = DashColors.TextPrimary, fontWeight = FontWeight.Black, style = MaterialTheme.typography.headlineSmall
+                        color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.headlineSmall
                     )
                 }
             }
@@ -163,7 +163,7 @@ private fun PriceStepper(cents: Double, onChange: (Double) -> Unit) {
 private fun Stepper(value: String, onMinus: () -> Unit, onPlus: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DashSpace.Sm)) {
         TileStepButton("-", Modifier.width(DashSize.Touch), onClick = onMinus)
-        Text(value, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text(value, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         TileStepButton("+", Modifier.width(DashSize.Touch), onClick = onPlus)
     }
 }
@@ -176,7 +176,7 @@ internal fun TileStepButton(label: String, modifier: Modifier, primary: Boolean 
             .clickable(role = Role.Button) { tap(); onClick() }.padding(horizontal = DashSpace.Sm),
         contentAlignment = Alignment.Center
     ) {
-        Text(label, color = if (primary) DashColors.OnAccent else DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+        Text(label, color = if (primary) DashColors.OnAccent else DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, maxLines = 1)
     }
 }
 

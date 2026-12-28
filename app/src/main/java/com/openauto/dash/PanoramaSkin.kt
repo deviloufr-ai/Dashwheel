@@ -596,7 +596,7 @@ private fun PanoRimObd(state: ObdConnectionState, onConnect: () -> Unit, size: F
                         }
                     }
             )
-            Spacer(Modifier.height(3.dp))
+            Spacer(Modifier.height(4.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PanoLine(
                     stringResource(R.string.dash_obd_short),

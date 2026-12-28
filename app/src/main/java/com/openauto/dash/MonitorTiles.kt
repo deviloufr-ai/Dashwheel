@@ -106,8 +106,8 @@ private fun BoardMonitor(b: SecondBoard, full: Boolean) {
     val ramPct = if (s.ramUsedMb != null && s.ramTotalMb != null && s.ramTotalMb!! > 0) s.ramUsedMb!! * 100 / s.ramTotalMb!! else null
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
-            (stringResource(R.string.monitor_board_title) + " · " + b.name).uppercase(Locale.getDefault()),
-            color = DashColors.Muted, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium,
+            (stringResource(R.string.monitor_board_title) + " · " + b.name),
+            color = DashColors.Muted, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium,
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
         if (healthText != null) {
@@ -215,8 +215,8 @@ private fun LargeMonitor(s: HeadUnitStats, openApps: (() -> Unit)?) {
         }
         Column(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).then(openApps?.let { Modifier.clickable(onClick = it) } ?: Modifier)) {
             Text(
-                stringResource(R.string.monitor_apps_running).uppercase(Locale.getDefault()) + (s.appCount?.let { " · $it" } ?: ""),
-                color = DashColors.Muted, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium
+                stringResource(R.string.monitor_apps_running) + (s.appCount?.let { " · $it" } ?: ""),
+                color = DashColors.Muted, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium
             )
             s.apps.take(5).forEach { key(it.packageName) { AppLoadRow(it, stop = null) } }
         }
@@ -263,7 +263,7 @@ private fun BigReading(label: String, value: String, unit: String, color: Color,
         Text(label, color = DashColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
         Row(verticalAlignment = Alignment.Bottom) {
             Text(value, color = color, fontSize = size.sp, fontWeight = FontWeight.SemiBold, fontFamily = DashColors.heroFamily(), maxLines = 1)
-            Spacer(Modifier.width(3.dp))
+            Spacer(Modifier.width(4.dp))
             Text(unit, color = DashColors.TextSecondary, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = (size / 7).dp))
         }
     }
@@ -276,7 +276,7 @@ private fun Meter(label: String, value: String, pct: Int) {
             Text(label, color = DashColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
             Text(value, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
         }
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(4.dp))
         Box(modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp)).background(DashColors.CardHi)) {
             Box(modifier = Modifier.fillMaxWidth(pct.coerceIn(0, 100) / 100f).height(7.dp).clip(RoundedCornerShape(4.dp)).background(loadColor(pct)))
         }
@@ -451,7 +451,7 @@ internal fun GearCard(modifier: Modifier = Modifier) {
                             else -> DashColors.TextSecondary
                         },
                         fontSize = glyphSize.sp, lineHeight = glyphSize.sp,
-                        fontWeight = FontWeight.Bold, fontFamily = DashColors.heroFamily(), maxLines = 1
+                        fontWeight = FontWeight.SemiBold, fontFamily = DashColors.heroFamily(), maxLines = 1
                     )
                 }
                 val caption = gearCaption(reading)
@@ -471,7 +471,7 @@ internal fun GearCard(modifier: Modifier = Modifier) {
 @Composable
 private fun GateRow(r: GearReading, accent: Color, warn: Color, fill: Color, ink: Color, onAccent: Color, cell: Dp = 30.dp) {
     val lit = gearGlyph(r.gear)
-    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         (listOf("R", "N") + (1..r.gears).map { it.toString() }).forEach { g ->
             val on = g == lit
             val colour = if (g == "R") warn else accent
@@ -481,7 +481,7 @@ private fun GateRow(r: GearReading, accent: Color, warn: Color, fill: Color, ink
                     .then(if (!on && g == "R") Modifier.border(1.dp, warn.copy(alpha = 0.5f), RoundedCornerShape(8.dp)) else Modifier),
                 contentAlignment = Alignment.Center
             ) {
-                Text(g, color = if (on) onAccent else ink, fontWeight = FontWeight.Bold, fontSize = (cell.value * 0.5f).sp, maxLines = 1)
+                Text(g, color = if (on) onAccent else ink, fontWeight = FontWeight.SemiBold, fontSize = (cell.value * 0.5f).sp, maxLines = 1)
             }
         }
     }
@@ -518,7 +518,7 @@ internal fun GearGate(f: WidgetFace, look: FaceLook, m: FaceMetrics) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             FaceText(
                 f.value, look, m.sp(kotlin.math.min(m.h * 0.42f, m.w * 0.4f)),
-                color = if (f.value == "R") look.warn else look.accent, weight = FontWeight.ExtraBold
+                color = if (f.value == "R") look.warn else look.accent, weight = FontWeight.SemiBold
             )
         }
         FaceCaption(f, look, m)

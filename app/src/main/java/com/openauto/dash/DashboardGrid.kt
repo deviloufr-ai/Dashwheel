@@ -300,7 +300,7 @@ internal fun DashboardPage(
                         .zIndex(0.5f)
                         .offset(cellW * p.x, cellH * p.y)
                         .size(cellW * p.w, cellH * p.h)
-                        .padding(3.dp)
+                        .padding(4.dp)
                         .clip(DashShape.Medium)
                         .background(previewColor.copy(alpha = 0.22f))
                         .border(2.dp, previewColor, DashShape.Medium)
@@ -310,7 +310,7 @@ internal fun DashboardPage(
                         Text(
                             "${p.w}×${p.h}",
                             color = DashColors.OnAccent.takeIf { p.isValid } ?: Color.White,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             style = MaterialTheme.typography.labelLarge,
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
@@ -492,7 +492,7 @@ internal fun GridTile(
                 layout(w, h) { placeable.place(0, 0) }
             }
             .zIndex(if (active) 1f else if (item.inGrid()) 0f else OVER_Z)
-            .padding(3.dp)
+            .padding(4.dp)
             .then(if (index == 0) Modifier.tourTarget(TourTarget.TILE) else Modifier)
             .graphicsLayer {
                 if (active) { scaleX = 1.03f; scaleY = 1.03f; shadowElevation = 20f }

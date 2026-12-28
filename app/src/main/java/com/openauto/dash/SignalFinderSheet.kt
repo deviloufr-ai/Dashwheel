@@ -320,7 +320,7 @@ private fun SignalCapture(target: CarSignal, onBack: () -> Unit, onDismiss: () -
                 if (s.candidates.any { it.matched == SignalFinder.ROUNDS }) R.string.signals_say_found else R.string.signals_say_none
             )
         }
-        Text(prompt, color = DashColors.TextPrimary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text(prompt, color = DashColors.TextPrimary, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.signals_capture_hint), color = DashColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
 
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -349,7 +349,7 @@ private fun CandidateRow(c: SignalCandidate, onUse: () -> Unit) {
             Modifier.size(44.dp).clip(DashShape.Pill).background((if (full) DashColors.Good else DashColors.Warning).copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center
         ) {
-            Text(stringResource(R.string.signals_score, c.matched, c.rounds), color = if (full) DashColors.Good else DashColors.Warning, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.signals_score, c.matched, c.rounds), color = if (full) DashColors.Good else DashColors.Warning, fontWeight = FontWeight.SemiBold)
         }
         Spacer(Modifier.width(14.dp))
         Text(

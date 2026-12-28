@@ -601,7 +601,7 @@ internal fun MsTelemetry(env: SkinTileEnv) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(Modifier.size(7.dp).clip(CircleShape).background(DashColors.Good))
-                        Spacer(Modifier.width(5.dp))
+                        Spacer(Modifier.width(4.dp))
                         MsText(stringResource(R.string.skin_motorsport_live_caps), msCaps(fixedSp(captionSp), DashColors.Good))
                     }
                 }
@@ -644,7 +644,7 @@ private fun TyreChip(chip: MsChip, modifier: Modifier) {
                 ),
                 clip = true
             )
-            MsText(chip.label, msBody(fixedSp(labelSp), DashColors.Muted), Modifier.padding(horizontal = 3.dp))
+            MsText(chip.label, msBody(fixedSp(labelSp), DashColors.Muted), Modifier.padding(horizontal = 4.dp))
         }
     }
 }
@@ -1079,7 +1079,7 @@ internal fun MsTeamRadio(env: SkinTileEnv) {
                     val head = stringResource(R.string.skin_motorsport_team_radio_caps) + when {
                         !access || !hasTrack -> ""
                         ms.isPlaying -> DOT + stringResource(R.string.skin_motorsport_on_air_caps)
-                        else -> DOT + stringResource(R.string.info_paused)
+                        else -> DOT + stringResource(R.string.info_paused).uppercase()
                     }
                     MsText(head, msCaps(fixedSp(capsSp), MsRadioInk, FontWeight.ExtraBold))
                 }

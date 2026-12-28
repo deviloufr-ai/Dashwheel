@@ -497,7 +497,7 @@ private fun CarHero(m: TopBarModel, wide: Boolean, onGo: (SettingsTab, List<Deep
             ) {
                 Text(stringResource(R.string.settings_overview), color = DashColors.TextSecondary, style = MaterialTheme.typography.labelLarge)
                 Text(
-                    car.displayName(context), color = DashColors.TextPrimary, fontWeight = FontWeight.Bold,
+                    car.displayName(context), color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis
                 )
                 car.engine.takeIf { it.isNotBlank() }?.let {

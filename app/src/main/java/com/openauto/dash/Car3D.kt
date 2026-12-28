@@ -513,7 +513,7 @@ internal fun Car3DProblems(
                 Text(
                     selected.number.toString(),
                     color = if (selected.serious == 2) Color.White else Color(0xFF111111),
-                    fontWeight = FontWeight.Black,
+                    fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.labelLarge
                 )
             }
@@ -529,7 +529,7 @@ internal fun Car3DProblems(
                     .border(1.dp, tone.copy(alpha = 0.5f), DashShape.Small)
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
-                Text(selected.label, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(selected.label, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         // One chip per problem, and the whole car.
@@ -645,7 +645,7 @@ private fun Chip3D(text: String, on: Boolean, onClick: () -> Unit) {
     Text(
         text,
         color = if (on) DashColors.OnAccent else DashColors.TextSecondary,
-        fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
         style = MaterialTheme.typography.labelMedium,
         modifier = Modifier
             .clip(DashShape.Pill)

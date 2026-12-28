@@ -191,8 +191,8 @@ internal fun CrashSosOverlay() {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(stringResource(R.string.crash_title), color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        Text(left.toString(), color = Color.White, fontSize = 120.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.crash_title), color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        Text(left.toString(), color = Color.White, fontSize = 120.sp, fontWeight = FontWeight.SemiBold)
         Text(
             contact?.let { stringResource(R.string.crash_will_text, it) } ?: stringResource(R.string.crash_no_contact),
             color = Color.White, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center
@@ -202,6 +202,6 @@ internal fun CrashSosOverlay() {
             onClick = CrashSos::cancel,
             modifier = Modifier.heightIn(min = DashSize.TouchDriving),
             colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFFB3261E))
-        ) { Text(stringResource(R.string.crash_cancel), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 32.dp)) }
+        ) { Text(stringResource(R.string.crash_cancel), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 32.dp)) }
     }
 }

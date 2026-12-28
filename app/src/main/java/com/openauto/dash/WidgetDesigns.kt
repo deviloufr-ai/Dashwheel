@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 
 /*
  * Per-tile designs. Every built-in widget can be drawn in any [WidgetDesign]:
@@ -351,13 +352,18 @@ private val Sans = FontFamily.SansSerif
  */
 internal val LocalThemeFaceLook = androidx.compose.runtime.staticCompositionLocalOf<FaceLook?> { null }
 
+/** The theme's own look prints labels in sentence case at normal tracking; a material look (LCD, chrome…) in spaced capitals. */
+private val FaceLook.plain get() = kind == FaceLookKind.THEME || kind == FaceLookKind.OPEN
+internal fun FaceLook.label(text: String): String = if (plain) text else text.uppercase(java.util.Locale.getDefault())
+internal fun FaceLook.tracking(em: Float): androidx.compose.ui.unit.TextUnit = if (plain) androidx.compose.ui.unit.TextUnit.Unspecified else em.em
+
 internal fun faceLook(kind: FaceLookKind): FaceLook = when (kind) {
     FaceLookKind.THEME -> FaceLook(
         kind, background = null,
         ink = DashColors.TextPrimary, dim = DashColors.TextSecondary, accent = DashColors.Accent, accent2 = DashColors.Accent2,
         warn = DashColors.Warning, track = DashColors.haze(0.10f),
         fill = if (DashColors.Glass) DashColors.haze(0.07f) else DashColors.CardHi, onAccent = DashColors.OnAccent,
-        border = null, radius = 24.dp, font = Sans, numFont = Sans, numWeight = FontWeight.Bold,
+        border = null, radius = 24.dp, font = Sans, numFont = Sans, numWeight = FontWeight.SemiBold, labelWeight = FontWeight.Medium,
         glow = if (DashColors.Glow > 0f) DashColors.Accent.copy(alpha = 0.35f * DashColors.Glow) else null
     )
     FaceLookKind.OPEN -> faceLook(FaceLookKind.THEME).copy(

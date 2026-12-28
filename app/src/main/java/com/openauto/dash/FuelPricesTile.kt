@@ -169,9 +169,9 @@ private fun StationRow(r: RankedStation, cheapest: Boolean, onClick: () -> Unit)
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 FuelPrices.formatPrice(r.price), color = if (cheapest) DashColors.Good else DashColors.TextPrimary,
-                fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge
+                fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyLarge
             )
-            Spacer(Modifier.width(3.dp))
+            Spacer(Modifier.width(4.dp))
             Text(
                 FuelPrices.CURRENCY, color = if (cheapest) DashColors.Good else DashColors.TextSecondary,
                 fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium

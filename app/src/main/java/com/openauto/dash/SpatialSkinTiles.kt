@@ -445,7 +445,7 @@ private fun SpOrnament(tabs: List<SpNavTab>, current: SpNavTab, modifier: Modifi
         modifier = modifier
             .height(66.dp)
             .spatialGlass(round = true, lift = 0.5f)
-            .padding(horizontal = 7.dp),
+            .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -98,10 +98,9 @@ internal fun TileHeader(title: String, trailing: @Composable () -> Unit = {}) {
         title = {
             Text(
                 // Upper case here, so a title passed in sentence case (a widget's name) matches the others.
-                title.uppercase(Locale.getDefault()),
+                title,
                 color = DashColors.AccentInk,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.5.sp,
+                fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.labelMedium
             )
         },
@@ -234,10 +233,9 @@ internal fun SpeedHudCard(modifier: Modifier = Modifier) {
                         }
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            u.speedUnit.uppercase(),
+                            u.speedUnit,
                             color = DashColors.TextSecondary,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 0.25.em,
+                            fontWeight = FontWeight.Medium,
                             style = MaterialTheme.typography.labelLarge,
                             modifier = Modifier.padding(bottom = (numSize * 0.16f).dp)
                         )
@@ -275,7 +273,7 @@ internal fun CompassCard(modifier: Modifier = Modifier) {
     val accent2 = DashColors.Accent2
     val muted = DashColors.TextSecondary
     val glow = DashColors.Glow
-    val labelStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = muted)
+    val labelStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = muted)
     val northStyle = labelStyle.copy(color = DashColors.Critical)
     // Dial letters in the UI language (e.g. O for Ouest / Osten); North is always first.
     val dialLabels = listOf(
@@ -291,7 +289,7 @@ internal fun CompassCard(modifier: Modifier = Modifier) {
                     heading?.let { "${it.roundToInt()}° ${stringResource(cardinalRes(it))}" }
                         ?: stringResource(R.string.info_compass_no_heading),
                     color = if (heading != null) DashColors.TextPrimary else DashColors.Muted,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.labelLarge
                 )
             }
@@ -384,8 +382,8 @@ internal fun cardinalRes(deg: Float): Int {
 @Composable
 internal fun StatBlock(label: String, value: String, modifier: Modifier = Modifier, valueColor: Color = DashColors.TextPrimary) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, color = valueColor, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-        Text(label, color = DashColors.Muted, letterSpacing = 1.sp, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        Text(value, color = valueColor, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+        Text(label, color = DashColors.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
     }
 }
 
@@ -490,7 +488,7 @@ private fun TripDistance(distance: Double, unit: String, size: Int) {
     Row(verticalAlignment = Alignment.Bottom) {
         HeroNumber(text = TripMath.figure(distance), size = size)
         Spacer(Modifier.width(6.dp))
-        Text(unit.uppercase(), color = DashColors.TextSecondary, fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.em,
+        Text(unit, color = DashColors.TextSecondary, fontWeight = FontWeight.Medium,
             style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = (size / 6).dp))
     }
 }
@@ -516,7 +514,7 @@ private fun TripSection(title: String, note: String, f: TripFigures, currency: S
 @Composable
 private fun TripSectionTitle(title: String, note: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DashSpace.Sm)) {
-        Text(title, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Text(title, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         Text(note, color = DashColors.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
     }
 }
@@ -555,7 +553,7 @@ private fun TripRow(label: String, value: String) {
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
         )
         Spacer(Modifier.width(6.dp))
-        Text(value, color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
+        Text(value, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
     }
 }
 
@@ -740,7 +738,7 @@ internal fun ParkingCard(modifier: Modifier = Modifier) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             dist?.let { formatDistance(it) } ?: stringResource(R.string.info_parking_distance_unknown),
-                            color = DashColors.TextPrimary, fontWeight = FontWeight.ExtraBold,
+                            color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold,
                             style = MaterialTheme.typography.headlineSmall
                         )
                         val ago = formatAgo(s.savedAt)

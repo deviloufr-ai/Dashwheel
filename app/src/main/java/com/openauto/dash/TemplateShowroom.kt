@@ -132,7 +132,7 @@ internal fun TemplateShowroom(
                     Text(
                         stringResource(R.string.templates_pick_title),
                         color = DashColors.TextPrimary,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.headlineSmall,
                         maxLines = 1
                     )
@@ -241,7 +241,7 @@ internal fun TemplateShowroom(
                             if (onlyPage != null) stringResource(R.string.templates_fill)
                             else stringResource(R.string.templates_use, stringResource(chosen.titleRes)),
                             style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1
                         )
                     }
@@ -410,7 +410,7 @@ internal fun PagePreview(
                         modifier = Modifier
                             .offset(cellW * item.x, cellH * item.y)
                             .size(cellW * item.w, cellH * item.h)
-                            .padding(3.dp)
+                            .padding(4.dp)
                     ) {
                         if (item is DashboardItem.BuiltinWidget && item.kind in MAP_KINDS) MapPicture() else TileZoom(item.zoom) { tile(item) }
                     }
@@ -495,7 +495,7 @@ private fun TemplateCard(
             Text(
                 stringResource(template.titleRes),
                 color = DashColors.TextPrimary,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

@@ -94,11 +94,11 @@ internal fun EngineTempsCard(modifier: Modifier = Modifier) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DashSpace.Lg)) {
                 Text(
                     stringResource(R.string.widgets_temps_coolant, last?.coolantC?.let { units.tempText(it) } ?: "--"),
-                    color = CoolantColor, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall
+                    color = CoolantColor, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall
                 )
                 Text(
                     stringResource(R.string.widgets_temps_intake, last?.intakeC?.let { units.tempText(it) } ?: "--"),
-                    color = IntakeColor, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall
+                    color = IntakeColor, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall
                 )
             }
             if (samples.none { it.coolantC != null || it.intakeC != null }) {

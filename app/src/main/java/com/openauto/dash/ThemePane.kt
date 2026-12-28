@@ -357,7 +357,7 @@ internal fun ThemeStamp(p: DashPalette, modifier: Modifier) {
                 drawLine(p.Critical, c, Offset(c.x + r * 0.75f * Math.cos(na).toFloat(), c.y + r * 0.75f * Math.sin(na).toFloat()), 2.5f, StrokeCap.Round)
                 drawCircle(Color(0xFFDDDDDD), r * 0.1f, c)
                 drawRoundRect(Color(0xFF1A1206), Offset(w * 0.06f, h * 0.20f), Size(w * 0.36f, h * 0.30f), CornerRadius(3f))
-                number("87", w * 0.24f, h * 0.35f, 12f, p.Accent, FontFamily.Monospace, FontWeight.Bold)
+                number("87", w * 0.24f, h * 0.35f, 12f, p.Accent, FontFamily.Monospace, FontWeight.SemiBold)
                 drawRoundRect(Color(0xFF1A1206), Offset(w * 0.06f, h * 0.60f), Size(w * 0.36f, h * 0.16f), CornerRadius(3f))
                 drawRoundRect(p.Accent.copy(alpha = 0.7f), Offset(w * 0.09f, h * 0.66f), Size(w * 0.22f, h * 0.04f), CornerRadius(2f))
             }
@@ -379,7 +379,7 @@ internal fun ThemeStamp(p: DashPalette, modifier: Modifier) {
                 drawCircle(Color(0xFFE8DEC8), h * 0.05f, Offset(w * 0.21f, h * 0.33f))
                 drawCircle(Color(0xFFE8DEC8), h * 0.05f, Offset(w * 0.37f, h * 0.33f))
                 drawRoundRect(Color(0xFF120D18), Offset(w * 0.56f, h * 0.14f), Size(w * 0.36f, h * 0.34f), CornerRadius(3f))
-                number("87", w * 0.74f, h * 0.31f, 14f, p.Accent, FontFamily.Monospace, FontWeight.Bold)
+                number("87", w * 0.74f, h * 0.31f, 14f, p.Accent, FontFamily.Monospace, FontWeight.SemiBold)
             }
             DashSkin.CANVAS -> {
                 // Streets running to a horizon under the route, the rail, the trip strip, the speed dial and the music island.
@@ -430,8 +430,8 @@ internal fun ThemeStamp(p: DashPalette, modifier: Modifier) {
                 }
                 val barH = h * 0.16f
                 drawRoundRect(if (p.Bar.alpha < 0.05f) Color.Transparent else p.Bar, Offset(w * 0.04f, h * 0.05f), Size(w * 0.92f, barH), CornerRadius(3f))
-                if (p.BarStyle == DashBarStyle.CLUSTER) number("87", w * 0.5f, h * 0.13f, 8f, p.Accent, heroFont, FontWeight.Bold)
-                else number("12:34", w * 0.5f, h * 0.13f, 6f, p.TextPrimary, FontFamily.Default, FontWeight.Bold)
+                if (p.BarStyle == DashBarStyle.CLUSTER) number("87", w * 0.5f, h * 0.13f, 8f, p.Accent, heroFont, FontWeight.SemiBold)
+                else number("12:34", w * 0.5f, h * 0.13f, 6f, p.TextPrimary, FontFamily.Default, FontWeight.SemiBold)
                 drawCircle(p.Good, 2f, Offset(w * 0.91f, h * 0.13f))
                 val top = h * 0.27f
                 val tileH = h * 0.66f

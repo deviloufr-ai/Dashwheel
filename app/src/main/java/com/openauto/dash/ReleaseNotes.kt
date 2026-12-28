@@ -113,7 +113,7 @@ private fun inline(text: String, codeBackground: Color): AnnotatedString = build
         append(text.substring(at, m.range.first))
         val (bold, code, italic) = m.destructured
         when {
-            bold.isNotEmpty() -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(bold) }
+            bold.isNotEmpty() -> withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(bold) }
             code.isNotEmpty() -> withStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = codeBackground)) { append(code) }
             else -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(italic) }
         }

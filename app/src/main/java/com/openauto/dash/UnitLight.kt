@@ -243,7 +243,7 @@ internal fun UnitLightCard(modifier: Modifier = Modifier) {
                     if (follow) (if (isNight) R.string.widgets_light_night else R.string.widgets_light_day) else R.string.widgets_light_manual,
                     level * 100 / UnitLight.MAX
                 ),
-                color = DashColors.TextSecondary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge
+                color = DashColors.TextSecondary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge
             )
         }
     }

@@ -19,7 +19,7 @@
     <string name="units_weather_details_mph">Gefühlt %1$d° · Wind %2$d mph</string>
     <string name="units_weather_details_range_mph">Gefühlt %1$d° · Wind %2$d mph · %3$d° / %4$d°</string>
     <string name="units_speed_fix_now_mph">Aktuell: %1$d mph. Anpassen, bis es mit dem Tacho übereinstimmt.</string>
-    <string name="units_mi_to_empty">MI BIS LEER</string>
+    <string name="units_mi_to_empty">mi bis leer</string>
     <string name="units_upkeep_next_mi">%1$s in %2$s mi</string>
     <string name="units_upkeep_overdue_mi">%1$s seit %2$s mi überfällig</string>
     <string name="units_upkeep_row_mi">%1$s mi</string>

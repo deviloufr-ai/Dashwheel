@@ -10,7 +10,7 @@
     <string name="info_connect">Csatlakozás</string>
 
     <!-- Weather tile -->
-    <string name="info_weather_title">IDŐJÁRÁS</string>
+    <string name="info_weather_title">Időjárás</string>
     <string name="info_weather_refresh">Időjárás frissítése</string>
     <string name="info_weather_details">Hőérzet %1$d° · Szél %2$d km/h</string>
     <string name="info_weather_details_range">Hőérzet %1$d° · Szél %2$d km/h · %3$d° / %4$d°</string>
@@ -39,7 +39,7 @@
     <string name="info_wx_unknown">Ismeretlen</string>
 
     <!-- Agenda tile -->
-    <string name="info_agenda_title">NAPTÁR</string>
+    <string name="info_agenda_title">Naptár</string>
     <string name="info_agenda_needs_access">A naptár közelgő eseményeinek megjelenítése</string>
     <string name="info_agenda_allow">Naptár engedélyezése</string>
     <string name="info_agenda_empty">Semmi a következő 36 órában</string>
@@ -47,7 +47,7 @@
     <string name="info_agenda_all_day">Egész nap</string>
 
     <!-- Quick dial tile -->
-    <string name="info_quickdial_title">GYORSHÍVÁS</string>
+    <string name="info_quickdial_title">Gyorshívás</string>
     <string name="info_quickdial_dialer">Telefon</string>
     <string name="info_quickdial_needs_access">Itt jelennek meg a csillagozott névjegyei</string>
     <string name="info_quickdial_allow">Névjegyek engedélyezése</string>
@@ -55,23 +55,23 @@
     <string name="info_quickdial_no_phone_app">Nem található telefon alkalmazás ezen a készüléken</string>
 
     <!-- Notifications tile -->
-    <string name="info_notif_title">ÉRTESÍTÉSEK</string>
+    <string name="info_notif_title">Értesítések</string>
     <string name="info_notif_needs_access">Az alkalmazásai üzeneteinek és értesítéseinek megjelenítése</string>
     <string name="info_notif_empty">Nincs új értesítés</string>
     <string name="info_notif_phone_access">Engedélyezd az értesítésekhez való hozzáférést a Dashwheelnek a telefonodon, hogy itt lásd az értesítéseit.</string>
 
     <!-- Audio tile -->
-    <string name="info_audio_title">HANG</string>
+    <string name="info_audio_title">Hang</string>
     <string name="info_audio_mute">Némítás</string>
     <string name="info_audio_unmute">Némítás feloldása</string>
     <string name="info_audio_sound">Hangzás</string>
 
     <!-- Speed HUD tile (the title is also the Original theme's speed gauge label) -->
-    <string name="info_speed_title">SEBESSÉG</string>
+    <string name="info_speed_title">Sebesség</string>
     <string name="info_speed_no_signal">Nincs jel</string>
 
     <!-- Compass tile -->
-    <string name="info_compass_title">IRÁNYTŰ</string>
+    <string name="info_compass_title">Iránytű</string>
     <string name="info_compass_no_heading">Induljon el az irány meghatározásához</string>
     <string name="info_compass_altitude">Magasság</string>
     <string name="info_compass_gps_speed">GPS-sebesség</string>
@@ -88,7 +88,7 @@
     <string name="info_dir_nw">ÉNy</string>
 
     <!-- Trip computer tile -->
-    <string name="info_trip_title">ÚT</string>
+    <string name="info_trip_title">Út</string>
     <string name="info_trip_since">%1$s óta</string>
     <string name="info_trip_time">Idő</string>
     <string name="info_trip_moving">Mozgásban</string>
@@ -103,14 +103,14 @@
     <string name="info_duration_ms">%1$d p %2$02d mp</string>
 
     <!-- G-force tile -->
-    <string name="info_gforce_title">G-ERŐ</string>
+    <string name="info_gforce_title">G-erő</string>
     <string name="info_gforce_reset_peaks">Csúcsok nullázása</string>
     <string name="info_gforce_lateral">Oldalirányú</string>
     <string name="info_gforce_accel_brake">Gyorsítás / fékezés</string>
     <string name="info_gforce_peaks">Csúcsok</string>
 
     <!-- Parking tile -->
-    <string name="info_parking_title">PARKOLÁS</string>
+    <string name="info_parking_title">Parkolás</string>
     <string name="info_parking_prompt">Jegyezze meg, hol áll az autó</string>
     <string name="info_parking_save">Parkolóhely mentése</string>
     <string name="info_parking_dir_right">A parkoló autó jobbra van, %1$d°</string>
@@ -126,8 +126,8 @@
     <string name="info_ago_days">%1$d napja</string>
 
     <!-- Media tile (both the current and the Original theme) -->
-    <string name="info_now_playing">MOST SZÓL</string>
-    <string name="info_paused">SZÜNETEL</string>
+    <string name="info_now_playing">Most szól</string>
+    <string name="info_paused">Szünetel</string>
     <string name="info_nothing_playing">Nincs lejátszás</string>
     <string name="info_media_access_needed">Médiahozzáférés szükséges</string>
     <string name="info_media_tap_to_enable">Koppintson az engedélyezéshez</string>
@@ -137,7 +137,7 @@
     <string name="info_media_grant_access">Médiahozzáférés megadása</string>
 
     <!-- Original theme telemetry tile -->
-    <string name="info_telemetry_title">MOTORMŰSZEREK</string>
+    <string name="info_telemetry_title">Motorműszerek</string>
     <string name="info_obd_live">Élő</string>
     <string name="info_gauge_rpm">RPM</string>
     <string name="info_unit_rpm">f/perc</string>
@@ -146,7 +146,7 @@
     <string name="info_chip_battery">Akku</string>
 
     <!-- Directions tile -->
-    <string name="info_directions_title">NAVIGÁCIÓ</string>
+    <string name="info_directions_title">Navigáció</string>
     <string name="info_directions_no_route">Nincs útvonal</string>
     <string name="info_directions_access_title">Értesítési hozzáférés szükséges</string>
     <string name="info_directions_access_hint">Az útbaigazítás a Google Maps navigációs értesítéséből származik.</string>

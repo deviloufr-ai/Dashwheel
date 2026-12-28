@@ -28,8 +28,8 @@
     <string name="gear_needs_data">Braucht den OBD-Adapter oder die CAN-Box</string>
     <string name="design_gear_gate">Schaltkulisse</string>
     <string name="design_gear_gate_desc">Die Gänge in einer Reihe, der eingelegte leuchtet</string>
-    <string name="monitor_title">RADIO-MONITOR</string>
-    <string name="gear_title">GANG</string>
+    <string name="monitor_title">Radio-Monitor</string>
+    <string name="gear_title">Gang</string>
     <plurals name="monitor_cores">
         <item quantity="one">%1$d Kern</item>
         <item quantity="other">%1$d Kerne</item>

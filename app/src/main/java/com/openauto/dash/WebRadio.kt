@@ -212,7 +212,7 @@ internal fun WebRadioCard(modifier: Modifier = Modifier) {
                 }
                 Text(
                     shown?.name ?: stringResource(R.string.webradio_pick),
-                    color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium,
+                    color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
                 )
                 // Typing is for a stop: at the wheel the tap gets the parked-only notice instead.

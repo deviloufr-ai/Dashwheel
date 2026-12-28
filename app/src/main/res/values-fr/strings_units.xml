@@ -20,7 +20,7 @@
     <string name="units_weather_details_mph">Ressenti %1$d° · Vent %2$d mph</string>
     <string name="units_weather_details_range_mph">Ressenti %1$d° · Vent %2$d mph · %3$d° / %4$d°</string>
     <string name="units_speed_fix_now_mph">Vitesse actuelle : %1$d mph. Ajustez jusqu\'à lire la même chose qu\'au compteur.</string>
-    <string name="units_mi_to_empty">MI RESTANTS</string>
+    <string name="units_mi_to_empty">mi restants</string>
     <string name="units_upkeep_next_mi">%1$s dans %2$s mi</string>
     <string name="units_upkeep_overdue_mi">%1$s en retard de %2$s mi</string>
     <string name="units_upkeep_row_mi">%1$s mi</string>

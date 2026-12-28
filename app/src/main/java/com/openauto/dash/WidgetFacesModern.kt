@@ -575,7 +575,7 @@ internal fun IslandLayout(f: WidgetFace, look: FaceLook, m: FaceMetrics) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     f.stats.take(3).forEach { s ->
                         Row(
-                            modifier = Modifier.clip(pill).background(IslandBlack).padding(horizontal = 10.dp, vertical = 5.dp),
+                            modifier = Modifier.clip(pill).background(IslandBlack).padding(horizontal = 10.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             FaceText(s.label.upper(), isl, m.sp(max(m.u * 4.6f, 9f)), color = isl.dim, letterSpacing = 0.08.em)

@@ -988,7 +988,7 @@ private fun NeonPill(label: String?, description: String, onClick: () -> Unit, i
                         drawRoundRect(cyan, cornerRadius = r, style = edge)
                     }
                 }
-                .padding(horizontal = if (label != null) 14.dp else 11.dp),
+                .padding(horizontal = if (label != null) 14.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             icon()
@@ -2414,7 +2414,7 @@ private fun TapePresetBar(item: DashboardItem.LaunchBar, env: SkinTileEnv) {
                                 "${i + 1}",
                                 style = numberStyle,
                                 maxLines = 1,
-                                modifier = Modifier.align(Alignment.TopStart).padding(start = 7.dp, top = 3.dp)
+                                modifier = Modifier.align(Alignment.TopStart).padding(start = 8.dp, top = 4.dp)
                             )
                             Column(
                                 Modifier.align(Alignment.Center).padding(horizontal = 4.dp),
@@ -2422,7 +2422,7 @@ private fun TapePresetBar(item: DashboardItem.LaunchBar, env: SkinTileEnv) {
                             ) {
                                 PresetIcon(app, iconSize)
                                 if (showLabel) {
-                                    Spacer(Modifier.height(3.dp))
+                                    Spacer(Modifier.height(4.dp))
                                     PresetLabel(name, labelSize)
                                 }
                             }

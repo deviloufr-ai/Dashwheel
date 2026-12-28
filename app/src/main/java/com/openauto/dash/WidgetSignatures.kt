@@ -1206,12 +1206,12 @@ private fun DeskCalendar(f: WidgetFace, look: FaceLook, m: FaceMetrics) {
     val page = look.copy(ink = Color(0xFF111111), dim = Color(0xFF555555), glow = null)
     Split(f, look, m, 0.82f) {
         Column(modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(Color.White)) {
-            FaceText(month, page.copy(ink = Color.White), m.sp(max(m.u * 5f, 9f)), Modifier.fillMaxWidth().background(SignRed).padding(vertical = 3.dp),
+            FaceText(month, page.copy(ink = Color.White), m.sp(max(m.u * 5f, 9f)), Modifier.fillMaxWidth().background(SignRed).padding(vertical = 4.dp),
                 weight = FontWeight.Bold, align = TextAlign.Center, letterSpacing = 0.12.em)
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 FaceText(day, page, m.sp(min(m.h * 0.3f, m.w * 0.16f)), weight = FontWeight.ExtraBold, family = Condensed)
             }
-            FaceText(weekday, page, m.sp(max(m.u * 5.5f, 9f)), Modifier.fillMaxWidth().padding(bottom = 3.dp), color = Color(0xFF555555), align = TextAlign.Center)
+            FaceText(weekday, page, m.sp(max(m.u * 5.5f, 9f)), Modifier.fillMaxWidth().padding(bottom = 4.dp), color = Color(0xFF555555), align = TextAlign.Center)
         }
     }
 }
@@ -1292,7 +1292,7 @@ private fun Faces(f: WidgetFace, look: FaceLook, m: FaceMetrics) {
                 ) {
                     Box {
                         Initials(r.badge ?: r.title.take(1), look, size, m,
-                            if (i == 0) Modifier.border(2.dp, look.accent, CircleShape).padding(3.dp) else Modifier)
+                            if (i == 0) Modifier.border(2.dp, look.accent, CircleShape).padding(4.dp) else Modifier)
                         if (i == 0) Box(
                             modifier = Modifier.align(Alignment.BottomEnd).size(size * 0.38f).clip(CircleShape).background(LampGreen),
                             contentAlignment = Alignment.Center

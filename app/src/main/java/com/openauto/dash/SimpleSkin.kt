@@ -549,7 +549,7 @@ private fun SimpleObdPill(state: ObdConnectionState, onConnect: () -> Unit) {
                 simpleText(18f, if (state == ObdConnectionState.DISCONNECTED) DashColors.TextSecondary else DashColors.TextPrimary, FontWeight.SemiBold)
             )
             if (state == ObdConnectionState.ERROR) {
-                Spacer(Modifier.width(3.dp))
+                Spacer(Modifier.width(4.dp))
                 SimpleLine("!", simpleText(18f, color, FontWeight.Black))
             }
         }

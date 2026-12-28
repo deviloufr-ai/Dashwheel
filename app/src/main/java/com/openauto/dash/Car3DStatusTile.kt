@@ -137,13 +137,13 @@ private fun VerdictPill(verdict: CarVerdict, count: Int, modifier: Modifier, onO
         horizontalArrangement = Arrangement.Start
     ) {
         if (count > 0) {
-            Text(count.toString(), color = colour, fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleLarge)
+            Text(count.toString(), color = colour, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.width(8.dp))
         }
         Text(
             stringResource(verdict.titleRes),
             color = DashColors.TextPrimary,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

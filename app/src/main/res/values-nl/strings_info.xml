@@ -10,7 +10,7 @@
     <string name="info_connect">Verbinden</string>
 
     <!-- Weather tile -->
-    <string name="info_weather_title">WEER</string>
+    <string name="info_weather_title">Weer</string>
     <string name="info_weather_refresh">Weer vernieuwen</string>
     <string name="info_weather_details">Voelt als %1$d° · Wind %2$d km/h</string>
     <string name="info_weather_details_range">Voelt als %1$d° · Wind %2$d km/h · %3$d° / %4$d°</string>
@@ -39,7 +39,7 @@
     <string name="info_wx_unknown">Onbekend</string>
 
     <!-- Agenda tile -->
-    <string name="info_agenda_title">AGENDA</string>
+    <string name="info_agenda_title">Agenda</string>
     <string name="info_agenda_needs_access">Toon komende afspraken uit je agenda</string>
     <string name="info_agenda_allow">Agenda toestaan</string>
     <string name="info_agenda_empty">Niets in de komende 36 uur</string>
@@ -47,7 +47,7 @@
     <string name="info_agenda_all_day">Hele dag</string>
 
     <!-- Quick dial tile -->
-    <string name="info_quickdial_title">SNELKIEZEN</string>
+    <string name="info_quickdial_title">Snelkiezen</string>
     <string name="info_quickdial_dialer">Telefoon</string>
     <string name="info_quickdial_needs_access">Toon hier je favoriete contacten</string>
     <string name="info_quickdial_allow">Contacten toestaan</string>
@@ -55,23 +55,23 @@
     <string name="info_quickdial_no_phone_app">Geen telefoon-app gevonden op dit toestel</string>
 
     <!-- Notifications tile -->
-    <string name="info_notif_title">MELDINGEN</string>
+    <string name="info_notif_title">Meldingen</string>
     <string name="info_notif_needs_access">Toon berichten en meldingen van je apps</string>
     <string name="info_notif_empty">Geen nieuwe meldingen</string>
     <string name="info_notif_phone_access">Geef Dashwheel op je telefoon toegang tot meldingen om zijn meldingen hier te zien.</string>
 
     <!-- Audio tile -->
-    <string name="info_audio_title">AUDIO</string>
+    <string name="info_audio_title">Audio</string>
     <string name="info_audio_mute">Dempen</string>
     <string name="info_audio_unmute">Geluid aan</string>
     <string name="info_audio_sound">Geluid</string>
 
     <!-- Speed HUD tile (the title is also the Original theme's speed gauge label) -->
-    <string name="info_speed_title">SNELHEID</string>
+    <string name="info_speed_title">Snelheid</string>
     <string name="info_speed_no_signal">Geen signaal</string>
 
     <!-- Compass tile -->
-    <string name="info_compass_title">KOMPAS</string>
+    <string name="info_compass_title">Kompas</string>
     <string name="info_compass_no_heading">Rijd om een koers te krijgen</string>
     <string name="info_compass_altitude">Hoogte</string>
     <string name="info_compass_gps_speed">GPS-snelheid</string>
@@ -88,7 +88,7 @@
     <string name="info_dir_nw">NW</string>
 
     <!-- Trip computer tile -->
-    <string name="info_trip_title">RIT</string>
+    <string name="info_trip_title">Rit</string>
     <string name="info_trip_since">sinds %1$s</string>
     <string name="info_trip_time">Tijd</string>
     <string name="info_trip_moving">Rijdend</string>
@@ -103,14 +103,14 @@
     <string name="info_duration_ms">%1$dm %2$02ds</string>
 
     <!-- G-force tile -->
-    <string name="info_gforce_title">G-KRACHT</string>
+    <string name="info_gforce_title">G-kracht</string>
     <string name="info_gforce_reset_peaks">Pieken resetten</string>
     <string name="info_gforce_lateral">Zijdelings</string>
     <string name="info_gforce_accel_brake">Optrekken / remmen</string>
     <string name="info_gforce_peaks">Pieken</string>
 
     <!-- Parking tile -->
-    <string name="info_parking_title">PARKEREN</string>
+    <string name="info_parking_title">Parkeren</string>
     <string name="info_parking_prompt">Onthoud waar de auto staat</string>
     <string name="info_parking_save">Parkeerplek opslaan</string>
     <string name="info_parking_dir_right">De geparkeerde auto staat %1$d° naar rechts</string>
@@ -126,8 +126,8 @@
     <string name="info_ago_days">%1$d d geleden</string>
 
     <!-- Media tile (both the current and the Original theme) -->
-    <string name="info_now_playing">SPEELT NU</string>
-    <string name="info_paused">GEPAUZEERD</string>
+    <string name="info_now_playing">Speelt nu</string>
+    <string name="info_paused">Gepauzeerd</string>
     <string name="info_nothing_playing">Er speelt niets</string>
     <string name="info_media_access_needed">Mediatoegang vereist</string>
     <string name="info_media_tap_to_enable">Tik om in te schakelen</string>
@@ -137,7 +137,7 @@
     <string name="info_media_grant_access">Mediatoegang geven</string>
 
     <!-- Original theme telemetry tile -->
-    <string name="info_telemetry_title">MOTORMETERS</string>
+    <string name="info_telemetry_title">Motormeters</string>
     <string name="info_obd_live">Live</string>
     <string name="info_gauge_rpm">TPM</string>
     <string name="info_unit_rpm">tpm</string>
@@ -146,7 +146,7 @@
     <string name="info_chip_battery">Accu</string>
 
     <!-- Directions tile -->
-    <string name="info_directions_title">ROUTE</string>
+    <string name="info_directions_title">Route</string>
     <string name="info_directions_no_route">Geen route</string>
     <string name="info_directions_access_title">Meldingstoegang vereist</string>
     <string name="info_directions_access_hint">De route komt uit de navigatiemelding van Google Maps.</string>

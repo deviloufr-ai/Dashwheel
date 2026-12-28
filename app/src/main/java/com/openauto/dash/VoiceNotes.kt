@@ -207,7 +207,7 @@ internal fun VoiceNotesCard(modifier: Modifier = Modifier) {
                     Icon(if (recording) Icons.Filled.Stop else Icons.Filled.Mic, contentDescription = null, tint = if (recording) DashColors.Critical else DashColors.Accent)
                     Text(
                         "  " + if (recording) stringResource(R.string.widgets_notes_stop, ((now - since!!) / 1000).toInt()) else stringResource(R.string.widgets_notes_record),
-                        color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium
+                        color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium
                     )
                 }
             }

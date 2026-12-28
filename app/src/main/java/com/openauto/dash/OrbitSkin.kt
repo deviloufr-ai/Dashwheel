@@ -1080,7 +1080,7 @@ private fun OrbitMediaInfo(env: SkinTileEnv, k: Float, onGrant: () -> Unit, modi
     ) {
         OrbitText(title, 19f * k, DashColors.TextPrimary, Modifier.padding(horizontal = 6.dp), weight = FontWeight.SemiBold)
         if (subtitle.isNotBlank()) {
-            Spacer(Modifier.height(3.dp))
+            Spacer(Modifier.height(4.dp))
             OrbitText(subtitle, max(14f, 13f * k), DashColors.Muted, Modifier.padding(horizontal = 6.dp))
         }
         if (access && state.durationMs > 0L) {
@@ -1834,7 +1834,7 @@ private fun OrbitLaunchArc(item: DashboardItem.LaunchBar, env: SkinTileEnv) {
                     ) {
                         OrbitAppIcon(app, bubble)
                         if (showLabels) {
-                            Spacer(Modifier.height(3.dp))
+                            Spacer(Modifier.height(4.dp))
                             OrbitText(appLabel(app, pkg), 14f, DashColors.TextSecondary, Modifier.padding(horizontal = 2.dp))
                         }
                     }

@@ -10,7 +10,7 @@
     <string name="info_connect">Подключить</string>
 
     <!-- Weather tile -->
-    <string name="info_weather_title">ПОГОДА</string>
+    <string name="info_weather_title">Погода</string>
     <string name="info_weather_refresh">Обновить погоду</string>
     <string name="info_weather_details">Ощущается %1$d° · Ветер %2$d км/ч</string>
     <string name="info_weather_details_range">Ощущается %1$d° · Ветер %2$d км/ч · %3$d° / %4$d°</string>
@@ -39,7 +39,7 @@
     <string name="info_wx_unknown">Неизвестно</string>
 
     <!-- Agenda tile -->
-    <string name="info_agenda_title">КАЛЕНДАРЬ</string>
+    <string name="info_agenda_title">Календарь</string>
     <string name="info_agenda_needs_access">Показывать ближайшие события из календаря</string>
     <string name="info_agenda_allow">Доступ к календарю</string>
     <string name="info_agenda_empty">Ничего в ближайшие 36 часов</string>
@@ -47,7 +47,7 @@
     <string name="info_agenda_all_day">Весь день</string>
 
     <!-- Quick dial tile -->
-    <string name="info_quickdial_title">БЫСТРЫЙ НАБОР</string>
+    <string name="info_quickdial_title">Быстрый набор</string>
     <string name="info_quickdial_dialer">Телефон</string>
     <string name="info_quickdial_needs_access">Показывать здесь избранные контакты</string>
     <string name="info_quickdial_allow">Доступ к контактам</string>
@@ -55,23 +55,23 @@
     <string name="info_quickdial_no_phone_app">На этом устройстве не найдено приложение телефона</string>
 
     <!-- Notifications tile -->
-    <string name="info_notif_title">УВЕДОМЛЕНИЯ</string>
+    <string name="info_notif_title">Уведомления</string>
     <string name="info_notif_needs_access">Показывать сообщения и оповещения приложений</string>
     <string name="info_notif_empty">Нет новых уведомлений</string>
     <string name="info_notif_phone_access">Разрешите Dashwheel доступ к уведомлениям на телефоне, чтобы видеть его уведомления здесь.</string>
 
     <!-- Audio tile -->
-    <string name="info_audio_title">ЗВУК</string>
+    <string name="info_audio_title">Звук</string>
     <string name="info_audio_mute">Выключить звук</string>
     <string name="info_audio_unmute">Включить звук</string>
     <string name="info_audio_sound">Звук</string>
 
     <!-- Speed HUD tile (the title is also the Original theme's speed gauge label) -->
-    <string name="info_speed_title">СКОРОСТЬ</string>
+    <string name="info_speed_title">Скорость</string>
     <string name="info_speed_no_signal">Нет сигнала</string>
 
     <!-- Compass tile -->
-    <string name="info_compass_title">КОМПАС</string>
+    <string name="info_compass_title">Компас</string>
     <string name="info_compass_no_heading">Начните движение, чтобы определить курс</string>
     <string name="info_compass_altitude">Высота</string>
     <string name="info_compass_gps_speed">Скорость GPS</string>
@@ -88,7 +88,7 @@
     <string name="info_dir_nw">СЗ</string>
 
     <!-- Trip computer tile -->
-    <string name="info_trip_title">ПОЕЗДКА</string>
+    <string name="info_trip_title">Поездка</string>
     <string name="info_trip_since">с %1$s</string>
     <string name="info_trip_time">Время</string>
     <string name="info_trip_moving">В движении</string>
@@ -103,14 +103,14 @@
     <string name="info_duration_ms">%1$d мин %2$02d с</string>
 
     <!-- G-force tile -->
-    <string name="info_gforce_title">ПЕРЕГРУЗКИ</string>
+    <string name="info_gforce_title">Перегрузки</string>
     <string name="info_gforce_reset_peaks">Сбросить пики</string>
     <string name="info_gforce_lateral">Боковые</string>
     <string name="info_gforce_accel_brake">Разгон / торможение</string>
     <string name="info_gforce_peaks">Пики</string>
 
     <!-- Parking tile -->
-    <string name="info_parking_title">ПАРКОВКА</string>
+    <string name="info_parking_title">Парковка</string>
     <string name="info_parking_prompt">Запомнить, где стоит автомобиль</string>
     <string name="info_parking_save">Сохранить место</string>
     <string name="info_parking_dir_right">Автомобиль на %1$d° правее</string>
@@ -126,8 +126,8 @@
     <string name="info_ago_days">%1$d дн. назад</string>
 
     <!-- Media tile (both the current and the Original theme) -->
-    <string name="info_now_playing">СЕЙЧАС ИГРАЕТ</string>
-    <string name="info_paused">ПАУЗА</string>
+    <string name="info_now_playing">Сейчас играет</string>
+    <string name="info_paused">Пауза</string>
     <string name="info_nothing_playing">Ничего не играет</string>
     <string name="info_media_access_needed">Нужен доступ к медиа</string>
     <string name="info_media_tap_to_enable">Нажмите, чтобы включить</string>
@@ -137,7 +137,7 @@
     <string name="info_media_grant_access">Дать доступ к медиа</string>
 
     <!-- Original theme telemetry tile -->
-    <string name="info_telemetry_title">ДВИГАТЕЛЬ</string>
+    <string name="info_telemetry_title">Двигатель</string>
     <string name="info_obd_live">Онлайн</string>
     <string name="info_gauge_rpm">ОБ/МИН</string>
     <string name="info_unit_rpm">об/мин</string>
@@ -146,7 +146,7 @@
     <string name="info_chip_battery">АКБ</string>
 
     <!-- Directions tile -->
-    <string name="info_directions_title">МАРШРУТ</string>
+    <string name="info_directions_title">Маршрут</string>
     <string name="info_directions_no_route">Нет маршрута</string>
     <string name="info_directions_access_title">Нужен доступ к уведомлениям</string>
     <string name="info_directions_access_hint">Подсказки берутся из уведомления навигации Google Maps.</string>

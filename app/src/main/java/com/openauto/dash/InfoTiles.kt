@@ -271,7 +271,6 @@ private fun ClockReadout(numSize: Int) {
         Text(
             date.replaceFirstChar { it.uppercase() },
             color = DashColors.TextSecondary,
-            letterSpacing = 1.sp,
             style = MaterialTheme.typography.titleSmall,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -858,7 +857,7 @@ internal fun QuickDialCard(modifier: Modifier = Modifier) {
                                         } else {
                                             Text(
                                                 f.name.split(' ').take(2).mapNotNull { it.firstOrNull()?.uppercase() }.joinToString(""),
-                                                color = DashColors.OnAccent, fontWeight = FontWeight.ExtraBold,
+                                                color = DashColors.OnAccent, fontWeight = FontWeight.SemiBold,
                                                 // Sized to the disc: the theme's title size spilled out of a small one.
                                                 fontSize = (avatar.value * 0.4f).coerceIn(MIN_TEXT_DP, 22f).sp,
                                                 maxLines = 1
@@ -974,7 +973,7 @@ internal fun NotificationsCard(hasAccess: Boolean, modifier: Modifier = Modifier
                                                 Icons.Filled.PhoneAndroid, contentDescription = stringResource(R.string.phone_from_phone),
                                                 tint = DashColors.Accent, modifier = Modifier.size(12.dp)
                                             )
-                                            Spacer(Modifier.width(3.dp))
+                                            Spacer(Modifier.width(4.dp))
                                         }
                                         Text(n.appLabel, color = DashColors.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                                     }
@@ -1025,7 +1024,7 @@ internal fun AudioCard(modifier: Modifier = Modifier) {
         Column(modifier = Modifier.fillMaxSize().padding(DashSpace.Lg)) {
             TileHeader(stringResource(R.string.info_audio_title)) {
                 if (!byKeys) {
-                    Text("${(volume * 100f / max).roundToInt()}%", color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                    Text("${(volume * 100f / max).roundToInt()}%", color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
                 }
             }
             Row(
@@ -1139,6 +1138,6 @@ private fun SmallAction(label: String, icon: ImageVector? = null, onClick: () ->
             Icon(icon, contentDescription = null, tint = DashColors.TextSecondary, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(6.dp))
         }
-        Text(label, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, letterSpacing = 0.02.em, style = MaterialTheme.typography.labelMedium)
+        Text(label, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium)
     }
 }

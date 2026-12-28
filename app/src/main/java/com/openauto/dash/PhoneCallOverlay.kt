@@ -385,15 +385,15 @@ private fun CallPanel(call: PhoneCall) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                listOfNotNull(call.app, stringResource(R.string.phone_call_incoming)).joinToString(" · ").uppercase(),
-                color = DashColors.Accent, letterSpacing = 1.5.sp,
-                fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge
+                listOfNotNull(call.app, stringResource(R.string.phone_call_incoming)).joinToString(" · "),
+                color = DashColors.Accent,
+                fontWeight = FontWeight.Medium, style = MaterialTheme.typography.labelLarge
             )
             Spacer(Modifier.weight(1f))
             CallerAvatar(call, 148.dp)
             Spacer(Modifier.height(22.dp))
             Text(
-                callTitle(call), color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                callTitle(call), color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
                 maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.headlineMedium
             )
             if (call.name != null && call.number != null) {
@@ -422,7 +422,7 @@ private fun CallFullScreen(call: PhoneCall) {
             CallerAvatar(call, 140.dp)
             Spacer(Modifier.height(20.dp))
             Text(
-                callTitle(call), color = DashColors.TextPrimary, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                callTitle(call), color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.displaySmall
             )
             Spacer(Modifier.height(8.dp))

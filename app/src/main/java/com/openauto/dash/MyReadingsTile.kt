@@ -67,7 +67,7 @@ internal fun MyReadingsCard(modifier: Modifier = Modifier) {
                             Text(
                                 myReadingText(r, values[r.key]),
                                 color = if (values[r.key] != null) DashColors.TextPrimary else DashColors.Muted,
-                                fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis
+                                fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -180,7 +180,7 @@ internal fun MyReadingsSheet(onDismiss: () -> Unit) {
                     )
                 }
                 Spacer(Modifier.width(8.dp))
-                Text(myReadingText(r, values[r.key]), color = if (values[r.key] != null) DashColors.Good else DashColors.Muted, fontWeight = FontWeight.Bold)
+                Text(myReadingText(r, values[r.key]), color = if (values[r.key] != null) DashColors.Good else DashColors.Muted, fontWeight = FontWeight.SemiBold)
                 if (r.kind == MyReadingKind.TOTAL) {
                     TextButton(onClick = { MyReadings.resetTotal(r.key) }) { Text(stringResource(R.string.mine_reset), color = DashColors.AccentInk) }
                 }
