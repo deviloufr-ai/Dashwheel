@@ -221,7 +221,8 @@ private fun World3DPage(onGone: () -> Unit) {
             Box(Modifier.fillMaxSize().clickable(enabled = !flat, onClickLabel = stringResource(R.string.widgets_world3d_view)) { view = (view + 1) % World3DScript.VIEWS.size })
             if (state == World3DState.READY) {
                 if (nav.active && nav.instruction.isNotBlank()) Turn(nav, Modifier.align(Alignment.TopCenter))
-                Switch(flat, Modifier.align(Alignment.BottomStart)) { flat = it }
+                // Above the flat map's credits, which stand in that corner.
+                Switch(flat, Modifier.align(Alignment.BottomStart).padding(bottom = 28.dp)) { flat = it }
             }
         }
         when {
