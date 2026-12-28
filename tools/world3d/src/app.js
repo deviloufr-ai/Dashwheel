@@ -1,6 +1,7 @@
 import * as T from 'three';
 import demo from './route.json';
 import {makeCar} from './car.js';
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as Pack from './pack.js';
 import * as Walls from './walls.js';
 import {nearPhoto} from './near.js';
@@ -374,7 +375,10 @@ $('rate').onclick=()=>{S.rate=S.rate===1?3:1;$('rate').textContent=S.rate+'×'};
 $('cam').onclick=()=>{const o=['close','high','bird'];S.view=o[(o.indexOf(S.view)+1)%3];origin=null;$('cam').textContent={close:'Close',high:'High',bird:'Bird'}[S.view]};
 async function pullWalls(){try{const j=await(await fetch('walls/index.json',{cache:'no-store'})).json(),have=new Set(Walls.list.map(w=>w.id+w.q)),seen=new Set(j.map(w=>w.id+w.q));let ch=false;for(let i=Walls.list.length-1;i>=0;i--)if(!seen.has(Walls.list[i].id+Walls.list[i].q)){Walls.list.splice(i,1);ch=true}for(const w of j)if(!have.has(w.id+w.q)){Walls.list.push({...w,src:`walls/${w.tex||w.id}.jpg?q=${w.q}`});ch=true}if(ch)rematch()}catch(e){console.warn('walls',e)}}
 const rematch=()=>{for(const c of chunks.values())if(c.g){wallPics.match(c,world);c.lent=0}wAt=0};
-if(LIVE){document.body.classList.add('live');window.dashwheel={fix:fixAt,route(g,s){wantJam=s||'';wantRoute=g?decode(g,1e6):null;if(wantRoute&&wantRoute.length<2)wantRoute=null;useRoute();if(L.fix&&W){const f=L.fix,p=rt.free?null:project(f.x,f.z,true);if(p&&p.off<26){S.d=p.d;L.on=true;L.p={d:p.d,t:f.t}}}},look(n){if(sk!==n&&SKIES[n])setSky(n)},view(n){S.view=n;origin=null},mode:setMode,walls:pullWalls,state:()=>[...chunks.values()].some(c=>c.g)?'ready':L.off?'offline':'loading'}}
+// The driver's own car (car.glb: nose to +x, y up, wheels on the ground) in place of the drawn one; the drawn one stays when there is none.
+// shortcut: its wheels do not turn and its lamps do not light, the model names no parts for that here.
+let mine=null;function pullCar(){new GLTFLoader().load('car.glb?'+Date.now(),g=>{if(mine)car.remove(mine);mine=g.scene;mine.rotation.y=Math.PI/2;mine.traverse(m=>{if(m.isMesh){m.castShadow=true;m.material.envMap=env;m.material.envMapIntensity=.5}});for(const c of car.children)c.visible=false;car.add(mine)},null,()=>{if(mine){car.remove(mine);mine=null;for(const c of car.children)c.visible=true}})}
+if(LIVE){document.body.classList.add('live');window.dashwheel={car:pullCar,fix:fixAt,route(g,s){wantJam=s||'';wantRoute=g?decode(g,1e6):null;if(wantRoute&&wantRoute.length<2)wantRoute=null;useRoute();if(L.fix&&W){const f=L.fix,p=rt.free?null:project(f.x,f.z,true);if(p&&p.off<26){S.d=p.d;L.on=true;L.p={d:p.d,t:f.t}}}},look(n){if(sk!==n&&SKIES[n])setSky(n)},view(n){S.view=n;origin=null},mode:setMode,walls:pullWalls,state:()=>[...chunks.values()].some(c=>c.g)?'ready':L.off?'offline':'loading'}}
 $('sky').onclick=()=>{const o=Object.keys(SKIES);setSky(o[(o.indexOf(sk)+1)%o.length])};
 $('q').onclick=()=>{if(auto){auto=false;quality(0)}else if(lv<2)quality(lv+1);else{auto=true;quality(topLv)}};
 $('more').onclick=()=>{const o=$('extra').hidden;$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o)};
@@ -389,4 +393,4 @@ document.addEventListener('visibilitychange',()=>{t0=fAt=performance.now();fr=0}
 if(!LIVE)Walls.open().then(rematch);if(!LIVE)Pack.init({clip:async(f,say)=>{const r=await fromClip(f,say);if(r.error)return r.error;rematch();const n=(k,w)=>k?`${k} ${w}`:'';return[n(r.added,'new walls added'),n(r.better,'replaced by a better view'),n(r.had,'you already had'),n(r.poor,'too blurred or hidden')].filter(Boolean).join(', ')+`. Only ${r.frames} frames of the video were read.`},changed,car:()=>here(),visit:t=>drive([t.lon,t.lat],[2.0815,49.4322],'Beauvais')});
 fetch(TILEJSON).then(r=>r.json()).then(async j=>{tiles=j.tiles[0];if(LIVE)return;if(TEST){setRoute({...demo,dest:'Cathedral'});return}const t=TRIPS[0];if(!await drive(t[1],t[2],t[3],t[4]))setRoute({...demo,dest:'Cathedral'})}).catch(()=>{trouble();if(LIVE)setTimeout(()=>location.reload(),20e3)});
 requestAnimationFrame(loop);
-booted=true;if(LIVE)setTimeout(pullWalls,1500);
+booted=true;if(LIVE){setTimeout(pullWalls,1500);pullCar()}

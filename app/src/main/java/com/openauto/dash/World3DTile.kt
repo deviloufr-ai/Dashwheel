@@ -109,6 +109,9 @@ internal object World3DScript {
 
     const val WALLS = "dashwheel.walls()"
 
+    /** The driver's own car changed, came or went: the page asks for car.glb again. */
+    const val CAR = "dashwheel.car()"
+
     fun look(light: Boolean): String = "dashwheel.look('${if (light) "Day" else "Night"}')"
 
     fun view(index: Int): String = "dashwheel.view('${VIEWS[index.mod(VIEWS.size)]}')"
@@ -159,6 +162,7 @@ private fun World3DPage(onGone: () -> Unit) {
     val guided = guidance?.route ?: shadow
     val nav by NavDirections.state.collectAsState()
     val walls by WorldWalls.version.collectAsState()
+    val carModel = MyCarLook.shown.collectAsState().value?.model
     var flat by rememberSaveable { mutableStateOf(false) }
     DisposableEffect(Unit) {
         ShadowRoute.mapsShown.update { it + 1 }
@@ -202,6 +206,7 @@ private fun World3DPage(onGone: () -> Unit) {
     }
     LaunchedEffect(web, up, guided) { if (up) web?.run(World3DScript.route(guided?.geometry, guided?.let(World3DScript::traffic).orEmpty())) }
     LaunchedEffect(web, up, walls) { if (up) web?.run(World3DScript.WALLS) }
+    LaunchedEffect(web, up, carModel) { if (up) web?.run(World3DScript.CAR) }
     // The world is there before its flat map can be: the map centres on the car.
     LaunchedEffect(web, state, flat) { if (state == World3DState.READY) web?.run(World3DScript.mode(flat)) }
     LaunchedEffect(web, up, light) { if (up) web?.run(World3DScript.look(light)) }
@@ -257,6 +262,10 @@ private fun worldView(context: Context, onGone: () -> Unit): WebView? = runCatch
                 if (request.url.host != HOST) return null
                 request.url.path?.removePrefix("/world3d/walls/")?.takeIf { it != request.url.path }?.let { name ->
                     runCatching { WorldWalls.open(context, name) }.getOrNull()?.let { (type, data) -> return WebResourceResponse(type, "utf-8", data) }
+                }
+                // The driver's own car in 3D, when a car pack brought one.
+                if (request.url.path == "/world3d/car.glb") MyCarLook.shown.value?.model?.let { file ->
+                    runCatching { file.inputStream() }.getOrNull()?.let { return WebResourceResponse("model/gltf-binary", null, it) }
                 }
                 val page = if (request.url.path == "/world3d/index.html") runCatching { context.assets.open("world3d/index.html") }.getOrNull() else null
                 return if (page != null) WebResourceResponse("text/html", "utf-8", page) else WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), null)

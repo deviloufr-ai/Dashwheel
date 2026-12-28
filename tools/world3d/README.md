@@ -35,6 +35,7 @@ With `#live` the page has no controls of its own. Dashwheel calls `window.dashwh
 - `route(polyline6, traffic)` the guided route, `null` without one; `traffic` a letter for each stretch of its line (`l` flows, `m`, `h`, `s` stands, `u` not known), empty without word of it
 - `look('Day' | 'Night')` and `view('close' | 'high' | 'bird')`
 - `mode('map' | 'drive')` the flat map or the 3D drive
+- `car()` the driver's own 3D car came, changed or went: it reads `car.glb` again and keeps its drawn car when there is none
 - `walls()` new wall photos came: it reads `walls/index.json` and `walls/<id>.jpg` again (`tex` in the list names another wall's photo to wear)
 - `state()` answers `loading`, `ready`, `offline` or `nogl`
 
