@@ -29,7 +29,10 @@ internal object WorldWalls {
     private const val SAME_DEG = 28f
     private const val SAME_WIDTH = 1.3f
 
-    internal data class Wall(val id: String, val lat: Double, val lon: Double, val facing: Float, val widthM: Float, val heightM: Float, val seen: Int)
+    internal data class Wall(val id: String, val lat: Double, val lon: Double, val facing: Float, val widthM: Float, val heightM: Float, val seen: Int, val tex: String = "") {
+        /** The photo it wears: its own, or that of the wall the phone found it nine tenths like. */
+        val photo get() = tex.ifEmpty { id }
+    }
 
     private val io = Executors.newSingleThreadExecutor()
     private var dir: File? = null
@@ -46,8 +49,8 @@ internal object WorldWalls {
         runCatching {
             val a = JSONArray(File(d, INDEX).takeIf { it.exists() }?.readText() ?: "[]")
             for (i in 0 until a.length()) a.getJSONObject(i).let { o ->
-                val w = Wall(o.getString("id"), o.getDouble("lat"), o.getDouble("lon"), o.getDouble("hd").toFloat(), o.getDouble("w").toFloat(), o.getDouble("h").toFloat(), o.getInt("q"))
-                if (File(d, "${w.id}.jpg").exists()) walls[w.id] = w
+                val w = Wall(o.getString("id"), o.getDouble("lat"), o.getDouble("lon"), o.getDouble("hd").toFloat(), o.getDouble("w").toFloat(), o.getDouble("h").toFloat(), o.getInt("q"), o.optString("tex"))
+                if (File(d, "${w.photo}.jpg").exists()) walls[w.id] = w
             }
         }.onFailure { Log.w(TAG, "walls not read: ${it.message}") }
         dir = d
@@ -70,13 +73,15 @@ internal object WorldWalls {
         io.execute {
             runCatching {
                 val d = load(app)
-                val w = Wall(m.id, m.lat, m.lon, m.facing, m.widthM, m.heightM, m.seen)
-                val sound = safe(m.id) && m.jpeg.length < MAX_JPEG * 4 / 3 && m.lat in -85.0..85.0 && m.lon in -180.0..180.0 && m.widthM in 1f..80f && m.heightM in 1f..60f
+                val w = Wall(m.id, m.lat, m.lon, m.facing, m.widthM, m.heightM, m.seen, m.like)
+                val sound = safe(m.id) && m.jpeg.length < MAX_JPEG * 4 / 3 && (m.like.isEmpty() || safe(m.like) && File(d, "${m.like}.jpg").exists()) && m.lat in -85.0..85.0 && m.lon in -180.0..180.0 && m.widthM in 1f..80f && m.heightM in 1f..60f
                 val before = synchronized(this) { if (sound) same(walls.values, w) else null }
                 if (sound && (before == null || w.seen > before.seen)) {
-                    val part = File(d, "${w.id}.part")
-                    part.writeBytes(Base64.getDecoder().decode(m.jpeg))
-                    check(part.renameTo(File(d, "${w.id}.jpg"))) { "could not rename" }
+                    if (m.like.isEmpty()) {
+                        val part = File(d, "${w.id}.part")
+                        part.writeBytes(Base64.getDecoder().decode(m.jpeg))
+                        check(part.renameTo(File(d, "${w.id}.jpg"))) { "could not rename" }
+                    }
                     synchronized(this) {
                         if (before != null && before.id != w.id) drop(d, before.id)
                         walls.remove(w.id)
@@ -91,13 +96,14 @@ internal object WorldWalls {
         }
     }
 
+    // shortcut: a wall dropped takes its photo with it, and the walls wearing it go bare until seen again; count the wearers if that shows.
     private fun drop(d: File, id: String) {
         walls.remove(id)
         File(d, "$id.jpg").delete()
     }
 
     private fun json(): String = JSONArray(walls.values.map { w ->
-        JSONObject().put("id", w.id).put("lat", w.lat).put("lon", w.lon).put("hd", w.facing.toDouble()).put("w", w.widthM.toDouble()).put("h", w.heightM.toDouble()).put("q", w.seen)
+        JSONObject().put("id", w.id).put("lat", w.lat).put("lon", w.lon).put("hd", w.facing.toDouble()).put("w", w.widthM.toDouble()).put("h", w.heightM.toDouble()).put("q", w.seen).apply { if (w.tex.isNotEmpty()) put("tex", w.tex) }
     }).toString()
 
     /** What the page asks for under walls/: the list, or one wall's photo; null for anything else. */

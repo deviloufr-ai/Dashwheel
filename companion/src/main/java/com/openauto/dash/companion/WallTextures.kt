@@ -9,14 +9,18 @@ import com.openauto.dash.link.WallTexture
 import com.openauto.dash.link.WallTextureAck
 import com.openauto.dash.roadwatch.WallPhoto
 import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
 import java.io.File
+import java.io.FileOutputStream
 import java.util.Base64
 import java.util.concurrent.Executors
 
 /**
  * The walls Road watch's camera sees, for the car's World in 3D ([WallTexture]): each is photographed once, and again
  * only when seen a fifth wider, on this drive or a later one. Kept on the phone until the car has it, then only how
- * wide it was seen is remembered, so it is never made or sent twice.
+ * wide it was seen is remembered, so it is never made or sent twice. A wall whose photo is nine tenths the same as one
+ * already made gets no photo of its own: the car is told to dress it in that one.
  */
 internal object WallTextures {
     private const val TAG = "WallTextures"
@@ -29,6 +33,17 @@ internal object WallTextures {
     private const val MAX_WAITING = 400
     /** A photo with more of it green than this is a hedge or a tree, not a wall. */
     private const val MAX_GREEN = 0.42f
+    /** A photo this much the same as one already made, of a wall about as big, is not made again: the wall wears the first. */
+    private const val SAME = 0.9f
+    private const val SAME_SIZE = 1.3f
+    /** The photos remembered for that, the newest; each is a name, a size and a [WallPhoto.signature]. */
+    private const val MAX_KNOWN = 3_000
+    private const val KNOWN = "wall_known"
+
+    private class Known(val id: String, val widthM: Float, val heightM: Float, val sign: ByteArray)
+    /** Only touched on [io]. */
+    private val known = ArrayList<Known>()
+    private var knownFile: File? = null
 
     private var dir: File? = null
     private var widths: SharedPreferences? = null
@@ -43,6 +58,19 @@ internal object WallTextures {
         val app = context.applicationContext
         widths = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         dir = File(app.filesDir, "wall_textures").apply { mkdirs() }
+        val file = File(app.filesDir, KNOWN).also { knownFile = it }
+        io.execute {
+            runCatching {
+                if (file.exists()) DataInputStream(file.inputStream().buffered()).use { s ->
+                    while (true) known += Known(s.readUTF(), s.readFloat(), s.readFloat(), ByteArray(WallPhoto.GRID * WallPhoto.GRID * 3).also { s.readFully(it) })
+                }
+            }
+            // Read to its end (or to a record cut short); only the newest are kept.
+            if (known.size > MAX_KNOWN) {
+                known.subList(0, known.size - MAX_KNOWN).clear()
+                runCatching { DataOutputStream(file.outputStream().buffered()).use { s -> known.forEach { write(s, it) } } }
+            }
+        }
     }
 
     private fun key(id: Long, wall: Int) = "${java.lang.Long.toHexString(id)}_$wall"
@@ -62,15 +90,36 @@ internal object WallTextures {
         io.execute {
             runCatching {
                 if (green(pixels) > MAX_GREEN) return@execute
-                val photo = Bitmap.createBitmap(pixels, WallPhoto.TEXTURE, WallPhoto.TEXTURE, Bitmap.Config.ARGB_8888)
-                val jpeg = ByteArrayOutputStream().also { photo.compress(Bitmap.CompressFormat.JPEG, 86, it) }.toByteArray()
-                photo.recycle()
-                val message = WallTexture(name, place.lat, place.lon, place.facingDeg, place.widthM, place.heightM, wide, Base64.getEncoder().encodeToString(jpeg))
+                val sign = WallPhoto.signature(pixels, WallPhoto.TEXTURE)
+                val like = known.firstOrNull {
+                    it.id != name && it.widthM / place.widthM < SAME_SIZE && place.widthM / it.widthM < SAME_SIZE &&
+                        it.heightM / place.heightM < SAME_SIZE && place.heightM / it.heightM < SAME_SIZE && WallPhoto.alike(it.sign, sign) >= SAME
+                }
+                val jpeg = if (like != null) "" else {
+                    val photo = Bitmap.createBitmap(pixels, WallPhoto.TEXTURE, WallPhoto.TEXTURE, Bitmap.Config.ARGB_8888)
+                    val bytes = ByteArrayOutputStream().also { photo.compress(Bitmap.CompressFormat.JPEG, 86, it) }.toByteArray()
+                    photo.recycle()
+                    // A photo of its own: later walls like it wear it too.
+                    known.removeAll { it.id == name }
+                    Known(name, place.widthM, place.heightM, sign).let { k ->
+                        known += k
+                        knownFile?.let { f -> DataOutputStream(FileOutputStream(f, true).buffered()).use { write(it, k) } }
+                    }
+                    Base64.getEncoder().encodeToString(bytes)
+                }
+                val message = WallTexture(name, place.lat, place.lon, place.facingDeg, place.widthM, place.heightM, wide, jpeg, like?.id.orEmpty())
                 File(d, name).writeBytes(LinkCodec.encode(message))
                 val waiting = d.listFiles().orEmpty()
                 if (waiting.size > MAX_WAITING) waiting.sortedBy { it.lastModified() }.take(waiting.size - MAX_WAITING).forEach { it.delete() }
             }.onFailure { Log.w(TAG, "wall not kept: ${it.message}") }
         }
+    }
+
+    private fun write(s: DataOutputStream, k: Known) {
+        s.writeUTF(k.id)
+        s.writeFloat(k.widthM)
+        s.writeFloat(k.heightM)
+        s.write(k.sign)
     }
 
     /** The share of [pixels] that is leaves. */

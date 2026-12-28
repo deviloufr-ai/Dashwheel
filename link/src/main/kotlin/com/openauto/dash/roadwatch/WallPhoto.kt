@@ -128,6 +128,29 @@ object WallPhoto {
         return along > 0.02f && along < 0.985f && on > 0f && on < 1f
     }
 
+    /** A photo in little, for telling two alike ([alike]): the mean colour of each square of a [GRID] x [GRID] grid, red, green, blue. */
+    fun signature(pixels: IntArray, size: Int): ByteArray {
+        val sums = IntArray(GRID * GRID * 3)
+        val cell = size / GRID
+        for (y in 0 until cell * GRID) for (x in 0 until cell * GRID) {
+            val p = pixels[y * size + x]
+            val i = (y / cell * GRID + x / cell) * 3
+            sums[i] += p shr 16 and 255
+            sums[i + 1] += p shr 8 and 255
+            sums[i + 2] += p and 255
+        }
+        return ByteArray(sums.size) { (sums[it] / (cell * cell)).toByte() }
+    }
+
+    /** How alike two [signature]s are: 1 the same, 0 black against white. */
+    fun alike(a: ByteArray, b: ByteArray): Float {
+        var d = 0
+        for (i in a.indices) d += abs((a[i].toInt() and 255) - (b[i].toInt() and 255))
+        return 1f - d / (a.size * 255f)
+    }
+
+    const val GRID = 8
+
     /** Where a wall stands on the Earth: its middle, the way it faces (degrees from north), its width and the height its photo covers. */
     class Place(val lat: Double, val lon: Double, val facingDeg: Float, val widthM: Float, val heightM: Float)
 

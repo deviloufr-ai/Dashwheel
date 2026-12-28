@@ -273,6 +273,13 @@ class RoadPictureTest {
         val texture = WallPhoto.texture(house, pick.wall, view) { u, v -> ((u * 255).toInt() shl 16) or (v * 255).toInt() }
         assertEquals(WallPhoto.TEXTURE * WallPhoto.TEXTURE, texture.size)
         assertTrue((texture[0] shr 16 and 255) < (texture[WallPhoto.TEXTURE - 1] shr 16 and 255))
+        // Two photos are alike when little differs: the same wall a shade darker is, one with a dark gate over a third of it is not.
+        val size = WallPhoto.TEXTURE
+        val plain = WallPhoto.signature(IntArray(size * size) { 0xB0A898 }, size)
+        assertEquals(WallPhoto.GRID * WallPhoto.GRID * 3, plain.size)
+        assertEquals(1f, WallPhoto.alike(plain, plain), 0f)
+        assertTrue(WallPhoto.alike(plain, WallPhoto.signature(IntArray(size * size) { 0xA09888 }, size)) > 0.9f)
+        assertTrue(WallPhoto.alike(plain, WallPhoto.signature(IntArray(size * size) { if (it % size < size / 3) 0x201810 else 0xB0A898 }, size)) < 0.9f)
         // The car heads east: what is right of it is south, and the wall along the road faces it, north.
         val place = WallPhoto.place(house, pick.wall, 49.0, 2.0, 90.0)
         assertEquals(49.0 - 8 / 111_320.0, place.lat, 1e-7)

@@ -9,8 +9,13 @@ The page behind the World in 3D tile (`World3DTile.kt`), experimental. It draws 
 | IGN BD ORTHO | France: the ground and the roof colours |
 | IGN RGE ALTI, else the Terrarium tiles | Terrain |
 | IGN RPG | France: crops and pasture |
+| IGN LiDAR HD (heights above the ground), the land registry's plots | France: garden walls, hedges, bushes and trees around the houses |
 
-Façades nobody photographed, single trees outside the mapped woods, animals and the car are made up.
+Façades nobody photographed, single trees where the laser survey has not flown, animals and the car are made up.
+
+## Walls, hedges and trees from the laser survey
+
+Where the plots are small (houses and gardens), the worker reads the survey's heights a metre a pixel, 400 m at a time, as its tinted picture (`heights` in `worker.js`). A piece of a plot's boundary with something 0.5 to 2.6 m tall on it is a hedge where the aerial photo is green, else a wall. Green things that tall inside the plots are bushes, taller ones trees, and a tree from the map is dropped where the survey saw none. A wire fence is too thin for the survey and is not drawn. On the lowest quality none of this is fetched or drawn. Outside France nothing of this is drawn: the map tiles used carry no walls or fences.
 
 ## Real walls
 
@@ -30,7 +35,7 @@ With `#live` the page has no controls of its own. Dashwheel calls `window.dashwh
 - `route(polyline6, traffic)` the guided route, `null` without one; `traffic` a letter for each stretch of its line (`l` flows, `m`, `h`, `s` stands, `u` not known), empty without word of it
 - `look('Day' | 'Night')` and `view('close' | 'high' | 'bird')`
 - `mode('map' | 'drive')` the flat map or the 3D drive
-- `walls()` new wall photos came: it reads `walls/index.json` and `walls/<id>.jpg` again
+- `walls()` new wall photos came: it reads `walls/index.json` and `walls/<id>.jpg` again (`tex` in the list names another wall's photo to wear)
 - `state()` answers `loading`, `ready`, `offline` or `nogl`
 
 Without `#live` the page is a simulated drive for trying it in a browser on a computer.

@@ -103,12 +103,12 @@ data class RoadSketch(val picture: RoadPicture) : LinkMessage
  * Phone → head unit: a wall Road watch's camera saw, laid flat ([com.openauto.dash.roadwatch.WallPhoto.texture]), for
  * the World in 3D to wear. Sent once for each wall, and again only when the camera saw it a fifth wider. [lat], [lon]:
  * its middle; [facing]: the way it faces, degrees from north; [seen]: how many pixels wide the camera saw it; [jpeg] in
- * base64. Answered with a [WallTextureAck]: until then the phone keeps it to send again.
+ * base64, or empty with [like]: the id of a wall sent before whose photo is nine tenths the same, to wear instead. Answered with a [WallTextureAck]: until then the phone keeps it to send again.
  */
 @Serializable
 @SerialName("wall_texture")
 data class WallTexture(
-    val id: String, val lat: Double, val lon: Double, val facing: Float, val widthM: Float, val heightM: Float, val seen: Int, val jpeg: String
+    val id: String, val lat: Double, val lon: Double, val facing: Float, val widthM: Float, val heightM: Float, val seen: Int, val jpeg: String, val like: String = ""
 ) : LinkMessage
 
 /** Head unit → phone: the [WallTexture] [id] is kept (or was no better than the one held). */

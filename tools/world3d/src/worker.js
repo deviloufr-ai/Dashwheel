@@ -25,10 +25,39 @@ const toW=p=>{const a=(p[0]+180)/360,f=p[1]*Math.PI/180,b=(1-Math.log(Math.tan(f
 async function wfs(layer,props,x0,z0,x1,z1){const[w,n]=lonlat(x0,z0),[e,s]=lonlat(x1,z1);const j=await get(`${IGN}wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=${layer}&OUTPUTFORMAT=application/json&COUNT=5000&SRSNAME=EPSG:4326&PROPERTYNAME=${props}&BBOX=${w.toFixed(6)},${s.toFixed(6)},${e.toFixed(6)},${n.toFixed(6)},CRS:84`,'json');return j.features.filter(f=>f.geometry)}
 const polysOf=g=>(g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[]).map(p=>p.map(r=>r.map(toW)));
 const linesOf=g=>(g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[]).map(l=>l.map(toW));
+// The page's quality, 0 the best: at the lowest the plots and the laser survey are left out, so a slow screen loads and draws what it did before them.
+let Q=1;
 function ign(tx,ty,hi){const S=W.S,x0=(tx/N-W.ox)*W.K,z0=(ty/N-W.oy)*W.K,x1=x0+S,z1=z0+S,[lo,la]=lonlat(x0,z0);
   return(async()=>{if(lo<-5.3||lo>9.7||la<41.2||la>51.2)return null;const f=(l,p,m=0)=>wfs(l,p,x0-m,z0-m,x1+m,z1+m).catch(e=>null),B='BDTOPO_V3:';
     const[bat,veg,rpg,pts,pyl,wire,road,tank]=await Promise.all([f(B+'batiment','nature,usage_1,construction_legere,nombre_d_etages,materiaux_des_murs,materiaux_de_la_toiture,hauteur,altitude_minimale_sol,altitude_maximale_toit,altitude_minimale_toit,geometrie'),f(B+'zone_de_vegetation','nature,geometrie'),f('RPG.LATEST:parcelles_graphiques','code_cultu,code_group,geom'),f(B+'construction_ponctuelle','nature,nature_detaillee,hauteur,geometrie'),f(B+'pylone','hauteur,geometrie'),f(B+'ligne_electrique','voltage,geometrie'),f(B+'troncon_de_route','nature,largeur_de_chaussee,nombre_de_voies,position_par_rapport_au_sol,geometrie',45),f(B+'reservoir','nature,hauteur,geometrie')]);
-    return{bat,veg,rpg,pts,pyl,wire,road,tank}})()}
+    // the land registry's plots, a quarter of the square at a time: a town's quarter stays under the 5000 a request gives
+    const h=S/2,par=Q>1?[]:(await Promise.all([[0,0],[h,0],[0,h],[h,h]].map(([i,j])=>wfs('CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle','geom',x0+i,z0+j,x0+i+h,z0+j+h).catch(()=>[])))).flat();
+    return{bat,veg,rpg,pts,pyl,wire,road,tank,par}})()}
+/* ---------- garden walls and hedges: what the laser survey (IGN LiDAR HD) finds standing on a plot's boundary ---------- */
+// The survey's heights above the ground over a square, a metre a pixel, read off its tinted picture (a seventh of the
+// weight of the numbers): the red runs 148 at the ground to 244 at 9 m. Null where the survey has not flown yet.
+async function heights(x0,z0,n){const M=40075016.686,k=M/W.K,L=(x0+W.ox*W.K)*k-M/2,T=M/2-(z0+W.oy*W.K)*k;
+  const b=await get(`${IGN}wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.WGS84G&STYLES=hypso_mnh&FORMAT=image/png&CRS=EPSG:3857&BBOX=${L},${T-n*k},${L+n*k},${T}&WIDTH=${n}&HEIGHT=${n}`,'blob'),i=await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'});
+  const c=new OffscreenCanvas(n,n).getContext('2d',{willReadFrequently:true});c.drawImage(i,0,0);i.close();const d=c.getImageData(0,0,n,n).data,o=new Float32Array(n*n);let any=0;for(let j=0;j<n*n;j++){o[j]=d[j*4+3]?(d[j*4]-148)/10.4:0;if(d[j*4+3])any=1}return any?o:null}
+/**
+ * Pieces of the small plots' boundaries where something 0.5 to 2.6 m tall stands, as [ax,az,bx,bz,height]: those [first]
+ * says yes to before the others, [max] at most. [h] gives the height standing at a place, null where no picture was read;
+ * [sq] the squares read.
+ */
+async function fences(par,x0,z0,ok,first,max){const T=400,seen=new Set(),E=[],sq=new Map();
+  for(const f of par)for(const P of polysOf(f.geometry)){if(Math.abs(area(P[0]))>4000)continue; // a field's edge is a hedge already, or nothing
+    for(const r of P)for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),k=[a,b].map(p=>Math.round(p[0]*4)+','+Math.round(p[1]*4)).sort().join();if(L<1.5||seen.has(k))continue;seen.add(k);
+      const n=Math.ceil(L/3);for(let j=0;j<n;j++){const p=[mix(a[0],b[0],j/n),mix(a[1],b[1],j/n),mix(a[0],b[0],(j+1)/n),mix(a[1],b[1],(j+1)/n)];if(ok((p[0]+p[2])/2,(p[1]+p[3])/2))E.push([...p,(b[1]-a[1])/L,-(b[0]-a[0])/L])}}}
+  const F=e=>first((e[0]+e[2])/2,(e[1]+e[3])/2)?0:1;E.sort((a,b)=>F(a)-F(b));
+  const key=e=>Math.floor(((e[0]+e[2])/2-x0)/T)+'/'+Math.floor(((e[1]+e[3])/2-z0)/T),count=new Map();for(const e of E)count.set(key(e),(count.get(key(e))||0)+1);
+  // only the squares with enough boundaries to be worth their picture
+  for(const[k,c]of count)if(c>=12){const[i,j]=k.split('/').map(Number);sq.set(k,heights(x0+i*T-2,z0+j*T-2,T+4).then(g=>g&&{g,x:x0+i*T-2,z:z0+j*T-2,n:T+4}).catch(()=>null))}
+  const out=[];for(const e of E){const q=await sq.get(key(e));if(!q)continue;const at=(x,z)=>q.g[clamp(z-q.z|0,0,q.n-1)*q.n+clamp(x-q.x|0,0,q.n-1)];
+    // the tallest thing within a metre of the line, at three places along the piece; the middle one of the three
+    const h=[.17,.5,.83].map(t=>{const x=mix(e[0],e[2],t),z=mix(e[1],e[3],t);return Math.max(at(x,z),at(x+e[4],z+e[5]),at(x-e[4],z-e[5]))}).sort((a,b)=>a-b)[1];
+    if(h>=.5&&h<=2.6&&out.length<max)out.push([e[0],e[1],e[2],e[3],h])}
+  const got=new Map();for(const[k,q]of sq){const v=await q;if(v)got.set(k,v)}
+  return{walls:out,sq:[...got.values()],h(x,z){const q=got.get(Math.floor((x-x0)/T)+'/'+Math.floor((z-z0)/T));return q?q.g[clamp(z-q.z|0,0,q.n-1)*q.n+clamp(x-q.x|0,0,q.n-1)]:null}}}
 async function ortho(tx,ty,z,P){ // aerial photo tiles, stitched
   const m=2**(z-14),q=P/m,c=new OffscreenCanvas(P,P),g=c.getContext('2d');let ok=0;const jobs=[];for(let j=0;j<m;j++)for(let i=0;i<m;i++)jobs.push(get(`${IGN}wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${ty*m+j}&TILECOL=${tx*m+i}`,'blob').then(createImageBitmap).then(b=>{g.drawImage(b,i*q,j*q,q,q);b.close();ok++}).catch(()=>{}));
   await Promise.all(jobs);return ok>=m*m*.95?c:null}
@@ -188,12 +217,12 @@ async function build(tx,ty,hi,P){
   const hAt=(x,z)=>{const u=clamp((x-x0)/cs,0,n-1e-3),v=clamp((z-z0)/cs,0,n-1e-3),i=u|0,j=v|0,f=u-i,g=v-j,a=H[j*V+i],b=H[j*V+i+1],c=H[j*V+V+i],d=H[j*V+V+i+1];return f+g<1?a+(b-a)*f+(c-a)*g:d+(c-d)*(1-f)+(b-d)*(1-g)}; // same split as the triangles
 
   // occupancy, 2 m cells: 1 = keep plants off; roadId tells whose surface it is
-  const G=2,M=Math.ceil(S/G),occ=new Uint8Array(M*M),rid=new Uint16Array(M*M),verge=new Uint8Array(M*M);
+  const G=2,M=Math.ceil(S/G),occ=new Uint8Array(M*M),rid=new Uint16Array(M*M),verge=new Uint8Array(M*M),front=new Uint8Array(M*M);
   const cells=(x,z,r,f)=>{const a=Math.max(0,Math.floor((x-r-x0)/G)),b=Math.min(M-1,Math.floor((x+r-x0)/G)),c=Math.max(0,Math.floor((z-r-z0)/G)),d=Math.min(M-1,Math.floor((z+r-z0)/G));for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)f(j*M+i)};
   const at=(A,x,z)=>{const i=(x-x0)/G|0,j=(z-z0)/G|0;return x<x0||z<z0||i>=M||j>=M?0:A[j*M+i]};
-  for(const l of roads)for(let i=0;i<l.q.length-1;i++){const a=l.q[i],b=l.q[i+1];for(let t=0;t<1;t+=.34){const x=mix(a.x,b.x,t),z=mix(a.z,b.z,t);cells(x,z,l.w/2+(l.rank>4?3.4:1.2),k=>occ[k]=1);if(l.rank>-1&&!l.br)cells(x,z,l.w/2-.6,k=>rid[k]=l.id);if(l.rank>0)cells(x,z,l.rank>4?95:55,k=>{verge[k]=1})}}
+  for(const l of roads)for(let i=0;i<l.q.length-1;i++){const a=l.q[i],b=l.q[i+1];for(let t=0;t<1;t+=.34){const x=mix(a.x,b.x,t),z=mix(a.z,b.z,t);cells(x,z,l.w/2+(l.rank>4?3.4:1.2),k=>occ[k]=1);if(l.rank>-1&&!l.br)cells(x,z,l.w/2-.6,k=>rid[k]=l.id);if(l.rank>0){cells(x,z,l.rank>4?95:55,k=>{verge[k]=1});cells(x,z,l.w/2+14,k=>{front[k]=1})}}}
 
-  const m=new Mesh(),rm=new Mesh();m.ox=rm.ox=x0;m.oz=rm.oz=z0;const inst=[];let nb=0,nt=0;
+  const m=new Mesh(),rm=new Mesh();m.ox=rm.ox=x0;m.oz=rm.oz=z0;const inst=[];let nb=0,nt=0,nf=0;
   const foot=[],bd=[],wl=[],wb=[];
   let px=null;const PQ=768;if(photo){const o=new OffscreenCanvas(PQ,PQ),c=o.getContext('2d',{willReadFrequently:true});c.drawImage(photo,0,0,PQ,PQ);px=c.getImageData(0,0,PQ,PQ).data;o.width=o.height=1}
   const shot=(x,z)=>{const i=((clamp((z-z0)/S,0,.9999)*PQ|0)*PQ+(clamp((x-x0)/S,0,.9999)*PQ|0))*4;return[px[i],px[i+1],px[i+2]]};
@@ -202,7 +231,9 @@ async function build(tx,ty,hi,P){
     I.had=true;I.bat=null;for(const b of blds)if(b.ign.rise==null)b.ign.rise=b.h<14&&!/Industriel|Commercial/.test(b.ign.use)?2.2:0}
   if(px)for(const b of blds){const o=b.r[0],bb=bounds(o),c=[];for(let i=1;i<5;i++)for(let j=1;j<5;j++){const x=mix(bb[0],bb[2],i/5),z=mix(bb[1],bb[3],j/5);if(inside(x,z,[o]))c.push(shot(x,z))}if(c.length>2){c.sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);const k=c.slice(c.length*.35|0,Math.ceil(c.length*.85)),m=[0,1,2].map(t=>k.reduce((s,q)=>s+q[t],0)/k.length);if(!(m[1]>m[0]*1.08&&m[1]>m[2]*1.1))b.roof=m.map(v=>clamp(v*1.02+4,34,226))}}
   for(const b of blds){const v0=m.k,w0=wl.length/8,f=building(m,b,hAt,inb,wl);if(!f)continue;nb++;bd.push(v0,m.k,f.mat,f.cx,f.cz);for(let i=w0;i<wl.length/8;i++)wb.push(bd.length/5-1);foot.push(b.r[0]);const g=f.bb;for(let z=g[1]-1.5;z<=g[3]+2;z+=G)for(let x=g[0]-1.5;x<=g[2]+2;x+=G)cells(x,z,.6,k=>occ[k]=1)}
-  const put=(x,z,t,s)=>{let c=0;if(px){const q=shot(x,z),l=q[0]+q[1]+q[2]||1;c=1+(clamp(q[0]/l*3,.55,1.35)*100|0)*256+(clamp(q[2]/l*3,.35,1.2)*100|0)}inst.push(x-x0,hAt(x,z),z-z0,s,rand(),t,c);nt++}; // t: 0 broadleaf 1 tall 2 conifer 3 bush
+  // what the laser survey saw standing, where the plots are small: walls, hedges, bushes, and whether a tree is there
+  const LZ=I&&I.par&&I.par.length?await fences(I.par,x0,z0,inb,(x,z)=>at(front,x,z),7000).catch(()=>null)||{walls:[],sq:[],h:()=>null}:{walls:[],sq:[],h:()=>null};
+  const put=(x,z,t,s)=>{if(t!==3){const h=LZ.h(x,z);if(h!=null&&h<2.5)return}let c=0;if(px){const q=shot(x,z),l=q[0]+q[1]+q[2]||1;c=1+(clamp(q[0]/l*3,.55,1.35)*100|0)*256+(clamp(q[2]/l*3,.35,1.2)*100|0)}inst.push(x-x0,hAt(x,z),z-z0,s,rand(),t,c);nt++}; // t: 0 broadleaf 1 tall 2 conifer 3 bush
 
   // road ribbons, bridges, rails
   const GREY=[150,148,142];
@@ -253,9 +284,16 @@ async function build(tx,ty,hi,P){
   for(const t of all)for(const p of t.poi)if(inb(p[0],p[1])&&!lab.some(q=>q[3]===p[2]&&Math.hypot(q[0]+x0-p[0],q[2]+z0-p[1])<60))lab.push([p[0]-x0,hAt(p[0],p[1]),p[1]-z0,p[2],p[3],p[4]]);
   for(const f of me&&!useIgn?me.polys:me?me.polys.filter(f=>f.c==='res'&&!px):[]){if(!f.r)continue;const st={wood:6.2,orchard:8,res:12,park:15,grass:26,farm:70}[f.c];if(!st)continue;const b=bounds(f.r[0]);
     for(let z=Math.max(z0,b[1]);z<Math.min(z0+S,b[3]);z+=st)for(let x=Math.max(x0,b[0]);x<Math.min(x0+S,b[2]);x+=st){const j=f.c==='orchard'?.12:1,px=x+rand()*st*j,pz=z+rand()*st*j,v=rand();if(!inb(px,pz)||at(occ,px,pz))continue;
-      if(f.c==='wood'){if(!at(verge,px,pz)&&v>.4)continue}else if(f.c==='res'){if(v>.42)continue}else if(f.c==='grass'||f.c==='park'){if(v>.5)continue}else if(f.c==='farm'&&v>.05)continue;
+      if(f.c==='wood'){if(!at(verge,px,pz)&&v>.4)continue}else if(f.c==='res'){if(v>.42&&LZ.h(px,pz)==null)continue}else if(f.c==='grass'||f.c==='park'){if(v>.5)continue}else if(f.c==='farm'&&v>.05)continue;
       if(nt>11000||!inside(px,pz,f.r))continue;const u=rand();
       if(f.c==='wood')put(px,pz,u<.6?0:u<.86?1:u<.92?2:3,.95+rand()*.6);else if(f.c==='orchard')put(px,pz,0,.45);else if(f.c==='res')put(px,pz,u<.5?3:u<.85?0:u<.93?1:2,.5+rand()*.4);else put(px,pz,u<.3?3:0,.75+rand()*.5)}}
+
+  // garden walls and hedges around the houses: a hedge where the aerial photo is green there, else a wall, of brick, render or stone by the plot
+  for(const[ax,az,bx,bz,h]of LZ.walls){const cx=(ax+bx)/2,cz=(az+bz)/2,L=Math.hypot(bx-ax,bz-az),y=hAt(cx,cz),q=px?shot(cx,cz):[0,0,0],k=Math.abs(Math.round(ax/9)*31+Math.round(az/9)*17)%5;
+    if(q[1]>q[0]*1.06&&q[1]>q[2]*1.1)m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2+.2,.45,y-.5,y+h,[q[0]*.55+18,q[1]*.5+30,q[2]*.5+12],7);
+    else m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2,.11,y-.5,y+h,k<2?[152,88,66]:k<4?[206,198,182]:[150,146,138],k<2?6:4);nf++}
+  // the gardens' bushes and trees: something green, 0.6 to 2.5 m tall, or over 4 m and green or in its own shade, off the roads and the houses
+  if(px){let n=0,nb2=0;for(const q of LZ.sq)for(let j=3;j<q.n;j+=4)for(let i=3;i<q.n;i+=4){const h=q.g[j*q.n+i],x=q.x+i+.5,z=q.z+j+.5,tree=h>=4&&(i-3)%8==0&&(j-3)%8==0;if(h<.6||h>2.5&&!tree||(tree?n>2500:nb2>1500)||!inb(x,z)||at(occ,x,z)||!at(verge,x,z)||nt>13000)continue;const c=shot(x,z);if(tree?c[1]>=c[0]&&c[0]+c[1]+c[2]<420:c[1]>c[0]*1.06&&c[1]>c[2]*1.1){if(tree){put(x,z,h>16?1:0,clamp(h/10,.45,1.9));n++}else{put(x,z,3,clamp(h/1.7,.45,1.4));nb2++}}}}
 
   // ground picture
   const cv=new OffscreenCanvas(P,P),c=cv.getContext('2d'),k=P/S;c.setTransform(k,0,0,k,-x0*k,-z0*k);
@@ -289,14 +327,14 @@ async function build(tx,ty,hi,P){
   for(let i=0;i<Rt.x.length;i++){const x=Rt.x[i],z=Rt.z[i];if(!inb(x,z))continue;let best=null,bs=1e9;const a=x/12|0,b=z/12|0;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(const[q,l]of hash.get((a+u)+','+(b+v))||[]){const s=Math.hypot(q.x-x,q.z-z)+(1-Math.abs(q.tx*Rt.dx[i]+q.tz*Rt.dz[i]))*26;if(s<bs){bs=s;best=[q,l]}}
     idx.push(i);ys.push(best&&bs<16?best[0].y+.12:hAt(x,z)+.2);rk.push(best&&bs<16?best[1].rank:1);{const b=best&&bs<16?best[1]:null,w=b?b.w/2:2.5;ro.push(!b?1.2:b.rank>=5?-w+1.05+3.5*(Math.floor((2*w-3.3)/3.5+.001)-.5):b.ramp?0:b.one?w*.3:Math.min(1.9,w*.48))}}
   const rp=[];for(const l of roads)if(l.rank>=0){const w=l.w/2,o=l.rank>=5?-w+1.05+3.5*(Math.floor((2*w-3.3)/3.5+.001)-.5):l.ramp?0:l.one?w*.3:Math.min(1.9,w*.48);for(const q of l.q)if(inb(q.x,q.z,12))rp.push(q.x-x0,q.y+.12,q.z-z0,q.tx,q.tz,o,l.rank,l.one||l.rank>=5||l.ramp?1:0)}
-  return{x0,z0,S,H,nr,bmp,occ,crop,M,rp:new Float32Array(rp),animals:new Float32Array(animals),turb:new Float32Array(turb),lab,src:{ign:!!(I&&I.had),photo:!!photo},ro:new Float32Array(ro),mesh:m.out(),road:rm.out(),inst:new Float32Array(inst),nb,nt,bd:new Float64Array(bd),wl:new Float32Array(wl),wb:new Uint32Array(wb),ri:new Uint32Array(idx),ry:new Float32Array(ys),rk:new Float32Array(rk)}}
+  return{x0,z0,S,H,nr,bmp,occ,crop,M,rp:new Float32Array(rp),animals:new Float32Array(animals),turb:new Float32Array(turb),lab,src:{ign:!!(I&&I.had),photo:!!photo},ro:new Float32Array(ro),mesh:m.out(),road:rm.out(),inst:new Float32Array(inst),nb,nt,nf,bd:new Float64Array(bd),wl:new Float32Array(wl),wb:new Uint32Array(wb),ri:new Uint32Array(idx),ry:new Float32Array(ys),rk:new Float32Array(rk)}}
 
 async function far(cx,cz){const R=9600,n=96,cs=R*2/n,V=n+1,h=await elevation(cx-R,cz-R,R*2,4),H=new Float32Array(V*V);for(let j=0;j<V;j++)for(let i=0;i<V;i++)H[j*V+i]=h(cx-R+i*cs,cz-R+j*cs);return{H,cx,cz,R,n}}
 
 self.onmessage=async({data:d})=>{
   if(d.init){W=d.init;W.S=W.K/N;cache.clear();dems.clear();return}
   const run=W;
-  try{const o=d.far?await far(...d.far):await build(d.x,d.y,d.hi,d.hi?2048:1024);if(run!==W)return;
+  try{Q=d.lv??1;const o=d.far?await far(...d.far):await build(d.x,d.y,d.hi,d.hi?2048:1024);if(run!==W)return;
     const t=[];for(const v of[o.wl,o.wb,o.bd,o.H,o.nr,o.occ,o.inst,o.ri,o.ry,o.rk,o.ro,o.rp,o.crop,o.animals,o.turb])if(v)t.push(v.buffer);if(o.bmp)t.push(o.bmp);for(const g of[o.mesh,o.road])if(g)for(const v of Object.values(g))t.push(v.buffer);
     self.postMessage({key:d.key,far:!!d.far,run:W.run,...o},t)}
   catch(e){self.postMessage({key:d.key,run:run.run,error:String(e&&e.stack||e)})}};
