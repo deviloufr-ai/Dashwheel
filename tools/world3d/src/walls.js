@@ -37,7 +37,7 @@ export function look(px,n){const bins=new Map();let all=0;
     const k=(r>>4)<<8|(g>>4)<<4|b>>4,q=bins.get(k);if(q){q[0]++;q[1]+=r;q[2]+=g;q[3]+=b}else bins.set(k,[1,r,g,b])}
   let best=null,top=0;for(const[k,q]of bins){let c=0;for(const d of[0,-256,256,-16,16,-1,1])c+=bins.get(k+d)?.[0]||0;if(c>top){top=c;best=k}}
   if(best==null||top<all*.16)return null;let c=0,r=0,g=0,b=0;for(const d of[0,-256,256,-16,16,-1,1]){const q=bins.get(best+d);if(q){c+=q[0];r+=q[1];g+=q[2];b+=q[3]}}r/=c;g/=c;b/=c;
-  const brick=r>g*1.13&&r-b>r*.2&&r<205,k=Math.min(1.3,Math.max(1,135/(r*.3+g*.59+b*.11))); // lifted a little: the camera sees walls under cloud and in shade, the 3D sun lights them itself
+  const brick=r>g*1.13&&r-b>r*.2&&r<205,k=Math.min(brick?1.3:1.7,Math.max(1,(brick?135:185)/(r*.3+g*.59+b*.11))); // lifted a little: the camera sees walls under cloud and in shade, the 3D sun lights them itself
   return{rgb:[r,g,b].map(v=>Math.min(255,Math.round(v*k))),brick}}
 
 export function layer(renderer){
@@ -65,7 +65,7 @@ export function layer(renderer){
     async wear(chunks,x,z){if(loading)return;chunks=[...chunks];/* gone over several times: an iterator would be spent after the first */const near=[];for(const c of chunks){if(!c.g||!c.wm||!c.wl)continue;if(!c.wi){c.wi=new Map();c.dressed=new Map();c.wb.forEach((b,i)=>{if(!c.wi.has(b))c.wi.set(b,[]);c.wi.get(b).push(i)})}for(const w of c.wm){const k=w.i*8;near.push([Math.hypot(c.x0+c.wl[k+1]-x,c.z0+c.wl[k+2]-z),c,w])}}
       near.sort((a,b)=>a[0]-b[0]);const pick=near.slice(0,SLOTS).filter(q=>q[0]<700),use=new Set(pick.map(q=>q[2].m));for(const c of chunks)if(c.g&&c.ws)for(const q of c.ws)use.add(q.s);loading=1;let n=0;
       try{for(let i=0;i<SLOTS;i++)if(slots[i]&&!use.has(slots[i])){const m=slots[i];for(const c of chunks)if(c.dressed)for(const[b,q]of[...c.dressed])if(q===m)undress(c,b);slots[i]=null}
-        for(const[,c,w]of pick){let s=slots.indexOf(w.m);if(s<0){if(w.m.look===undefined&&n++>=6)break;s=slots.indexOf(null);if(s<0)break;const k=await read(w.m).catch(()=>false);if(!k){c.wm.splice(c.wm.indexOf(w),1);continue}slots[s]=w.m;/* a photo gives the wall's colour; windows and floors come from the street's description */const d=spotOf(c,w.b);if(d){k.bay=d.look.bay;k.fh=fhOf(c,w.b,d.look.floors)}push(s,k)}
+        for(const[,c,w]of pick){let s=slots.indexOf(w.m);if(s<0){if(w.m.look===undefined&&n++>=6)break;s=slots.indexOf(null);if(s<0)break;const k=await read(w.m).catch(()=>false);if(!k){c.wm.splice(c.wm.indexOf(w),1);continue}slots[s]=w.m;/* what was said of the street wins over the photo: under cloud or at dusk the camera sees a cream wall grey or brown (32 of 35 photos, two drives, 2026-12-30) */const d=spotOf(c,w.b);push(s,d?{...d.look,fh:fhOf(c,w.b,d.look.floors)}:k)}
           if(c.dressed.get(w.b)!==w.m&&!(c.dressed.has(w.b)&&c.wm.some(q=>q.b===w.b&&q.m===c.dressed.get(w.b)))){if(c.dressed.has(w.b))undress(c,w.b);dressHouse(c,w.b,s,w.m)}}
         // a house nobody photographed borrows the walls of one like it within the same square
         for(const c of chunks){if(!c.dressed||!c.wm?.length)continue;const src=c.wm.filter(q=>slots.includes(q.m));if(!src.length||c.lent===src.length)continue;c.lent=src.length;const A=c.bl.geometry.attributes.aux.array;
