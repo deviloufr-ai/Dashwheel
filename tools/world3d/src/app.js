@@ -69,8 +69,14 @@ const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide
  '#include <color_fragment>',`#include <color_fragment>
  gGlow=vec3(0.);diffuseColor.rgb=pow(diffuseColor.rgb,vec3(2.1));float M=floor(vA.z+.5),sd=vA.w;vec2 q=vA.xy;vec2 w=fwidth(q)*.7+.004;float lod=clamp(1.2-max(w.x,w.y)*2.6,0.,1.);
  float L=floor(vLay+.5);
- float kb=-1.,bay=0.;if(L>=100.){int sl=int(L-100.);vec4 k=texelFetch(uW,ivec2(sl,0),0),k2=texelFetch(uW,ivec2(sl,1),0);if(M==3.){if(k2.r+k2.g+k2.b>0.)diffuseColor.rgb=k2.rgb;}else{diffuseColor.rgb=k.rgb;kb=k.a;bay=k2.a*255./32.;}L=-1.;} /* a photographed house: its photo's colour, brick or not */
- if((M==5.||M==10.)&&L<0.&&uNr.w>0.){vec4 a=nearAt(vV.xz+cameraPosition.xz);vec2 b=q/vec2(.24,.3);b.x+=.5*mod(floor(b.y),2.);float nr=clamp(1.-max(fwidth(b.x),fwidth(b.y))*2.,0.,1.);vec3 rc=diffuseColor.rgb*(.86+.26*fbm(q*.6+sd*9.));diffuseColor.rgb=mix(rc,a.rgb,M==5.?a.a*smoothstep(.45,1.1,q.y):a.a);if(M==5.)diffuseColor.rgb*=1.+nr*((h21(floor(b)+sd)-.5)*.2-.28*smoothstep(.8,1.,1.-fract(b.y)));}
+ float kb=-1.,bay=0.,fh=0.;if(L>=100.){int sl=int(L-100.);vec4 k=texelFetch(uW,ivec2(sl,0),0),k2=texelFetch(uW,ivec2(sl,1),0);if(M==3.){if(k2.r+k2.g+k2.b>0.)diffuseColor.rgb=k2.rgb;}else{diffuseColor.rgb=k.rgb;float ka=floor(k.a*255.+.5);kb=step(128.,ka);fh=mod(ka,128.)/20.;bay=k2.a*255./32.;}L=-1.;} /* a photographed house: its photo's colour, brick or not */
+ /* A pitched roof: tiles drawn one by one in the colour the aerial photo gave the roof (clay where it is red, slate otherwise), not the blurred photo itself. */
+ if(M==5.&&L<0.){vec3 rc=diffuseColor.rgb;float clay=smoothstep(1.12,1.3,rc.r/max(rc.b,.02));vec2 b=q/mix(vec2(.22,.3),vec2(.24,.34),clay);b.x+=.5*mod(floor(b.y),2.);vec2 id=floor(b),f=fract(b);float nr=clamp(1.-max(fwidth(b.x),fwidth(b.y))*2.,0.,1.),rnd=h21(id+sd);
+   vec3 c=rc*(.88+.24*fbm(q*.35+sd*9.));c*=1.+nr*(rnd-.5)*mix(.2,.3,clay);c=mix(c,c*vec3(1.1,.95,.88),nr*clay*step(.82,rnd));
+   c*=1.-nr*.3*smoothstep(.78,1.,1.-f.y);c*=1.-nr*.16*(1.-smoothstep(0.,.07,min(f.x,1.-f.x)));c*=1.-nr*clay*.13*cos(f.x*6.2832);
+   c*=1.-.1*smoothstep(.55,.9,vn(vec2(q.x*1.7,q.y*.18)+sd*3.));diffuseColor.rgb=c;}
+ /* A flat roof: half the photo, over gravel. */
+ if(M==10.&&L<0.){vec3 rc=diffuseColor.rgb*(.86+.26*fbm(q*.6+sd*9.))*(.94+.12*vn(q*11.));if(uNr.w>0.){vec4 a=nearAt(vV.xz+cameraPosition.xz);rc=mix(rc,a.rgb*(.94+.12*vn(q*11.)),a.a*.5);}diffuseColor.rgb=rc;}
  else
  if(L>=0.&&(M==1.||M==2.||M==5.)){vec4 z=uLs[int(L)];vec2 t=q/z.xy;t.x=abs(fract(t.x*.5)*2.-1.);if(M==5.)t.y=abs(fract(t.y*.5)*2.-1.);else t.y=1.-fract(max(t.y,0.));
    vec2 dx=dFdx(q)/z.xy,dy=dFdy(q)/z.xy;vec3 tx=textureGrad(uL,vec3(t,L),dx,dy).rgb;diffuseColor.rgb=tx;if(uN>.3&&M!=5.)gGlow+=vec3(1.,.72,.4)*.06*uN;}
@@ -80,7 +86,7 @@ const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide
    else diffuseColor.rgb*=.95+.08*vn(q*26.)*lod;
    if(M<3.){
      diffuseColor.rgb*=1.-.22*(1.-smoothstep(0.,.55,q.y+vn(q*3.)*.25));
-     float gx=bay>0.?clamp(bay,1.6,6.):2.5+.7*fract(sd*7.3),fl=2.75,ix=floor(q.x/gx),iy=floor((q.y)/fl);vec2 c=vec2(q.x-ix*gx-gx*.5,q.y-iy*fl);float r=h21(vec2(ix,iy)+floor(sd*91.));
+     float gx=bay>0.?clamp(bay,1.6,6.):2.5+.7*fract(sd*7.3),fl=fh>0.?fh:2.75,ix=floor(q.x/gx),iy=floor((q.y)/fl);vec2 c=vec2(q.x-ix*gx-gx*.5,q.y-iy*fl);float r=h21(vec2(ix,iy)+floor(sd*91.));
      bool door=iy<.5&&h21(vec2(ix,3.)+floor(sd*57.))<.2;bool on=q.y>-.1&&r>.1;
      vec2 a=door?vec2(-.48,.02):vec2(-.5,.95),b=door?vec2(.48,2.12):vec2(.5,2.3);
      if(on){vec3 trim=br>.5?vec3(.80,.76,.68):vec3(.88,.86,.80);float o=bx(c,a-.14,b+.14,w);diffuseColor.rgb=mix(diffuseColor.rgb,trim*(.8+.2*vA.w),o*.8*lod);
@@ -111,7 +117,7 @@ const roadM=patch(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:tru
    c=mix(c,vec3(.86,.85,.80),clamp(edge,0.,1.)*(.72+.28*vn(q*5.)));
    c*=1.-.25*smoothstep(hw-.35,hw,abs(q.x))*vn(q*3.);}
  else if(M==3.){c*=.8+.4*fbm(q*2.);c=mix(c,vec3(.2,.27,.1),.55*(1.-smoothstep(.15,.45,abs(q.x)))*step(1.,hw));}
- else if(M==4.){c*=.7+.6*h21(floor(q*6.));float t=step(fract(q.y/.6),.38)*step(abs(q.x),1.25);c=mix(c,vec3(.34,.31,.28),t*nr);c=mix(c,vec3(.5,.47,.45),ln(abs(q.x),.72,.05,wx));}
+ else if(M==4.){c*=.5+.22*h21(floor(q*15.));float t=step(fract(q.y/.6),.38)*step(abs(q.x),1.25);c=mix(c,vec3(.34,.31,.28),t*nr);c=mix(c,vec3(.5,.47,.45),ln(abs(q.x),.72,.05,wx));}
  if(uWet>.5){float p=smoothstep(.42,.7,fbm(q*vec2(.5,.22)+9.));vec3 V=normalize(vV);float F=pow(1.-clamp(-V.y,0.,1.),4.);c*=.62-.12*p;gGlow+=uSky*uSky*(.08+.75*F)*(.35+.65*p);float rp=fract(uT*1.6+h21(floor(q*5.)));vec2 rc=fract(q*5.)-.5;gGlow+=vec3(.1)*nr*p*(1.-smoothstep(.0,.06,abs(length(rc)-rp*.45)))*(1.-rp);}
  diffuseColor.rgb=c;`,
  '#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gGlow;'));

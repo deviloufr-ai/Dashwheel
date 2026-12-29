@@ -8,7 +8,7 @@ export const list=[];let db=null;
 export const spots=[];
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 /** The car's list of them, each [lat, lon, walls, roof, material, spacing]. */
-export const setSpots=j=>{spots.length=0;for(const[lat,lon,c,r,m,bay]of j)spots.push({lat,lon,look:{rgb:hex(c),roof:hex(r),brick:m==='brick',bay}})};
+export const setSpots=j=>{spots.length=0;for(const[lat,lon,c,r,m,bay,floors]of j)spots.push({lat,lon,look:{rgb:hex(c),roof:hex(r),brick:m==='brick',bay,floors:floors||0}})};
 const NEAR=45; // a street's look reaches this far, as on the phone
 const tx=(m,f)=>new Promise((ok,no)=>{if(!db)return ok();const t=db.transaction('w',m),q=f(t.objectStore('w'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)});
 export const apart=(a,b)=>Math.hypot((a.lon-b.lon)*R*Math.cos(a.lat*rad),(a.lat-b.lat)*R);
@@ -46,7 +46,7 @@ export function layer(renderer){
   /** Read once a photo: [look] of it is kept on the wall, false when it says nothing. */
   const read=async m=>{if(m.look===undefined){const b=m.blob||await(await fetch(m.src)).blob(),i=await createImageBitmap(b);g.drawImage(i,0,0,SIZE,SIZE);i.close();m.look=look(g.getImageData(0,0,SIZE,SIZE).data,SIZE)||false}return m.look};
   /** A slot's two colours: the walls' and whether brick, then the roof's (black: its own) and the windows' spacing, 32 to a metre. */
-  function push(at,k){data.image.data.set([...k.rgb,k.brick?255:0],at*4);data.image.data.set([...(k.roof||[0,0,0]),Math.min(255,Math.round((k.bay||0)*32))],(SLOTS+at)*4);data.needsUpdate=true}
+  function push(at,k){data.image.data.set([...k.rgb,(k.brick?128:0)+Math.round((k.fh||0)*20)],at*4);data.image.data.set([...(k.roof||[0,0,0]),Math.min(255,Math.round((k.bay||0)*32))],(SLOTS+at)*4);data.needsUpdate=true}
   /** The walls of chunk [c] that [list] has photos of. */
   function match(c,toWorld){c.wm=[];c.ws=[];c.st=-1;if(!c.wl)return;for(const s of spots){const[x,z]=toWorld(s);if(x>c.x0-NEAR&&z>c.z0-NEAR&&x<c.x0+c.S+NEAR&&z<c.z0+c.S+NEAR)c.ws.push({x,z,s})}
    const n=c.wl.length/8,taken=new Set();
@@ -56,6 +56,8 @@ export function layer(renderer){
   function dressHouse(c,bi,slot,m){const A=c.bl.geometry.attributes,a=c.bd[bi*5],e=c.bd[bi*5+1],X=A.aux.array;c.was??=new Map();if(!c.was.has(bi))c.was.set(bi,A.lay.array.slice(a,e));
     for(let i=a;i<e;i++){const t=X[i*4+2];if(t===1||t===2||t===3||t===6||t===7)A.lay.array[i]=100+slot}A.lay.addUpdateRange(a,e-a);A.lay.needsUpdate=true;c.dressed.set(bi,m)}
   function undress(c,bi){const A=c.bl.geometry.attributes,a=c.bd[bi*5],e=c.bd[bi*5+1];A.lay.array.set(c.was.get(bi),a);A.lay.addUpdateRange(a,e-a);A.lay.needsUpdate=true;c.dressed.delete(bi)}
+  /* The street look described nearest building b of square c, within NEAR, and the floor height it gives that building: the floors Gemini counted share the height the survey measured. */
+  const spotOf=(c,b)=>{let best=null,d=NEAR;for(const q of c.ws||[]){const e=Math.hypot(q.x-c.bd[b*5+3],q.z-c.bd[b*5+4]);if(e<d){d=e;best=q.s}}return best},fhOf=(c,b,n)=>n?Math.min(4.5,Math.max(2.3,c.wl[c.wi.get(b)[0]*8+6]/n)):0;
   let shown=0;
   return{u,match,get shown(){return shown},
     forget(){for(let i=0;i<SLOTS;i++)slots[i]=null},
@@ -63,13 +65,13 @@ export function layer(renderer){
     async wear(chunks,x,z){if(loading)return;chunks=[...chunks];/* gone over several times: an iterator would be spent after the first */const near=[];for(const c of chunks){if(!c.g||!c.wm||!c.wl)continue;if(!c.wi){c.wi=new Map();c.dressed=new Map();c.wb.forEach((b,i)=>{if(!c.wi.has(b))c.wi.set(b,[]);c.wi.get(b).push(i)})}for(const w of c.wm){const k=w.i*8;near.push([Math.hypot(c.x0+c.wl[k+1]-x,c.z0+c.wl[k+2]-z),c,w])}}
       near.sort((a,b)=>a[0]-b[0]);const pick=near.slice(0,SLOTS).filter(q=>q[0]<700),use=new Set(pick.map(q=>q[2].m));for(const c of chunks)if(c.g&&c.ws)for(const q of c.ws)use.add(q.s);loading=1;let n=0;
       try{for(let i=0;i<SLOTS;i++)if(slots[i]&&!use.has(slots[i])){const m=slots[i];for(const c of chunks)if(c.dressed)for(const[b,q]of[...c.dressed])if(q===m)undress(c,b);slots[i]=null}
-        for(const[,c,w]of pick){let s=slots.indexOf(w.m);if(s<0){if(w.m.look===undefined&&n++>=6)break;s=slots.indexOf(null);if(s<0)break;const k=await read(w.m).catch(()=>false);if(!k){c.wm.splice(c.wm.indexOf(w),1);continue}slots[s]=w.m;push(s,k)}
+        for(const[,c,w]of pick){let s=slots.indexOf(w.m);if(s<0){if(w.m.look===undefined&&n++>=6)break;s=slots.indexOf(null);if(s<0)break;const k=await read(w.m).catch(()=>false);if(!k){c.wm.splice(c.wm.indexOf(w),1);continue}slots[s]=w.m;/* a photo gives the wall's colour; windows and floors come from the street's description */const d=spotOf(c,w.b);if(d){k.bay=d.look.bay;k.fh=fhOf(c,w.b,d.look.floors)}push(s,k)}
           if(c.dressed.get(w.b)!==w.m&&!(c.dressed.has(w.b)&&c.wm.some(q=>q.b===w.b&&q.m===c.dressed.get(w.b)))){if(c.dressed.has(w.b))undress(c,w.b);dressHouse(c,w.b,s,w.m)}}
         // a house nobody photographed borrows the walls of one like it within the same square
         for(const c of chunks){if(!c.dressed||!c.wm?.length)continue;const src=c.wm.filter(q=>slots.includes(q.m));if(!src.length||c.lent===src.length)continue;c.lent=src.length;const A=c.bl.geometry.attributes.aux.array;
           for(const[b,W]of c.wi){if(c.dressed.has(b)||c.wm.some(q=>q.b===b))continue;const mt=c.bd[b*5+2];if(mt!==1&&mt!==2)continue;const sd=A[c.bd[b*5]*4+3],h=c.wl[W[0]*8+6],big=Math.max(...W.map(i=>c.wl[i*8+5]));const f=src.filter(q=>Math.abs(q.h??c.wl[q.i*8+6]-h)<1.3&&big/q.m.w<1.35&&q.m.w/big<1.35);if(!f.length||sd*7.7%1>.6)continue;const q=f[Math.floor(sd*977%1*f.length)];dressHouse(c,b,slots.indexOf(q.m),q.m)}}
         // a house with no photo of its own or of its like is drawn as its street was described
         for(const c of chunks){if(!c.dressed||!c.ws?.length||c.st===c.ws.length)continue;c.st=c.ws.length;
-          for(const b of c.wi.keys()){if(c.dressed.has(b)||c.wm.some(q=>q.b===b))continue;let best=null,d=NEAR;for(const q of c.ws){const e=Math.hypot(q.x-c.bd[b*5+3],q.z-c.bd[b*5+4]);if(e<d){d=e;best=q.s}}if(!best)continue;
-            let s=slots.indexOf(best);if(s<0){s=slots.indexOf(null);if(s<0)break;slots[s]=best;push(s,best.look)}dressHouse(c,b,s,best)}}
+          for(const b of c.wi.keys()){if(c.dressed.has(b)||c.wm.some(q=>q.b===b))continue;const best=spotOf(c,b);if(!best)continue;
+            let s=slots.indexOf(best);if(s<0){s=slots.indexOf(null);if(s<0)break;slots[s]=best;best.look.fh=fhOf(c,b,best.look.floors);push(s,best.look)}dressHouse(c,b,s,best)}}
         shown=slots.filter(Boolean).length}finally{loading=0}}}}

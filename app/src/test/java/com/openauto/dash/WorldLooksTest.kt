@@ -13,7 +13,7 @@ class WorldLooksTest {
 
     @Test
     fun `a sound spot becomes a line and an unsound one none`() {
-        assertEquals("49.4,2.1,#aa5533,#333333,brick,2.5", WorldLooks.line(spot()))
+        assertEquals("49.4,2.1,#aa5533,#333333,brick,2.5,2", WorldLooks.line(spot()))
         assertNull(WorldLooks.line(spot(facade = "red\"],[")))
         assertNull(WorldLooks.line(spot(material = "brick,1\n2")))
         assertNull(WorldLooks.line(spot(lat = 120.0)))

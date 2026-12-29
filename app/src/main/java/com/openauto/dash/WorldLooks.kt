@@ -83,17 +83,17 @@ private fun word(s: String) = s.takeIf { w -> w.length in 1..12 && w.all { it in
 internal object WorldLooks {
     val list = PhoneList("world_looks.txt", "0,0,#000000,#000000,none,0")
 
-    /** A spot as a line (lat, lon, walls, roof, material, windows' spacing), or null when it is not sound: it becomes a file's line and a page's colour. */
+    /** A spot as a line (lat, lon, walls, roof, material, windows' spacing, floors), or null when it is not sound: it becomes a file's line and a page's colour. */
     internal fun line(s: LookSpot): String? {
         val l = s.look
         if (!placed(s.lat, s.lon) || !COLOUR.matches(l.facade) || !COLOUR.matches(l.roof) || !l.bayM.isFinite()) return null
         val material = word(l.material) ?: return null
-        return "${s.lat},${s.lon},${l.facade},${l.roof},$material,${l.bayM.coerceIn(0f, 12f)}"
+        return "${s.lat},${s.lon},${l.facade},${l.roof},$material,${l.bayM.coerceIn(0f, 12f)},${l.floors.coerceIn(0, 40)}"
     }
 
-    /** The page's looks.json: each spot as [lat, lon, walls, roof, material, spacing]. */
+    /** The page's looks.json: each spot as [lat, lon, walls, roof, material, spacing, floors]; lines kept before floors were sent have none. */
     fun open(context: Context): java.io.InputStream = JSONArray(list.all(context).mapNotNull { p ->
-        if (p.size != 6) null else JSONArray().put(p[0].toDouble()).put(p[1].toDouble()).put(p[2]).put(p[3]).put(p[4]).put(p[5].toDouble())
+        if (p.size !in 6..7) null else JSONArray().put(p[0].toDouble()).put(p[1].toDouble()).put(p[2]).put(p[3]).put(p[4]).put(p[5].toDouble()).put(p.getOrNull(6)?.toIntOrNull() ?: 0)
     }).toString().byteInputStream()
 }
 
