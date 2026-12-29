@@ -321,7 +321,10 @@ async function build(tx,ty,hi,P){
     // Taller than a garden wall is built: a tall hedge if the photo is green or in its own shade, else something unknown, left out.
     const g=by(cx,cz,runs);if(g&&h<=2.6&&(g[0]!=='wall'||g[5])){ /* a wall seen without its colour says no more than the laser does */if(g[0]==='hedge')m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2+.2,.45,y-.5,y+h,g[5]?rgb(g[5]):[q[0]*.55+18,q[1]*.5+30,q[2]*.5+12],7);else street(g[0],cx,cz,(bx-ax)/L,(bz-az)/L,L/2,y,h,g[5]?rgb(g[5]):0);nf++;continue}
     const tall=h>2.6;if(tall&&!(q[1]>=q[0]&&q[0]+q[1]+q[2]<420))continue;
-    if(tall||q[1]>q[0]*1.06&&q[1]>q[2]*1.1)m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2+.2,tall?.7:.45,y-.5,y+Math.min(h,3.2) /* taller is the trees behind it */,[q[0]*.55+30,q[1]*.5+44,q[2]*.5+20],7);
+    /* Rule: a hedge is thick and a wall is thin. The laser's 1 m squares beside the line are still high for a hedge, down at the ground for a wall; with that, green or the dark of its own shade in the photo is enough. */
+    let thick=0;for(const t of[.25,.5,.75]){const x=ax+(bx-ax)*t,z=az+(bz-az)*t,nx=-(bz-az)/L,nz=(bx-ax)/L;if(Math.max(LZ.h(x+nx,z+nz)||0,LZ.h(x-nx,z-nz)||0)>h*.6)thick++}
+    const plant=q[1]>q[0]*1.06&&q[1]>q[2]*1.1||thick>1&&q[1]>=q[0]*.97&&(q[1]>=q[2]||q[0]+q[1]+q[2]<240);
+    if(tall||plant)m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2+.2,tall?.7:.45,y-.5,y+Math.min(h,3.2) /* taller is the trees behind it */,[q[0]*.55+30,q[1]*.5+44,q[2]*.5+20],7);
     /* Rule: in a built-up street what the laser finds under 1.4 m is a low wall with wire or white rails over it; a full wall is taller. */
     else if(h<1.4&&built(cx,cz))street('fence',cx,cz,(bx-ax)/L,(bz-az)/L,L/2,y,h,k<3?[62,86,66]:[226,226,220]);
     else m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2,.11,y-.5,y+h,k<2?[222,214,196]:k<4?[206,198,182]:[150,146,138],4);nf++} // rendered or bare concrete: three drives through a brick village showed no brick garden wall
