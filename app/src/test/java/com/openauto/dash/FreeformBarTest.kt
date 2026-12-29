@@ -52,6 +52,16 @@ class FreeformBarTest {
         )
     }
 
+    @Test
+    fun aTopEdgeTheFirmwareHoldsElsewhereIsWrittenAgain() {
+        assertTrue(topEdgeDrifted(recorded = 8, held = "72"))
+        assertFalse(topEdgeDrifted(recorded = 8, held = "8"))
+        // Nothing recorded yet, or a property that can't be read: nothing to go by.
+        assertFalse(topEdgeDrifted(recorded = null, held = "72"))
+        assertFalse(topEdgeDrifted(recorded = 8, held = null))
+        assertFalse(topEdgeDrifted(recorded = 8, held = ""))
+    }
+
     // As `dumpsys window displays | grep -A 2 BarController.StatusBar` prints it on Android 10.
     private fun dump(state: String, transient: String = "TRANSIENT_BAR_NONE") =
         "    BarController.StatusBar\r\n      mState=$state\r\n      mTransientBar=$transient\r\n"
