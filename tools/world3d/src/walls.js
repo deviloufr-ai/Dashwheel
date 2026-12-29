@@ -8,7 +8,7 @@ export const list=[];let db=null;
 export const spots=[];
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 /** The car's list of them, each [lat, lon, walls, roof, material, spacing]. */
-export const setSpots=j=>{spots.length=0;for(const[lat,lon,c,r,m,bay,floors]of j)spots.push({lat,lon,look:{rgb:hex(c),roof:hex(r),brick:m==='brick',bay,floors:floors||0}})};
+export const setSpots=j=>{spots.length=0;for(const[lat,lon,c,r,m,bay,floors]of j)spots.push({lat,lon,look:{rgb:m==='brick'?dull(hex(c)):hex(c),roof:hex(r),brick:m==='brick',bay,floors:floors||0}})};
 const NEAR=45; // a street's look reaches this far, as on the phone
 const tx=(m,f)=>new Promise((ok,no)=>{if(!db)return ok();const t=db.transaction('w',m),q=f(t.objectStore('w'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)});
 export const apart=(a,b)=>Math.hypot((a.lon-b.lon)*R*Math.cos(a.lat*rad),(a.lat-b.lat)*R);
@@ -31,6 +31,8 @@ export function judge(px,n){let sum=0,s2=0,green=0,lum=0,c=0;const L=(i)=>px[i]*
  * 2026-12-29), so it only picks the drawn material and its colour. The colour is the commonest one in the middle
  * of the photo, not the mean: the mean of a brick wall and a white van is pink.
  */
+/* Brick said as a hex colour comes out pillar-box red under the 3D sun: pulled a third of the way to its grey. */
+const dull=c=>{const l=c[0]*.3+c[1]*.59+c[2]*.11;return c.map(v=>Math.round(v*.62+l*.3))};
 export function look(px,n){const bins=new Map();let all=0;
   for(let y=n*.3|0;y<n*.92;y+=2)for(let x=n*.08|0;x<n*.92;x+=2){const i=(y*n+x)*4,r=px[i],g=px[i+1],b=px[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);all++;
     if(hi<62||(hi<125&&hi-lo<14)||(hi>205&&hi-lo<26&&b>=r-6)||(g>r*1.06&&g>b*1.08))continue; // shade, slate and tarmac, sky, leaves
@@ -38,7 +40,7 @@ export function look(px,n){const bins=new Map();let all=0;
   let best=null,top=0;for(const[k,q]of bins){let c=0;for(const d of[0,-256,256,-16,16,-1,1])c+=bins.get(k+d)?.[0]||0;if(c>top){top=c;best=k}}
   if(best==null||top<all*.16)return null;let c=0,r=0,g=0,b=0;for(const d of[0,-256,256,-16,16,-1,1]){const q=bins.get(best+d);if(q){c+=q[0];r+=q[1];g+=q[2];b+=q[3]}}r/=c;g/=c;b/=c;
   const brick=r>g*1.13&&r-b>r*.2&&r<205,k=Math.min(brick?1.3:1.7,Math.max(1,(brick?135:185)/(r*.3+g*.59+b*.11))); // lifted a little: the camera sees walls under cloud and in shade, the 3D sun lights them itself
-  return{rgb:[r,g,b].map(v=>Math.min(255,Math.round(v*k))),brick}}
+  return{rgb:[r,g,b].map(v=>Math.min(255,Math.round(v*k))),brick,lum:r*.3+g*.59+b*.11}}
 
 export function layer(renderer){
   const data=new T.DataTexture(new Uint8Array(SLOTS*8),SLOTS,2);data.colorSpace=T.SRGBColorSpace;data.needsUpdate=true;
@@ -65,7 +67,7 @@ export function layer(renderer){
     async wear(chunks,x,z){if(loading)return;chunks=[...chunks];/* gone over several times: an iterator would be spent after the first */const near=[];for(const c of chunks){if(!c.g||!c.wm||!c.wl)continue;if(!c.wi){c.wi=new Map();c.dressed=new Map();c.wb.forEach((b,i)=>{if(!c.wi.has(b))c.wi.set(b,[]);c.wi.get(b).push(i)})}for(const w of c.wm){const k=w.i*8;near.push([Math.hypot(c.x0+c.wl[k+1]-x,c.z0+c.wl[k+2]-z),c,w])}}
       near.sort((a,b)=>a[0]-b[0]);const pick=near.slice(0,SLOTS).filter(q=>q[0]<700),use=new Set(pick.map(q=>q[2].m));for(const c of chunks)if(c.g&&c.ws)for(const q of c.ws)use.add(q.s);loading=1;let n=0;
       try{for(let i=0;i<SLOTS;i++)if(slots[i]&&!use.has(slots[i])){const m=slots[i];for(const c of chunks)if(c.dressed)for(const[b,q]of[...c.dressed])if(q===m)undress(c,b);slots[i]=null}
-        for(const[,c,w]of pick){let s=slots.indexOf(w.m);if(s<0){if(w.m.look===undefined&&n++>=6)break;s=slots.indexOf(null);if(s<0)break;const k=await read(w.m).catch(()=>false);if(!k){c.wm.splice(c.wm.indexOf(w),1);continue}slots[s]=w.m;/* what was said of the street wins over the photo: under cloud or at dusk the camera sees a cream wall grey or brown (32 of 35 photos, two drives, 2026-12-30) */const d=spotOf(c,w.b);push(s,d?{...d.look,fh:fhOf(c,w.b,d.look.floors)}:k)}
+        for(const[,c,w]of pick){let s=slots.indexOf(w.m);if(s<0){if(w.m.look===undefined&&n++>=6)break;s=slots.indexOf(null);if(s<0)break;const k=await read(w.m).catch(()=>false);if(!k){c.wm.splice(c.wm.indexOf(w),1);continue}slots[s]=w.m;/* what was said of the street wins over the photo: under cloud or at dusk the camera sees a cream wall grey or brown (32 of 35 photos, two drives, 2026-12-30) */const d=spotOf(c,w.b),fh=d&&fhOf(c,w.b,d.look.floors);/* but a photo of a plainly light wall is not the brick house across the street */push(s,!d?k:d.look.brick&&!k.brick&&k.lum>150?{...k,bay:d.look.bay,fh}:{...d.look,fh})}
           if(c.dressed.get(w.b)!==w.m&&!(c.dressed.has(w.b)&&c.wm.some(q=>q.b===w.b&&q.m===c.dressed.get(w.b)))){if(c.dressed.has(w.b))undress(c,w.b);dressHouse(c,w.b,s,w.m)}}
         // a house nobody photographed borrows the walls of one like it within the same square
         for(const c of chunks){if(!c.dressed||!c.wm?.length)continue;const src=c.wm.filter(q=>slots.includes(q.m));if(!src.length||c.lent===src.length)continue;c.lent=src.length;const A=c.bl.geometry.attributes.aux.array;

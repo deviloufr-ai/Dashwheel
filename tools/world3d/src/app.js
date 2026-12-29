@@ -99,7 +99,8 @@ const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide
  else if(M==3.){float rb=.5+.5*sin(q.x*21.);diffuseColor.rgb*=mix(.93,.82+.24*rb,lod);diffuseColor.rgb*=1.-.16*(1.-smoothstep(0.,1.,q.y));}
  else if(M==5.){vec2 b=q/vec2(.24,.3);b.x+=.5*mod(floor(b.y),2.);vec2 f=fract(b);float nr=clamp(1.-max(w.x,w.y)*6.,0.,1.);diffuseColor.rgb*=1.+nr*((h21(floor(b)+sd)-.5)*.3-.35*smoothstep(.8,1.,1.-f.y)-.14*step(f.x,.07));diffuseColor.rgb*=.86+.26*fbm(q*.6+sd*9.);}
  if(M==8.)gGlow=vec3(1.,.8,.5)*(.1+3.*uN);
- diffuseColor.rgb*=1.-.28*uWet;`,
+ diffuseColor.rgb*=1.-.28*uWet;
+ if(M==1.||M==2.||M==6.||M==7.)gGlow+=diffuseColor.rgb*((kb<0.?(M==1.||M==6.?1.:0.):step(.5,kb))>.5?vec3(.07):vec3(.2,.165,.125))*(1.-uN); /* light thrown back by the ground: a wall in shade keeps its colour instead of going grey-blue */`,
  '#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gGlow;'),pk);
 
 const roadM=patch(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),

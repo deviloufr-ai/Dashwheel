@@ -315,7 +315,9 @@ async function build(tx,ty,hi,P){
   // Rules of a built-up street in France: a fence stands on a low wall, and a wall under 0.9 m carries a railing up to 1.5 m.
   const low=[186,180,168],street=(k,cx,cz,ux,uz,hl,y,h,c)=>{if(!built(cx,cz))return k==='fence'?fence(cx,cz,ux,uz,hl,y,h,c||[70,80,72]):m.box(cx,cz,ux,uz,hl,.11,y-.5,y+h,c||[196,188,172],4);
     if(k==='fence'){m.box(cx,cz,ux,uz,hl,.1,y-.5,y+.4,low,4);fence(cx,cz,ux,uz,hl,y,Math.max(h,1.3),c||[70,80,72],.4)}else{m.box(cx,cz,ux,uz,hl,.11,y-.5,y+h,c||[196,188,172],4);if(h<.9)fence(cx,cz,ux,uz,hl,y,1.5,[60,64,62],h)}};
-  const runs=seen.filter(p=>p[4]>.5&&(p[0]==='wall'||p[0]==='fence'||p[0]==='hedge')),by=(x,z,L)=>L.find(p=>Math.abs(p[1]-x)<5&&Math.abs(p[2]-z)<5),rgb=c=>[c>>16&255,c>>8&255,c&255],mids=LZ.walls.map(w=>[0,(w[0]+w[2])/2,(w[1]+w[3])/2]);
+  const runs=seen.filter(p=>p[4]>.5&&(p[0]==='wall'||p[0]==='fence'||p[0]==='hedge')),by=(x,z,L)=>L.find(p=>Math.abs(p[1]-x)<5&&Math.abs(p[2]-z)<5),rgb=c=>[c>>16&255,c>>8&255,c&255],
+  /* Rule: a street is fenced alike. A fence or wall nobody saw takes the colour of the nearest one of its kind that was seen with its colour, within 60 m. */
+  tinted=runs.filter(p=>p[5]),tint=(x,z,k)=>{let b=0,d=60;for(const p of tinted)if(p[0]===k){const e=Math.hypot(p[1]-x,p[2]-z);if(e<d){d=e;b=p[5]}}return b&&rgb(b)},mids=LZ.walls.map(w=>[0,(w[0]+w[2])/2,(w[1]+w[3])/2]);
   for(const[ax,az,bx,bz,h]of LZ.walls){const cx=(ax+bx)/2,cz=(az+bz)/2;if(at(rid,cx,cz))continue; // a plot's edge that crosses a road: a hedge there would stand in the car's way and over the camera
    const L=Math.hypot(bx-ax,bz-az),y=hAt(cx,cz),q=px?shot(cx,cz):[0,0,0],k=Math.abs(Math.round(ax/9)*31+Math.round(az/9)*17)%5;
     // Taller than a garden wall is built: a tall hedge if the photo is green or in its own shade, else something unknown, left out.
@@ -326,8 +328,8 @@ async function build(tx,ty,hi,P){
     const plant=q[1]>q[0]*1.06&&q[1]>q[2]*1.1||thick>1&&q[1]>=q[0]*.97&&(q[1]>=q[2]||q[0]+q[1]+q[2]<240);
     if(tall||plant)m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2+.2,tall?.7:.45,y-.5,y+Math.min(h,3.2) /* taller is the trees behind it */,[q[0]*.55+30,q[1]*.5+44,q[2]*.5+20],7);
     /* Rule: in a built-up street what the laser finds under 1.4 m is a low wall with wire or white rails over it; a full wall is taller. */
-    else if(h<1.4&&built(cx,cz))street('fence',cx,cz,(bx-ax)/L,(bz-az)/L,L/2,y,h,k<3?[62,86,66]:[226,226,220]);
-    else m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2,.11,y-.5,y+h,k<2?[222,214,196]:k<4?[206,198,182]:[150,146,138],4);nf++} // rendered or bare concrete: three drives through a brick village showed no brick garden wall
+    else if(h<1.4&&built(cx,cz))street('fence',cx,cz,(bx-ax)/L,(bz-az)/L,L/2,y,h,tint(cx,cz,'fence')||(k<3?[62,86,66]:[226,226,220]));
+    else m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2,.11,y-.5,y+h,tint(cx,cz,'wall')||(k<2?[222,214,196]:k<4?[206,198,182]:[150,146,138]),4);nf++} // rendered or bare concrete: three drives through a brick village showed no brick garden wall
   // Gemini's own where the laser has nothing near (outside France, or a fence too thin for it): a usual height then. Its lamps, which nothing else knows of.
   for(const p of seen){const[k,x,z,t,l,c]=p;if(x<x0||z<z0||x>=x0+S||z>=z0+S||at(rid,x,z))continue;const y=hAt(x,z);
     if(k==='lamp'){lampAt(x,z,y,Math.sin(t*Math.PI/180),-Math.cos(t*Math.PI/180));continue}
