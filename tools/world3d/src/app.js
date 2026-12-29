@@ -32,7 +32,7 @@ const SKIES={Day:{top:'#3f7fc4',hor:'#cfdfe8',sun:'#fff1da',si:3.5,az:215,el:44,
  Sunset:{top:'#4a6296',hor:'#f0b98c',sun:'#ffb070',si:2.9,az:262,el:11,sky:'#c3b4cf',gr:'#6b5a48',hi:1.05,fog:.0008,cloud:.55,exp:.92,n:.35,wet:0},
  Rain:{top:'#7c8790',hor:'#a9b2b8',sun:'#dfe6ec',si:.7,az:215,el:48,sky:'#c4ced6',gr:'#5d6150',hi:1.9,fog:.0015,cloud:1,exp:.84,n:.15,wet:1},
  Night:{top:'#060b18',hor:'#1c2740',sun:'#9db7ff',si:.55,az:150,el:46,sky:'#33476e',gr:'#141a20',hi:.75,fog:.001,cloud:.3,exp:1,n:1,wet:0}};
-let sk='Day',booted=false;const U={uN:{value:0},uT:{value:0},uWet:{value:0},uSky:{value:new T.Color()},uSun:{value:new T.Vector3()}};
+let sk='Day',booted=false;const U={uN:{value:0},uT:{value:0},uWet:{value:0},uSky:{value:new T.Color()},uSun:{value:new T.Vector3()},uLeaf:{value:new T.Vector3(1,1,1)}};
 const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.27+vn(p*4.1+3.)*.15+vn(p*8.3)*.08;}`;
@@ -144,10 +144,10 @@ function plant(s,cards){const p=[],n=[],u=[],c=[],ix=[];const vol=s.blobs.map(b=
  if(s.trunk){const[r,h]=s.trunk,m=5,k=p.length/3;for(let j=0;j<2;j++)for(let i=0;i<=m;i++){const a=i/m*6.283;p.push(Math.cos(a)*r*(j?.55:1.25),j*h-.3*(1-j),Math.sin(a)*r*(j?.55:1.25));n.push(Math.cos(a),.1,Math.sin(a));u.push(-1,-1);c.push(.42,.33,.24)}for(let i=0;i<m;i++)ix.push(k+i,k+i+m+1,k+i+1,k+i+1,k+i+m+1,k+i+m+2)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.userData.h=top;return g}
 const LT=[leafTex(0),leafTex(1)];
-const leafSample=`float bark=step(vMapUv.x,-.5);vec4 lt=texture2D(map,vMapUv);if(bark<.5)diffuseColor*=lt;`;
+const leafSample=`float bark=step(vMapUv.x,-.5);vec4 lt=texture2D(map,vMapUv);if(bark<.5){diffuseColor*=lt;diffuseColor.rgb*=uLeaf;}`;
 const windV=s=>rep(s,'#include <common>','#include <common>\nuniform float uT;','#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ww=uT*1.4+instanceMatrix[3].x*.21+instanceMatrix[3].z*.17;transformed.xz+=vec2(sin(ww),cos(ww*.83))*.011*position.y*(1.+.5*sin(uT*3.7+position.x*2.));\n#endif');
 const plain=s=>rep(s,'#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
-const leafM=k=>patch(new T.MeshLambertMaterial({map:LT[k],vertexColors:true,alphaTest:.42,side:T.DoubleSide}),windV,s=>rep(plain(s),'#include <common>','#include <common>\nuniform float uWet,uN;','#include <map_fragment>',leafSample,'#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*directionalLights[0].color*.045*(1.-uN);\n#include <opaque_fragment>'));
+const leafM=k=>patch(new T.MeshLambertMaterial({map:LT[k],vertexColors:true,alphaTest:.42,side:T.DoubleSide}),windV,s=>rep(plain(s),'#include <common>','#include <common>\nuniform float uWet,uN;uniform vec3 uLeaf;','#include <map_fragment>',leafSample,'#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*directionalLights[0].color*.045*(1.-uN);\n#include <opaque_fragment>'));
 const near=[],farT=[],CAPN=[1500,700,500,1500],CAPF=9000;
 const nearG=SPEC.map(s=>plant(s,s.cards));
 SPEC.forEach((s,i)=>{const m=new T.InstancedMesh(nearG[i],leafM(s.k),CAPN[i]);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(CAPN[i]*3),3);m.count=0;m.frustumCulled=false;m.castShadow=true;m.receiveShadow=i===3;
@@ -256,14 +256,15 @@ function place(){if(!rt)return;near0.place(W,pose.x,pose.z);for(const c of chunk
  for(const m of[...near,...farT])m.position.set(origin[0]-pose.x,origin[2]-pose.y,origin[1]-pose.z);
  if(LV[lv].grass&&(!gAt||Math.hypot(gAt[0]-pose.x,gAt[1]-pose.z)>7))tufts();grass.visible=!!LV[lv].grass&&S.view==='close';if(gAt)grass.position.set(gAt[0]-pose.x,gAt[2]-pose.y,gAt[1]-pose.z)}
 // What the season does to leaves, the firs left alone: fresh in spring, yellow to red in autumn, brown in winter. The months turn round south of the equator.
-// shortcut: winter trees keep their leaves, only browned; bare branches need their own tree shapes.
-const SE=q=>{const m=(new Date().getMonth()+(here().lat<0?6:0))%12,k=m<2||m>10?3:m<5?0:m<8?1:2;return k===0?[1.05,1.14,.9]:k===1?[1,1,1]:k===2?[1.7+1.1*q,1.05-.3*q,.45]:[1,.78,.6]};
+// shortcut: winter trees keep their leaves, browned (the leaves more than the trunks, through uLeaf); bare branches need their own tree shapes.
+const SE=q=>{const m=(new Date().getMonth()+(here().lat<0?6:0))%12,k=m<2||m>10?3:m<5?0:m<8?1:2;return k===0?[1.05,1.14,.9]:k===1?[1,1,1]:k===2?[1.7+1.1*q,1.05-.3*q,.45]:[1.02,.7,.56]};
 function sow(){const L=LV[lv],ox=pose.x,oz=pose.z,oy=Math.round(pose.y);origin=[ox,oz,oy,S.hd];const fx=Math.sin(S.hd),fz=-Math.cos(S.hd),nc=[0,0,0,0],fc=[0,0,0,0],n2=L.near**2,f2=L.far**2;
  for(const c of chunks.values()){if(!c.g)continue;const I=c.inst,ax=c.x0-ox,az=c.z0-oz;for(let i=0;i<I.length;i+=7){const x=I[i]+ax,z=I[i+2]+az,d=x*x+z*z;if(d>f2)continue;if(d>4900&&x*fx+z*fz<-.25*Math.sqrt(d)&&S.view!=='bird')continue;const t=I[i+5];if(t===3&&d>160000)continue;
    const isN=d<(t===3?n2*.36:n2)&&nc[t]<CAPN[t];const m=isN?near[t]:farT[t],k=isN?nc[t]++:fc[t]<CAPF?fc[t]++:-1;if(k<0)continue;const r=I[i+4],s=I[i+3],a=r*6.283,A=m.instanceMatrix.array,o=k*16,cs=Math.cos(a)*s,sn=Math.sin(a)*s;
    A[o]=cs;A[o+1]=0;A[o+2]=-sn;A[o+3]=0;A[o+4]=0;A[o+5]=s*(.9+.25*(r*7%1));A[o+6]=0;A[o+7]=0;A[o+8]=sn;A[o+9]=0;A[o+10]=cs;A[o+11]=0;A[o+12]=x;A[o+13]=I[i+1]-oy;A[o+14]=z;A[o+15]=1;
    const q=r*13%1,v=.72+.42*(r*5%1);const C3=m.instanceColor.array;const pc=I[i+6];if(pc){const e=pc-1,cr=(e>>8)/100,cb=(e&255)/100;C3[k*3]=v*(.35+.72*cr+.12*q);C3[k*3+1]=v*.96;C3[k*3+2]=v*(.3+.8*cb)}else{C3[k*3]=v*(.88+.3*q);C3[k*3+1]=v;C3[k*3+2]=v*(.78+.3*(1-q))}
    if(t!==2){const e=SE(q);C3[k*3]*=e[0];C3[k*3+1]*=e[1];C3[k*3+2]*=e[2]}}}
+ {const m=(new Date().getMonth()+(here().lat<0?6:0))%12;m<2||m>10?U.uLeaf.value.set(1.3,.78,1):U.uLeaf.value.set(1,1,1)}
  near.forEach((m,i)=>{m.count=nc[i];m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true});farT.forEach((m,i)=>{m.count=fc[i];m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true})}
 // width, height, tint: verge, cereals, maize, rapeseed, pasture, other crops
 const CROP=[[.62,.62,1.35,1.3,1.2],[1.05,1.35,1.45,1.18,.8],[1.25,3.4,.85,1,.7],[1.2,1.9,1.25,1.15,.45],[.6,.5,1.3,1.35,1.1],[.65,.6,1.3,1.3,1.05]];

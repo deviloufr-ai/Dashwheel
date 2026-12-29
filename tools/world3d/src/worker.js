@@ -268,7 +268,7 @@ async function build(tx,ty,hi,P){
       by.sort((a,b)=>a[0]-b[0]);const row=by.length>1,gs=[];for(let i=1;i<by.length;i++)if(by[i][0]-by[i-1][0]>8)gs.push(by[i][0]-by[i-1][0]);gs.sort((a,b)=>a-b);
       const gap=row&&gs.length?clamp(gs[gs.length>>1],15,60):30,sum=by.reduce((a,b)=>a+b[1],0),side=row?(Math.abs(sum)>by.length*.6?Math.sign(sum):0):l.w>8?0:1;
       let next=row?by[0][0]%gap:gap/2,k=0;for(const p of q){if(p.d<next)continue;while(next<=p.d)next+=gap;const g=side||(k++%2?1:-1),x=p.x-p.tz*g*(w+1.1),z=p.z+p.tx*g*(w+1.1);
-        if(!inb(x,z)||at(rid,x,z)||by.some(b=>Math.abs(b[0]-p.d)<gap*.4)||!row&&!all.some(t=>t.polys.some(f=>f.c==='res'&&inside(x,z,f.r))))continue;lampAt(x,z,p.y,p.tz*g,-p.tx*g)}}}
+        if(!inb(x,z)||at(rid,x,z)||by.some(b=>Math.abs(b[0]-p.d)<gap*.4)||!(row&&p.d>by[0][0]-2.5*gap&&p.d<by[by.length-1][0]+2.5*gap)&&!all.some(t=>t.polys.some(f=>f.c==='res'&&inside(x,z,f.r))))continue;lampAt(x,z,p.y,p.tz*g,-p.tx*g)}}}
 
   // woods, orchards, gardens
   const water=[];for(const t of all)for(const f of t.polys)if(f.c==='water')water.push(f.r);
@@ -306,19 +306,21 @@ async function build(tx,ty,hi,P){
   // Rule: a wall or hedge runs on along its plot. A gap under 3 m between two stretches in line is closed (a gateway is wider).
   {const G=new Map(),W0=LZ.walls,key=(x,z)=>Math.floor(x/3)+','+Math.floor(z/3),E=[];W0.forEach((s,i)=>{const L=Math.hypot(s[2]-s[0],s[3]-s[1])||1,ux=(s[2]-s[0])/L,uz=(s[3]-s[1])/L;for(const e of[[s[0],s[1],-ux,-uz],[s[2],s[3],ux,uz]]){e.push(i,s[4]);E.push(e);const k=key(e[0],e[1]);G.has(k)?G.get(k).push(e):G.set(k,[e])}});
     for(const e of E)for(let dj=-1;dj<2;dj++)for(let di=-1;di<2;di++)for(const f of G.get(key(e[0]+di*3,e[1]+dj*3))||[]){const dx=f[0]-e[0],dz=f[1]-e[1],d=Math.hypot(dx,dz);if(f[4]<=e[4]||d<.4||d>=3||(dx*e[2]+dz*e[3])/d<.85||e[2]*f[2]+e[3]*f[3]>-.85)continue;W0.push([e[0],e[1],f[0],f[1],(e[5]+f[5])/2])}}
+  // A fence is seen through: posts every 2.5 m and two rails, not a panel.
+  const fence=(cx,cz,ux,uz,hl,y,h,c)=>{for(let t=-hl;t<=hl+.01;t+=Math.max(.5,2*hl/Math.max(1,Math.round(2*hl/2.5))))m.box(cx+ux*t,cz+uz*t,ux,uz,.04,.04,y-.3,y+h,c,4);for(const r of[h-.08,h*.5])m.box(cx,cz,ux,uz,hl,.025,y+r-.04,y+r+.04,c,4)};
   const runs=seen.filter(p=>p[4]>.5&&(p[0]==='wall'||p[0]==='fence'||p[0]==='hedge')),by=(x,z,L)=>L.find(p=>Math.abs(p[1]-x)<5&&Math.abs(p[2]-z)<5),rgb=c=>[c>>16&255,c>>8&255,c&255],mids=LZ.walls.map(w=>[0,(w[0]+w[2])/2,(w[1]+w[3])/2]);
   for(const[ax,az,bx,bz,h]of LZ.walls){const cx=(ax+bx)/2,cz=(az+bz)/2;if(at(rid,cx,cz))continue; // a plot's edge that crosses a road: a hedge there would stand in the car's way and over the camera
    const L=Math.hypot(bx-ax,bz-az),y=hAt(cx,cz),q=px?shot(cx,cz):[0,0,0],k=Math.abs(Math.round(ax/9)*31+Math.round(az/9)*17)%5;
     // Taller than a garden wall is built: a tall hedge if the photo is green or in its own shade, else something unknown, left out.
-    const g=by(cx,cz,runs);if(g&&h<=2.6){if(g[0]==='hedge')m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2+.2,.45,y-.5,y+h,g[5]?rgb(g[5]):[q[0]*.55+18,q[1]*.5+30,q[2]*.5+12],7);else m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2,g[0]==='fence'?.03:.11,y-.5,y+h,g[5]?rgb(g[5]):g[0]==='fence'?[70,80,72]:[196,188,172],4);nf++;continue}
+    const g=by(cx,cz,runs);if(g&&h<=2.6){if(g[0]==='hedge')m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2+.2,.45,y-.5,y+h,g[5]?rgb(g[5]):[q[0]*.55+18,q[1]*.5+30,q[2]*.5+12],7);else if(g[0]==='fence')fence(cx,cz,(bx-ax)/L,(bz-az)/L,L/2,y,h,g[5]?rgb(g[5]):[70,80,72]);else m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2,.11,y-.5,y+h,g[5]?rgb(g[5]):[196,188,172],4);nf++;continue}
     const tall=h>2.6;if(tall&&!(q[1]>=q[0]&&q[0]+q[1]+q[2]<420))continue;
-    if(tall||q[1]>q[0]*1.06&&q[1]>q[2]*1.1)m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2+.2,tall?.7:.45,y-.5,y+h,[q[0]*.55+18,q[1]*.5+30,q[2]*.5+12],7);
+    if(tall||q[1]>q[0]*1.06&&q[1]>q[2]*1.1)m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2+.2,tall?.7:.45,y-.5,y+Math.min(h,3.2) /* taller is the trees behind it */,[q[0]*.55+30,q[1]*.5+44,q[2]*.5+20],7);
     else m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2,.11,y-.5,y+h,k<2?[152,88,66]:k<4?[206,198,182]:[150,146,138],k<2?6:4);nf++}
   // Gemini's own where the laser has nothing near (outside France, or a fence too thin for it): a usual height then. Its lamps, which nothing else knows of.
   for(const p of seen){const[k,x,z,t,l,c]=p;if(x<x0||z<z0||x>=x0+S||z>=z0+S||at(rid,x,z))continue;const y=hAt(x,z);
     if(k==='lamp'){lampAt(x,z,y,Math.sin(t*Math.PI/180),-Math.cos(t*Math.PI/180));continue}
     if(!runs.includes(p)||by(x,z,mids))continue;const lh=LZ.h(x,z),h=lh>=.5&&lh<=3?lh:k==='wall'?1.5:k==='fence'?1.2:1.4,ux=Math.sin(t*Math.PI/180),uz=-Math.cos(t*Math.PI/180);
-    if(k==='hedge')m.box(x,z,ux,uz,l/2+.2,.45,y-.5,y+h,c?rgb(c):[52,84,40],7);else m.box(x,z,ux,uz,l/2,k==='fence'?.03:.11,y-.5,y+h,c?rgb(c):k==='fence'?[70,80,72]:[196,188,172],4);nf++}
+    if(k==='hedge')m.box(x,z,ux,uz,l/2+.2,.45,y-.5,y+h,c?rgb(c):[52,84,40],7);else if(k==='fence')fence(x,z,ux,uz,l/2,y,h,c?rgb(c):[70,80,72]);else m.box(x,z,ux,uz,l/2,.11,y-.5,y+h,c?rgb(c):[196,188,172],4);nf++}
   // the gardens' bushes and trees: something green, 0.6 to 2.5 m tall, or over 4 m and green or in its own shade, off the roads and the houses
   if(px){let n=0,nb2=0;for(const q of LZ.sq)for(let j=3;j<q.n;j+=4)for(let i=3;i<q.n;i+=4){const h=q.g[j*q.n+i],x=q.x+i+.5,z=q.z+j+.5,tree=h>=4&&(i-3)%8==0&&(j-3)%8==0;if(h<.6||h>2.5&&!tree||(tree?n>2500:nb2>1500)||!inb(x,z)||at(occ,x,z)||!at(verge,x,z)||nt>13000)continue;if(tree&&(at(rid,x+3,z)||at(rid,x-3,z)||at(rid,x,z+3)||at(rid,x,z-3)))continue;/* its crown would hang over the road and hide the car */const c=shot(x,z);if(tree?c[1]>=c[0]&&c[0]+c[1]+c[2]<420:c[1]>c[0]*1.06&&c[1]>c[2]*1.1){if(tree){put(x,z,h>16?1:0,clamp(h/10,.45,1.9));n++}else{put(x,z,3,clamp(h/1.7,.45,1.4));nb2++}}}}
 
