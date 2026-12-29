@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.os.SystemClock
 import com.openauto.dash.link.BuildingLook
+import com.openauto.dash.link.LookSpot
+import com.openauto.dash.link.StreetLooksPart
 import com.openauto.dash.link.PhotoAnswer
 import com.openauto.dash.link.PhotoQuestion
 import com.openauto.dash.roadwatch.BuildingStyle
@@ -130,6 +132,8 @@ internal object StreetLooks {
                 val (lat, lon) = StreetGeo.offset(place[0], place[1], place[2], AHEAD_M, right)
                 Spot(lat, lon, look)
             }
+            // To the car's World in 3D as they come; it leaves them if it is behind, and asks for the rest when it next connects.
+            if (new.isNotEmpty()) LinkServer.send(StreetLooksPart(spots.size, new.map { LookSpot(it.lat, it.lon, it.look) }))
             spots += new
             while (spots.size > MAX_SPOTS) spots.removeAt(0)
             regrid()
@@ -178,6 +182,18 @@ internal object StreetLooks {
             })
         }
         _version.value++
+    }
+
+    /**
+     * The car's World in 3D holds the first [have] spots: those after go to it, a few hundred a message. All of them
+     * when it holds more than there are (another phone's, or this one's started again).
+     */
+    fun sendAfter(context: Context, have: Int) {
+        load(context)
+        val from = synchronized(this) { if (have > spots.size) 0 else have }
+        // shortcut: past MAX_SPOTS the oldest go and the places shift, so the car then misses new ones until it asks from 0; count the dropped if anyone drives that far.
+        val rest = synchronized(this) { spots.drop(from).map { LookSpot(it.lat, it.lon, it.look) } }
+        rest.chunked(SEND_AT_ONCE).forEachIndexed { i, part -> LinkServer.send(StreetLooksPart(from + i * SEND_AT_ONCE, part)) }
     }
 
     /** The look of the street nearest to ([lat], [lon]), when one was seen close enough. */
@@ -253,6 +269,7 @@ internal object StreetLooks {
     /** A building takes the look of the nearest spot this close; farther, none. */
     private const val NEAR_M = 45.0
     private const val MAX_SPOTS = 20_000
+    private const val SEND_AT_ONCE = 300
     /** A square of the map, degrees: some 100 m by 65 m in France, wider than [KNOWN_M] either way but north-south. */
     private const val CELL_DEG = 0.0009
     private const val JPEG_SIDE = 960

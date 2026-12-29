@@ -69,7 +69,7 @@ const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide
  '#include <color_fragment>',`#include <color_fragment>
  gGlow=vec3(0.);diffuseColor.rgb=pow(diffuseColor.rgb,vec3(2.1));float M=floor(vA.z+.5),sd=vA.w;vec2 q=vA.xy;vec2 w=fwidth(q)*.7+.004;float lod=clamp(1.2-max(w.x,w.y)*2.6,0.,1.);
  float L=floor(vLay+.5);
- float kb=-1.;if(L>=100.){vec4 k=texelFetch(uW,ivec2(int(L-100.),0),0);diffuseColor.rgb=k.rgb;kb=k.a;L=-1.;} /* a photographed house: its photo's colour, brick or not */
+ float kb=-1.,bay=0.;if(L>=100.){int sl=int(L-100.);vec4 k=texelFetch(uW,ivec2(sl,0),0),k2=texelFetch(uW,ivec2(sl,1),0);if(M==3.){if(k2.r+k2.g+k2.b>0.)diffuseColor.rgb=k2.rgb;}else{diffuseColor.rgb=k.rgb;kb=k.a;bay=k2.a*255./32.;}L=-1.;} /* a photographed house: its photo's colour, brick or not */
  if((M==5.||M==10.)&&L<0.&&uNr.w>0.){vec4 a=nearAt(vV.xz+cameraPosition.xz);vec2 b=q/vec2(.24,.3);b.x+=.5*mod(floor(b.y),2.);float nr=clamp(1.-max(fwidth(b.x),fwidth(b.y))*2.,0.,1.);vec3 rc=diffuseColor.rgb*(.86+.26*fbm(q*.6+sd*9.));diffuseColor.rgb=mix(rc,a.rgb,M==5.?a.a*smoothstep(.45,1.1,q.y):a.a);if(M==5.)diffuseColor.rgb*=1.+nr*((h21(floor(b)+sd)-.5)*.2-.28*smoothstep(.8,1.,1.-fract(b.y)));}
  else
  if(L>=0.&&(M==1.||M==2.||M==5.)){vec4 z=uLs[int(L)];vec2 t=q/z.xy;t.x=abs(fract(t.x*.5)*2.-1.);if(M==5.)t.y=abs(fract(t.y*.5)*2.-1.);else t.y=1.-fract(max(t.y,0.));
@@ -80,7 +80,7 @@ const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide
    else diffuseColor.rgb*=.95+.08*vn(q*26.)*lod;
    if(M<3.){
      diffuseColor.rgb*=1.-.22*(1.-smoothstep(0.,.55,q.y+vn(q*3.)*.25));
-     float gx=2.5+.7*fract(sd*7.3),fl=2.75,ix=floor(q.x/gx),iy=floor((q.y)/fl);vec2 c=vec2(q.x-ix*gx-gx*.5,q.y-iy*fl);float r=h21(vec2(ix,iy)+floor(sd*91.));
+     float gx=bay>0.?clamp(bay,1.6,6.):2.5+.7*fract(sd*7.3),fl=2.75,ix=floor(q.x/gx),iy=floor((q.y)/fl);vec2 c=vec2(q.x-ix*gx-gx*.5,q.y-iy*fl);float r=h21(vec2(ix,iy)+floor(sd*91.));
      bool door=iy<.5&&h21(vec2(ix,3.)+floor(sd*57.))<.2;bool on=q.y>-.1&&r>.1;
      vec2 a=door?vec2(-.48,.02):vec2(-.5,.95),b=door?vec2(.48,2.12):vec2(.5,2.3);
      if(on){vec3 trim=br>.5?vec3(.80,.76,.68):vec3(.88,.86,.80);float o=bx(c,a-.14,b+.14,w);diffuseColor.rgb=mix(diffuseColor.rgb,trim*(.8+.2*vA.w),o*.8*lod);
@@ -379,6 +379,7 @@ const label=()=>{$('play').textContent=S.arrived?'Restart':S.playing?'Pause':'Dr
 $('play').onclick=()=>{if(S.arrived){S.arrived=false;S.d=0;S.playing=true;camS=null}else S.playing=!S.playing;label()};
 $('rate').onclick=()=>{S.rate=S.rate===1?3:1;$('rate').textContent=S.rate+'×'};
 $('cam').onclick=()=>{const o=['close','high','bird'];S.view=o[(o.indexOf(S.view)+1)%3];origin=null;$('cam').textContent={close:'Close',high:'High',bird:'Bird'}[S.view]};
+async function pullLooks(){try{Walls.setSpots(await(await fetch('looks.json',{cache:'no-store'})).json());rematch()}catch(e){console.warn('looks',e)}}
 async function pullWalls(){try{const j=await(await fetch('walls/index.json',{cache:'no-store'})).json(),have=new Set(Walls.list.map(w=>w.id+w.q)),seen=new Set(j.map(w=>w.id+w.q));let ch=false;for(let i=Walls.list.length-1;i>=0;i--)if(!seen.has(Walls.list[i].id+Walls.list[i].q)){Walls.list.splice(i,1);ch=true}for(const w of j)if(!have.has(w.id+w.q)){Walls.list.push({...w,src:`walls/${w.tex||w.id}.jpg?q=${w.q}`});ch=true}if(ch)rematch()}catch(e){console.warn('walls',e)}}
 const rematch=()=>{for(const c of chunks.values())if(c.g){wallPics.match(c,world);c.lent=0}wAt=0};
 // The driver's own car (car.glb: nose to +x, y up, wheels on the ground) in place of the drawn one; the drawn one stays when there is none.
@@ -392,7 +393,7 @@ function pullCar(){const drawn=()=>{if(mine){car.remove(mine);mine=null;for(cons
   mine.userData={wheels,lamps};mine.rotation.y=Math.PI/2;for(const c of car.children)c.visible=false;car.add(mine);glow()},null,drawn)}
 if(LIVE){document.body.classList.add('live');window.dashwheel={car:pullCar,
  // q: the quality, 0 the best to 3, or -1 for the page to choose; the rest as OPT. Squares already built keep their walls until they are built again.
- options(o){const car=OPT.car;Object.assign(OPT,{walls:!!o.walls,sharp:!!o.sharp,shadows:!!o.shadows,car:!!o.car});if(o.q>=0&&o.q<LV.length){auto=false;quality(o.q)}else{auto=true;quality(lv)}if(car!==OPT.car)pullCar()},fix:fixAt,route(g,s){wantJam=s||'';wantRoute=g?decode(g,1e6):null;if(wantRoute&&wantRoute.length<2)wantRoute=null;useRoute();if(L.fix&&W){const f=L.fix,p=rt.free?null:project(f.x,f.z,true);if(p&&p.off<26){S.d=p.d;L.on=true;L.p={d:p.d,t:f.t}}}},look(n){if(sk!==n&&SKIES[n])setSky(n)},view(n){S.view=n;origin=null},mode:setMode,walls:pullWalls,state:()=>[...chunks.values()].some(c=>c.g)?'ready':L.off?'offline':'loading'}}
+ options(o){const car=OPT.car;Object.assign(OPT,{walls:!!o.walls,sharp:!!o.sharp,shadows:!!o.shadows,car:!!o.car});if(o.q>=0&&o.q<LV.length){auto=false;quality(o.q)}else{auto=true;quality(lv)}if(car!==OPT.car)pullCar()},fix:fixAt,route(g,s){wantJam=s||'';wantRoute=g?decode(g,1e6):null;if(wantRoute&&wantRoute.length<2)wantRoute=null;useRoute();if(L.fix&&W){const f=L.fix,p=rt.free?null:project(f.x,f.z,true);if(p&&p.off<26){S.d=p.d;L.on=true;L.p={d:p.d,t:f.t}}}},look(n){if(sk!==n&&SKIES[n])setSky(n)},view(n){S.view=n;origin=null},mode:setMode,walls:pullWalls,looks:pullLooks,state:()=>[...chunks.values()].some(c=>c.g)?'ready':L.off?'offline':'loading'}}
 $('sky').onclick=()=>{const o=Object.keys(SKIES);setSky(o[(o.indexOf(sk)+1)%o.length])};
 $('q').onclick=()=>{if(auto){auto=false;quality(0)}else if(lv<3)quality(lv+1);else{auto=true;quality(topLv)}};
 $('more').onclick=()=>{const o=$('extra').hidden;$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o)};
@@ -407,4 +408,4 @@ document.addEventListener('visibilitychange',()=>{t0=fAt=performance.now();fr=0}
 if(!LIVE)Walls.open().then(rematch);if(!LIVE)Pack.init({clip:async(f,say)=>{const r=await fromClip(f,say);if(r.error)return r.error;rematch();const n=(k,w)=>k?`${k} ${w}`:'';return[n(r.added,'new walls added'),n(r.better,'replaced by a better view'),n(r.had,'you already had'),n(r.poor,'too blurred or hidden')].filter(Boolean).join(', ')+`. Only ${r.frames} frames of the video were read.`},changed,car:()=>here(),visit:t=>drive([t.lon,t.lat],[2.0815,49.4322],'Beauvais')});
 fetch(TILEJSON).then(r=>r.json()).then(async j=>{tiles=j.tiles[0];if(LIVE)return;if(TEST){setRoute({...demo,dest:'Cathedral'});return}const t=TRIPS[0];if(!await drive(t[1],t[2],t[3],t[4]))setRoute({...demo,dest:'Cathedral'})}).catch(()=>{trouble();if(LIVE)setTimeout(()=>location.reload(),20e3)});
 requestAnimationFrame(loop);
-booted=true;if(LIVE){setTimeout(pullWalls,1500);pullCar()}
+booted=true;if(LIVE){setTimeout(pullWalls,1500);setTimeout(pullLooks,1500);pullCar()}

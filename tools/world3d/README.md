@@ -21,6 +21,8 @@ Where the plots are small (houses and gardens), the worker reads the survey's he
 
 Road watch on the phone photographs each building's wall once (`WallTextures.kt` in the Companion, `WorldWalls.kt` here) and again only when it sees it a fifth wider. The page does not draw the photo: it is metres off and half roof, hedge and parked cars. It reads the wall's colour and whether it is brick from it (`look` in `walls.js`, checked by `node look.selftest.mjs`) and draws the nearest 256 buildings in the drawn brick or render of that colour, windows as on any other house; a house like them in the same square, never photographed, borrows theirs. A photo that shows too little wall says nothing and the house keeps its own look.
 
+The phone also sends what it has had said of each street (`StreetLooks.kt` in the Companion, `WorldLooks.kt` here: walls' and roofs' colours, material, metres between windows, about a spot every few dozen metres). A house within 45 m of such a spot, with no photo of its own or of its like, is drawn so. Floors, shops and balconies are not drawn from it: the heights are the survey's.
+
 Without `#live`, Textures takes a kept clip too: `clip.mp4`, `road.jsonl` and `clip.json` together. The best frame for each wall is chosen from the notes alone, so only those frames of the video are opened.
 
 ## Build
@@ -37,6 +39,7 @@ With `#live` the page has no controls of its own. Dashwheel calls `window.dashwh
 - `mode('map' | 'drive')` the flat map or the 3D drive
 - `options({q,walls,sharp,shadows,car})` what the driver chose: the quality (0 the best to 3, -1 for the page to choose) and the heavy parts left on
 - `car()` the driver's own 3D car came, changed or went: it reads `car.glb` again and keeps its drawn car when there is none; parts named `Wheel_*` turn and `Lamp_head_*`, `Lamp_tail_*` light at night
+- `looks()` new street looks came: it reads `looks.json` again (each `[lat, lon, walls, roof, material, spacing]`)
 - `walls()` new wall photos came: it reads `walls/index.json` and `walls/<id>.jpg` again (`tex` in the list names another wall's photo to wear)
 - `state()` answers `loading`, `ready`, `offline` or `nogl`
 

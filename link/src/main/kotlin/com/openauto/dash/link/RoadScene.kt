@@ -111,6 +111,26 @@ data class WallTexture(
     val id: String, val lat: Double, val lon: Double, val facing: Float, val widthM: Float, val heightM: Float, val seen: Int, val jpeg: String, val like: String = ""
 ) : LinkMessage
 
+/**
+ * Head unit → phone, when they connect: the car holds the first [have] of the phone's street looks for its World in
+ * 3D; the phone sends those after ([StreetLooksPart]). A phone too old to know it skips it.
+ */
+@Serializable
+@SerialName("street_looks_want")
+data class StreetLooksWant(val have: Int) : LinkMessage
+
+/**
+ * Phone → head unit: what streets driven look like, as Road watch had them described ([BuildingLook] about a spot),
+ * for the World in 3D's houses. [from]: the place of the first of [spots] among all the phone holds; the car takes a
+ * part that follows what it holds, starts again with one from 0, and leaves any other.
+ */
+@Serializable
+@SerialName("street_looks")
+data class StreetLooksPart(val from: Int, val spots: List<LookSpot>) : LinkMessage
+
+@Serializable
+data class LookSpot(val lat: Double, val lon: Double, val look: BuildingLook)
+
 /** Head unit → phone: the [WallTexture] [id] is kept (or was no better than the one held). */
 @Serializable
 @SerialName("wall_texture_ack")

@@ -113,6 +113,7 @@ internal object World3DScript {
     fun mode(map: Boolean): String = "dashwheel.mode('${if (map) "map" else "drive"}')"
 
     const val WALLS = "dashwheel.walls()"
+    const val LOOKS = "dashwheel.looks()"
 
     /** What the driver chose in the tile's options. */
     fun options(o: World3DOptions): String = "dashwheel.options({q:${o.quality},walls:${o.walls},sharp:${o.sharp},shadows:${o.shadows},car:${o.car}})"
@@ -170,6 +171,7 @@ private fun World3DPage(onGone: () -> Unit) {
     val guided = guidance?.route ?: shadow
     val nav by NavDirections.state.collectAsState()
     val walls by WorldWalls.version.collectAsState()
+    val looks by WorldLooks.version.collectAsState()
     val carModel = MyCarLook.shown.collectAsState().value?.model
     var flat by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
@@ -217,6 +219,7 @@ private fun World3DPage(onGone: () -> Unit) {
     }
     LaunchedEffect(web, up, guided) { if (up) web?.run(World3DScript.route(guided?.geometry, guided?.let(World3DScript::traffic).orEmpty())) }
     LaunchedEffect(web, up, walls) { if (up) web?.run(World3DScript.WALLS) }
+    LaunchedEffect(web, up, looks) { if (up) web?.run(World3DScript.LOOKS) }
     LaunchedEffect(web, up, options) { if (up) web?.run(World3DScript.options(options)) }
     LaunchedEffect(web, up, carModel) { if (up) web?.run(World3DScript.CAR) }
     // The world is there before its flat map can be: the map centres on the car.
@@ -281,6 +284,7 @@ private fun worldView(context: Context, onGone: () -> Unit): WebView? = runCatch
         webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 if (request.url.host != HOST) return null
+                if (request.url.path == "/world3d/looks.json") runCatching { WorldLooks.open(context) }.getOrNull()?.let { return WebResourceResponse("application/json", "utf-8", it) }
                 request.url.path?.removePrefix("/world3d/walls/")?.takeIf { it != request.url.path }?.let { name ->
                     runCatching { WorldWalls.open(context, name) }.getOrNull()?.let { (type, data) -> return WebResourceResponse(type, "utf-8", data) }
                 }

@@ -478,6 +478,7 @@ object LinkServer {
             is CarLog -> send(CarLogAck(message.id, CarLogStore.receive(context, message)))
             is CarLookAck -> CarLookSender.acked(message)
             is com.openauto.dash.link.WallTextureAck -> WallTextures.acked(message)
+            is com.openauto.dash.link.StreetLooksWant -> StreetLooks.sendAfter(context, message.have)
             is com.openauto.dash.link.OwnCarBack -> OwnCarPicture.receive(context, message.png)
             is com.openauto.dash.link.MapboxToken -> MapboxTokenStore.receive(context, message.token)
             is DriveSync -> DriveJournal.sync(context, message.drives)
