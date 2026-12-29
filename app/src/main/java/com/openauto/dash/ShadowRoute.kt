@@ -262,6 +262,17 @@ internal class RouteProgress(val points: List<Pair<Double, Double>>) {
 
     val lengthM: Double get() = cum.lastOrNull() ?: 0.0
 
+    /** What is left to drive from [alongM] metres past the route's start: from that place on its line to its end. */
+    fun ahead(alongM: Double): List<Pair<Double, Double>> {
+        val i = cum.indexOfFirst { it > alongM }
+        if (i < 0) return points.takeLast(1)
+        if (i == 0) return points
+        val t = (alongM - cum[i - 1]) / (cum[i] - cum[i - 1])
+        val (aLat, aLon) = points[i - 1]
+        val (bLat, bLon) = points[i]
+        return listOf((aLat + (bLat - aLat) * t) to (aLon + (bLon - aLon) * t)) + points.subList(i, points.size)
+    }
+
     /** The route's first point [alongM] metres or more from its start; its last one past the end. */
     fun pointAt(alongM: Double): Pair<Double, Double> = points[cum.indexOfFirst { it >= alongM }.takeIf { it >= 0 } ?: points.lastIndex]
 

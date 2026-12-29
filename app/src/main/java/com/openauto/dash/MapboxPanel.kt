@@ -132,8 +132,10 @@ internal fun speedBand(kmh: Int, was: Int): Int {
  * mapbox:// style named there ([styleUri]); live traffic over the roads; the car's arrow from Dashwheel's
  * own fixes; the route as one line. Mapbox's mark and its (i) stay on the map, as its terms ask.
  *
- * shortcut: the guided route is one whole line, with no travelled part as MapLibre's has (its turns have
- * their arrows, [turnArrow]); and the dark map's colour sets (Settings, Driving) do not reach it. To add when missed.
+ * The guided route's line ends at the car: what is driven goes, a stretch at a time ([TRIM_STEP_M]).
+ *
+ * shortcut: the arrows of the turns already driven stay ([turnArrow]); and the dark map's colour sets
+ * (Settings, Driving) do not reach it. To add when missed.
  */
 @Composable
 @OptIn(com.mapbox.maps.MapboxExperimental::class)
@@ -308,6 +310,7 @@ internal fun MapboxMap(
     LaunchedEffect(guidedRoute, styleLoads) {
         if (guidedRoute != null) {
             drawn.route = pointsOf(guidedRoute)
+            drawn.cutM = 0.0
             drawn.turns = runCatching { turnsOf(guidedRoute) }.getOrDefault(emptyList())
             wasGuiding = true
         } else if (wasGuiding) {
@@ -334,7 +337,17 @@ internal fun MapboxMap(
             if (loc == null) return@collect
             val last = fixes.last
             if (last != null && isWander(stillNow, loc.distanceTo(last), loc.accuracy)) return@collect
-            fixes.put(shownFix(loc, guidedLineNow.value, LocationFeed.headingDeg.value))
+            val shown = shownFix(loc, guidedLineNow.value, LocationFeed.headingDeg.value)
+            fixes.put(shown)
+            // The guided line behind the car goes. Not with the car off the route, where the nearest place on it says little.
+            guidedLineNow.value?.let { line ->
+                val at = line.locate(shown.latitude, shown.longitude)
+                if (at.offM <= RouteProgress.SNAP_OFF_M && kotlin.math.abs(at.alongM - drawn.cutM) >= TRIM_STEP_M) {
+                    drawn.cutM = at.alongM
+                    drawn.route = line.ahead(at.alongM).map { (lat, lon) -> Point.fromLngLat(lon, lat) }
+                    push()
+                }
+            }
             // The first fix: now there is a car to close in on.
             if (last == null) followCar()
         }
@@ -347,6 +360,8 @@ internal fun MapboxMap(
 /** What the panel has asked to see over the map: put back after each style load. */
 private class Drawn {
     var route: List<Point> = emptyList()
+    /** How far along the guided route its line now starts, in metres. */
+    var cutM = 0.0
     /** An arrow over the road at each turn of the guided route ([turnArrow]). */
     var turns: List<List<Point>> = emptyList()
     val marks = ArrayList<Point>()
@@ -410,6 +425,9 @@ internal fun turnArrow(line: List<Pair<Double, Double>>, lat: Double, lon: Doubl
     ring += ring.first()
     return ring.map { (lat + it[1] / kLat) to (lon + it[0] / kLon) }
 }
+
+/** The guided line is cut again once the car is this much further: a long route is not written out at every fix. */
+private const val TRIM_STEP_M = 10.0
 
 private const val ARROW_BEFORE_M = 22.0
 private const val ARROW_AFTER_M = 10.0
