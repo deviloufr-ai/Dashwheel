@@ -67,7 +67,7 @@ const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide
  s=>rep(s,'#include <common>','#include <common>\nprecision highp sampler2DArray;varying vec4 vA;varying float vLay;varying vec3 vV;varying vec3 vNw;uniform float uN,uWet;uniform vec3 uSky;uniform sampler2DArray uL;uniform vec4 uLs[24];uniform sampler2D uW;vec3 gGlow;\n'+NEAR+NOISE+`
  float bx(vec2 p,vec2 a,vec2 b,vec2 w){vec2 l=smoothstep(a-w,a+w,p)*(1.-smoothstep(b-w,b+w,p));return l.x*l.y;}`,
  '#include <color_fragment>',`#include <color_fragment>
- gGlow=vec3(0.);diffuseColor.rgb=pow(diffuseColor.rgb,vec3(2.1));float M=floor(vA.z+.5),sd=vA.w;vec2 q=vA.xy;vec2 w=fwidth(q)*.7+.004;float lod=clamp(1.2-max(w.x,w.y)*2.6,0.,1.);
+ gGlow=vec3(0.);diffuseColor.rgb=pow(diffuseColor.rgb,vec3(2.1));float M=floor(vA.z+.5),sd=fract(vA.w),fhs=floor(vA.w)/10.;vec2 q=vA.xy;vec2 w=fwidth(q)*.7+.004;float lod=clamp(1.2-max(w.x,w.y)*2.6,0.,1.);
  float L=floor(vLay+.5);
  float kb=-1.,bay=0.,fh=0.;if(L>=100.){int sl=int(L-100.);vec4 k=texelFetch(uW,ivec2(sl,0),0),k2=texelFetch(uW,ivec2(sl,1),0);if(M==3.){if(k2.r+k2.g+k2.b>0.)diffuseColor.rgb=k2.rgb;}else{diffuseColor.rgb=k.rgb;float ka=floor(k.a*255.+.5);kb=step(128.,ka);fh=mod(ka,128.)/20.;bay=k2.a*255./32.;}L=-1.;} /* a photographed house: its photo's colour, brick or not */
  /* A pitched roof: tiles drawn one by one in the colour the aerial photo gave the roof (clay where it is red, slate otherwise), not the blurred photo itself. */
@@ -86,10 +86,10 @@ const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide
    else diffuseColor.rgb*=.95+.08*vn(q*26.)*lod;
    if(M<3.){
      diffuseColor.rgb*=1.-.22*(1.-smoothstep(0.,.55,q.y+vn(q*3.)*.25));
-     float gx=bay>0.?clamp(bay,1.6,6.):2.5+.7*fract(sd*7.3),fl=fh>0.?fh:2.75,ix=floor(q.x/gx),iy=floor((q.y)/fl);vec2 c=vec2(q.x-ix*gx-gx*.5,q.y-iy*fl);float r=h21(vec2(ix,iy)+floor(sd*91.));
+     float gx=bay>0.?clamp(bay,1.6,6.):2.5+.7*fract(sd*7.3),fl=fh>0.?fh:fhs>0.?fhs:2.75,ix=floor(q.x/gx),iy=floor((q.y)/fl);vec2 c=vec2(q.x-ix*gx-gx*.5,q.y-iy*fl);float r=h21(vec2(ix,iy)+floor(sd*91.));
      bool door=iy<.5&&h21(vec2(ix,3.)+floor(sd*57.))<.2;bool on=q.y>-.1&&r>.1;
      vec2 a=door?vec2(-.48,.02):vec2(-.5,.95),b=door?vec2(.48,2.12):vec2(.5,2.3);
-     if(on){vec3 trim=br>.5?vec3(.80,.76,.68):vec3(.88,.86,.80);float o=bx(c,a-.14,b+.14,w);diffuseColor.rgb=mix(diffuseColor.rgb,trim*(.8+.2*vA.w),o*.8*lod);
+     if(on){vec3 trim=br>.5?vec3(.80,.76,.68):vec3(.88,.86,.80);float o=bx(c,a-.14,b+.14,w);diffuseColor.rgb=mix(diffuseColor.rgb,trim*(.8+.2*sd),o*.8*lod);
        if(!door&&fract(sd*13.7)<.62){vec3 sc=fract(sd*5.1)<.3?vec3(.42,.50,.56):fract(sd*5.1)<.55?vec3(.86,.86,.82):fract(sd*5.1)<.8?vec3(.38,.46,.38):vec3(.45,.28,.2);float sh=bx(vec2(abs(c.x),c.y),vec2(.54,.95),vec2(1.0,2.3),w);sh*=step(1.05,gx*.5);diffuseColor.rgb=mix(diffuseColor.rgb,sc*sc*(.82+.18*step(.5,fract(c.y*9.))),sh*mix(.55,1.,lod));}
        float f=bx(c,a,b,w);
        if(door){vec3 dc=fract(sd*3.3)<.4?vec3(.16,.22,.3):vec3(.3,.17,.1);diffuseColor.rgb=mix(diffuseColor.rgb,dc,f);}

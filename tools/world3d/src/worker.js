@@ -174,10 +174,13 @@ function building(m,B,H,bound,wl){
         if(xs[best.a+1]-xs[best.i]>1.8&&ys[best.b+1]-ys[best.j]>1.8)rects.push([xs[best.i],xs[best.a+1],ys[best.j],ys[best.b+1]])}}}
   let pitch=.62+r()*.42;if(I&&rects&&rects.length){const hw=Math.max(...rects.map(q=>Math.min(q[1]-q[0],q[3]-q[2])))/2;pitch=clamp(I.rise/hw,.12,2.2)}const rise=rects?Math.min(...rects.map(q=>Math.min(q[1]-q[0],q[3]-q[2])))/2*pitch:0;
   if(rects&&known&&!I)h=Math.max(2.6,h-Math.min(rise,h*.4));
+  // Rule: a house's floors follow its height to the eaves (under 3.6 m one, under 6.6 m two, under 10 m three, then one every 3.2 m) and share it evenly, so no row of windows is cut at the top.
+  // The floor's height rides in the whole part of the seed the walls carry (tenths of a metre): the page's shader reads it there.
+  const nfl=h<3.6?1:h<6.6?2:h<10?3:Math.round(h/3.2),sF=s+Math.round(clamp(h/nfl,2.4,4.2)*10);
   for(const ring of R){let u=0;const g=area(ring)>0?1:-1,f=ring===o?1:-1;for(let i=0;i<ring.length-1;i++){const a=ring[i],b=ring[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.05)continue;const n=[g*f*(b[1]-a[1])/l,-g*f*(b[0]-a[0])/l];
     if(wl&&f>0&&l>=3&&!small)wl.push(m.k,(a[0]+b[0])/2-m.ox,(a[1]+b[1])/2-m.oz,n[0],n[1],l,h,(b[0]-a[0])/l*n[1]-(b[1]-a[1])/l*n[0]>0?1:0);
-    m.wall(a,b,h0?y+h0:lo,y+h,n,col,mat,s,0,y);u+=l}}
-  if(rects&&rects.length){for(const q of rects){const g=gable(m,bx,...q,y,h,pitch,col,mat===4?4:mat,roof,s,r()<.18&&!small&&!shed);
+    m.wall(a,b,h0?y+h0:lo,y+h,n,col,mat,sF,0,y);u+=l}}
+  if(rects&&rects.length){for(const q of rects){const g=gable(m,bx,...q,y,h,pitch,col,mat===4?4:mat,roof,sF,r()<.18&&!small&&!shed);
       if(!small&&!shed&&!relig&&r()<.75){const u=g.a+(g.b-g.a)*(.12+r()*.76),p=g.P(u,g.mid+.4,0);m.box(p[0],p[2],bx.x,bx.y,.42,.32,g.top-1.1,g.top+.95,[150,92,72],1)}}}
   else{const flat=[],holes=[];R.forEach((q,i)=>{if(i)holes.push(flat.length/2);for(let k=0;k<q.length-1;k++)flat.push(q[k][0],q[k][1])});const t=earcut(flat,holes),rc=B.roof||(shed?[156,162,168]:[120,122,128]),b=m.k;
     for(let i=0;i<flat.length;i+=2)m.v(flat[i],y+h,flat[i+1],0,1,0,rc,flat[i],flat[i+1],10,s);for(const i of t)m.i.push(b+i);
