@@ -64,22 +64,21 @@ const rep=(s,...k)=>{for(let i=0;i<k.length;i+=2){if(!s.includes(k[i]))throw Err
 
 const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),
  s=>rep(s,'#include <common>','#include <common>\nattribute vec4 aux;attribute float lay;varying vec4 vA;varying float vLay;varying vec3 vV;varying vec3 vNw;','#include <project_vertex>','#include <project_vertex>\nvA=aux;vLay=lay;vV=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;vNw=normal;'),
- s=>rep(s,'#include <common>','#include <common>\nprecision highp sampler2DArray;varying vec4 vA;varying float vLay;varying vec3 vV;varying vec3 vNw;uniform float uN,uWet;uniform vec3 uSky;uniform sampler2DArray uL;uniform vec4 uLs[24];uniform sampler2DArray uW;vec3 gGlow;\n'+NEAR+NOISE+`
+ s=>rep(s,'#include <common>','#include <common>\nprecision highp sampler2DArray;varying vec4 vA;varying float vLay;varying vec3 vV;varying vec3 vNw;uniform float uN,uWet;uniform vec3 uSky;uniform sampler2DArray uL;uniform vec4 uLs[24];uniform sampler2D uW;vec3 gGlow;\n'+NEAR+NOISE+`
  float bx(vec2 p,vec2 a,vec2 b,vec2 w){vec2 l=smoothstep(a-w,a+w,p)*(1.-smoothstep(b-w,b+w,p));return l.x*l.y;}`,
  '#include <color_fragment>',`#include <color_fragment>
  gGlow=vec3(0.);diffuseColor.rgb=pow(diffuseColor.rgb,vec3(2.1));float M=floor(vA.z+.5),sd=vA.w;vec2 q=vA.xy;vec2 w=fwidth(q)*.7+.004;float lod=clamp(1.2-max(w.x,w.y)*2.6,0.,1.);
- float L=floor(vLay+.5);bool real=false;
- if(L>=100.&&M!=9.){vec3 mc=textureLod(uW,vec3(.5,.4,L-100.),7.).rgb;diffuseColor.rgb=mc;real=true;L=-1.;}
- if(M==9.){vec2 t=q;vec2 dx=dFdx(q),dy=dFdy(q);if(t.y>1.)t.y=1.-.36*(1.-abs(fract((t.y-1.)/.72)*2.-1.));t.y=1.-clamp(t.y,.004,.996);diffuseColor.rgb=textureGrad(uW,vec3(clamp(t.x,.004,.996),t.y,L),dx,dy).rgb;gGlow+=diffuseColor.rgb*.05*(1.-uN);}
- else if((M==5.||M==10.)&&L<0.&&uNr.w>0.){vec4 a=nearAt(vV.xz+cameraPosition.xz);vec2 b=q/vec2(.24,.3);b.x+=.5*mod(floor(b.y),2.);float nr=clamp(1.-max(fwidth(b.x),fwidth(b.y))*2.,0.,1.);vec3 rc=diffuseColor.rgb*(.86+.26*fbm(q*.6+sd*9.));diffuseColor.rgb=mix(rc,a.rgb,M==5.?a.a*smoothstep(.45,1.1,q.y):a.a);if(M==5.)diffuseColor.rgb*=1.+nr*((h21(floor(b)+sd)-.5)*.2-.28*smoothstep(.8,1.,1.-fract(b.y)));}
+ float L=floor(vLay+.5);
+ float kb=-1.;if(L>=100.){vec4 k=texelFetch(uW,ivec2(int(L-100.),0),0);diffuseColor.rgb=k.rgb;kb=k.a;L=-1.;} /* a photographed house: its photo's colour, brick or not */
+ if((M==5.||M==10.)&&L<0.&&uNr.w>0.){vec4 a=nearAt(vV.xz+cameraPosition.xz);vec2 b=q/vec2(.24,.3);b.x+=.5*mod(floor(b.y),2.);float nr=clamp(1.-max(fwidth(b.x),fwidth(b.y))*2.,0.,1.);vec3 rc=diffuseColor.rgb*(.86+.26*fbm(q*.6+sd*9.));diffuseColor.rgb=mix(rc,a.rgb,M==5.?a.a*smoothstep(.45,1.1,q.y):a.a);if(M==5.)diffuseColor.rgb*=1.+nr*((h21(floor(b)+sd)-.5)*.2-.28*smoothstep(.8,1.,1.-fract(b.y)));}
  else
  if(L>=0.&&(M==1.||M==2.||M==5.)){vec4 z=uLs[int(L)];vec2 t=q/z.xy;t.x=abs(fract(t.x*.5)*2.-1.);if(M==5.)t.y=abs(fract(t.y*.5)*2.-1.);else t.y=1.-fract(max(t.y,0.));
    vec2 dx=dFdx(q)/z.xy,dy=dFdy(q)/z.xy;vec3 tx=textureGrad(uL,vec3(t,L),dx,dy).rgb;diffuseColor.rgb=tx;if(uN>.3&&M!=5.)gGlow+=vec3(1.,.72,.4)*.06*uN;}
  else if(M==1.||M==2.||M==4.||M==6.||M==7.){
-   float br=(M==1.||M==6.)&&!real?1.:0.;float n=fbm(q*1.3+sd*40.);diffuseColor.rgb*=.86+.26*n;
+   float br=kb<0.?(M==1.||M==6.?1.:0.):step(.5,kb);float n=fbm(q*1.3+sd*40.);diffuseColor.rgb*=.86+.26*n;
    if(br>.5){vec2 b=q/vec2(.23,.075);b.x+=.5*mod(floor(b.y),2.);vec2 bf=fract(b);float mt=1.-step(.07,bf.x)*step(.14,bf.y);float nr=clamp(1.-max(w.x,w.y)*22.,0.,1.);diffuseColor.rgb*=1.+(h21(floor(b)+sd)-.5)*.34*nr;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.56,.5),mt*nr*.6);}
    else diffuseColor.rgb*=.95+.08*vn(q*26.)*lod;
-   if(M<3.&&!real){
+   if(M<3.){
      diffuseColor.rgb*=1.-.22*(1.-smoothstep(0.,.55,q.y+vn(q*3.)*.25));
      float gx=2.5+.7*fract(sd*7.3),fl=2.75,ix=floor(q.x/gx),iy=floor((q.y)/fl);vec2 c=vec2(q.x-ix*gx-gx*.5,q.y-iy*fl);float r=h21(vec2(ix,iy)+floor(sd*91.));
      bool door=iy<.5&&h21(vec2(ix,3.)+floor(sd*57.))<.2;bool on=q.y>-.1&&r>.1;

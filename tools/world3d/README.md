@@ -19,7 +19,7 @@ Where the plots are small (houses and gardens), the worker reads the survey's he
 
 ## Real walls
 
-Road watch on the phone photographs each building's wall once (`WallTextures.kt` in the Companion, `WorldWalls.kt` here) and again only when it sees it a fifth wider. The page lays the nearest 64 on their buildings; a house like them in the same square, never photographed, borrows theirs.
+Road watch on the phone photographs each building's wall once (`WallTextures.kt` in the Companion, `WorldWalls.kt` here) and again only when it sees it a fifth wider. The page does not draw the photo: it is metres off and half roof, hedge and parked cars. It reads the wall's colour and whether it is brick from it (`look` in `walls.js`, checked by `node look.selftest.mjs`) and draws the nearest 256 buildings in the drawn brick or render of that colour, windows as on any other house; a house like them in the same square, never photographed, borrows theirs. A photo that shows too little wall says nothing and the house keeps its own look.
 
 Without `#live`, Textures takes a kept clip too: `clip.mp4`, `road.jsonl` and `clip.json` together. The best frame for each wall is chosen from the notes alone, so only those frames of the video are opened.
 
