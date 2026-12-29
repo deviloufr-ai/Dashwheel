@@ -42,6 +42,8 @@ With `#live` the page has no controls of its own. Dashwheel calls `window.dashwh
 - `looks()` new street looks came: it reads `looks.json` again (each `[lat, lon, walls, roof, material, spacing]`)
 
 The walls, fences, hedges and lamps Gemini saw along streets driven come the same way (`props.json`, each `[kind, lat, lon, heading, length, colour]`, read again on `props()`). The worker merges them with the laser survey: a plot's edge the laser measured within 5 m of one takes Gemini's kind and colour and keeps the laser's height; one with no laser edge near is stood at a usual height (wall 1.5 m, fence 1.2 m, hedge 1.4 m); lamps are 7 m posts. Only at the two finest qualities, and only in squares built after they came.
+
+Rules fill in what no source gives (a rule never replaces something measured or seen): the centre line is solid in a bend under some 150 m of radius, over a crest and by a junction, 30 m either side; where Gemini saw two lamps or more by a road the row goes on at their spacing and side, else a built-up street gets a lamp every 30 m, on alternate sides when wider than 8 m; a gap under 3 m between two stretches of wall or hedge in line is closed.
 - `walls()` new wall photos came: it reads `walls/index.json` and `walls/<id>.jpg` again (`tex` in the list names another wall's photo to wear)
 - `state()` answers `loading`, `ready`, `offline` or `nogl`
 

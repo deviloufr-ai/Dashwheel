@@ -237,11 +237,18 @@ async function build(tx,ty,hi,P){
   const LZ=I&&I.par&&I.par.length?await fences(I.par,x0,z0,inb,(x,z)=>at(front,x,z),7000).catch(()=>null)||{walls:[],sq:[],h:()=>null}:{walls:[],sq:[],h:()=>null};
   const put=(x,z,t,s)=>{if(t!==3){const h=LZ.h(x,z);if(h!=null&&h<2.5)return}let c=0;if(px){const q=shot(x,z),l=q[0]+q[1]+q[2]||1;c=1+(clamp(q[0]/l*3,.55,1.35)*100|0)*256+(clamp(q[2]/l*3,.35,1.2)*100|0)}inst.push(x-x0,hAt(x,z),z-z0,s,rand(),t,c);nt++}; // t: 0 broadleaf 1 tall 2 conifer 3 bush
 
+  const seen=Q>1?[]:SEEN.filter(p=>p[1]>=x0-5&&p[2]>=z0-5&&p[1]<x0+S+5&&p[2]<z0+S+5),seenLamps=seen.filter(p=>p[0]==='lamp');
+  // A street lamp at (x, z), its arm reaching (ax, az) over the road.
+  const lampAt=(x,z,y,ax,az)=>{const c=[96,102,110];m.box(x,z,1,0,.07,.07,y-.4,y+7.6,c);const hx=x+ax*1.5,hz=z+az*1.5;m.box((x+hx)/2,(z+hz)/2,ax,az,.8,.04,y+7.5,y+7.6,c);m.box(hx,hz,ax,az,.38,.14,y+7.38,y+7.5,[255,226,176],8)};
   // road ribbons, bridges, rails
   const GREY=[150,148,142];
   for(const l of roads){if(l.own!==own)continue;if(l.br&&l.z)l.up=Math.max(l.up,1.01*(l.q.some(p=>p.y-hAt(p.x,p.z)>2.4)));const q=l.q,w=l.w/2,type=l.c==='rail'?4:l.c==='path'||l.c==='track'?3:l.ramp?5:l.rank>=5?1:l.one||l.rank<2?2:0;
     const col=type===3?[150,136,108]:type===4?[128,120,110]:l.rank>=5?[104,104,106]:[112,112,114],lift=.03+Math.max(0,l.rank+2)*.014;
-    let pa=-1,pb=-1;for(let i=0;i<q.length;i++){const p=q[i],nx=-p.tz,nz=p.tx,y=p.y+lift;const a=rm.v(p.x-nx*w,y,p.z-nz*w,0,1,0,col,-w,p.d,type,w),b=rm.v(p.x+nx*w,y,p.z+nz*w,0,1,0,col,w,p.d,type,w);if(i)rm.i.push(pa,pb,b,pa,b,a);pa=a;pb=b}
+    // Rule: the centre line is solid where one cannot see far enough to overtake: in a bend (under some 150 m of radius), over a crest, by a junction, and 30 m either side.
+    let sol=null;if(type===0){const hit=q.map((p,i)=>{let j=i;while(j<q.length-1&&q[j].d-p.d<30)j++;let a=i,b=i;while(a>0&&p.d-q[a].d<60)a--;while(b<q.length-1&&q[b].d-p.d<60)b++;
+        return p.tx*q[j].tx+p.tz*q[j].tz<.98||(a<i&&b>i&&p.y-(q[a].y+q[b].y)/2>.8)||[-1,1].some(g=>{const o=at(rid,p.x-p.tz*g*(w+2),p.z+p.tx*g*(w+2));return o&&o!==l.id})});
+      sol=q.map(p=>hit.some((h,j)=>h&&Math.abs(q[j].d-p.d)<30))}
+    let pa=-1,pb=-1;for(let i=0;i<q.length;i++){const p=q[i],nx=-p.tz,nz=p.tx,y=p.y+lift,ty=type+(sol&&sol[i]?.4:0);const a=rm.v(p.x-nx*w,y,p.z-nz*w,0,1,0,col,-w,p.d,ty,w),b=rm.v(p.x+nx*w,y,p.z+nz*w,0,1,0,col,w,p.d,ty,w);if(i)rm.i.push(pa,pb,b,pa,b,a);pa=a;pb=b}
     if(l.rank>=0&&l.rank<5&&!l.br)for(const p of[q[0],q[q.length-1]]){const c=rm.v(p.x,p.y+lift-.012,p.z,0,1,0,col,0,0,6,w);let f=-1,g=-1;for(let k=0;k<=12;k++){const a=k/12*6.2832,v=rm.v(p.x+Math.cos(a)*w,p.y+lift-.012,p.z+Math.sin(a)*w,0,1,0,col,0,0,6,w);if(k)rm.i.push(c,f,v);f=v}}
     if(l.br&&l.up>1){const e=w+.7,span=q[q.length-1].d,np=Math.max(1,Math.round(span/19)-0);
       for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i];for(const g of[-1,1]){const A=[a.x-a.tz*g*e,a.z+a.tx*g*e],B=[b.x-b.tz*g*e,b.z+b.tx*g*e],nn=[-a.tz*g,a.tx*g],y=(a.y+b.y)/2;
@@ -256,8 +263,12 @@ async function build(tx,ty,hi,P){
     if(!l.br&&l.rank>=1&&!l.ramp){let run=0,on=false;for(let i=0;i<q.length-1;i++){const p=q[i];for(const g of[-1,1]){const o=w+(l.rank>=5?9+rand()*9:3.4+rand()*2.5),x=p.x-p.tz*g*o,z=p.z+p.tx*g*o;if(!inb(x,z)||at(occ,x,z))continue;const v=rand();
           if(px){}else if(l.rank>=5){if(v<.5)put(x,z,v<.3?3:0,.8+rand()*.5)}else if(v<.1)put(x,z,v<.02?2:v<.05?1:0,.7+rand()*.45)}}
       if(l.rank<4)for(const g of[-1,1]){on=false;run=0;for(let i=0;i<q.length-1;i++){if(run--<=0){on=!px&&!(I&&I.veg)&&rand()<.3;run=4+rand()*8|0}if(!on)continue;const a=q[i],b=q[i+1];for(let t=0;t<1;t+=.25){const x=mix(a.x,b.x,t)-a.tz*g*(w+2.3),z=mix(a.z,b.z,t)+a.tx*g*(w+2.3);if(inb(x,z)&&!at(occ,x,z))put(x,z,3,.62+rand()*.12)}}}}
-    if(!l.br&&(l.rank===4||l.rank===3)&&!l.ramp){let k=0;for(let i=3;i<q.length;i+=7){const p=q[i],g=k++%2?1:-1,x=p.x-p.tz*g*(w+1.1),z=p.z+p.tx*g*(w+1.1);if(!inb(x,z)||at(rid,x,z)||!all.some(t=>t.polys.some(f=>f.c==='res'&&inside(x,z,f.r))))continue;
-        const c=[96,102,110];m.box(x,z,1,0,.07,.07,p.y-.4,p.y+7.6,c);const hx=x+p.tz*g*1.5,hz=z-p.tx*g*1.5;m.box((x+hx)/2,(z+hz)/2,p.tz*g,-p.tx*g,.8,.04,p.y+7.5,p.y+7.6,c);m.box(hx,hz,p.tz*g,-p.tx*g,.38,.14,p.y+7.38,p.y+7.5,[255,226,176],8)}}}
+    // Rules: where Gemini saw two lamps or more by this road, the row goes on at their spacing and on their side; else a built-up street gets one every 30 m, on alternate sides when wide.
+    if(!l.br&&l.rank>=1&&l.rank<5&&!l.ramp){const by=[];for(const s of seenLamps){let bd=1e9,bp=null;for(const p of q){const e=Math.hypot(p.x-s[1],p.z-s[2]);if(e<bd){bd=e;bp=p}}if(bd<w+8)by.push([bp.d,(s[1]-bp.x)*-bp.tz+(s[2]-bp.z)*bp.tx>0?1:-1])}
+      by.sort((a,b)=>a[0]-b[0]);const row=by.length>1,gs=[];for(let i=1;i<by.length;i++)if(by[i][0]-by[i-1][0]>8)gs.push(by[i][0]-by[i-1][0]);gs.sort((a,b)=>a-b);
+      const gap=row&&gs.length?clamp(gs[gs.length>>1],15,60):30,sum=by.reduce((a,b)=>a+b[1],0),side=row?(Math.abs(sum)>by.length*.6?Math.sign(sum):0):l.w>8?0:1;
+      let next=row?by[0][0]%gap:gap/2,k=0;for(const p of q){if(p.d<next)continue;while(next<=p.d)next+=gap;const g=side||(k++%2?1:-1),x=p.x-p.tz*g*(w+1.1),z=p.z+p.tx*g*(w+1.1);
+        if(!inb(x,z)||at(rid,x,z)||by.some(b=>Math.abs(b[0]-p.d)<gap*.4)||!row&&!all.some(t=>t.polys.some(f=>f.c==='res'&&inside(x,z,f.r))))continue;lampAt(x,z,p.y,p.tz*g,-p.tx*g)}}}
 
   // woods, orchards, gardens
   const water=[];for(const t of all)for(const f of t.polys)if(f.c==='water')water.push(f.r);
@@ -292,7 +303,10 @@ async function build(tx,ty,hi,P){
 
   // garden walls and hedges around the houses: a hedge where the aerial photo is green there, else a wall, of brick, render or stone by the plot
   // The laser measured where something stands and how tall; Gemini saw what it is and its colour. Within 5 m of each other they are one thing.
-  const seen=Q>1?[]:SEEN.filter(p=>p[1]>=x0-5&&p[2]>=z0-5&&p[1]<x0+S+5&&p[2]<z0+S+5),runs=seen.filter(p=>p[4]>.5&&(p[0]==='wall'||p[0]==='fence'||p[0]==='hedge')),by=(x,z,L)=>L.find(p=>Math.abs(p[1]-x)<5&&Math.abs(p[2]-z)<5),rgb=c=>[c>>16&255,c>>8&255,c&255],mids=LZ.walls.map(w=>[0,(w[0]+w[2])/2,(w[1]+w[3])/2]);
+  // Rule: a wall or hedge runs on along its plot. A gap under 3 m between two stretches in line is closed (a gateway is wider).
+  {const G=new Map(),W0=LZ.walls,key=(x,z)=>Math.floor(x/3)+','+Math.floor(z/3),E=[];W0.forEach((s,i)=>{const L=Math.hypot(s[2]-s[0],s[3]-s[1])||1,ux=(s[2]-s[0])/L,uz=(s[3]-s[1])/L;for(const e of[[s[0],s[1],-ux,-uz],[s[2],s[3],ux,uz]]){e.push(i,s[4]);E.push(e);const k=key(e[0],e[1]);G.has(k)?G.get(k).push(e):G.set(k,[e])}});
+    for(const e of E)for(let dj=-1;dj<2;dj++)for(let di=-1;di<2;di++)for(const f of G.get(key(e[0]+di*3,e[1]+dj*3))||[]){const dx=f[0]-e[0],dz=f[1]-e[1],d=Math.hypot(dx,dz);if(f[4]<=e[4]||d<.4||d>=3||(dx*e[2]+dz*e[3])/d<.85||e[2]*f[2]+e[3]*f[3]>-.85)continue;W0.push([e[0],e[1],f[0],f[1],(e[5]+f[5])/2])}}
+  const runs=seen.filter(p=>p[4]>.5&&(p[0]==='wall'||p[0]==='fence'||p[0]==='hedge')),by=(x,z,L)=>L.find(p=>Math.abs(p[1]-x)<5&&Math.abs(p[2]-z)<5),rgb=c=>[c>>16&255,c>>8&255,c&255],mids=LZ.walls.map(w=>[0,(w[0]+w[2])/2,(w[1]+w[3])/2]);
   for(const[ax,az,bx,bz,h]of LZ.walls){const cx=(ax+bx)/2,cz=(az+bz)/2;if(at(rid,cx,cz))continue; // a plot's edge that crosses a road: a hedge there would stand in the car's way and over the camera
    const L=Math.hypot(bx-ax,bz-az),y=hAt(cx,cz),q=px?shot(cx,cz):[0,0,0],k=Math.abs(Math.round(ax/9)*31+Math.round(az/9)*17)%5;
     // Taller than a garden wall is built: a tall hedge if the photo is green or in its own shade, else something unknown, left out.
@@ -302,7 +316,7 @@ async function build(tx,ty,hi,P){
     else m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2,.11,y-.5,y+h,k<2?[152,88,66]:k<4?[206,198,182]:[150,146,138],k<2?6:4);nf++}
   // Gemini's own where the laser has nothing near (outside France, or a fence too thin for it): a usual height then. Its lamps, which nothing else knows of.
   for(const p of seen){const[k,x,z,t,l,c]=p;if(x<x0||z<z0||x>=x0+S||z>=z0+S||at(rid,x,z))continue;const y=hAt(x,z);
-    if(k==='lamp'){m.box(x,z,1,0,.07,.07,y,y+7,[120,124,128],4);m.box(x,z,Math.sin(t*Math.PI/180),-Math.cos(t*Math.PI/180),.5,.1,y+6.9,y+7.05,[70,72,76],4);continue}
+    if(k==='lamp'){lampAt(x,z,y,Math.sin(t*Math.PI/180),-Math.cos(t*Math.PI/180));continue}
     if(!runs.includes(p)||by(x,z,mids))continue;const lh=LZ.h(x,z),h=lh>=.5&&lh<=3?lh:k==='wall'?1.5:k==='fence'?1.2:1.4,ux=Math.sin(t*Math.PI/180),uz=-Math.cos(t*Math.PI/180);
     if(k==='hedge')m.box(x,z,ux,uz,l/2+.2,.45,y-.5,y+h,c?rgb(c):[52,84,40],7);else m.box(x,z,ux,uz,l/2,k==='fence'?.03:.11,y-.5,y+h,c?rgb(c):k==='fence'?[70,80,72]:[196,188,172],4);nf++}
   // the gardens' bushes and trees: something green, 0.6 to 2.5 m tall, or over 4 m and green or in its own shade, off the roads and the houses

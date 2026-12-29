@@ -106,7 +106,7 @@ const roadM=patch(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:tru
  if(M<3.||M==5.){float lane=M==1.?abs(abs(q.x+.35)-1.8):abs(abs(q.x)-hw*.5);c*=1.-.1*(1.-smoothstep(.25,.95,abs(lane-.75)));
    float edge=0.;
    if(M==1.){float le=-hw+1.05,nl=floor((2.*hw-3.3)/3.5+.001);edge=ln(q.x,le,.11,wx);float d=fract(q.y/13.),e=wy/13.;for(float k=1.;k<nl;k+=1.)edge+=ln(q.x,le+3.5*k,.075,wx)*mix(smoothstep(0.,e,d)*(1.-smoothstep(3./13.,3./13.+e,d)),3./13.,clamp(e*4.-.4,0.,1.));float r=fract(q.y/52.);edge+=ln(q.x,le+3.5*nl,.12,wx)*step(r,39./52.);}
-   else if(M==0.){float d=fract(q.y/13.),e=wy/13.;edge=ln(q.x,0.,.065,wx)*mix(smoothstep(0.,e,d)*(1.-smoothstep(3./13.,3./13.+e,d)),3./13.,clamp(e*4.-.4,0.,1.));edge+=ln(abs(q.x),hw-.22,.07,wx)*step(fract(q.y/6.5),.47);}
+   else if(M==0.){float d=fract(q.y/13.),e=wy/13.;edge=ln(q.x,0.,.065,wx)*max(smoothstep(.1,.3,vA.z-M),mix(smoothstep(0.,e,d)*(1.-smoothstep(3./13.,3./13.+e,d)),3./13.,clamp(e*4.-.4,0.,1.)));edge+=ln(abs(q.x),hw-.22,.07,wx)*step(fract(q.y/6.5),.47);}
    else if(M==5.){edge=ln(abs(q.x),hw-.45,.08,wx);}
    c=mix(c,vec3(.86,.85,.80),clamp(edge,0.,1.)*(.72+.28*vn(q*5.)));
    c*=1.-.25*smoothstep(hw-.35,hw,abs(q.x))*vn(q*3.);}
