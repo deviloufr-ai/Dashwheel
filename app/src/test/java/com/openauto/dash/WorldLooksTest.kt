@@ -2,6 +2,7 @@ package com.openauto.dash
 
 import com.openauto.dash.link.BuildingLook
 import com.openauto.dash.link.LookSpot
+import com.openauto.dash.link.PropSpot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -19,10 +20,17 @@ class WorldLooksTest {
     }
 
     @Test
+    fun `a sound prop becomes a line and an unsound one none`() {
+        assertEquals("fence,49.4,2.1,90.0,5.5,3042122", WorldProps.line(PropSpot("fence", 49.4, 2.1, 90.0, 5.5, 3042122)))
+        assertNull(WorldProps.line(PropSpot("wall,1", 49.4, 2.1)))
+        assertNull(WorldProps.line(PropSpot("lamp", 49.4, 2.1, Double.NaN)))
+    }
+
+    @Test
     fun `a part is taken after those held, starts again from the first, and is left otherwise`() {
-        assertEquals(0, WorldLooks.fits(40, 40))
-        assertEquals(1, WorldLooks.fits(0, 40))
-        assertEquals(-1, WorldLooks.fits(30, 40))
-        assertEquals(0, WorldLooks.fits(0, 0))
+        assertEquals(0, PhoneList.fits(40, 40))
+        assertEquals(1, PhoneList.fits(0, 40))
+        assertEquals(-1, PhoneList.fits(30, 40))
+        assertEquals(0, PhoneList.fits(0, 0))
     }
 }

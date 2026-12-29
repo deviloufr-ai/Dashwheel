@@ -198,7 +198,7 @@ function setRoute(r){const ll=decode(r.geometry,r.p||1e5);setWorld(...ll[0]);tra
  Object.assign(S,{d:TEST?S.d:0,v:0,arrived:false,playing:true});last='';S.hd=Math.atan2(rt.dx[1],-rt.dz[1]);$('wait').hidden=false;$('wait').textContent='Building the landscape…';label()}
 function fresh(){const{x,z,dx,dz}=rt;near0.reset();
  for(const c of chunks.values())drop(c);chunks.clear();if(farM){scene.remove(farM);farM.geometry.dispose();farM=null}farAt=null;pend=0;
- worker.postMessage({init:{...W,tiles,dem:DEM,route:{x,z,dx,dz},tex:lv>1?1024:2048}});camS=null;origin=null}
+ worker.postMessage({init:{...W,tiles,dem:DEM,route:{x,z,dx,dz},tex:lv>1?1024:2048}});sendSeen();camS=null;origin=null}
 const smp=(A,d)=>{const u=clamp(d/rt.st,0,rt.n-1.001),i=u|0;return mix(A[i],A[i+1],u-i)};
 const yAt=d=>{const c=clamp(d/rt.st,0,rt.n-1);let s=0,w=0;for(let k=-4;k<=4;k++){const i=clamp(Math.round(c)+k,0,rt.n-1),y=rt.y[i];if(y===y){const q=Math.max(0,4.5-Math.abs(i-c));s+=y*q;w+=q}}return w?s/w:NaN};
 const hdAt=d=>Math.atan2(smp(rt.dx,d),-smp(rt.dz,d)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -379,6 +379,10 @@ const label=()=>{$('play').textContent=S.arrived?'Restart':S.playing?'Pause':'Dr
 $('play').onclick=()=>{if(S.arrived){S.arrived=false;S.d=0;S.playing=true;camS=null}else S.playing=!S.playing;label()};
 $('rate').onclick=()=>{S.rate=S.rate===1?3:1;$('rate').textContent=S.rate+'×'};
 $('cam').onclick=()=>{const o=['close','high','bird'];S.view=o[(o.indexOf(S.view)+1)%3];origin=null;$('cam').textContent={close:'Close',high:'High',bird:'Bird'}[S.view]};
+/** What Gemini saw along the streets (the car's props.json, each [kind, lat, lon, heading, length, colour]), given to the worker in this world's metres. */
+let seenRaw=[];const sendSeen=()=>{if(W)worker.postMessage({seen:seenRaw.map(([k,lat,lon,t,l,c])=>[k,...toXZ(lon,lat),t,l,c])})};
+// shortcut: squares already built do not take what comes later, only those built after; build them again if a street just described must show at once.
+async function pullProps(){try{seenRaw=await(await fetch('props.json',{cache:'no-store'})).json();sendSeen()}catch(e){console.warn('props',e)}}
 async function pullLooks(){try{Walls.setSpots(await(await fetch('looks.json',{cache:'no-store'})).json());rematch()}catch(e){console.warn('looks',e)}}
 async function pullWalls(){try{const j=await(await fetch('walls/index.json',{cache:'no-store'})).json(),have=new Set(Walls.list.map(w=>w.id+w.q)),seen=new Set(j.map(w=>w.id+w.q));let ch=false;for(let i=Walls.list.length-1;i>=0;i--)if(!seen.has(Walls.list[i].id+Walls.list[i].q)){Walls.list.splice(i,1);ch=true}for(const w of j)if(!have.has(w.id+w.q)){Walls.list.push({...w,src:`walls/${w.tex||w.id}.jpg?q=${w.q}`});ch=true}if(ch)rematch()}catch(e){console.warn('walls',e)}}
 const rematch=()=>{for(const c of chunks.values())if(c.g){wallPics.match(c,world);c.lent=0}wAt=0};
@@ -393,7 +397,7 @@ function pullCar(){const drawn=()=>{if(mine){car.remove(mine);mine=null;for(cons
   mine.userData={wheels,lamps};mine.rotation.y=Math.PI/2;for(const c of car.children)c.visible=false;car.add(mine);glow()},null,drawn)}
 if(LIVE){document.body.classList.add('live');window.dashwheel={car:pullCar,
  // q: the quality, 0 the best to 3, or -1 for the page to choose; the rest as OPT. Squares already built keep their walls until they are built again.
- options(o){const car=OPT.car;Object.assign(OPT,{walls:!!o.walls,sharp:!!o.sharp,shadows:!!o.shadows,car:!!o.car});if(o.q>=0&&o.q<LV.length){auto=false;quality(o.q)}else{auto=true;quality(lv)}if(car!==OPT.car)pullCar()},fix:fixAt,route(g,s){wantJam=s||'';wantRoute=g?decode(g,1e6):null;if(wantRoute&&wantRoute.length<2)wantRoute=null;useRoute();if(L.fix&&W){const f=L.fix,p=rt.free?null:project(f.x,f.z,true);if(p&&p.off<26){S.d=p.d;L.on=true;L.p={d:p.d,t:f.t}}}},look(n){if(sk!==n&&SKIES[n])setSky(n)},view(n){S.view=n;origin=null},mode:setMode,walls:pullWalls,looks:pullLooks,state:()=>[...chunks.values()].some(c=>c.g)?'ready':L.off?'offline':'loading'}}
+ options(o){const car=OPT.car;Object.assign(OPT,{walls:!!o.walls,sharp:!!o.sharp,shadows:!!o.shadows,car:!!o.car});if(o.q>=0&&o.q<LV.length){auto=false;quality(o.q)}else{auto=true;quality(lv)}if(car!==OPT.car)pullCar()},fix:fixAt,route(g,s){wantJam=s||'';wantRoute=g?decode(g,1e6):null;if(wantRoute&&wantRoute.length<2)wantRoute=null;useRoute();if(L.fix&&W){const f=L.fix,p=rt.free?null:project(f.x,f.z,true);if(p&&p.off<26){S.d=p.d;L.on=true;L.p={d:p.d,t:f.t}}}},look(n){if(sk!==n&&SKIES[n])setSky(n)},view(n){S.view=n;origin=null},mode:setMode,walls:pullWalls,looks:pullLooks,props:pullProps,state:()=>[...chunks.values()].some(c=>c.g)?'ready':L.off?'offline':'loading'}}
 $('sky').onclick=()=>{const o=Object.keys(SKIES);setSky(o[(o.indexOf(sk)+1)%o.length])};
 $('q').onclick=()=>{if(auto){auto=false;quality(0)}else if(lv<3)quality(lv+1);else{auto=true;quality(topLv)}};
 $('more').onclick=()=>{const o=$('extra').hidden;$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o)};
@@ -408,4 +412,4 @@ document.addEventListener('visibilitychange',()=>{t0=fAt=performance.now();fr=0}
 if(!LIVE)Walls.open().then(rematch);if(!LIVE)Pack.init({clip:async(f,say)=>{const r=await fromClip(f,say);if(r.error)return r.error;rematch();const n=(k,w)=>k?`${k} ${w}`:'';return[n(r.added,'new walls added'),n(r.better,'replaced by a better view'),n(r.had,'you already had'),n(r.poor,'too blurred or hidden')].filter(Boolean).join(', ')+`. Only ${r.frames} frames of the video were read.`},changed,car:()=>here(),visit:t=>drive([t.lon,t.lat],[2.0815,49.4322],'Beauvais')});
 fetch(TILEJSON).then(r=>r.json()).then(async j=>{tiles=j.tiles[0];if(LIVE)return;if(TEST){setRoute({...demo,dest:'Cathedral'});return}const t=TRIPS[0];if(!await drive(t[1],t[2],t[3],t[4]))setRoute({...demo,dest:'Cathedral'})}).catch(()=>{trouble();if(LIVE)setTimeout(()=>location.reload(),20e3)});
 requestAnimationFrame(loop);
-booted=true;if(LIVE){setTimeout(pullWalls,1500);setTimeout(pullLooks,1500);pullCar()}
+booted=true;if(LIVE){setTimeout(pullWalls,1500);setTimeout(pullLooks,1500);pullProps();pullCar()}

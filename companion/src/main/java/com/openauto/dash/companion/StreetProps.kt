@@ -98,10 +98,21 @@ internal object StreetProps {
         }
     }
 
+    private fun spot(p: Props.Point) = com.openauto.dash.link.PropSpot(p.kind, p.lat, p.lon, p.turnDeg, p.lenM, p.colour)
+
+    /** The car's World in 3D holds the first [have] of what Gemini saw: those after go to it, as [StreetLooks.sendAfter] does. */
+    fun sendAfter(context: Context, have: Int) {
+        load(context)
+        // shortcut: past MAX_SEEN the oldest go and the places shift, as for the street looks.
+        val (from, rest) = synchronized(this) { (if (have > seen.size) 0 else have).let { it to seen.drop(it).map(::spot) } }
+        rest.chunked(SEND_AT_ONCE).forEachIndexed { i, part -> LinkServer.send(com.openauto.dash.link.StreetPropsPart(from + i * SEND_AT_ONCE, part)) }
+    }
+
     /** What Gemini saw: kept, but not twice the same. */
     fun seen(points: List<Props.Point>) {
         val added = synchronized(this) {
             points.filter { p -> seen.none { it.kind == p.kind && StreetGeo.metres(it.lat, it.lon, p.lat, p.lon) < SAME_M } }.also {
+                if (it.isNotEmpty()) LinkServer.send(com.openauto.dash.link.StreetPropsPart(seen.size, it.map(::spot)))
                 seen += it
                 while (seen.size > MAX_SEEN) seen.removeAt(0)
             }
@@ -156,6 +167,7 @@ internal object StreetProps {
     private const val KEEP_MS = 30L * 24 * 3600 * 1000
     private const val FAILED_WAIT_MS = 2 * 60_000L
     private const val MAX_SEEN = 20_000
+    private const val SEND_AT_ONCE = 300
     /** Two of Gemini's of a kind this close are one seen twice. */
     private const val SAME_M = 4.0
     /** Gemini's are left out where OpenStreetMap has one of the same kind this close. */

@@ -131,6 +131,20 @@ data class StreetLooksPart(val from: Int, val spots: List<LookSpot>) : LinkMessa
 @Serializable
 data class LookSpot(val lat: Double, val lon: Double, val look: BuildingLook)
 
+/** Head unit → phone, when they connect: as [StreetLooksWant], for the walls, fences, hedges and lamps Gemini saw ([StreetPropsPart]). */
+@Serializable
+@SerialName("street_props_want")
+data class StreetPropsWant(val have: Int) : LinkMessage
+
+/** Phone → head unit: as [StreetLooksPart], what Gemini saw standing along streets driven, where Road watch placed each. */
+@Serializable
+@SerialName("street_props")
+data class StreetPropsPart(val from: Int, val props: List<PropSpot>) : LinkMessage
+
+/** A [kind] (com.openauto.dash.roadwatch.Props' names) at ([lat], [lon]); a wall, fence or hedge runs [lenM] heading [turnDeg] from north, in [colour] (RGB, 0 not said). */
+@Serializable
+data class PropSpot(val kind: String, val lat: Double, val lon: Double, val turnDeg: Double = 0.0, val lenM: Double = 0.0, val colour: Int = 0)
+
 /** Head unit → phone: the [WallTexture] [id] is kept (or was no better than the one held). */
 @Serializable
 @SerialName("wall_texture_ack")

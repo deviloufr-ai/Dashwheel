@@ -941,7 +941,8 @@ object PhoneLink {
                 }
                 _state.value = PhoneLinkState.Connected(message.deviceName)
                 // The streets' looks the phone has had described since: for the World in 3D's houses.
-                WorldLooks.have(context) { send(com.openauto.dash.link.StreetLooksWant(it)) }
+                WorldLooks.list.have(context) { send(com.openauto.dash.link.StreetLooksWant(it)) }
+                WorldProps.list.have(context) { send(com.openauto.dash.link.StreetPropsWant(it)) }
             }
             Ping -> send(Pong)
             is NotificationSync -> NotificationFeed.phoneSync(message.notifications)
@@ -1001,7 +1002,8 @@ object PhoneLink {
             // What the phone's camera reads of the road ahead, while Road watch runs on it.
             is RoadScene -> RoadWatch.feed(message)
             is RoadSketch -> RoadWatch.feed(message)
-            is com.openauto.dash.link.StreetLooksPart -> WorldLooks.receive(context, message)
+            is com.openauto.dash.link.StreetLooksPart -> WorldLooks.list.receive(context, message.from, message.spots.map(WorldLooks::line))
+            is com.openauto.dash.link.StreetPropsPart -> WorldProps.list.receive(context, message.from, message.props.map(WorldProps::line))
             is com.openauto.dash.link.WallTexture -> WorldWalls.receive(context, message) { send(com.openauto.dash.link.WallTextureAck(message.id)) }
             // The phone scanned a second-screen display's code for this car.
             is DisplayPair -> DisplayLink.pair(context, message.uri)

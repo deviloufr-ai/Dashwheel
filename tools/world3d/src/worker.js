@@ -185,6 +185,8 @@ function building(m,B,H,bound,wl){
   return{bb,cx,cz,mat}}
 
 /* ---------- one chunk ---------- */
+/** What Gemini saw along the streets driven (the phone's Road watch), each [kind, x, z, heading, length, colour]: set by the page. */
+let SEEN=[];
 async function build(tx,ty,hi,P){
   const S=W.S,x0=(tx/N-W.ox)*W.K,z0=(ty/N-W.oy)*W.K,own=tx+'/'+ty,jobs=[];
   for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)jobs.push(i||j?vec(tx+i,ty+j).catch(()=>null):vec(tx,ty));
@@ -289,12 +291,20 @@ async function build(tx,ty,hi,P){
       if(f.c==='wood')put(px,pz,u<.6?0:u<.86?1:u<.92?2:3,.95+rand()*.6);else if(f.c==='orchard')put(px,pz,0,.45);else if(f.c==='res')put(px,pz,u<.5?3:u<.85?0:u<.93?1:2,.5+rand()*.4);else put(px,pz,u<.3?3:0,.75+rand()*.5)}}
 
   // garden walls and hedges around the houses: a hedge where the aerial photo is green there, else a wall, of brick, render or stone by the plot
+  // The laser measured where something stands and how tall; Gemini saw what it is and its colour. Within 5 m of each other they are one thing.
+  const seen=Q>1?[]:SEEN.filter(p=>p[1]>=x0-5&&p[2]>=z0-5&&p[1]<x0+S+5&&p[2]<z0+S+5),runs=seen.filter(p=>p[4]>.5&&(p[0]==='wall'||p[0]==='fence'||p[0]==='hedge')),by=(x,z,L)=>L.find(p=>Math.abs(p[1]-x)<5&&Math.abs(p[2]-z)<5),rgb=c=>[c>>16&255,c>>8&255,c&255],mids=LZ.walls.map(w=>[0,(w[0]+w[2])/2,(w[1]+w[3])/2]);
   for(const[ax,az,bx,bz,h]of LZ.walls){const cx=(ax+bx)/2,cz=(az+bz)/2;if(at(rid,cx,cz))continue; // a plot's edge that crosses a road: a hedge there would stand in the car's way and over the camera
    const L=Math.hypot(bx-ax,bz-az),y=hAt(cx,cz),q=px?shot(cx,cz):[0,0,0],k=Math.abs(Math.round(ax/9)*31+Math.round(az/9)*17)%5;
     // Taller than a garden wall is built: a tall hedge if the photo is green or in its own shade, else something unknown, left out.
+    const g=by(cx,cz,runs);if(g&&h<=2.6){if(g[0]==='hedge')m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2+.2,.45,y-.5,y+h,g[5]?rgb(g[5]):[q[0]*.55+18,q[1]*.5+30,q[2]*.5+12],7);else m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2,g[0]==='fence'?.03:.11,y-.5,y+h,g[5]?rgb(g[5]):g[0]==='fence'?[70,80,72]:[196,188,172],4);nf++;continue}
     const tall=h>2.6;if(tall&&!(q[1]>=q[0]&&q[0]+q[1]+q[2]<420))continue;
     if(tall||q[1]>q[0]*1.06&&q[1]>q[2]*1.1)m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2+.2,tall?.7:.45,y-.5,y+h,[q[0]*.55+18,q[1]*.5+30,q[2]*.5+12],7);
     else m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2,.11,y-.5,y+h,k<2?[152,88,66]:k<4?[206,198,182]:[150,146,138],k<2?6:4);nf++}
+  // Gemini's own where the laser has nothing near (outside France, or a fence too thin for it): a usual height then. Its lamps, which nothing else knows of.
+  for(const p of seen){const[k,x,z,t,l,c]=p;if(x<x0||z<z0||x>=x0+S||z>=z0+S||at(rid,x,z))continue;const y=hAt(x,z);
+    if(k==='lamp'){m.box(x,z,1,0,.07,.07,y,y+7,[120,124,128],4);m.box(x,z,Math.sin(t*Math.PI/180),-Math.cos(t*Math.PI/180),.5,.1,y+6.9,y+7.05,[70,72,76],4);continue}
+    if(!runs.includes(p)||by(x,z,mids))continue;const lh=LZ.h(x,z),h=lh>=.5&&lh<=3?lh:k==='wall'?1.5:k==='fence'?1.2:1.4,ux=Math.sin(t*Math.PI/180),uz=-Math.cos(t*Math.PI/180);
+    if(k==='hedge')m.box(x,z,ux,uz,l/2+.2,.45,y-.5,y+h,c?rgb(c):[52,84,40],7);else m.box(x,z,ux,uz,l/2,k==='fence'?.03:.11,y-.5,y+h,c?rgb(c):k==='fence'?[70,80,72]:[196,188,172],4);nf++}
   // the gardens' bushes and trees: something green, 0.6 to 2.5 m tall, or over 4 m and green or in its own shade, off the roads and the houses
   if(px){let n=0,nb2=0;for(const q of LZ.sq)for(let j=3;j<q.n;j+=4)for(let i=3;i<q.n;i+=4){const h=q.g[j*q.n+i],x=q.x+i+.5,z=q.z+j+.5,tree=h>=4&&(i-3)%8==0&&(j-3)%8==0;if(h<.6||h>2.5&&!tree||(tree?n>2500:nb2>1500)||!inb(x,z)||at(occ,x,z)||!at(verge,x,z)||nt>13000)continue;if(tree&&(at(rid,x+3,z)||at(rid,x-3,z)||at(rid,x,z+3)||at(rid,x,z-3)))continue;/* its crown would hang over the road and hide the car */const c=shot(x,z);if(tree?c[1]>=c[0]&&c[0]+c[1]+c[2]<420:c[1]>c[0]*1.06&&c[1]>c[2]*1.1){if(tree){put(x,z,h>16?1:0,clamp(h/10,.45,1.9));n++}else{put(x,z,3,clamp(h/1.7,.45,1.4));nb2++}}}}
 
@@ -336,6 +346,7 @@ async function far(cx,cz){const R=9600,n=96,cs=R*2/n,V=n+1,h=await elevation(cx-
 
 self.onmessage=async({data:d})=>{
   if(d.init){W=d.init;W.S=W.K/N;cache.clear();dems.clear();return}
+  if(d.seen){SEEN=d.seen;return}
   const run=W;
   try{Q=d.lv??1;const o=d.far?await far(...d.far):await build(d.x,d.y,d.hi,d.hi?2048:1024);if(run!==W)return;
     const t=[];for(const v of[o.wl,o.wb,o.bd,o.H,o.nr,o.occ,o.inst,o.ri,o.ry,o.rk,o.ro,o.rp,o.crop,o.animals,o.turb])if(v)t.push(v.buffer);if(o.bmp)t.push(o.bmp);for(const g of[o.mesh,o.road])if(g)for(const v of Object.values(g))t.push(v.buffer);
