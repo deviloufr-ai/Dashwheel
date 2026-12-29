@@ -28,6 +28,21 @@ class ShadowRouteTest {
     }
 
     @Test
+    fun whatIsLeftToDriveStartsWhereTheCarIs() {
+        // Nothing driven yet: the whole route.
+        assertEquals(route.points, route.ahead(0.0))
+        // Halfway up the first leg: from there, then the corner and the end.
+        val left = route.ahead(route.locate(48.8545, 2.3500).alongM)
+        assertEquals(3, left.size)
+        assertEquals(48.8545, left[0].first, 1e-5)
+        assertEquals(2.3500, left[0].second, 1e-5)
+        assertEquals(route.points.drop(1), left.drop(1))
+        // At the end and past it: no line left to draw.
+        assertEquals(1, route.ahead(route.lengthM).size)
+        assertEquals(1, route.ahead(route.lengthM + 50.0).size)
+    }
+
+    @Test
     fun theHandedOffDestinationArmsAndFades() {
         val t0 = 1_000_000L
         val home = NavHandoff.Target("Home", 48.85, 2.35, null, t0)
