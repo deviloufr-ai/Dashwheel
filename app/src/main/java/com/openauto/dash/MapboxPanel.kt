@@ -219,13 +219,17 @@ internal fun MapboxMap(
         // A pan, a pinch or a camera move of ours (a search hit, a route found) stops the following:
         // in a car the map comes back to the vehicle by itself, a few seconds after.
         var resume: Job? = null
-        val observer = ViewportStatusObserver { _, to, reason ->
+        fun backToCarLater(byHand: Boolean) {
             resume?.cancel()
-            if (to is ViewportStatus.Idle) resume = scope.launch {
+            resume = scope.launch {
                 delay(TRACKING_RESUME_MS)
-                if (reason == ViewportStatusChangeReason.USER_INTERACTION) userZoom = map.cameraState.zoom
+                if (byHand) userZoom = map.cameraState.zoom
                 followCar()
             }
+        }
+        val observer = ViewportStatusObserver { _, to, reason ->
+            resume?.cancel()
+            if (to is ViewportStatus.Idle) backToCarLater(reason == ViewportStatusChangeReason.USER_INTERACTION)
         }
         mapView.viewport.addStatusObserver(observer)
         mapView.gestures.addOnMapLongClickListener { point ->
@@ -238,6 +242,9 @@ internal fun MapboxMap(
             override fun show(lat: Double, lng: Double, zoom: Double) {
                 mapView.viewport.idle()
                 map.flyTo(CameraOptions.Builder().center(Point.fromLngLat(lng, lat)).zoom(zoom).build())
+                // A map the driver had just panned is already idle and tells the observer nothing: without this
+                // the pan's own wait ran on, and took the zoom of the place shown for the driver's own.
+                backToCarLater(byHand = false)
             }
             // shortcut: the first route only, not the other ways there MapLibre's map also draws.
             override fun preview(routes: List<DirectionsRoute>) {
