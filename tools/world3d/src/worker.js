@@ -32,7 +32,17 @@ function ign(tx,ty,hi){const S=W.S,x0=(tx/N-W.ox)*W.K,z0=(ty/N-W.oy)*W.K,x1=x0+S
     const[bat,veg,rpg,pts,pyl,wire,road,tank]=await Promise.all([f(B+'batiment','nature,usage_1,usage_2,construction_legere,nombre_d_etages,materiaux_des_murs,materiaux_de_la_toiture,hauteur,altitude_minimale_sol,altitude_maximale_toit,altitude_minimale_toit,geometrie'),f(B+'zone_de_vegetation','nature,geometrie'),f('RPG.LATEST:parcelles_graphiques','code_cultu,code_group,geom'),f(B+'construction_ponctuelle','nature,nature_detaillee,hauteur,geometrie'),f(B+'pylone','hauteur,geometrie'),f(B+'ligne_electrique','voltage,geometrie'),f(B+'troncon_de_route','nature,largeur_de_chaussee,nombre_de_voies,position_par_rapport_au_sol,geometrie',45),f(B+'reservoir','nature,hauteur,geometrie')]);
     // the land registry's plots, a quarter of the square at a time: a town's quarter stays under the 5000 a request gives
     const h=S/2,par=Q>1?[]:(await Promise.all([[0,0],[h,0],[0,h],[h,h]].map(([i,j])=>wfs('CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle','geom',x0+i,z0+j,x0+i+h,z0+j+h).catch(()=>[])))).flat();
+    if(bat&&Q<=1)await Promise.all(bat.filter(f=>LASER(f.properties)).map(f=>[f,polysOf(f.geometry).map(P=>P[0])]).filter(([,R])=>R.length===1&&Math.abs(area(R[0]))>=150).sort((a,b)=>Math.abs(area(b[1][0]))-Math.abs(area(a[1][0]))).slice(0,8).map(async([f,R])=>{f.properties.g=await surveyed(bounds(R[0])).catch(()=>null)}));
     return{bat,veg,rpg,pts,pyl,wire,road,tank,par}})()}
+// The buildings worth their measured shape: churches, castles, monuments, and large ones the record has no height for.
+const LASER=p=>p.usage_1==='Religieux'||/Eglise|Chapelle|Ch.teau|Tour, donjon|Monument|Arc de triomphe/.test(p.nature||'')||!(+p.hauteur>=1.5||p.nombre_d_etages);
+// The laser survey's heights above the ground over a box, a metre apart, as numbers: the tinted picture (heights) says nothing above 9 m.
+async function surveyed(b){const M=40075016.686,k=M/W.K,x=Math.floor(b[0])-2,z=Math.floor(b[1])-2,w=Math.min(300,Math.ceil(b[2])+2-x),h=Math.min(300,Math.ceil(b[3])+2-z),L=(x+W.ox*W.K)*k-M/2,T=M/2-(z+W.oy*W.K)*k;
+  const q=await(await get(`${IGN}wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.WGS84G&STYLES=&FORMAT=image/x-bil;bits=32&CRS=EPSG:3857&BBOX=${L},${T-h*k},${L+w*k},${T}&WIDTH=${w}&HEIGHT=${h}`,'blob')).arrayBuffer();if(q.byteLength!==w*h*4)return null;
+  const f=new Float32Array(q),g=new Float32Array(w*h),n=[];let any=0;
+  /* the middle of the nine about each: birds, masts and single stray points go, edges stay */
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){n.length=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const e=f[clamp(j+v,0,h-1)*w+clamp(i+u,0,w-1)];if(e>-50&&e<400)n.push(e)}n.sort((a,b)=>a-b);const e=n.length?n[n.length>>1]:0;g[j*w+i]=e;if(e>3)any++}
+  return any>40?{g,x,z,w,h}:null}
 /* ---------- garden walls and hedges: what the laser survey (IGN LiDAR HD) finds standing on a plot's boundary ---------- */
 // The survey's heights above the ground over a square, a metre a pixel, read off its tinted picture (a seventh of the
 // weight of the numbers): the red runs 148 at the ground to 244 at 9 m. Null where the survey has not flown yet.
@@ -145,6 +155,11 @@ function lifts(lines){
 const liftAt=(l,s)=>{if(l.br&&l.up>1)return l.up;let h=l.up;for(const q of l.lift){const d=q.d+(q.e?l.len-s:s);if(d<q.R)h=Math.max(h,q.L*smooth(1-d/q.R))}return h};
 
 /* ---------- buildings ---------- */
+/* Rule: a rendered wall within 40 km of a city measured has one of that city's own colours: green and blue against red, palest to warmest. Measured once on street photos crossed with IGN's buildings (tools/world3d/facade_colours.py); the photos' brightness says nothing of the paint, so it is not kept.
+   Source: Panoramax pictures under Etalab 2.0, by the cities and IGN, December 2026. */
+const TOWN=[[45.189,5.726,[[.96,.94],[.92,.89],[.91,.83],[.89,.8],[.84,.75],[.81,.64]]],[50.632,3.058,[[.98,.94],[.97,.92],[.97,.89],[.94,.86],[.93,.83],[.85,.74]]],[45.764,4.836,[[.97,.94],[.95,.93],[.94,.89],[.92,.86],[.91,.82],[.88,.74]]],[43.296,5.376,[[.98,.94],[.95,.9],[.95,.86],[.93,.83],[.92,.8],[.89,.74]]],[43.61,3.876,[[.98,.97],[.96,.94],[.95,.92],[.93,.9],[.93,.88],[.93,.84]]],[43.7,7.272,[[.95,.89],[.92,.82],[.91,.76],[.89,.73],[.85,.68],[.84,.62]]],[48.583,7.75,[[.99,.98],[.96,.93],[.94,.89],[.93,.86],[.9,.83],[.82,.73]]],[43.604,1.444,[[.94,.91],[.94,.85],[.9,.83],[.87,.79],[.86,.75],[.81,.7]]]];
+const townColours=(lo,la)=>{let b=40,t=null;for(const c of TOWN){const d=Math.hypot((lo-c[1])*Math.cos(la*Math.PI/180),la-c[0])*111.3;if(d<b){b=d;t=c[2]}}return t};
+const render=(t,k)=>{const c=t[k|0],v=214+26*(k%1);return[v,v*c[0],v*c[1]]};
 const PLASTER=[[232,222,202],[222,208,182],[240,235,224],[214,200,176],[228,214,190],[236,226,196]],BRICK=[[166,92,70],[178,104,80],[150,82,64],[186,116,90]];
 const SLATE=[[74,80,92],[84,88,98],[64,70,82]],TILE=[[138,82,62],[156,92,68],[122,76,60],[112,84,72]];
 function obb(r){let best=null;for(let i=0;i<r.length-1;i++){const dx=r[i+1][0]-r[i][0],dy=r[i+1][1]-r[i][1],l=Math.hypot(dx,dy);if(l<1)continue;const x=dx/l,y=dy/l;let a=1e9,b=-1e9,c=1e9,d=-1e9;
@@ -158,11 +173,41 @@ function gable(m,o,a,b,c,d,y,eave,pitch,wall,mat,roof,s,hip){ // rectangle in th
   for(const g of[-1,1]){const u=g<0?a:b;if(hip){const q=[P(u+g*ov,mid-hw-e,y+eave-e*pitch),P(u+g*ov,mid+hw+e,y+eave-e*pitch),P(u+g*(ov-hp),mid,top)];m.face(q,[x*g*.7,.7,yy*g*.7],roof,[[0,0],[2*hw,0],[hw,hw]],5,s)}
     else m.face([P(u,c,y+eave),P(u,d,y+eave),P(u,mid,top-.05)],[x*g,0,yy*g],wall,[[0,0],[2*hw,0],[hw,rh]],mat===1?6:7,s)}
   return{P,mid,a,b,top}}
+/** A building in the shape the laser measured, over squares some metre wide laid along its own length: roofs smooth, every drop an upright wall. [B.g]: heights above the ground (surveyed). */
+function measured(m,B,H,cx,cz,wall){const R=B.r,o=R[0],q=B.g,s=.5,y=H(cx,cz);let{x:ux,y:uz,a,b,c,d}=obb(o);
+  const st=Math.max(1.1,Math.sqrt((b-a)*(d-c)/4200)),nx=Math.max(1,Math.round((b-a)/st)),nz=Math.max(1,Math.round((d-c)/st)),sx=(b-a)/nx,sz=(d-c)/nz,X=(u,t)=>[u*ux-t*uz,u*uz+t*ux];
+  const at=(x,z)=>{const u=clamp(x-q.x-.5,0,q.w-1.001),v=clamp(z-q.z-.5,0,q.h-1.001),i=u|0,j=v|0,k=j*q.w+i,g=q.g;return mix(mix(g[k],g[k+1],u-i),mix(g[k+q.w],g[k+q.w+1],u-i),v-j)};
+  let h=new Float32Array(nx*nz);const G=(i,j)=>i<0||j<0||i>=nx||j>=nz?0:h[j*nx+i];
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const p=X(a+(i+.5)*sx,c+(j+.5)*sz);h[j*nx+i]=inside(p[0],p[1],R)?Math.max(2.5,at(p[0],p[1])):0}
+  /* what is within 3 m of its neighbour is the same roof and is evened out with it; the rest is a wall and stays sharp */
+  const D=3;for(let r=0;r<4;r++){const f=h.slice();for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const e=h[j*nx+i];if(!e)continue;const n=[];let t=0,k=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const w=G(i+u,j+v);if(!w)continue;n.push(w);if(Math.abs(w-e)<D){t+=w;k++}}
+      n.sort((a,b)=>a-b);f[j*nx+i]=k<4?n[n.length>>1]:t/k}h=f}
+  // a square's corner: the mean of the squares about it that are of its roof
+  const K=(i,j,u,v)=>{const e=G(i,j);let t=e,k=1;for(const[p,r]of[[u,0],[0,v],[u,v]]){const w=G(i+p,j+r);if(w&&Math.abs(w-e)<D){t+=w;k++}}return t/k};
+  const rc=B.roof||[98,102,110];let lo=y;for(const p of o)lo=Math.min(lo,H(p[0],p[1]));lo-=.6;
+  const P=(u,t,e)=>{const p=X(a+u*sx,c+t*sz);return[p[0],y+e,p[1]]};
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const e=G(i,j);if(!e)continue;const q=[K(i,j,-1,-1),K(i,j,1,-1),K(i,j,1,1),K(i,j,-1,1)],gu=(q[1]+q[2]-q[0]-q[3])/2/sx,gv=(q[2]+q[3]-q[0]-q[1])/2/sz,L=Math.hypot(gu,gv,1);
+    const n=[-(gu*ux-gv*uz)/L,1/L,-(gu*uz+gv*ux)/L],along=Math.abs(gu)>Math.abs(gv);m.face([P(i,j,q[0]),P(i+1,j,q[1]),P(i+1,j+1,q[2]),P(i,j+1,q[3])],n,rc,[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([u,v])=>along?[v*sz,u*sx*1.5]:[u*sx,v*sz*1.5]),5,s);
+    // the drop to each neighbour lower than this one
+    for(const[du,dv,k0,k1,p0,p1]of[[1,0,1,2,[i+1,j],[i+1,j+1]],[-1,0,3,0,[i,j+1],[i,j]],[0,1,2,3,[i+1,j+1],[i,j+1]],[0,-1,0,1,[i,j],[i+1,j]]]){const w=G(i+du,j+dv);if(w>=e)continue;
+      const b0=w?w-.8:lo-y,t0=q[k0],t1=q[k1];if(w&&e-w<D)continue; /* same roof: their corners meet */
+      const g=[du*ux-dv*uz,du*uz+dv*ux],l=du?sz:sx,u0=du?j*sz:i*sx;m.face([P(...p0,b0),P(...p1,b0),P(...p1,t1),P(...p0,t0)],[g[0],0,g[1]],wall,[[u0,b0],[u0+l,b0],[u0+l,t1],[u0,t0]],4,s)}}
+  // windows along each straight run of wall, the low ones and those above the side roofs
+  if(B.lancets)for(const[du,dv]of[[1,0],[-1,0],[0,1],[0,-1]]){const A=du?nx:nz,N=du?nz:nx,l=du?sz:sx,g=[du*ux-dv*uz,du*uz+dv*ux];
+    for(let r=0;r<A;r++){let from=-1,top=0,bot=0;const get=k=>du?[G(r,k),G(r+du,k)]:[G(k,r),G(k,r+dv)];
+      for(let k=0;k<=N;k++){const[e,w]=k<N?get(k):[0,0],ok=e-w>5;if(from>=0&&(!ok||Math.abs(e-top/(k-from))>D||Math.abs(w-bot/(k-from))>D)){const n=k-from,t=top/n,f=bot/n,side=(du||dv)>0?1:0,p=du?P(r+side,from,0):P(from,r+side,0),q=du?P(r+side,k,0):P(k,r+side,0),L=n*l;
+          lancets(m,[p[0],p[2]],(q[0]-p[0])/L,(q[2]-p[2])/L,L,g,y+f,()=>t-f,s);from=-1}
+        if(ok){if(from<0){from=k;top=bot=0}top+=e;bot+=w}}}}}
+/* Rule: a church's walls carry tall pointed windows, one every 6 m or so, never one on a wall too short for it. [top]: the wall's height at a place along it. */
+function lancets(m,a,dx,dz,l,n,y,top,s){if(l<3.6)return;const N=Math.max(1,Math.round(l/6));
+  for(let k=0;k<N;k++){const c=(k+.5)*l/N,hh=top(c);if(hh<5)continue;const w=Math.min(1.3,hh*.07+.25,l/N*.28),b0=y+hh*.28,b1=y+hh*.72,P=(o,v,e)=>[a[0]+dx*(c+o)+n[0]*e,v,a[1]+dz*(c+o)+n[1]*e],Z=[0,0];
+    for(const[g,e,q]of[[.28,.04,[186,176,154]],[0,.08,[48,56,68]]]){const W=w+g;m.face([P(-W,b0-g,e),P(W,b0-g,e),P(W,b1,e),P(-W,b1,e)],[n[0],0,n[1]],q,[Z,Z,Z,Z],0,s);m.face([P(-W,b1,e),P(W,b1,e),P(W*.62,b1+W*1.05,e),P(-W*.62,b1+W*1.05,e)],[n[0],0,n[1]],q,[Z,Z,Z,Z],0,s);m.face([P(-W*.62,b1+W*1.05,e),P(W*.62,b1+W*1.05,e),P(0,b1+W*1.75,e)],[n[0],0,n[1]],q,[Z,Z,Z],0,s)}}}
 function building(m,B,H,bound,wl,street){
   const R=B.r,o=R[0],A=Math.abs(area(o));if(A<5||o.length<4)return null;const bb=bounds(o),cx=(bb[0]+bb[2])/2,cz=(bb[1]+bb[3])/2;if(!bound(cx,cz))return null;
   const r=rng(Math.round(cx*7)*92821^Math.round(cz*7)*68917),s=r(),y=H(cx,cz),h0=B.h0,bx=obb(o);if(!bx)return null;
   let lo=y;for(const p of o)lo=Math.min(lo,H(p[0],p[1]));lo-=.6;
-  const I=B.ign,small=I?(I.use==='Annexe'||A<24):A<30,known=!!I||Math.abs(B.h-5)>.01,relig=I&&(I.use==='Religieux'||/Eglise|Chapelle|Château/.test(I.nat)),shed=I?((/Agricole|Industriel/.test(I.use)||/industriel|agricole/i.test(I.nat)||I.light)&&A>90||A>900&&B.h<14&&!relig&&I.fl<3&&I.use!=='Résidentiel'&&I.use2!=='Résidentiel' /* Rule: big and low is a shed, unless the record says housing, three floors or a church */):A>700&&B.h<13,mw=I&&I.wall,rg=B.gs?rng(B.gs):r /* houses in a row are built alike */,bk=B.brk??.42,brick=/[1-6]/.test(mw||'')?mw==='4'&&(bk>.3||rg()<.15):rg()<bk,W1=relig||mw==='1'||mw==='2'?[[204,192,168],[194,184,160],[212,202,182]][rg()*3|0]:mw==='6'?[128,92,66]:brick?BRICK[rg()*4|0]:PLASTER[rg()*6|0],mat=shed?3:small||relig||mw==='6'?4:brick?1:2;
+  const I=B.ign,small=I?(I.use==='Annexe'||A<24):A<30,known=!!I||Math.abs(B.h-5)>.01,relig=I&&(I.use==='Religieux'||/Eglise|Chapelle|Château/.test(I.nat)),shed=I?!relig&&((/Agricole|Industriel/.test(I.use)||/industriel|agricole/i.test(I.nat)||I.light)&&A>90||A>900&&B.h<14&&!relig&&I.fl<3&&I.use!=='Résidentiel'&&I.use2!=='Résidentiel' /* Rule: big and low is a shed, unless the record says housing, three floors or a church */):A>700&&B.h<13,mw=I&&I.wall,rg=B.gs?rng(B.gs):r /* houses in a row are built alike */,bk=B.brk??.42,brick=/[1-6]/.test(mw||'')?mw==='4'&&(bk>.3||rg()<.15):rg()<bk,W1=B.tc&&!relig&&!brick&&mw!=='6'?render(B.tc,rg()*6):relig||mw==='1'||mw==='2'?[[204,192,168],[194,184,160],[212,202,182]][rg()*3|0]:mw==='6'?[128,92,66]:brick?BRICK[rg()*4|0]:PLASTER[rg()*6|0],mat=shed?3:small||relig||mw==='6'?4:brick?1:2;
+  if(B.g){B.lancets=relig;measured(m,B,H,cx,cz,relig||!B.tc?[[204,192,168],[194,184,160],[212,202,182]][r()*3|0]:W1);return{bb,cx,cz,mat:4}}
   let h=known?B.h:shed?7+r()*3:small?2.5:A>260?6.4+r()*2:4+(r()<.55?2.6:0)+r()*.6;
   const col=shed?[[206,210,212],[188,196,202],[214,206,190],[170,184,192]][r()*4|0]:W1,sg=area(o)>0?1:-1;
   const pitched=!h0&&(I?I.rise>.7:h<16&&!shed)&&bx.d-bx.c>2.2&&bx.b-bx.a>2.2,roof=B.roof||(I&&I.roof==='1'?TILE[r()*4|0]:I&&I.roof==='2'?SLATE[r()*3|0]:r()<.55?SLATE[r()*3|0]:TILE[r()*4|0]);
@@ -187,7 +232,9 @@ function building(m,B,H,bound,wl,street){
     const gx=3+((s*7.3)%1),fk=sF+(h<10||h0?0:trade&&f>0&&street((a[0]+b[0])/2+n[0]*3,(a[1]+b[1])/2+n[1]*3)&&Math.abs(H((a[0]+b[0])/2,(a[1]+b[1])/2)-y)<1?200:100),nb=Math.round(l/gx/(h>=10?.8:1)), /* a town block's bays stand closer than a house's: 2.4 to 3.2 m on the street photos compared */y0=h0?y+h0:lo,y1=y+h;
     if((mat===1||mat===2)&&nb<1)m.wall(a,b,y0,y1,n,col,mat===1?6:7,sF,0,y);
     else if(mat===1||mat===2){const U=nb*gx;m.face([[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],[n[0],0,n[1]],col,[[0,y0-y],[U,y0-y],[U,y1-y],[0,y1-y]],mat,fk)}
-    else m.wall(a,b,y0,y1,n,col,mat,sF,0,y);u+=l}}
+    else m.wall(a,b,y0,y1,n,col,mat,sF,0,y);
+    if(relig)lancets(m,a,(b[0]-a[0])/l,(b[1]-a[1])/l,l,n,y+(h0||0),()=>h-(h0||0),s);
+    u+=l}}
   if(rects&&rects.length){for(const q of rects){const g=gable(m,bx,...q,y,h,pitch,col,mat===4?4:mat,roof,sF,r()<.18&&!small&&!shed);
       if(!small&&!shed&&!relig&&r()<.75){const u=g.a+(g.b-g.a)*(.12+r()*.76),p=g.P(u,g.mid+.4,0);m.box(p[0],p[2],bx.x,bx.y,.42,.32,g.top-1.1,g.top+.95,[150,92,72],1)}}}
   else{const flat=[],holes=[];R.forEach((q,i)=>{if(i)holes.push(flat.length/2);for(let k=0;k<q.length-1;k++)flat.push(q[k][0],q[k][1])});const t=earcut(flat,holes),rc=B.roof||(shed?[156,162,168]:[120,122,128]),b=m.k;
@@ -248,12 +295,20 @@ async function build(tx,ty,hi,P){
   let px=null;const PQ=768;if(photo){const o=new OffscreenCanvas(PQ,PQ),c=o.getContext('2d',{willReadFrequently:true});c.drawImage(photo,0,0,PQ,PQ);px=c.getImageData(0,0,PQ,PQ).data;o.width=o.height=1}
   const shot=(x,z)=>{const i=((clamp((z-z0)/S,0,.9999)*PQ|0)*PQ+(clamp((x-x0)/S,0,.9999)*PQ|0))*4;return[px[i],px[i+1],px[i+2]]};
   let blds=me?me.builds:[];
-  if(I&&I.bat&&I.bat.length){blds=[];for(const f of I.bat){const p=f.properties,lo=p.altitude_minimale_sol,hmin=+p.hauteur||(p.nombre_d_etages?p.nombre_d_etages*3:0),top=p.altitude_maximale_toit,low=p.altitude_minimale_toit;for(const R of polysOf(f.geometry)){if(R[0].length<4)continue;blds.push({r:R,h:clamp(hmin||4,2,160),h0:0,ign:{use:p.usage_1||'',use2:p.usage_2||'',fl:+p.nombre_d_etages||0,nat:p.nature||'',light:p.construction_legere,wall:(p.materiaux_des_murs||'')[0],roof:(p.materiaux_de_la_toiture||'')[0],rise:top!=null&&low!=null?clamp(top-low,0,18):null}})}}
+  if(I&&I.bat&&I.bat.length){blds=[];for(const f of I.bat){const p=f.properties,lo=p.altitude_minimale_sol,hmin=+p.hauteur||(p.nombre_d_etages?p.nombre_d_etages*3:0),top=p.altitude_maximale_toit,low=p.altitude_minimale_toit;for(const R of polysOf(f.geometry)){if(R[0].length<4)continue;blds.push({g:p.g||null,r:R,nh:!(hmin>=1.5),h:clamp(hmin||4,2,160),h0:0,ign:{use:p.usage_1||'',use2:p.usage_2||'',fl:+p.nombre_d_etages||0,nat:p.nature||'',light:p.construction_legere,wall:(p.materiaux_des_murs||'')[0],roof:(p.materiaux_de_la_toiture||'')[0],rise:top!=null&&low!=null?clamp(top-low,0,18):null}})}}
+    /* Rule: IGN has no height for some buildings (0.1 m for Beauvais cathedral, which came out a metal shed). OpenStreetMap's shapes standing inside take their place, as they do for a church it has drawn in parts to a greater height. With neither, a large church is 15 m. */
+    if(me){const K=me.builds.filter(b=>Math.abs(b.h-5)>.01).map(b=>{const q=bounds(b.r[0]);return{b,x:(q[0]+q[2])/2,z:(q[1]+q[3])/2}}),out=[];
+      for(const b of blds){const g=b.ign,re=g.use==='Religieux'||/Eglise|Chapelle/.test(g.nat);if(b.g||!b.nh&&!re){out.push(b);continue}
+        const q=bounds(b.r[0]),A=Math.abs(area(b.r[0])),k=K.filter(o=>o.x>q[0]&&o.x<q[2]&&o.z>q[1]&&o.z<q[3]&&inside(o.x,o.z,b.r)&&Math.abs(area(o.b.r[0]))<A*1.3).map(o=>o.b),top=k.reduce((t,o)=>Math.max(t,o.h),0);
+        if(k.length&&(b.nh||k.length>2&&top>b.h+3)){for(const o of k)out.push({r:o.r,h:o.h,h0:o.h0,ign:{...g,rise:0}});
+          if(k.reduce((t,o)=>t+(o.h0?0:Math.abs(area(o.r[0]))),0)<A*.7){b.h=b.nh?Math.min(...k.map(o=>o.h)):b.h;out.push(b)}}
+        else{if(b.nh&&re&&A>300)b.h=15;out.push(b)}}
+      blds=out}
     I.had=true;I.bat=null;/* Rule: a town block whose roof was not measured (most of Strasbourg) has the pitched roof its recorded tiles or slates need; one with no record goes with most of the square's recorded blocks. It rises as much as the nearest measured block does: neighbours are built alike. */
     let up=0;for(const b of blds)if(b.h>=10&&b.ign.roof>'0')up+=/[12]/.test(b.ign.roof)?1:-1;const rs=blds.filter(b=>b.h>=10&&b.ign.rise>.7&&b.ign.rise<8),mid=b=>{let d=1e9,v=3;for(const q of rs){const e=Math.hypot(q.r[0][0][0]-b.r[0][0][0],q.r[0][0][1]-b.r[0][0][1]);if(e<d){d=e;v=q.ign.rise}}return v};
     for(const b of blds)if(b.ign.rise==null){const g=b.ign;g.rise=b.h>=10&&(/[12]/.test(g.roof)||!(g.roof>'0')&&up>0&&!/Industriel/.test(g.use))?mid(b):b.h<14&&!/Industriel|Commercial/.test(g.use)?2.2:0}}
   /* Rule: the record says what a wall is built of, not what shows. Brick shows in the north of France, round Toulouse and beyond the borders; elsewhere it is nearly always rendered (Strasbourg came out all red, its street photos are cream and pink). brk: how often a wall not on record shows brick. */
-  {const[lo,la]=lonlat(x0+S/2,z0+S/2),brk=!blds.some(b=>b.ign)||la>49.2&&lo<4.6?.42:la>42.9&&la<44.3&&lo>.6&&lo<2.2?.35:.04;for(const b of blds)b.brk=brk}
+  {const[lo,la]=lonlat(x0+S/2,z0+S/2),brk=!blds.some(b=>b.ign)||la>49.2&&lo<4.6?.42:la>42.9&&la<44.3&&lo>.6&&lo<2.2?.35:.04,tc=townColours(lo,la);for(const b of blds){b.brk=brk;b.tc=tc}}
   if(px)for(const b of blds){const o=b.r[0],bb=bounds(o),c=[];for(let i=1;i<5;i++)for(let j=1;j<5;j++){const x=mix(bb[0],bb[2],i/5),z=mix(bb[1],bb[3],j/5);if(inside(x,z,[o]))c.push(shot(x,z))}if(c.length>2){c.sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);const k=c.slice(c.length*.35|0,Math.ceil(c.length*.85)),m=[0,1,2].map(t=>k.reduce((s,q)=>s+q[t],0)/k.length);if(!(m[1]>m[0]*1.08&&m[1]>m[2]*1.1))b.roof=m.map(v=>clamp(v*1.02+4,34,226))}}
   // Rule: houses that touch are one row: the same material and colour, unless measured or seen otherwise.
   {const P=blds.map((_,i)=>i),find=i=>{while(P[i]!==i)i=P[i]=P[P[i]];return i},at0=new Map(),n=blds.map(()=>0);blds.forEach((b,i)=>{for(const v of b.r[0]){const k=Math.round(v[0]*2)+','+Math.round(v[1]*2);if(at0.has(k))P[find(i)]=find(at0.get(k));else at0.set(k,i)}});blds.forEach((b,i)=>n[find(i)]++);blds.forEach((b,i)=>{const f=find(i);if(n[f]>1)b.gs=Math.round(blds[f].r[0][0][0]*7)*92821^Math.round(blds[f].r[0][0][1]*7)*68917|1})}
