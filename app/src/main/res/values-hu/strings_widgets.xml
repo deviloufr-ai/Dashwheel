@@ -197,6 +197,7 @@
     <string name="widgets_world3d_style">Stílus</string>
     <string name="widgets_world3d_style_real">Valósághű</string>
     <string name="widgets_world3d_style_cartoon">Rajzfilm</string>
+    <string name="widgets_world3d_style_miniature">Makett</string>
     <string name="widgets_world3d_opt_walls">Kerti falak és sövények</string>
     <string name="widgets_world3d_opt_sharp">Éles talaj az autó körül</string>
     <string name="widgets_world3d_opt_shadows">Árnyékok</string>

@@ -67,6 +67,8 @@ const DET='precision highp sampler2DArray;uniform sampler2DArray uD;vec3 det(vec
 /* The cartoon style, on every drawn thing but the sky and the car: the grain of the drawn materials goes flat, the light falls in five steps and the colours are a little stronger. */
 const CEL='if(uCel>.5){vec3 k=gl_FragColor.rgb;float l=max(k.r,max(k.g,k.b))+1e-4,b=(floor(sqrt(min(l,1.))*5.)+.5)/5.;k*=b*b/l;gl_FragColor.rgb=mix(vec3(dot(k,vec3(.3,.59,.11))),k,1.3);}\n#include <tonemapping_fragment>';
 const patch=(m,v,f,extra={})=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,near0.u,wallPics.u,extra);s.vertexShader=v(s.vertexShader);s.fragmentShader=f(s.fragmentShader).replace('#include <common>','#include <common>\nuniform float uCel;').replace('float h21(vec2 p){','float h21(vec2 p){if(uCel>.5)return .5;').replace('#include <tonemapping_fragment>',CEL)};return m};
+/* The miniature style is laid over the picture by the page itself: the top and bottom of the view go soft and the colours strong, which is what makes a landscape read as a table-top model. No second drawing pass. */
+const setStyle=i=>{U.uCel.value=i===1?1:0;document.body.classList.toggle('toy',i===2)};{let k=0;const b=document.getElementById('look');if(b)b.onclick=()=>{k=(k+1)%3;setStyle(k);b.textContent=['Realistic','Cartoon','Miniature'][k]}}
 const rep=(s,...k)=>{for(let i=0;i<k.length;i+=2){if(!s.includes(k[i]))throw Error('shader part missing: '+k[i]);s=s.replace(k[i],k[i+1])}return s};
 
 const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),
@@ -143,7 +145,7 @@ const groundM=(map,photo)=>patch(new T.MeshLambertMaterial({map}),
  float hue=smoothstep(.98,1.1,c.r/max(c.g,.001)); // dry crops and earth
  c*=mix(.78+.44*big,1.,ph);c*=1.+(mid-.5)*mix(.5,.12,ph)*n2;c*=1.+(vn(q*3.1)-.5)*mix(.5,.2,ph)*n;c*=1.+(vn(q*vec2(17.,13.))-.5)*mix(.55,.34,ph)*n*n;float lv=dot(c,vec3(.3,.59,.11));c=mix(c,max(c,vec3(.02))*mix(1.,.05/max(lv,.012),.45),ph*(1.-smoothstep(.0,.05,lv)));
  c=mix(c,c*vec3(.86,1.08,.8),smoothstep(.5,.75,mid)*.5*(1.-hue)*(1.-ph));
- {float l2=dot(c,vec3(.3,.59,.11));c=mix(c,l2*vec3(.95,1.08,.72),ph*smoothstep(1.,1.25,c.b/max(c.g,.001))*(1.-smoothstep(.1,.3,l2)));} /* the aerial photo's shade under trees is navy blue: keep it dark, make it ground */
+ {float l2=dot(c,vec3(.3,.59,.11));vec3 t=mix(vec3(l2)*vec3(.97,1.05,.82),c*vec3(1.,1.,.7),.35)*mix(1.,.22/max(l2,.04),.6);c=mix(c,t,ph*(1.-smoothstep(.08,.3,l2)));} /* the aerial photo carries its own shade, long and navy blue in winter, and the world casts shadows of its own: the photo's are lifted and lose their blue */
  /* Near the car the aerial photo is a hand's width a pixel: it keeps giving the colour, and a photographed material gives the detail, grass where it is green, gravel where it is not. */
  float nd=(1.-smoothstep(30.,120.,vD))*ph;
  if(nd>0.){float gr=smoothstep(1.02,1.14,c.g/max(c.r,.001))*step(c.b,c.g);c=mix(c,c*mix(mix(vec3(1.),det(q/2.,1.),.55),det(q/2.5,0.),gr),nd);}
@@ -369,7 +371,8 @@ const onGround=y=>{const c=chunkAt(pose.x,pose.z);if(!c||!c.H)return y;const g=g
 function drive1(dt){const ready=chunkAt(pose.x,pose.z);
  if(S.playing&&!S.arrived&&ready){const v=target(),okAhead=!Number.isNaN(yAt(Math.min(rt.len,S.d+40)));S.v+=clamp((okAhead?v:0)-S.v,-6*dt*S.rate,3.2*dt*S.rate);S.v=Math.max(0,S.v);S.d=Math.min(rt.len,S.d+S.v*dt*S.rate);if(rt.len-S.d<1.5){S.arrived=true;S.playing=false;S.v=0;label()}}else if(!S.playing)S.v=0;
  const[x,z]=lane(S.d);let y=yAt(S.d);if(Number.isNaN(y))y=pose.y;pose.x=x;pose.z=z;pose.y=onGround(y)}
-function show(dt){const q=ahead(1.5),e=1-Math.exp(-dt*8*S.rate),dh=wrap(q-S.hd);S.hd=wrap(S.hd+dh*(camS?e:1));S.steer=mix(S.steer,clamp(wrap(ahead(7)-S.hd)*1.5,-.5,.5),.12);
+function show(dt){/* On a route the car points from its back wheels to its front wheels, both on the lane: it turns as a car does. Pointing it at the road ahead, late, made it slide sideways through bends. */
+ const onR=!(LIVE&&!L.on)&&rt&&!rt.free,ra=onR&&lane(Math.max(0,S.d-1.35)),rb=onR&&lane(Math.min(rt.len,S.d+1.35)),q=onR&&Math.hypot(rb[0]-ra[0],rb[1]-ra[1])>.5?Math.atan2(rb[0]-ra[0],-(rb[1]-ra[1])):ahead(1.5),e=1-Math.exp(-dt*(onR?24:8)*S.rate),dh=wrap(q-S.hd);S.hd=wrap(S.hd+dh*(camS?e:1));S.steer=mix(S.steer,clamp(wrap(ahead(7)-S.hd)*1.5,-.5,.5),.12);
  const free=LIVE&&!L.on,r2=o=>roadAt(pose.x+Math.sin(S.hd)*o,pose.z-Math.cos(S.hd)*o,Math.sin(S.hd),-Math.cos(S.hd))?.y??NaN,ya=free?r2(5):yAt(S.d+2),yb=free?r2(-5):yAt(Math.max(0,S.d-2));if(ya===ya&&yb===yb)S.pitch=mix(S.pitch,Math.atan2(ya-yb,free?10:4),.15);
  car.position.set(0,0,0);car.rotation.set(S.pitch,-S.hd,-S.steer*S.v*.004,'YXZ');car.userData.wheels.forEach((w,i)=>{w.rotation.order='YXZ';w.rotation.x-=S.v*dt*S.rate/.335;w.rotation.y=i%2===0?-S.steer:0});mine?.userData.wheels.forEach(p=>{p.rotation.z-=S.v*dt*S.rate/p.userData.r;if(p.userData.front)p.rotation.y=-S.steer});
  // camera
@@ -430,7 +433,7 @@ function pullCar(){const drawn=()=>{if(mine){car.remove(mine);mine=null;for(cons
   mine.userData={wheels,lamps};mine.rotation.y=Math.PI/2;for(const c of car.children)c.visible=false;car.add(mine);glow()},null,drawn)}
 if(LIVE){document.body.classList.add('live');window.dashwheel={car:pullCar,
  // q: the quality, 0 the best to 3, or -1 for the page to choose; the rest as OPT. Squares already built keep their walls until they are built again.
- options(o){U.uCel.value=o.style===1?1:0;const car=OPT.car;Object.assign(OPT,{walls:!!o.walls,sharp:!!o.sharp,shadows:!!o.shadows,car:!!o.car});if(o.q>=0&&o.q<LV.length){auto=false;quality(o.q)}else{auto=true;quality(lv)}if(car!==OPT.car)pullCar()},fix:fixAt,route(g,s){wantJam=s||'';wantRoute=g?decode(g,1e6):null;if(wantRoute&&wantRoute.length<2)wantRoute=null;useRoute();if(L.fix&&W){const f=L.fix,p=rt.free?null:project(f.x,f.z,true);if(p&&p.off<26){S.d=p.d;L.on=true;L.p={d:p.d,t:f.t}}}},look(n){if(sk!==n&&SKIES[n])setSky(n)},view(n){S.view=n;origin=null},mode:setMode,walls:pullWalls,looks:pullLooks,props:pullProps,state:()=>[...chunks.values()].some(c=>c.g)?'ready':L.off?'offline':'loading'}}
+ options(o){setStyle(o.style);const car=OPT.car;Object.assign(OPT,{walls:!!o.walls,sharp:!!o.sharp,shadows:!!o.shadows,car:!!o.car});if(o.q>=0&&o.q<LV.length){auto=false;quality(o.q)}else{auto=true;quality(lv)}if(car!==OPT.car)pullCar()},fix:fixAt,route(g,s){wantJam=s||'';wantRoute=g?decode(g,1e6):null;if(wantRoute&&wantRoute.length<2)wantRoute=null;useRoute();if(L.fix&&W){const f=L.fix,p=rt.free?null:project(f.x,f.z,true);if(p&&p.off<26){S.d=p.d;L.on=true;L.p={d:p.d,t:f.t}}}},look(n){if(sk!==n&&SKIES[n])setSky(n)},view(n){S.view=n;origin=null},mode:setMode,walls:pullWalls,looks:pullLooks,props:pullProps,state:()=>[...chunks.values()].some(c=>c.g)?'ready':L.off?'offline':'loading'}}
 $('sky').onclick=()=>{const o=Object.keys(SKIES);setSky(o[(o.indexOf(sk)+1)%o.length])};
 $('q').onclick=()=>{if(auto){auto=false;quality(0)}else if(lv<3)quality(lv+1);else{auto=true;quality(topLv)}};
 $('more').onclick=()=>{const o=$('extra').hidden;$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o)};

@@ -347,6 +347,7 @@ internal data class World3DOptions(val quality: Int = AUTO, val walls: Boolean =
         /** How the world is drawn: as it looks, or as a cartoon (flat colours, light in steps). */
         const val REAL = 0
         const val CARTOON = 1
+        const val MINIATURE = 2
         private val FILE = PrefFile("world3d")
         private val QUALITY = FILE.int("quality", AUTO)
         private val WALLS = FILE.bool("walls", true)
@@ -380,7 +381,7 @@ private fun Options(o: World3DOptions, modifier: Modifier, onClose: () -> Unit, 
         }
         Text(stringResource(R.string.widgets_world3d_style), color = SIGN_TEXT, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 8.dp))
         Row {
-            for ((st, label) in listOf(World3DOptions.REAL to R.string.widgets_world3d_style_real, World3DOptions.CARTOON to R.string.widgets_world3d_style_cartoon)) Box(
+            for ((st, label) in listOf(World3DOptions.REAL to R.string.widgets_world3d_style_real, World3DOptions.CARTOON to R.string.widgets_world3d_style_cartoon, World3DOptions.MINIATURE to R.string.widgets_world3d_style_miniature)) Box(
                 Modifier.weight(1f).heightIn(min = DashSize.TouchPrimary).clip(DashShape.Medium)
                     .background(if (st == o.style) SIGN else androidx.compose.ui.graphics.Color.Transparent).clickable { onChange(o.copy(style = st)) },
                 contentAlignment = Alignment.Center

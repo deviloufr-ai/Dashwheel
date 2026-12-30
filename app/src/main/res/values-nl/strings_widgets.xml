@@ -196,6 +196,7 @@
     <string name="widgets_world3d_style">Stijl</string>
     <string name="widgets_world3d_style_real">Realistisch</string>
     <string name="widgets_world3d_style_cartoon">Tekenfilm</string>
+    <string name="widgets_world3d_style_miniature">Miniatuur</string>
     <string name="widgets_world3d_opt_walls">Tuinmuren en heggen</string>
     <string name="widgets_world3d_opt_sharp">Scherpe grond bij de auto</string>
     <string name="widgets_world3d_opt_shadows">Schaduwen</string>

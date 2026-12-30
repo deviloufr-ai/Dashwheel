@@ -196,6 +196,7 @@
     <string name="widgets_world3d_style">Estilo</string>
     <string name="widgets_world3d_style_real">Realista</string>
     <string name="widgets_world3d_style_cartoon">Desenho animado</string>
+    <string name="widgets_world3d_style_miniature">Miniatura</string>
     <string name="widgets_world3d_opt_walls">Muros e sebes de jardim</string>
     <string name="widgets_world3d_opt_sharp">Chão nítido junto ao carro</string>
     <string name="widgets_world3d_opt_shadows">Sombras</string>

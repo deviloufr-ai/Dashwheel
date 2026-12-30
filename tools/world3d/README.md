@@ -90,3 +90,6 @@ A tree changes from its far picture to its near shape over a band of distance: `
 - Roads meet at one height: a road's surveyed altitude and another's laser ground can be metres apart, which put a crossing road over the car. `build()` bends the smaller road to the bigger one over 40 m, four passes. shortcut: a few car-park aisles still disagree after four passes (4 of 172 crossings at the test place); solve all junctions together if it shows.
 - The far land (`farMesh`, a point every 200 m) drops below every built square (`sink`): on a valley side it stood above the street and hid it under a plain olive sheet.
 - Kerbs follow the slope as one line (two faces per stretch) instead of one flat stone per stretch.
+- The aerial photo's own shade (long and navy blue in winter, dark cars on a car park) is lifted and loses its blue in the ground shader: on a phone screen it read as dark blue ground.
+- Miniature style (`style:2`, `setStyle`): the page lays a blur over the top and bottom of the view and strengthens the colours with CSS, no second drawing pass. shortcut: the blur bands are fixed to the screen, not to depth; a real depth blur needs a second pass.
+- On a route the car's heading is the line from its back wheels to its front wheels on the lane (`show`), so it no longer slides sideways in bends.

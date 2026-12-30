@@ -200,6 +200,7 @@
     <string name="widgets_world3d_style">Styl</string>
     <string name="widgets_world3d_style_real">Realistyczny</string>
     <string name="widgets_world3d_style_cartoon">Kreskówka</string>
+    <string name="widgets_world3d_style_miniature">Makieta</string>
     <string name="widgets_world3d_opt_walls">Mury i żywopłoty ogrodów</string>
     <string name="widgets_world3d_opt_sharp">Ostry grunt przy aucie</string>
     <string name="widgets_world3d_opt_shadows">Cienie</string>

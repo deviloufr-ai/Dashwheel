@@ -197,6 +197,7 @@
     <string name="widgets_world3d_style">Style</string>
     <string name="widgets_world3d_style_real">Realistic</string>
     <string name="widgets_world3d_style_cartoon">Cartoon</string>
+    <string name="widgets_world3d_style_miniature">Miniature</string>
     <string name="widgets_world3d_opt_walls">Garden walls and hedges</string>
     <string name="widgets_world3d_opt_sharp">Sharp ground near the car</string>
     <string name="widgets_world3d_opt_shadows">Shadows</string>

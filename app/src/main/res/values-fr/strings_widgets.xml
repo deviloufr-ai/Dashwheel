@@ -196,6 +196,7 @@
     <string name="widgets_world3d_style">Style</string>
     <string name="widgets_world3d_style_real">Réaliste</string>
     <string name="widgets_world3d_style_cartoon">Dessin animé</string>
+    <string name="widgets_world3d_style_miniature">Maquette</string>
     <string name="widgets_world3d_opt_walls">Murs et haies des jardins</string>
     <string name="widgets_world3d_opt_sharp">Sol net près de la voiture</string>
     <string name="widgets_world3d_opt_shadows">Ombres</string>
