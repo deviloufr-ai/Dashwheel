@@ -64,3 +64,11 @@ Near the car the aerial photo is a hand's width a pixel: within 60 m it only giv
 Two styles, chosen in the tile's options (`dashwheel.options({style})`, `uCel`): as it looks, or a cartoon, where the drawn grain goes flat (`h21` answers a constant), the light falls in five steps and colours are a little stronger. The sky and the car's model are not restyled; no outlines are drawn.
 
 Lamps: never two within 25 m from the rules, the default spacing is 40 m, and two seen within 15 m are one lamp seen twice.
+
+## Photographed materials
+
+`src/tex/*.jpg` are five free materials from ambientCG (CC0, no credit needed): grass, gravel, tarmac, render, brick, 512 px, each brought to a mean of 128. The page multiplies them onto the colour the data gives (aerial photo, wall colour), so they add grain and never change a house's colour. They are inlined in the built page, about 0.5 MB. The cartoon style does not use them. In `det()` there is no `?:` around the lookup: Windows' shader translator fails on it without a message.
+
+## Woods as one block
+
+A wood more than 55 m from a road is drawn as one block of canopy in 12 m cells (`can` in `worker.js`), in the season's leaf colour, and only its rim keeps trees. Near the roads trees are still planted one by one. Tree bark keeps its own brown, and the aerial photo's navy shade under trees is turned to dark ground.

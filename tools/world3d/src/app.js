@@ -1,4 +1,5 @@
 import * as T from 'three';
+import texGrass from './tex/grass.jpg';import texGravel from './tex/gravel.jpg';import texAsphalt from './tex/asphalt.jpg';import texPlaster from './tex/plaster.jpg';import texBrick from './tex/brick.jpg';
 import demo from './route.json';
 import {makeCar} from './car.js';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -32,7 +33,7 @@ const SKIES={Day:{top:'#3f7fc4',hor:'#cfdfe8',sun:'#fff1da',si:3.5,az:215,el:44,
  Sunset:{top:'#4a6296',hor:'#f0b98c',sun:'#ffb070',si:2.9,az:262,el:11,sky:'#c3b4cf',gr:'#6b5a48',hi:1.05,fog:.0008,cloud:.55,exp:.92,n:.35,wet:0},
  Rain:{top:'#7c8790',hor:'#a9b2b8',sun:'#dfe6ec',si:.7,az:215,el:48,sky:'#c4ced6',gr:'#5d6150',hi:1.9,fog:.0015,cloud:1,exp:.84,n:.15,wet:1},
  Night:{top:'#060b18',hor:'#1c2740',sun:'#9db7ff',si:.55,az:150,el:46,sky:'#33476e',gr:'#141a20',hi:.75,fog:.001,cloud:.3,exp:1,n:1,wet:0}};
-let sk='Day',booted=false;const U={uCel:{value:0},uN:{value:0},uT:{value:0},uWet:{value:0},uSky:{value:new T.Color()},uSun:{value:new T.Vector3()},uLeaf:{value:new T.Vector3(1,1,1)}};
+let sk='Day',booted=false;const U={uCel:{value:0},uD:{value:null},uN:{value:0},uT:{value:0},uWet:{value:0},uSky:{value:new T.Color()},uSun:{value:new T.Vector3()},uLeaf:{value:new T.Vector3(1,1,1)}};
 const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.27+vn(p*4.1+3.)*.15+vn(p*8.3)*.08;}`;
@@ -59,6 +60,10 @@ const near0=nearPhoto(R),wallPics=Walls.layer(R);
 const NEAR='uniform sampler2D uNear;uniform vec4 uNr;vec4 nearAt(vec2 p){vec2 n=(p-uNr.xy)/uNr.z;vec2 e=min(n,1.-n);float a=uNr.w*smoothstep(0.,.05,min(e.x,e.y));return a>0.?vec4(texture2D(uNear,n).rgb,a):vec4(0.);}\n';
 const ML=24,layers=new T.DataArrayTexture(new Uint8Array(4*ML),1,1,ML);layers.needsUpdate=true;
 const pk={uL:{value:layers},uLs:{value:Array.from({length:ML},()=>new T.Vector4(8,5,1,1))},uField:{value:-1}};
+/* Free photographed materials (ambientCG, CC0), each brought to a mean of 128 so that it only adds its grain to whatever colour is under it: 0 grass, 1 gravel, 2 tarmac, 3 render, 4 brick. Grey until they are read. */
+{const n=512,srcs=[texGrass,texGravel,texAsphalt,texPlaster,texBrick],mk=(d,w)=>{const a=new T.DataArrayTexture(d,w,w,srcs.length);a.wrapS=a.wrapT=T.RepeatWrapping;a.generateMipmaps=true;a.minFilter=T.LinearMipmapLinearFilter;a.magFilter=T.LinearFilter;a.anisotropy=4;a.needsUpdate=true;return a};U.uD.value=mk(new Uint8Array(4*srcs.length).fill(128),1);
+ Promise.all(srcs.map(async u=>{const i=new Image();i.src=u;await i.decode();return i})).then(im=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true}),d=new Uint8Array(n*n*4*im.length);im.forEach((i,k)=>{g.drawImage(i,0,0,n,n);d.set(g.getImageData(0,0,n,n).data,k*n*n*4)});const old=U.uD.value;U.uD.value=mk(d,n);old.dispose()}).catch(e=>console.warn('materials',e))}
+const DET='precision highp sampler2DArray;uniform sampler2DArray uD;vec3 det(vec2 p,float l){return mix(pow(textureGrad(uD,vec3(p,l),dFdx(p),dFdy(p)).rgb*2.,vec3(2.2)),vec3(1.),step(.5,uCel));}\n'; /* no ?: in det: Windows' shader translator refuses a texture lookup inside one, without a word */
 /* The cartoon style, on every drawn thing but the sky and the car: the grain of the drawn materials goes flat, the light falls in five steps and the colours are a little stronger. */
 const CEL='if(uCel>.5){vec3 k=gl_FragColor.rgb;float l=max(k.r,max(k.g,k.b))+1e-4,b=(floor(sqrt(min(l,1.))*5.)+.5)/5.;k*=b*b/l;gl_FragColor.rgb=mix(vec3(dot(k,vec3(.3,.59,.11))),k,1.3);}\n#include <tonemapping_fragment>';
 const patch=(m,v,f,extra={})=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,near0.u,wallPics.u,extra);s.vertexShader=v(s.vertexShader);s.fragmentShader=f(s.fragmentShader).replace('#include <common>','#include <common>\nuniform float uCel;').replace('float h21(vec2 p){','float h21(vec2 p){if(uCel>.5)return .5;').replace('#include <tonemapping_fragment>',CEL)};return m};
@@ -66,7 +71,7 @@ const rep=(s,...k)=>{for(let i=0;i<k.length;i+=2){if(!s.includes(k[i]))throw Err
 
 const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),
  s=>rep(s,'#include <common>','#include <common>\nattribute vec4 aux;attribute float lay;varying vec4 vA;varying float vLay;varying vec3 vV;varying vec3 vNw;','#include <project_vertex>','#include <project_vertex>\nvA=aux;vLay=lay;vV=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;vNw=normal;'),
- s=>rep(s,'#include <common>','#include <common>\nprecision highp sampler2DArray;varying vec4 vA;varying float vLay;varying vec3 vV;varying vec3 vNw;uniform float uN,uWet;uniform vec3 uSky;uniform sampler2DArray uL;uniform vec4 uLs[24];uniform sampler2D uW;vec3 gGlow;\n'+NEAR+NOISE+`
+ s=>rep(s,'#include <common>','#include <common>\nprecision highp sampler2DArray;varying vec4 vA;varying float vLay;varying vec3 vV;varying vec3 vNw;uniform float uN,uWet;uniform vec3 uSky;uniform sampler2DArray uL;uniform vec4 uLs[24];uniform sampler2D uW;uniform vec3 uLeaf;vec3 gGlow;\n'+NEAR+NOISE+DET+`
  float bx(vec2 p,vec2 a,vec2 b,vec2 w){vec2 l=smoothstep(a-w,a+w,p)*(1.-smoothstep(b-w,b+w,p));return l.x*l.y;}`,
  '#include <color_fragment>',`#include <color_fragment>
  gGlow=vec3(0.);diffuseColor.rgb=pow(diffuseColor.rgb,vec3(2.1));float M=floor(vA.z+.5),sd=fract(vA.w),fhs=floor(vA.w)/10.;vec2 q=vA.xy;vec2 w=fwidth(q)*.7+.004;float lod=clamp(1.2-max(w.x,w.y)*2.6,0.,1.);
@@ -84,8 +89,8 @@ const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide
    vec2 dx=dFdx(q)/z.xy,dy=dFdy(q)/z.xy;vec3 tx=textureGrad(uL,vec3(t,L),dx,dy).rgb;diffuseColor.rgb=tx;if(uN>.3&&M!=5.)gGlow+=vec3(1.,.72,.4)*.06*uN;}
  else if(M==1.||M==2.||M==4.||M==6.||M==7.){
    float br=kb<0.?(M==1.||M==6.?1.:0.):step(.5,kb);float n=fbm(q*1.3+sd*40.);diffuseColor.rgb*=.86+.26*n;
-   if(br>.5){vec2 b=q/vec2(.23,.075);b.x+=.5*mod(floor(b.y),2.);vec2 bf=fract(b);float mt=1.-step(.07,bf.x)*step(.14,bf.y);float nr=clamp(1.-max(w.x,w.y)*22.,0.,1.);diffuseColor.rgb*=1.+(h21(floor(b)+sd)-.5)*.34*nr;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.56,.5),mt*nr*.6);}
-   else diffuseColor.rgb*=.95+.08*vn(q*26.)*lod;
+   if(uCel<.5){diffuseColor.rgb*=br>.5?det(q/vec2(2.8,1.05)+floor(sd*7.)*.37,4.):det(q/3.+sd*5.,3.);}
+   else if(br>.5){vec2 b=q/vec2(.23,.075);b.x+=.5*mod(floor(b.y),2.);vec2 bf=fract(b);float mt=1.-step(.07,bf.x)*step(.14,bf.y);float nr=clamp(1.-max(w.x,w.y)*22.,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.56,.5),mt*nr*.6);}
    if(M<3.){
      diffuseColor.rgb*=1.-.22*(1.-smoothstep(0.,.55,q.y+vn(q*3.)*.25));
      float gx=bay>0.?clamp(bay,1.6,6.):2.5+.7*fract(sd*7.3),fl=fh>0.?fh:fhs>0.?fhs:2.75,ix=floor(q.x/gx),iy=floor((q.y)/fl);vec2 c=vec2(q.x-ix*gx-gx*.5,q.y-iy*fl);float r=h21(vec2(ix,iy)+floor(sd*91.));
@@ -100,6 +105,7 @@ const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide
    }}
  else if(M==3.){float rb=.5+.5*sin(q.x*21.);diffuseColor.rgb*=mix(.93,.82+.24*rb,lod);diffuseColor.rgb*=1.-.16*(1.-smoothstep(0.,1.,q.y));}
  else if(M==5.){vec2 b=q/vec2(.24,.3);b.x+=.5*mod(floor(b.y),2.);vec2 f=fract(b);float nr=clamp(1.-max(w.x,w.y)*6.,0.,1.);diffuseColor.rgb*=1.+nr*((h21(floor(b)+sd)-.5)*.3-.35*smoothstep(.8,1.,1.-f.y)-.14*step(f.x,.07));diffuseColor.rgb*=.86+.26*fbm(q*.6+sd*9.);}
+ if(M==9.)diffuseColor.rgb*=uLeaf*(.5+.75*fbm(q*.45)+.35*vn(q*2.7)); /* a wood's canopy: the season's leaves, in clumps */
  if(M==8.)gGlow=vec3(1.,.8,.5)*(.1+3.*uN);
  diffuseColor.rgb*=1.-.28*uWet;
  if(M==1.||M==2.||M==6.||M==7.)gGlow+=diffuseColor.rgb*((kb<0.?(M==1.||M==6.?1.:0.):step(.5,kb))>.5?vec3(.07):vec3(.2,.165,.125))*(1.-uN); /* light thrown back by the ground: a wall in shade keeps its colour instead of going grey-blue */`,
@@ -107,12 +113,12 @@ const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide
 
 const roadM=patch(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),
  s=>rep(s,'#include <common>','#include <common>\nattribute vec4 aux;varying vec4 vA;varying vec3 vV;','#include <project_vertex>','#include <project_vertex>\nvA=aux;vV=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;'),
- s=>rep(s,'#include <common>','#include <common>\nvarying vec4 vA;varying vec3 vV;uniform float uN,uWet,uT;uniform vec3 uSky;vec3 gGlow;\n'+NOISE+'float ln(float x,float c,float h,float w){float v=max(h,w*.6);return (1.-smoothstep(v-w,v+w,abs(x-c)))*min(1.,h/v*1.15);}',
+ s=>rep(s,'#include <common>','#include <common>\nvarying vec4 vA;varying vec3 vV;uniform float uN,uWet,uT;uniform vec3 uSky;vec3 gGlow;\n'+NOISE+DET+'float ln(float x,float c,float h,float w){float v=max(h,w*.6);return (1.-smoothstep(v-w,v+w,abs(x-c)))*min(1.,h/v*1.15);}',
  '#include <color_fragment>',`#include <color_fragment>
  gGlow=vec3(0.);diffuseColor.rgb=pow(diffuseColor.rgb,vec3(1.75));float M=floor(vA.z+.5),hw=vA.w;vec2 q=vA.xy;float wx=fwidth(q.x)*.75+.002,wy=fwidth(q.y)+.01;vec3 c=diffuseColor.rgb;
  vec2 qn=vec2(q.x,mod(q.y,64.)); /* the noise loses its grain into streaks a kilometre along a road: started again every 64 m */
  float g=vn(qn*9.),n=fbm(qn*.3+3.);float nr=clamp(1.-wy*3.,0.,1.);
- c*=.7+.22*n;c*=1.+(h21(mod(floor(q*42.),97.))-.5)*.2*nr;c*=1.+(g-.5)*.12; /* tarmac: dark, in soft blotches with its grit, not in streaks */
+ c*=.7+.22*n;c*=det(q/3.,2.);c*=1.+(g-.5)*.08; /* tarmac: dark, in soft blotches with its grit, not in streaks */
  if(M<3.||M==5.){
    /* a road that has lived: a darker patch of new tarmac now and then, and a crack sealed with tar wandering along it */
    vec2 pc=mod(floor(vec2((q.x+hw)/2.7,q.y/9.)),89.),pf=fract(vec2((q.x+hw)/2.7,q.y/9.));float pl=.3+.6*h21(pc+3.);c*=1.-.17*nr*step(.84,h21(pc+7.))*step(.07,pf.x)*step(pf.x,.93)*step(.06,pf.y)*step(pf.y,pl);
@@ -131,16 +137,16 @@ const roadM=patch(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:tru
 
 const groundM=(map,photo)=>patch(new T.MeshLambertMaterial({map}),
  s=>rep(s,'#include <common>','#include <common>\nvarying vec3 vP;varying float vD;varying vec2 vS;','#include <project_vertex>','#include <project_vertex>\nvP=position;vS=(modelMatrix*vec4(position,1.)).xz;vD=-mvPosition.z;'),
- s=>rep(s,'#include <common>','#include <common>\nprecision highp sampler2DArray;varying vec3 vP;varying float vD;varying vec2 vS;uniform float uN,uWet;uniform float uPh;uniform sampler2DArray uL;uniform vec4 uLs[24];uniform float uField;\n'+NEAR+NOISE,
+ s=>rep(s,'#include <common>','#include <common>\nprecision highp sampler2DArray;varying vec3 vP;varying float vD;varying vec2 vS;uniform float uN,uWet;uniform float uPh;uniform sampler2DArray uL;uniform vec4 uLs[24];uniform float uField;\n'+NEAR+NOISE+DET,
  '#include <color_fragment>',`#include <color_fragment>
  vec2 q=vP.xz;float n=1.-smoothstep(30.,150.,vD),n2=1.-smoothstep(150.,900.,vD);float big=fbm(q*.021),mid=fbm(q*.19);vec3 c=diffuseColor.rgb;vec4 nr=uNr.w>0.?nearAt(vS):vec4(0.);c=mix(c,nr.rgb,nr.a);float ph=max(uPh,nr.a);
  float hue=smoothstep(.98,1.1,c.r/max(c.g,.001)); // dry crops and earth
  c*=mix(.78+.44*big,1.,ph);c*=1.+(mid-.5)*mix(.5,.12,ph)*n2;c*=1.+(vn(q*3.1)-.5)*mix(.5,.2,ph)*n;c*=1.+(vn(q*vec2(17.,13.))-.5)*mix(.55,.34,ph)*n*n;float lv=dot(c,vec3(.3,.59,.11));c=mix(c,max(c,vec3(.02))*mix(1.,.05/max(lv,.012),.45),ph*(1.-smoothstep(.0,.05,lv)));
  c=mix(c,c*vec3(.86,1.08,.8),smoothstep(.5,.75,mid)*.5*(1.-hue)*(1.-ph));
- /* Near the car the aerial photo is a hand's width a pixel: it keeps giving the colour, and a drawn grain gives the detail, blades where it is green, grit where it is not. */
- float nd=(1.-smoothstep(8.,60.,vD))*ph*clamp(1.-fwidth(q.x)*7.,0.,1.);
- if(nd>0.){vec2 qd=mod(q,16.);float gr=smoothstep(1.02,1.14,c.g/max(c.r,.001))*step(c.b,c.g),f1=vn(qd*vec2(55.,48.)),f2=max(vn(qd*vec2(140.,23.)+7.),vn(qd.yx*vec2(140.,23.)+3.));
-   vec3 grass=c*(.6+.5*f1+.4*f2)*mix(vec3(1.),vec3(1.14,1.05,.72),f1*f2),hard=c*(.62+.42*h21(mod(floor(q*38.),97.))+.3*vn(qd*21.)+.14*vn(qd*5.));c=mix(c,mix(hard,grass,gr),nd);}
+ {float l2=dot(c,vec3(.3,.59,.11));c=mix(c,l2*vec3(.95,1.08,.72),ph*smoothstep(1.,1.25,c.b/max(c.g,.001))*(1.-smoothstep(.1,.3,l2)));} /* the aerial photo's shade under trees is navy blue: keep it dark, make it ground */
+ /* Near the car the aerial photo is a hand's width a pixel: it keeps giving the colour, and a photographed material gives the detail, grass where it is green, gravel where it is not. */
+ float nd=(1.-smoothstep(30.,120.,vD))*ph;
+ if(nd>0.){float gr=smoothstep(1.02,1.14,c.g/max(c.r,.001))*step(c.b,c.g);c=mix(c,c*mix(mix(vec3(1.),det(q/2.,1.),.55),det(q/2.5,0.),gr),nd);}
  if(uField>=0.){vec4 z=uLs[int(uField)];vec2 t=q/z.xy,m=abs(fract(t*.5)*2.-1.);vec3 f=textureGrad(uL,vec3(m,uField),dFdx(t),dFdy(t)).rgb;c=mix(c,mix(f,c*f/max(z.z,.05),.45),hue*.9);}
  diffuseColor.rgb=c*(1.-.3*uWet);`),{...pk,uPh:{value:photo?1:0}});
 
@@ -161,7 +167,7 @@ function plant(s,cards){const p=[],n=[],u=[],c=[],ix=[];const vol=s.blobs.map(b=
  if(s.trunk){const[r,h]=s.trunk,m=5,k=p.length/3;for(let j=0;j<2;j++)for(let i=0;i<=m;i++){const a=i/m*6.283;p.push(Math.cos(a)*r*(j?.55:1.25),j*h-.3*(1-j),Math.sin(a)*r*(j?.55:1.25));n.push(Math.cos(a),.1,Math.sin(a));u.push(-1,-1);c.push(.42,.33,.24)}for(let i=0;i<m;i++)ix.push(k+i,k+i+m+1,k+i+1,k+i+1,k+i+m+1,k+i+m+2)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.userData.h=top;return g}
 const LT=[leafTex(0),leafTex(1)];
-const leafSample=`float bark=step(vMapUv.x,-.5);vec4 lt=texture2D(map,vMapUv);if(bark<.5){diffuseColor*=lt;diffuseColor.rgb*=uLeaf;}`;
+const leafSample=`float bark=step(vMapUv.x,-.5);vec4 lt=texture2D(map,vMapUv);if(bark<.5){diffuseColor*=lt;diffuseColor.rgb*=uLeaf;}else diffuseColor.rgb=vec3(.13,.095,.065)*(.7+.6*vColor.r);` /* bark keeps its own brown: the tint a tree takes from the aerial photo turned trunks pink */;
 const windV=s=>rep(s,'#include <common>','#include <common>\nuniform float uT;','#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ww=uT*1.4+instanceMatrix[3].x*.21+instanceMatrix[3].z*.17;transformed.xz+=vec2(sin(ww),cos(ww*.83))*.011*position.y*(1.+.5*sin(uT*3.7+position.x*2.));\n#endif');
 const plain=s=>rep(s,'#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
 const leafM=k=>patch(new T.MeshLambertMaterial({map:LT[k],vertexColors:true,alphaTest:.42,side:T.DoubleSide}),windV,s=>rep(plain(s),'#include <common>','#include <common>\nuniform float uWet,uN;uniform vec3 uLeaf;','#include <map_fragment>',leafSample,'#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*directionalLights[0].color*.045*(1.-uN);\n#include <opaque_fragment>'));
@@ -380,8 +386,8 @@ addEventListener('pagehide',()=>keep({busy:0}));document.addEventListener('visib
 $('view').addEventListener('webglcontextlost',e=>{e.preventDefault();window.__stop=1;keep({busy:1,lv});$('wait').hidden=false;$('wait').textContent=lv<2?'The graphics ran out of memory. Restarting at a lower quality…':'This device ran out of graphics memory.';if(lv<2)setTimeout(()=>location.reload(),1800)});
 let wAt=0,good=0;const inFrance=()=>{const h=here();return h.lat>41.2&&h.lat<51.2&&h.lon>-5.3&&h.lon<9.7};
 let t0=performance.now(),fr=0,fAt=t0,hAt=0,bad=0,since=t0;
-function loop(now){if(window.__stop)return;requestAnimationFrame(loop);const dt=Math.min(.1,(now-t0)/1e3);t0=now;U.uT.value=now/1e3;fr++;if(!$('studio').hidden)return;step(dt);if(mode==='map'){if(now-hAt>240)flat.car(here())}else{lively(now);R.render(scene,cam)}
- if(now-hAt>180){hAt=now;if(!LIVE)hud();need();life(now);if(rt)near0.follow(W,pose.x,pose.z,S.hd,lv,lv<3&&OPT.sharp&&inFrance());if(rt&&now-wAt>900){wAt=now;wallPics.wear(chunks.values(),pose.x,pose.z)}}
+function loop(now){if(window.__stop)return;requestAnimationFrame(loop);const dt=Math.min(.1,(now-t0)/1e3);t0=now;U.uT.value=now/1e3;fr++;if(!$('studio').hidden)return;step(dt);if(mode!=='map'){lively(now);R.render(scene,cam)}
+ if(now-hAt>180){hAt=now;if(mode==='map')flat.car(here()); /* here, not on its own slower clock: this one was reset before the other ever came due, and the map's cursor never moved */if(!LIVE)hud();need();life(now);if(rt)near0.follow(W,pose.x,pose.z,S.hd,lv,lv<3&&OPT.sharp&&inFrance());if(rt&&now-wAt>900){wAt=now;wallPics.wear(chunks.values(),pose.x,pose.z)}}
  if(now-fAt>1000){const f=Math.round(fr*1e3/(now-fAt));fr=0;fAt=now;let b=0,t=0;for(const c of chunks.values()){b+=c.nb||0;t+=c.nt||0}$('fps').textContent=`${f} fps · ${LV[lv].n}${auto?' (auto)':''}`;$('cnt').textContent=`${wallPics.shown?wallPics.shown+' real walls · ':''}${b.toLocaleString('en')} buildings · ${t.toLocaleString('en')} plants${[...chunks.values()].some(c=>c.src?.ign)?' · IGN data':' · basic data'}`;
   if(auto&&chunkAt(pose.x,pose.z)&&!document.hidden&&f<27&&!pend){if(++bad>3&&lv<3){quality(lv+1);topLv=lv;if(LIVE)keep({max:lv});bad=0;good=-1}}else bad=0;if(auto&&!LIVE&&lv===1&&good>=0&&f>=56&&(navigator.deviceMemory||4)>=6&&past.max==null&&!pend){if(++good>7){topLv=0;quality(0)}}else if(good>0)good=0}}
 Object.assign(window,{__app:{W:()=>W,lv:()=>lv,go(){requestAnimationFrame(loop)},film(X,Y,h,hf){const f=cam;if(S.film==null){S.film=1;car.visible=rl.visible=beacon.visible=beacon.userData.l.visible=false;for(const n of names)n.s.visible=false;f.clearViewOffset()}const o=TESTXY(X,Y);pose.x=o[0];pose.z=o[1];const c=chunkAt(o[0],o[1]);const q=roadY(o[0],o[1]);pose.y=q;S.hd=h;place();f.position.set(0,1.3,0);f.fov=2*Math.atan(Math.tan(hf/2*rad)/f.aspect)/rad;f.up.set(0,1,0);f.lookAt(Math.sin(h)*50,1.3,-Math.cos(h)*50);f.updateProjectionMatrix();sky.position.copy(f.position);R.render(scene,f)},unfilm(){car.visible=true;S.film=null},L,Walls,wallPics,near0,flat,setMode,rematch,fromClip,life,lively,S,step,hud,need,setSky,chunks,cam,R,scene,pose,quality,line,get rt(){return rt},render(){R.render(scene,cam)},setRoute,changed,world}});
