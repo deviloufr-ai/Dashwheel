@@ -76,3 +76,7 @@ A wood more than 55 m from a road is drawn as one block of canopy in 12 m cells 
 ## The near photo is a ring
 
 `near.js` keeps the sharp aerial photo around the car in one texture read wrapped: tile (x, y) sits at (x mod n, y mod n). Moving on sends only the new tiles, two a frame, then the mipmaps. Sending the whole 2048 px picture at once froze the view for about 65 ms every second or two at High. The brightness and saturation lift is done in the shader, and the photo fades in when it first shows.
+
+## Nothing pops in
+
+A tree changes from its far picture to its near shape over a band of distance: `sow()` puts it in both lists there, and each pixel picks one by a fixed dot pattern (`FADEV`, `FADEF`, `uFd` in `app.js`). The band ends 20 m inside the near range because trees are sown again only every 18 m. Grass covers its whole 34 m disc and thins out the same way between 18 and 27 m. shortcut: when a kind's near list is full, the trees left over are far pictures only and vanish inside the band; raise `CAPN` if a dense wood shows holes near the car.
