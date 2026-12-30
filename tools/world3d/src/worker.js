@@ -179,7 +179,11 @@ function building(m,B,H,bound,wl){
   const nfl=h<3.6?1:h<6.6?2:h<10?3:Math.round(h/3.2),sF=s+Math.round(clamp(h/nfl,2.4,4.2)*10);
   for(const ring of R){let u=0;const g=area(ring)>0?1:-1,f=ring===o?1:-1;for(let i=0;i<ring.length-1;i++){const a=ring[i],b=ring[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.05)continue;const n=[g*f*(b[1]-a[1])/l,-g*f*(b[0]-a[0])/l];
     if(wl&&f>0&&l>=3&&!small)wl.push(m.k,(a[0]+b[0])/2-m.ox,(a[1]+b[1])/2-m.oz,n[0],n[1],l,h,(b[0]-a[0])/l*n[1]-(b[1]-a[1])/l*n[0]>0?1:0);
-    m.wall(a,b,h0?y+h0:lo,y+h,n,col,mat,sF,0,y);u+=l}}
+    /* Rule: a wall carries a whole number of window bays, stretched a little to fit, so none is cut at its end; a wall too short for one has none. The bay's width is the shader's own (3 to 4 m by the seed). */
+    const gx=3+((s*7.3)%1),nb=Math.round(l/gx),y0=h0?y+h0:lo,y1=y+h;
+    if((mat===1||mat===2)&&nb<1)m.wall(a,b,y0,y1,n,col,mat===1?6:7,sF,0,y);
+    else if(mat===1||mat===2){const U=nb*gx;m.face([[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],[n[0],0,n[1]],col,[[0,y0-y],[U,y0-y],[U,y1-y],[0,y1-y]],mat,sF)}
+    else m.wall(a,b,y0,y1,n,col,mat,sF,0,y);u+=l}}
   if(rects&&rects.length){for(const q of rects){const g=gable(m,bx,...q,y,h,pitch,col,mat===4?4:mat,roof,sF,r()<.18&&!small&&!shed);
       if(!small&&!shed&&!relig&&r()<.75){const u=g.a+(g.b-g.a)*(.12+r()*.76),p=g.P(u,g.mid+.4,0);m.box(p[0],p[2],bx.x,bx.y,.42,.32,g.top-1.1,g.top+.95,[150,92,72],1)}}}
   else{const flat=[],holes=[];R.forEach((q,i)=>{if(i)holes.push(flat.length/2);for(let k=0;k<q.length-1;k++)flat.push(q[k][0],q[k][1])});const t=earcut(flat,holes),rc=B.roof||(shed?[156,162,168]:[120,122,128]),b=m.k;

@@ -93,8 +93,8 @@ const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide
    else if(br>.5){vec2 b=q/vec2(.23,.075);b.x+=.5*mod(floor(b.y),2.);vec2 bf=fract(b);float mt=1.-step(.07,bf.x)*step(.14,bf.y);float nr=clamp(1.-max(w.x,w.y)*22.,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.56,.5),mt*nr*.6);}
    if(M<3.){
      diffuseColor.rgb*=1.-.22*(1.-smoothstep(0.,.55,q.y+vn(q*3.)*.25));
-     float gx=bay>0.?clamp(bay,1.6,6.):2.5+.7*fract(sd*7.3),fl=fh>0.?fh:fhs>0.?fhs:2.75,ix=floor(q.x/gx),iy=floor((q.y)/fl);vec2 c=vec2(q.x-ix*gx-gx*.5,q.y-iy*fl);float r=h21(vec2(ix,iy)+floor(sd*91.));
-     bool door=iy<.5&&h21(vec2(ix,3.)+floor(sd*57.))<.2;bool on=q.y>-.1&&r>.1;
+     float gx=bay>0.?clamp(bay,1.6,6.):3.+fract(sd*7.3),fl=fh>0.?fh:fhs>0.?fhs:2.75,ix=floor(q.x/gx),iy=floor((q.y)/fl);vec2 c=vec2(q.x-ix*gx-gx*.5,q.y-iy*fl);float r=h21(vec2(ix,iy)+floor(sd*91.));
+     bool door=iy<.5&&h21(vec2(ix,3.)+floor(sd*57.))<.2;bool on=q.y>-.1&&r>.3;
      vec2 a=door?vec2(-.48,.02):vec2(-.5,.95),b=door?vec2(.48,2.12):vec2(.5,2.3);
      if(on){vec3 trim=br>.5?vec3(.80,.76,.68):vec3(.88,.86,.80);float o=bx(c,a-.14,b+.14,w);diffuseColor.rgb=mix(diffuseColor.rgb,trim*(.8+.2*sd),o*.8*lod);
        if(!door&&fract(sd*13.7)<.62){vec3 sc=fract(sd*5.1)<.3?vec3(.42,.50,.56):fract(sd*5.1)<.55?vec3(.86,.86,.82):fract(sd*5.1)<.8?vec3(.38,.46,.38):vec3(.45,.28,.2);float sh=bx(vec2(abs(c.x),c.y),vec2(.54,.95),vec2(1.0,2.3),w);sh*=step(1.05,gx*.5);diffuseColor.rgb=mix(diffuseColor.rgb,sc*sc*(.82+.18*step(.5,fract(c.y*9.))),sh*mix(.55,1.,lod));}
