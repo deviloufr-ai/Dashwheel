@@ -44,6 +44,7 @@ import java.util.Locale
 
 // The Test button's patience: long enough for a slow link, short enough to read the verdict.
 private const val TEST_BUDGET_MS = 45_000L
+private const val TEST_PROMPT = "Reply with the single word OK."
 
 /** Gemini key, language and voice for the AI mechanic, with a one-tap test. */
 @Composable
@@ -81,7 +82,12 @@ internal fun AiSettingsDialog(onDismiss: () -> Unit) {
             // test gives up after a while instead of waiting on a dead link.
             val online = GeminiClient.reachGoogle()
             val reply = online.exceptionOrNull()?.let { Result.failure(it) }
-                ?: AiClient.generate(config, "Reply with the single word OK.", budgetMs = TEST_BUDGET_MS)
+                ?: AiClient.generate(config, TEST_PROMPT, budgetMs = TEST_BUDGET_MS).let { first ->
+                    // The streets' own service has a key of its own to check.
+                    val streets = config.forStreets()
+                    if (first.isFailure || streets.provider == config.provider) first
+                    else AiClient.generate(streets, TEST_PROMPT, budgetMs = TEST_BUDGET_MS).map { first.getOrThrow().copy(model = "${first.getOrThrow().model}, ${it.model}") }
+                }
             testing = false
             // The voice is the launcher's, whatever language Gemini writes its answers in.
             val voiceLocale = InAppNav.locale(context)
@@ -131,7 +137,12 @@ internal fun AiSettingsDialog(onDismiss: () -> Unit) {
         Label(stringResource(R.string.ai_provider))
         Text(stringResource(R.string.ai_provider_detail), color = DashColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
         ChoiceRow(AiProvider.entries, config.provider, { it.label }) { config = config.copy(provider = it); result = null }
-        when (config.provider) {
+        Label(stringResource(R.string.ai_street))
+        Text(stringResource(R.string.ai_street_detail), color = DashColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
+        val sameService = stringResource(R.string.ai_street_same)
+        ChoiceRow(listOf<AiProvider?>(null) + AiProvider.entries, config.streetProvider, { it?.label ?: sameService }, perRow = 2) { config = config.copy(streetProvider = it); result = null }
+        // The keys of whichever services are picked.
+        setOf(config.provider, config.forStreets().provider).forEach { when (it) {
             AiProvider.GEMINI -> Unit
             AiProvider.CLAUDE -> {
                 Label(stringResource(R.string.ai_claude_key))
@@ -145,7 +156,7 @@ internal fun AiSettingsDialog(onDismiss: () -> Unit) {
                 Label(stringResource(R.string.ai_openai_key))
                 AiField(config.openAiKey, "") { config = config.copy(openAiKey = it.trim()); result = null }
             }
-        }
+        } }
 
         // A problem report no PC took goes to GitHub, where Claude takes it up (DebugLog.issueUntaken).
         Label(stringResource(R.string.ai_github_token))
@@ -184,7 +195,7 @@ internal fun AiSettingsDialog(onDismiss: () -> Unit) {
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Button(
-                enabled = !testing && config.textReady,
+                enabled = !testing && config.textReady && config.forStreets().textReady,
                 onClick = { test() },
                 colors = buttonColors()
             ) { Text(stringResource(R.string.ai_test)) }

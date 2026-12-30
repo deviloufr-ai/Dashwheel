@@ -30,6 +30,7 @@ Each item below is sent only when you use the feature, and only to the service n
 | Speed limits and speed cameras | The area around you, or a country's code when you ask to keep its cameras on the unit | Overpass (`overpass-api.de`), OpenStreetMap data |
 | Car brand logo | The brand name of your car | GitHub raw content (`raw.githubusercontent.com`, the open car-logos dataset) |
 | AI mechanic, car questions, Gemini Live and the "my car" photo features | Only when you add your own Google Gemini API key: fault codes, car readings, the text of your question, pictures of your car you choose to send, and, in Gemini Live, your voice while the panel is open | Google Gemini API (`generativelanguage.googleapis.com`). Google's terms and privacy policy apply to this data. A connectivity probe to `www.gstatic.com` precedes these calls; it carries nothing |
+| Street descriptions for the World in 3D tile | Only when you add a key for the service you pick: while the phone's Road watch runs, photos of the road ahead taken by its camera, without your position | The service you pick in the AI settings: Google Gemini API, Anthropic Claude API (`api.anthropic.com`), or a server you name. Its terms and privacy policy apply |
 | Companion: "Open in Maps" | A destination, handed to the Google Maps app on your phone | Your phone's map app |
 
 Dashwheel does not send your OBD readings, your drive log, your fuel log, your notifications or your contacts to any of these services, except where the table says so for the Gemini features you turn on yourself.

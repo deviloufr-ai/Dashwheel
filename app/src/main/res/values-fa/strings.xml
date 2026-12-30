@@ -262,6 +262,9 @@
     <string name="ai_openai_url">نشانی سرور</string>
     <string name="ai_provider">پاسخ‌دهنده</string>
     <string name="ai_provider_detail">کدهای خطا، مشخصات خودرو، عکس‌ها و پرسش‌های مربوط به حسگرها به این سرویس فرستاده می‌شوند. پرسش‌های صوتی و دستیار زنده همیشه از کلید Gemini استفاده می‌کنند.</string>
+    <string name="ai_street">خیابان‌ها برای نقشه سه‌بعدی</string>
+    <string name="ai_street_detail">در خیابان‌های تازه، هر چند ثانیه یک عکس از دوربین تلفن به این سرویس فرستاده می‌شود تا ساختمان‌ها کشیده شوند. Claude هزینه هر عکس را از کلید شما می‌گیرد.</string>
+    <string name="ai_street_same">همان سرویس</string>
     <string name="ai_retry">تلاش دوباره</string>
     <string name="ai_rules_raised">قواعد ایمنی داخلی، این مورد را جدی‌تر از هوش مصنوعی ارزیابی کرده‌اند.</string>
     <string name="ai_rules_soon">این خطا باید ظرف چند روز در تعمیرگاه بررسی شود؛ تا آن زمان با احتیاط رانندگی کنید.</string>

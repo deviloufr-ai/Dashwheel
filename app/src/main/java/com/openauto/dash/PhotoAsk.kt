@@ -21,9 +21,9 @@ import java.util.Base64
 
 /*
  * The phone's photo questions ([PhotoQuestion]), answered by the car with
- * its Gemini key: a warning light lit on the dashboard, said in plain words
+ * the driver's AI ([AiClient]): a warning light lit on the dashboard, said in plain words
  * with what to do, or a page of the service booklet read into the servicing
- * planner's items. Only the photo and the car's model go to Google; the
+ * planner's items. Only the photo and the car's model go to it; the
  * booklet's lines come back to the phone to check before any is kept.
  */
 
@@ -275,13 +275,20 @@ internal object PhotoAsk {
         val jpeg = runCatching { Base64.getDecoder().decode(q.jpeg) }.getOrNull()
             ?.takeIf { it.isNotEmpty() && it.size <= PhotoQuestion.MAX_BYTES }
             ?: return failed(res.getString(R.string.photo_error_picture))
-        val config = AiSettings.load(app)
+        val config = AiSettings.load(app).let { if (q.kind == PhotoQuestion.BUILDINGS) it.forStreets() else it }
         if (!config.textReady) return failed(res.getString(R.string.ai_note_no_key))
         if (q.kind == PhotoQuestion.BUILDINGS) {
-            val reply = AiClient.generate(config, PhotoPrompt.buildings(), PhotoPrompt.buildingsSchema(), budgetMs = BUDGET_MS, audio = jpeg, audioMime = "image/jpeg")
-                .getOrElse { return failed(AiMechanic.describe(app, it)) }
-            val looks = PhotoPrompt.parseBuildings(reply.text) ?: return failed(res.getString(R.string.ai_error_unreadable))
-            return PhotoAnswer(q.id, q.kind, ok = true, buildings = looks, props = PhotoPrompt.parseProps(reply.text))
+            // Read off the picture, not reasoned out, and asked every few seconds: little thinking.
+            val reply = AiClient.generate(config, PhotoPrompt.buildings(), PhotoPrompt.buildingsSchema(), budgetMs = BUDGET_MS, audio = jpeg, audioMime = "image/jpeg", claudeEffort = "low")
+                .getOrElse {
+                    DebugLog.note(app, "street photo: ${config.provider.label} failed: ${it.message}")
+                    return failed(AiMechanic.describe(app, it))
+                }
+            val looks = PhotoPrompt.parseBuildings(reply.text)
+            val props = PhotoPrompt.parseProps(reply.text)
+            DebugLog.note(app, "street photo: ${reply.model}, ${looks?.let { "${it.size} buildings, ${props.size} props" } ?: "unreadable"}")
+            if (looks == null) return failed(res.getString(R.string.ai_error_unreadable))
+            return PhotoAnswer(q.id, q.kind, ok = true, buildings = looks, props = props)
         }
         val car = CarProfileStore.current.promptDescription()
         val light = q.kind != PhotoQuestion.BOOKLET

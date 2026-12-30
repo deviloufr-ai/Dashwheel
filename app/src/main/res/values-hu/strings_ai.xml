@@ -111,6 +111,9 @@
     <!-- Settings dialog: other providers (AiClient) -->
     <string name="ai_provider">Válaszol</string>
     <string name="ai_provider_detail">A hibakódok, autóadatok, fotók és szenzorkérdések ehhez a szolgáltatáshoz mennek. A hangos kérdések és az élő asszisztens mindig a Gemini kulcsot használják.</string>
+    <string name="ai_street">Utcák a 3D térképhez</string>
+    <string name="ai_street_detail">Új utcákban néhány másodpercenként egy fotó megy a telefon kamerájáról ehhez a szolgáltatáshoz, hogy megrajzolja az épületeket. A Claude minden fotót a kulcsodra számláz.</string>
+    <string name="ai_street_same">Ugyanaz a szolgáltatás</string>
     <string name="ai_claude_key">Claude API-kulcs</string>
     <string name="ai_claude_key_hint">A platform.claude.com → API keys oldalon</string>
     <string name="ai_openai_url">Szerver címe</string>

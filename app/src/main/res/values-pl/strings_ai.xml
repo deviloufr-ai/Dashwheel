@@ -114,6 +114,9 @@
     <!-- Settings dialog: other providers (AiClient) -->
     <string name="ai_provider">Odpowiada</string>
     <string name="ai_provider_detail">Kody błędów, dane auta, zdjęcia i czujniki trafiają do tej usługi. Pytania głosowe i asystent na żywo zawsze używają klucza Gemini.</string>
+    <string name="ai_street">Ulice na mapie 3D</string>
+    <string name="ai_street_detail">Na nowych ulicach co kilka sekund zdjęcie z aparatu telefonu trafia do tej usługi, aby narysować budynki. Claude obciąża Twój klucz za każde zdjęcie.</string>
+    <string name="ai_street_same">Ta sama usługa</string>
     <string name="ai_claude_key">Klucz API Claude</string>
     <string name="ai_claude_key_hint">Na platform.claude.com → API keys</string>
     <string name="ai_openai_url">Adres serwera</string>

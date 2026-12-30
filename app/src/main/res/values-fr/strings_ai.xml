@@ -112,6 +112,9 @@
     <!-- Settings dialog: other providers (AiClient) -->
     <string name="ai_provider">Répondu par</string>
     <string name="ai_provider_detail">Codes défaut, fiche du véhicule, photos et capteurs passent par ce service. Les questions à l\'oral et l\'assistant en direct utilisent toujours la clé Gemini.</string>
+    <string name="ai_street">Rues pour la carte 3D</string>
+    <string name="ai_street_detail">Dans les rues nouvelles, une photo de la caméra du téléphone part vers ce service toutes les quelques secondes, pour dessiner les bâtiments. Claude facture chaque photo sur votre clé.</string>
+    <string name="ai_street_same">Même service</string>
     <string name="ai_claude_key">Clé API Claude</string>
     <string name="ai_claude_key_hint">Sur platform.claude.com → API keys</string>
     <string name="ai_openai_url">Adresse du serveur</string>

@@ -39,6 +39,18 @@ class AiClientTest {
     }
 
     @Test
+    fun streetsHaveTheirOwnServiceOnlyWhenPicked() {
+        val gemini = AiConfig(apiKey = "g")
+        assertEquals(gemini, gemini.forStreets())
+        val claude = gemini.copy(streetProvider = AiProvider.CLAUDE)
+        assertFalse(claude.forStreets().textReady)
+        assertEquals(AiProvider.CLAUDE, claude.copy(claudeKey = "c").forStreets().provider)
+        assertEquals(AiProvider.GEMINI, claude.provider)
+        // Picking it does not ask the mechanic's cached answers again.
+        assertEquals(gemini.textIdentity, claude.textIdentity)
+    }
+
+    @Test
     fun openAiTextReadsFirstChoice() {
         assertEquals("OK", AiClient.openAiText("""{"choices":[{"message":{"role":"assistant","content":"OK"}}]}"""))
         assertNull(AiClient.openAiText("""{"choices":[]}"""))

@@ -106,6 +106,9 @@
     <!-- Settings dialog: other providers (AiClient) -->
     <string name="ai_provider">Yanıtlayan</string>
     <string name="ai_provider_detail">Arıza kodları, araç bilgileri, fotoğraflar ve sensör soruları bu servise gider. Sesli sorular ve canlı asistan her zaman Gemini anahtarını kullanır.</string>
+    <string name="ai_street">3D harita için sokaklar</string>
+    <string name="ai_street_detail">Yeni sokaklarda, binaları çizmek için birkaç saniyede bir telefon kamerasından bir fotoğraf bu servise gider. Claude her fotoğrafı anahtarınızdan ücretlendirir.</string>
+    <string name="ai_street_same">Aynı servis</string>
     <string name="ai_claude_key">Claude API anahtarı</string>
     <string name="ai_claude_key_hint">platform.claude.com → API keys adresinden</string>
     <string name="ai_openai_url">Sunucu adresi</string>

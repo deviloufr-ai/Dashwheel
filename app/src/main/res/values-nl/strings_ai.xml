@@ -110,6 +110,9 @@
     <!-- Settings dialog: other providers (AiClient) -->
     <string name="ai_provider">Beantwoord door</string>
     <string name="ai_provider_detail">Foutcodes, autogegevens, foto\'s en sensorvragen gaan naar deze dienst. Gesproken vragen en de live-assistent gebruiken altijd de Gemini-sleutel.</string>
+    <string name="ai_street">Straten voor de 3D-kaart</string>
+    <string name="ai_street_detail">In nieuwe straten gaat om de paar seconden een foto van de telefooncamera naar deze dienst om de gebouwen te tekenen. Claude rekent elke foto af op je sleutel.</string>
+    <string name="ai_street_same">Zelfde dienst</string>
     <string name="ai_claude_key">Claude API-sleutel</string>
     <string name="ai_claude_key_hint">Via platform.claude.com → API keys</string>
     <string name="ai_openai_url">Serveradres</string>

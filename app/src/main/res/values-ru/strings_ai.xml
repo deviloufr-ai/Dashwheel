@@ -115,6 +115,9 @@
     <!-- Settings dialog: other providers (AiClient) -->
     <string name="ai_provider">Отвечает</string>
     <string name="ai_provider_detail">Коды ошибок, данные машины, фото и датчики идут в этот сервис. Голосовые вопросы и живой ассистент всегда используют ключ Gemini.</string>
+    <string name="ai_street">Улицы для 3D-карты</string>
+    <string name="ai_street_detail">На новых улицах фото с камеры телефона уходит в этот сервис каждые несколько секунд, чтобы нарисовать здания. Claude берёт плату за каждое фото по вашему ключу.</string>
+    <string name="ai_street_same">Тот же сервис</string>
     <string name="ai_claude_key">API-ключ Claude</string>
     <string name="ai_claude_key_hint">На platform.claude.com → API keys</string>
     <string name="ai_openai_url">Адрес сервера</string>

@@ -115,6 +115,9 @@
     <!-- Settings dialog: other providers (AiClient) -->
     <string name="ai_provider">Atsako</string>
     <string name="ai_provider_detail">Klaidų kodai, automobilio duomenys, nuotraukos ir jutikliai siunčiami šiai paslaugai. Balsu užduoti klausimai ir gyvas asistentas visada naudoja Gemini raktą.</string>
+    <string name="ai_street">Gatvės 3D žemėlapiui</string>
+    <string name="ai_street_detail">Naujose gatvėse kas kelias sekundes telefono kameros nuotrauka siunčiama šiai paslaugai, kad būtų nupiešti pastatai. Claude už kiekvieną nuotrauką apmokestina jūsų raktą.</string>
+    <string name="ai_street_same">Ta pati paslauga</string>
     <string name="ai_claude_key">Claude API raktas</string>
     <string name="ai_claude_key_hint">platform.claude.com → API keys</string>
     <string name="ai_openai_url">Serverio adresas</string>

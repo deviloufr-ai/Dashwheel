@@ -36,14 +36,16 @@ object AiClient {
         schema: JSONObject? = null,
         budgetMs: Long = GeminiClient.BUDGET_MS,
         audio: ByteArray? = null,
-        audioMime: String = "audio/aac"
+        audioMime: String = "audio/aac",
+        /** How hard Claude thinks; null for its own default. The others have no such setting here. */
+        claudeEffort: String? = null
     ): Result<GeminiReply> {
         if (config.provider == AiProvider.GEMINI || (audio != null && !audioMime.startsWith("image/"))) {
             return GeminiClient.generate(config.apiKey, prompt, schema, budgetMs, audio, audioMime)
         }
         val image = audio?.let { audioMime to Base64.getEncoder().encodeToString(it) }
         val request = when (config.provider) {
-            AiProvider.CLAUDE -> claudeRequest(config.claudeKey, prompt, schema, image)
+            AiProvider.CLAUDE -> claudeRequest(config.claudeKey, prompt, schema, image, claudeEffort)
             else -> openAiRequest(config, prompt, schema, image)
         }
         return withTimeoutOrNull(budgetMs) {
@@ -60,7 +62,7 @@ object AiClient {
         } ?: Result.failure(InterruptedIOException("${config.provider.label} did not answer within ${budgetMs / 1000} s"))
     }
 
-    private fun claudeRequest(key: String, prompt: String, schema: JSONObject?, image: Pair<String, String>?): Request {
+    private fun claudeRequest(key: String, prompt: String, schema: JSONObject?, image: Pair<String, String>?, effort: String?): Request {
         val content = JSONArray()
         image?.let { (mime, data) ->
             content.put(JSONObject().put("type", "image").put("source", JSONObject().put("type", "base64").put("media_type", mime).put("data", data)))
@@ -72,9 +74,10 @@ object AiClient {
             // A policy decline is answered again by another model instead of failing.
             .put("fallbacks", "default")
             .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", content)))
-        if (schema != null) {
-            body.put("output_config", JSONObject().put("format", JSONObject().put("type", "json_schema").put("schema", jsonSchema(schema))))
-        }
+        val output = JSONObject()
+        if (schema != null) output.put("format", JSONObject().put("type", "json_schema").put("schema", jsonSchema(schema)))
+        if (effort != null) output.put("effort", effort)
+        if (output.length() > 0) body.put("output_config", output)
         return Request.Builder().url(CLAUDE_URL)
             .header("x-api-key", key.trim())
             .header("anthropic-version", "2026-10-21")
