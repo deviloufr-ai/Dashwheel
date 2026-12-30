@@ -6,8 +6,8 @@ import{createRequire}from'node:module';import fs from'node:fs';import{pathToFile
 const req=createRequire(process.env.GLTF+'/'),load=n=>import(pathToFileURL(req.resolve(n)));
 const{NodeIO}=await load('@gltf-transform/core'),{ALL_EXTENSIONS}=await load('@gltf-transform/extensions'),F=await load('@gltf-transform/functions'),{MeshoptSimplifier}=await load('meshoptimizer'),sharp=(await load('sharp')).default;
 const[raw,info]=process.argv.slice(2),out=new URL('../../app/src/main/assets/world3d/models/',import.meta.url);fs.mkdirSync(out,{recursive:true});
-const io=new NodeIO().registerExtensions(ALL_EXTENSIONS),list=[],MAX=14000;let sum=0;
-for(const m of JSON.parse(fs.readFileSync(info))){const f=`${raw}/${m.id}.glb`;
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS),MAX=14000,todo=JSON.parse(fs.readFileSync(info)),src=new URL('src/models.json',import.meta.url),list=JSON.parse(fs.readFileSync(src)).filter(m=>!todo.some(t=>t.id===m.id));let sum=0; // the others stay as they are
+for(const m of todo){const f=`${raw}/${m.id}.glb`;
   if(!fs.existsSync(f)||m.info.license!==0)continue; // public domain only (3dmr's licence 0, CC0)
   const d=await io.read(f);
   // colour only: the head unit's lights are simple, the bumps and shine would double the weight
@@ -23,4 +23,4 @@ for(const m of JSON.parse(fs.readFileSync(info))){const f=`${raw}/${m.id}.glb`;
   await d.transform(F.quantize());const b=Buffer.from(await io.writeBinary(d));fs.writeFileSync(new URL(m.id+'.glb',out),b);sum+=b.length;
   list.push({id:m.id,name:m.name||m.info.title,lat:m.info.lat,lon:m.info.lon,c,nx,nz,x0,z0,b:B.toString('base64')});
   console.log(m.id,list.at(-1).name,`${fs.statSync(f).size>>10} -> ${b.length>>10} KB, ${n0|0} -> ${tris()|0} triangles, ${hi(0)-lo(0)|0} x ${hi(2)-lo(2)|0} m, ${lo(1)|0} to ${hi(1)|0} m`)}
-fs.writeFileSync(new URL('src/models.json',import.meta.url),'[\n'+list.sort((a,b)=>a.id-b.id).map(m=>JSON.stringify(m)).join(',\n')+'\n]\n');console.log(list.length,'models',(sum/1e6).toFixed(1)+' MB')
+fs.writeFileSync(src,'[\n'+list.sort((a,b)=>a.id-b.id).map(m=>JSON.stringify(m)).join(',\n')+'\n]\n');console.log(list.length,'models',(sum/1e6).toFixed(1)+' MB')

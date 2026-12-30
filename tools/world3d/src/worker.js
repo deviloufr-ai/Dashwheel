@@ -87,12 +87,13 @@ function spline(g,n,bx,bz,c){return(x,z)=>{const u=clamp((x-bx)/c,1,n-2.01),v=cl
     const a=[.5*(.5-f)**2,.75-f*f,.5*(.5+f)**2],b=[.5*(.5-q)**2,.75-q*q,.5*(.5+q)**2];let s=0;for(let y=0;y<3;y++)for(let k=0;k<3;k++)s+=g[(j+y-1)*n+i+k-1]*a[k]*b[y];return s}}
 
 function parse(ab,tx,ty){
-  const o={lines:[],polys:[],builds:[],poi:[],tx,ty};if(!ab||!ab.byteLength)return o;
+  const o={trams:[],lines:[],polys:[],builds:[],poi:[],tx,ty};if(!ab||!ab.byteLength)return o;
   const t=new VectorTile(new Pbf(ab)),X=(tx/N-W.ox)*W.K,Y=(ty/N-W.oy)*W.K;
   const conv=(r,k)=>r.map(p=>[X+p.x*k,Y+p.y*k]);
   const each=(n,f)=>{const L=t.layers[n];if(L)for(let i=0;i<L.length;i++)f(L.feature(i),W.S/L.extent)};
   each('transportation',(f,k)=>{const p=f.properties;if(f.type!==2)return;const c=p.class==='path'?'path':p.class==='rail'?'rail':p.class==='busway'||p.class==='raceway'?'service':p.class;
-    if(!ROAD[c]&&c!=='path'&&c!=='rail')return;if(p.brunnel==='tunnel')return;
+    if(p.class==='transit'&&p.subclass==='tram'&&!p.brunnel){for(const l of f.loadGeometry())for(const q of clipLine(conv(l,k),X,Y,X+W.S,Y+W.S))o.trams.push(q);return}
+    if(!ROAD[c]&&c!=='path'&&c!=='rail')return;if(p.brunnel==='tunnel'||p.subclass==='corridor')return;
     for(const l of f.loadGeometry())for(const q of clipLine(conv(l,k),X,Y,X+W.S,Y+W.S))
       o.lines.push({p:q,c,ramp:!!p.ramp,one:p.oneway===1||p.oneway===-1,br:p.brunnel==='bridge',own:tx+'/'+ty})});
   const poly=(n,m)=>each(n,(f,k)=>{if(f.type!==3)return;const c=m(f.properties);if(c)for(const r of classifyRings(f.loadGeometry()))o.polys.push({c,r:r.map(q=>conv(q,k))})});
@@ -241,7 +242,7 @@ function building(m,B,H,bound,wl,street){
   const R=B.r,o=R[0],A=Math.abs(area(o));if(A<5||o.length<4)return null;const bb=bounds(o),cx=(bb[0]+bb[2])/2,cz=(bb[1]+bb[3])/2;if(!bound(cx,cz))return null;
   const r=rng(Math.round(cx*7)*92821^Math.round(cz*7)*68917),s=r(),y=H(cx,cz),h0=B.h0,bx=obb(o);if(!bx)return null;
   let lo=y;for(const p of o)lo=Math.min(lo,H(p[0],p[1]));lo-=.6;
-  const I=B.ign,small=I?(I.use==='Annexe'||A<24):A<30,known=!!I||Math.abs(B.h-5)>.01,relig=I&&(I.use==='Religieux'||/Eglise|Chapelle|Château/.test(I.nat)),shed=I?!relig&&((/Agricole|Industriel/.test(I.use)||/industriel|agricole/i.test(I.nat)||I.light)&&A>90||A>900&&B.h<14&&!relig&&I.fl<3&&I.use!=='Résidentiel'&&I.use2!=='Résidentiel' /* Rule: big and low is a shed, unless the record says housing, three floors or a church */):A>700&&B.h<13,mw=I&&I.wall,rg=B.gs?rng(B.gs):r /* houses in a row are built alike */,bk=B.brk??.42,brick=/[1-6]/.test(mw||'')?mw==='4'&&(bk>.3||rg()<.15):rg()<bk,W1=B.tc&&!relig&&!brick&&mw!=='6'?render(B.tc,rg()*6):relig||mw==='1'||mw==='2'?[[204,192,168],[194,184,160],[212,202,182]][rg()*3|0]:mw==='6'?[128,92,66]:brick?BRICK[rg()*4|0]:PLASTER[rg()*6|0],mat=shed?3:small||relig||mw==='6'?4:brick?1:2;
+  const I=B.ign,small=I?(I.use==='Annexe'||A<24):A<30,known=!!I||Math.abs(B.h-5)>.01,relig=I&&(I.use==='Religieux'||/Eglise|Chapelle|Château/.test(I.nat)),shed=I?!relig&&((/Agricole|Industriel/.test(I.use)||(/industriel|agricole/i.test(I.nat)||I.light)&&(B.ind||B.h<9&&I.fl<2))&&A>90||A>900&&B.h<14&&!relig&&I.fl<3&&I.use!=='Résidentiel'&&I.use2!=='Résidentiel'&&(B.ind||/Sportif/.test(I.use)||B.h<8&&/Commercial/.test(I.use)) /* Rule: big and low is a shed on business land, for sports, or as a shop under 8 m (IGN files a town hall under commerce too); elsewhere it is a school, an office or a hall, with walls and windows */):A>700&&B.h<13,mw=I&&I.wall,rg=B.gs?rng(B.gs):r /* houses in a row are built alike */,bk=B.brk??.42,brick=/[1-6]/.test(mw||'')?mw==='4'&&(bk>.3||rg()<.15):rg()<bk,W1=B.tc&&!relig&&!brick&&mw!=='6'?render(B.tc,rg()*6):relig||mw==='1'||mw==='2'?[[204,192,168],[194,184,160],[212,202,182]][rg()*3|0]:mw==='6'?[128,92,66]:brick?BRICK[rg()*4|0]:PLASTER[rg()*6|0],mat=shed?3:small||relig||mw==='6'?4:brick?1:2;
   if(B.g){B.lancets=relig;measured(m,B,H,cx,cz,relig||!B.tc?[[228,217,194],[220,208,184],[234,225,206]][r()*3|0]:W1);return{bb,cx,cz,mat:4}}
   let h=known?B.h:shed?7+r()*3:small?2.5:A>260?6.4+r()*2:4+(r()<.55?2.6:0)+r()*.6;
   const col=shed?[[206,210,212],[188,196,202],[214,206,190],[170,184,192]][r()*4|0]:W1,sg=area(o)>0?1:-1;
@@ -323,8 +324,13 @@ async function build(tx,ty,hi,P){
      shortcut: a square looks only at its own water, so a steep river may step a little at a square's edge. */
   {const wet=new Uint8Array(V*V),lv=new Float32Array(V*V).fill(1e9);for(const t of all)for(const f of t.polys)if(f.c==='water')rows(f.r,x0,z0,cs,V,(j,a,b)=>wet.fill(1,j*V+a,j*V+b));
    for(let k=0;k<lv.length;k++)if(wet[k])lv[k]=hb(x0+k%V*cs,z0+(k/V|0)*cs);
-   for(const st of[1,V]){const o=lv.slice();for(let j=0;j<V;j++)for(let i=0;i<V;i++){const k=j*V+i,q=st===1?i:j;for(let e=Math.max(-8,-q);e<=Math.min(8,n-q);e++)if(o[k+e*st]<lv[k])lv[k]=o[k+e*st]}}
-   for(let j=0;j<V;j++)for(let i=0;i<V;i++){const k=j*V+i;if(near[k]<=(wet[k]?1:3))continue;let y=lv[k];if(!wet[k])for(let v=Math.max(0,j-1);v<=Math.min(n,j+1);v++)for(let u=Math.max(0,i-1);u<=Math.min(n,i+1);u++)if(wet[v*V+u]&&lv[v*V+u]<y)y=lv[v*V+u];if(y<H[k])H[k]=y}} // the first points ashore too, so the water's own outline is its edge, not the grid's teeth
+   for(const st of[1,V]){const o=lv.slice();for(let j=0;j<V;j++)for(let i=0;i<V;i++){const k=j*V+i,q=st===1?i:j;if(wet[k])for(const g of[-1,1])for(let e=g;Math.abs(e)<9&&q+e>=0&&q+e<=n&&wet[k+e*st];e+=g)if(o[k+e*st]<lv[k])lv[k]=o[k+e*st]}} /* never across dry land: a fountain on a quay sank to the river's level and took the road beside it down */
+   for(let j=0;j<V;j++)for(let i=0;i<V;i++){const k=j*V+i;if(near[k]<=(wet[k]?1:cs*1.42))continue;let y=lv[k];if(!wet[k])for(let v=Math.max(0,j-1);v<=Math.min(n,j+1);v++)for(let u=Math.max(0,i-1);u<=Math.min(n,i+1);u++)if(wet[v*V+u]&&lv[v*V+u]<y)y=lv[v*V+u];if(y<H[k])H[k]=y}} // the first points ashore too, so the water's own outline is its edge, not the grid's teeth
+
+  /* Rule: a road rests on its ground. Dug for a lower road beside it, the ground left the higher one in the air by up to a metre or two: that one comes down with it. A bigger gap is a real wall or ramp, and gets a bank. */
+  for(const l of roads){if(l.br||l.rank<-1.5)continue;const w=l.w/2+.4,g=l.q.map(q=>{let h=-1e9;for(const s of[-w,0,w]){const x=q.x-q.tz*s,z=q.z+q.tx*s;if(inb(x,z))h=Math.max(h,hAt(x,z))}return h}),D=l.q.map((q,i)=>{const d=q.y-g[i]-.22;return g[i]>-1e8&&d>.05&&d<2?d:0});
+    for(let k=0;k<3;k++)for(let i=1;i<D.length-1;i++)D[i]=(D[i-1]+2*D[i]+D[i+1])/4;l.q.forEach((q,i)=>{if(g[i]>-1e8)q.y=Math.max(Math.min(q.y,g[i]+.14),q.y-D[i])})}
+  for(const l of roads)if(l.c==='path'&&!l.br)for(const q of l.q)if(inb(q.x,q.z))q.y=hAt(q.x,q.z)+.02; // the ground was dug or raised for the roads after the paths were laid
 
   // occupancy, 2 m cells: 1 = keep plants off; roadId tells whose surface it is
   const G=2,M=Math.ceil(S/G),occ=new Uint8Array(M*M),rid=new Uint16Array(M*M),verge=new Uint8Array(M*M),front=new Uint8Array(M*M);
@@ -334,6 +340,7 @@ async function build(tx,ty,hi,P){
 
   const m=new Mesh(),rm=new Mesh();m.ox=rm.ox=x0;m.oz=rm.oz=z0;const inst=[];let nb=0,nt=0,nf=0;
   const foot=[],bd=[],wl=[],wb=[];
+  const miss=(([lo,la])=>lo>-5.3&&lo<9.7&&la>41.2&&la<51.2)(lonlat(x0+S/2,z0+S/2))&&(!photo||!(I&&(I.had||I.bat)));
   let px=null;const PQ=768;if(photo){const o=new OffscreenCanvas(PQ,PQ),c=o.getContext('2d',{willReadFrequently:true});c.drawImage(photo,0,0,PQ,PQ);px=c.getImageData(0,0,PQ,PQ).data;o.width=o.height=1}
   const shot=(x,z)=>{const i=((clamp((z-z0)/S,0,.9999)*PQ|0)*PQ+(clamp((x-x0)/S,0,.9999)*PQ|0))*4;return[px[i],px[i+1],px[i+2]]};
   let blds=me?me.builds:[];
@@ -354,14 +361,16 @@ async function build(tx,ty,hi,P){
   if(LM.length)blds=blds.filter(b=>{const q=bounds(b.r[0]);let n=0,c=0;for(let i=0;i<9;i++)for(let j=0;j<9;j++){const x=mix(q[0],q[2],(i+.5)/9),z=mix(q[1],q[3],(j+.5)/9);if(inside(x,z,b.r)){n++;if(under(x,z))c++}}return!n||c<n/2});
   for(const l of LM)for(let j=0;j<l.m.nz;j++)for(let i=0;i<l.m.nx;i++){const x=l.x+l.m.x0+(i+.5)*l.m.c,z=l.z+l.m.z0+(j+.5)*l.m.c;if(l.on(x,z))cells(x,z,1.5,k=>occ[k]=1)}
   /* Rule: the record says what a wall is built of, not what shows. Brick shows in the north of France, round Toulouse and beyond the borders; elsewhere it is nearly always rendered (Strasbourg came out all red, its street photos are cream and pink). brk: how often a wall not on record shows brick. */
-  {const[lo,la]=lonlat(x0+S/2,z0+S/2),brk=!blds.some(b=>b.ign)||la>49.2&&lo<4.6?.42:la>42.9&&la<44.3&&lo>.6&&lo<2.2?.35:.04,tc=townColours(lo,la);for(const b of blds){b.brk=brk;b.tc=tc}}
+  {const[lo,la]=lonlat(x0+S/2,z0+S/2),tc=townColours(lo,la),brk=la>49.2&&lo<4.6?.42:la>42.9&&la<44.3&&lo>.6&&lo<2.2?.35:tc||blds.some(b=>b.ign)?.04:.42 /* a city measured is known to be rendered even when IGN does not answer */;const ind=all.flatMap(t=>t.polys.filter(f=>f.c==='ind'));for(const b of blds){b.brk=brk;b.tc=tc;const e=bounds(b.r[0]),x=(e[0]+e[2])/2,z=(e[1]+e[3])/2;b.ind=ind.some(f=>inside(x,z,f.r))}}
   if(px)for(const b of blds){const o=b.r[0],bb=bounds(o),c=[];for(let i=1;i<5;i++)for(let j=1;j<5;j++){const x=mix(bb[0],bb[2],i/5),z=mix(bb[1],bb[3],j/5);if(inside(x,z,[o]))c.push(shot(x,z))}if(c.length>2){c.sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);const k=c.slice(c.length*.35|0,Math.ceil(c.length*.85)),m=[0,1,2].map(t=>k.reduce((s,q)=>s+q[t],0)/k.length);if(!(m[1]>m[0]*1.08&&m[1]>m[2]*1.1))b.roof=m.map(v=>clamp(v*1.02+4,34,226))}}
   // Rule: houses that touch are one row: the same material and colour, unless measured or seen otherwise.
   {const P=blds.map((_,i)=>i),find=i=>{while(P[i]!==i)i=P[i]=P[P[i]];return i},at0=new Map(),n=blds.map(()=>0);blds.forEach((b,i)=>{for(const v of b.r[0]){const k=Math.round(v[0]*2)+','+Math.round(v[1]*2);if(at0.has(k))P[find(i)]=find(at0.get(k));else at0.set(k,i)}});blds.forEach((b,i)=>n[find(i)]++);blds.forEach((b,i)=>{const f=find(i);if(n[f]>1)b.gs=Math.round(blds[f].r[0][0][0]*7)*92821^Math.round(blds[f].r[0][0][1]*7)*68917|1})}
   for(const b of blds){const v0=m.k,w0=wl.length/8,f=building(m,b,hAt,inb,wl,(x,z)=>at(front,x,z));if(!f)continue;nb++;bd.push(v0,m.k,f.mat,f.cx,f.cz);for(let i=w0;i<wl.length/8;i++)wb.push(bd.length/5-1);foot.push(b.r[0]);const g=f.bb;for(let z=g[1]-1.5;z<=g[3]+2;z+=G)for(let x=g[0]-1.5;x<=g[2]+2;x+=G)cells(x,z,.6,k=>occ[k]=1)}
   // what the laser survey saw standing, where the plots are small: walls, hedges, bushes, and whether a tree is there
   const LZ=I&&I.par&&I.par.length?await fences(I.par,x0,z0,(x,z)=>inb(x,z)&&!under(x,z),(x,z)=>at(front,x,z),7000).catch(()=>null)||{walls:[],sq:[],h:()=>null}:{walls:[],sq:[],h:()=>null};
-  const put=(x,z,t,s)=>{if(t!==3){const h=LZ.h(x,z);if(h!=null&&h<2.5)return}let c=0;if(px){const q=shot(x,z),l=q[0]+q[1]+q[2]||1;c=1+(clamp(q[0]/l*3,.55,1.35)*100|0)*256+(clamp(q[2]/l*3,.35,1.2)*100|0)}inst.push(x-x0,hAt(x,z),z-z0,s,rand(),t,c);nt++}; // t: 0 broadleaf 1 tall 2 conifer 3 bush
+  /* Rule: by the Mediterranean, below 500 m, conifers are mostly umbrella pines, and one garden tree in five near the shore is a palm. t 4: palm, 5: umbrella pine. */
+  const south=(([lo,la])=>la<44.3&&la>30&&(lo>2.6||la<42))(lonlat(x0+S/2,z0+S/2));
+  const put=(x,z,t,s)=>{if(south&&t!==3){const y=hAt(x,z),v=rand();if(y<500){if(t===2){if(v<.7){t=5;s=clamp(s,.6,1.3)}}else if(y<90&&v<.2&&built(x,z)){t=4;s=clamp(s,.6,1.2)}else if(v>.8)t=5}}if(t!==3){const h=LZ.h(x,z);if(h!=null&&h<2.5)return}let c=0;if(px){const q=shot(x,z),l=q[0]+q[1]+q[2]||1;c=1+(clamp(q[0]/l*3,.55,1.35)*100|0)*256+(clamp(q[2]/l*3,.35,1.2)*100|0)}inst.push(x-x0,hAt(x,z),z-z0,s,rand(),t,c);nt++}; // t: 0 broadleaf 1 tall 2 conifer 3 bush
 
   const seen=Q>1?[]:SEEN.filter(p=>p[1]>=x0-5&&p[2]>=z0-5&&p[1]<x0+S+5&&p[2]<z0+S+5),seenLamps=seen.filter(p=>p[0]==='lamp');
   // A street lamp at (x, z), its arm reaching (ax, az) over the road.
@@ -371,20 +380,39 @@ async function build(tx,ty,hi,P){
   const poleAt=(x,z,y)=>{if(at(occ,x,z))return;m.box(x,z,1,0,.11,.11,y-.4,y+8,[92,78,62]);m.box(x,z,1,0,.6,.04,y+7.5,y+7.6,[92,78,62])},seenPoles=seen.filter(p=>p[0]==='pole'),byId=new Map(roads.map(r=>[r.id,r]));
   /* A patch of white paint lying on a road: centre, the way the road runs, half its length along and half its width across. */
   const paint=(cx,cz,ux,uz,hl,hv,y,w)=>{const c=[240,240,232],V=(a,b)=>rm.v(cx+ux*a-uz*b,y,cz+uz*a+ux*b,0,1,0,c,cx+b,cz+a,7,w),A0=V(-hl,-hv),B0=V(-hl,hv),A1=V(hl,-hv),B1=V(hl,hv);rm.i.push(A0,B0,B1,A0,B1,A1)};
+  // A sign on its post at (x, z), facing traffic that drives along (ux, uz). STOP: the strokes of its four letters.
+  const STOP=[['S',-.23],['T',-.08],['O',.07],['P',.22]].flatMap(([l,x])=>{const L=x-.055,R=x+.055,t=.028,h=t/2,H=y=>[L,y-h,R,y+h],V=(X,a,b)=>[X-h,a,X+h,b];return{S:[H(.1),H(0),H(-.1),V(L+h,0,.1),V(R-h,-.1,0)],T:[H(.1),V(x,-.11,.1)],O:[H(.1),H(-.1),V(L+h,-.1,.1),V(R-h,-.1,.1)],P:[H(.1),H(0),V(L+h,-.11,.1),V(R-h,0,.1)]}[l]});
+  const signAt=(x,z,y,ux,uz,kind)=>{m.box(x,z,ux,uz,.04,.04,y-.3,y+2.9,[150,154,158]);const N=[-ux,0,-uz],rx=-uz,rz=ux,cy=y+2.5,
+    plate=(P,c,off)=>{const V=P.map(([a,b])=>[x+rx*a-ux*off,cy+b,z+rz*a-uz*off]);const u=V.map(()=>[0,0]);m.face(V,N,c,u,0,0)},
+    oct=r=>Array.from({length:8},(_,i)=>{const a=(i+.5)*Math.PI/4;return[Math.cos(a)*r,Math.sin(a)*r]}),tri=r=>[[0,-r],[r*.87,r*.5],[-r*.87,r*.5]];
+    plate(kind==='stop'?oct(.44):tri(.56),[140,144,148],.03);if(kind==='stop'){plate(oct(.44),[235,235,232],.05);plate(oct(.4),[178,24,30],.07);for(const[a,b,c,d]of STOP)plate([[a,b],[c,b],[c,d],[a,d]],[240,240,238],.09)}else{plate(tri(.56),[190,28,34],.05);plate(tri(.36),[242,242,238],.07)}};
+  /* Rule: a footpath in town is the pavement itself, already there: only one through grass or earth is drawn. The photo tells: neither green nor sandy is paved. */
+  const paved=p=>{if(!px)return built(p.x,p.z);const[r,g,b]=shot(p.x,p.z);return!(g>=r&&g>b*1.08)&&r-b<34};
   // road ribbons, bridges, rails
-  const GREY=[150,148,142];
+  const GREY=[150,148,142],zebras=[];
+  // Tram tracks: two steel rails let into the street, or into the ground beside it.
+  for(const t of all)if(t.tx+'/'+t.ty===own)for(const p0 of t.trams){const q=resample(p0.length>2?chaikin(p0):p0,2);let o=null;for(let i=0;i<q.length;i++){const[x,z]=q[i],a=q[Math.max(0,i-1)],b=q[Math.min(q.length-1,i+1)],k=Math.hypot(b[0]-a[0],b[1]-a[1])||1,tx=(b[0]-a[0])/k,tz=(b[1]-a[1])/k;if(!inb(x,z)){o=null;continue}
+    const r=byId.get(at(rid,x,z));let y=hAt(x,z)+.05;if(r){let bd=1e9;for(const e of r.q){const d=(e.x-x)**2+(e.z-z)**2;if(d<bd){bd=d;y=e.y+.03+(r.rank+2)*.014+.015}}}
+    const v=[-.76,-.66,.66,.76].map(e=>rm.v(x-tz*e,y,z+tx*e,0,1,0,[74,76,80],0,0,6,1));if(o)for(const j of[0,2])rm.i.push(o[j],o[j+1],v[j+1],o[j],v[j+1],v[j]);o=v}}
   for(const l of roads){if(l.own!==own)continue;if(l.br&&l.z)l.up=Math.max(l.up,1.01*(l.q.some(p=>p.y-hAt(p.x,p.z)>2.4)));const q=l.q,w=l.w/2,type=l.c==='rail'?4:l.c==='path'||l.c==='track'?3:l.ramp?5:l.rank>=5?1:l.one||l.rank<2||l.w<4.5?2:0; /* Rule: no centre line on a road under 4.5 m or a residential street */
     const col=type===3?[150,136,108]:type===4?[128,120,110]:l.rank>=5?[104,104,106]:[112,112,114],lift=.03+Math.max(0,l.rank+2)*.014;
     // Rule: the centre line is solid where one cannot see far enough to overtake: in a bend (under some 150 m of radius), over a crest, by a junction, and 30 m either side.
     let sol=null;if(type===0){const hit=q.map((p,i)=>{let j=i;while(j<q.length-1&&q[j].d-p.d<30)j++;let a=i,b=i;while(a>0&&p.d-q[a].d<60)a--;while(b<q.length-1&&q[b].d-p.d<60)b++;
         return p.tx*q[j].tx+p.tz*q[j].tz<.98||(a<i&&b>i&&p.y-(q[a].y+q[b].y)/2>.8)||[-1,1].some(g=>{const o=at(rid,p.x-p.tz*g*(w+2),p.z+p.tx*g*(w+2));return o&&o!==l.id})});
       sol=q.map(p=>hit.some((h,j)=>h&&Math.abs(q[j].d-p.d)<30))}
-    let pa=-1,pb=-1;for(let i=0;i<q.length;i++){const p=q[i],nx=-p.tz,nz=p.tx,y=p.y+lift,ty=type+(sol&&sol[i]?.4:0);const a=rm.v(p.x-nx*w,y,p.z-nz*w,0,1,0,col,-w,p.d,ty,w),b=rm.v(p.x+nx*w,y,p.z+nz*w,0,1,0,col,w,p.d,ty,w);if(i&&!(type===4&&(at(rid,p.x,p.z)||at(rid,q[i-1].x,q[i-1].z))) /* a level crossing: the road covers the track */)rm.i.push(pa,pb,b,pa,b,a);pa=a;pb=b}
+    let pa=-1,pb=-1;for(let i=0;i<q.length;i++){const p=q[i],nx=-p.tz,nz=p.tx,y=p.y+lift,ty=type+(sol&&sol[i]?.4:0);const a=rm.v(p.x-nx*w,y,p.z-nz*w,0,1,0,col,-w,p.d,ty,w),b=rm.v(p.x+nx*w,y,p.z+nz*w,0,1,0,col,w,p.d,ty,w);if(i&&!(type===4&&(at(rid,p.x,p.z)||at(rid,q[i-1].x,q[i-1].z))) /* a level crossing: the road covers the track */&&!(l.c==='path'&&!l.br&&(paved(p)||at(rid,p.x,p.z)||at(rid,q[i-1].x,q[i-1].z))) /* nor does a footpath lie across a street */)rm.i.push(pa,pb,b,pa,b,a);pa=a;pb=b}
+    /* Rule: a footpath that crosses a built-up street does so on a zebra, one every 25 m at most. */
+    if(l.c==='path'&&!l.br)for(let i=1;i<q.length;i++){const p=q[i],r=byId.get(at(rid,p.x,p.z));if(!r||at(rid,q[i-1].x,q[i-1].z)||r.rank<1||r.rank>4||r.w<4||!built(p.x,p.z))continue;let g=null,bd=9;for(const e of r.q){const d=Math.hypot(e.x-p.x,e.z-p.z);if(d<bd){bd=d;g=e}}
+      if(!g||Math.abs(g.tx*p.tx+g.tz*p.tz)>.6||zebras.some(z=>Math.hypot(z[0]-g.x,z[1]-g.z)<25))continue;zebras.push([g.x,g.z]);for(let t=-r.w/2+.5;t<r.w/2-.3;t+=1)paint(g.x-g.tz*t,g.z+g.tx*t,g.tx,g.tz,1.5,.25,g.y+.03+(r.rank+2)*.014+.02,r.w/2)}
+    /* A road that stands over the ground dug beside it has a bank down to it, no gap to see under. */
+    if(l.rank>=0&&!l.br)for(const g of[-1,1]){let o=null;for(const p of q){const x=p.x-p.tz*g*w,z=p.z+p.tx*g*w,h=inb(x,z)?hAt(x,z):p.y,c={x,z,y:p.y+lift,h:h-.3,gap:p.y-h>.45&&p.y-h<4};if(o&&(o.gap||c.gap)&&!(at(rid,x+-p.tz*g*1.5,z+p.tx*g*1.5))){const k=px?shot(x-p.tz*g*2,z+p.tx*g*2).map(v=>Math.min(200,v*1.15)):[150,146,132],v=[[o.x,Math.min(o.h,o.y),o.z],[x,Math.min(c.h,c.y),z],[x,c.y,z],[o.x,o.y,o.z]].map(q=>rm.v(q[0],q[1],q[2],0,1,0,k,0,0,7,w));rm.i.push(v[0],v[1],v[2],v[0],v[2],v[3],v[0],v[2],v[1],v[0],v[3],v[2])}o=c}}
     if(l.rank>=0&&l.rank<5&&!l.br)for(const p of[q[0],q[q.length-1]]){const c=rm.v(p.x,p.y+lift-.012,p.z,0,1,0,col,0,0,6,w);let f=-1,g=-1;for(let k=0;k<=12;k++){const a=k/12*6.2832,v=rm.v(p.x+Math.cos(a)*w,p.y+lift-.012,p.z+Math.sin(a)*w,0,1,0,col,0,0,6,w);if(k)rm.i.push(c,f,v);f=v}}
     // Rules: a smaller road gives way where it meets a bigger one: a broken white line across its own lane, a solid one before a main road; in a built-up street a zebra crossing behind it.
     if(l.rank>=0&&l.rank<5&&!l.br&&type!==3&&type!==4&&q.length>1)for(const e of[0,1]){const p=q[e?q.length-1:0],s=e?1:-1,nx=-p.tz,nz=p.tx;let o=null;for(const[dx,dz]of[[p.tx*s*2,p.tz*s*2],[nx*(w+2),nz*(w+2)],[-nx*(w+2),-nz*(w+2)]]){const r=byId.get(at(rid,p.x+dx,p.z+dz));if(r&&r!==l&&r.rank>l.rank&&r.rank>=2&&!r.br)o=r}
       if(!o||q[q.length-1].d<o.w+8)continue;const D=o.w/2+.5,X=p.x-p.tx*s*D,Z=p.z-p.tz*s*D,y=p.y+lift+.02,a0=l.one?-w:0;
       if(o.rank>=4)paint(X+nx*s*(a0+w)/2,Z+nz*s*(a0+w)/2,p.tx,p.tz,.25,(w-a0)/2-.15,y,w);else for(let t=a0+.4;t<w-.3;t+=1)paint(X+nx*s*t,Z+nz*s*t,p.tx,p.tz,.25,.25,y,w);
+      /* Rule: with the line comes its sign, on the right of the lane, facing who arrives: a stop before a main road, else a give way. */
+      if(l.rank>0&&(!l.one||e)){const ax=X-p.tx*s*2+nx*s*(w+1.3),az=Z-p.tz*s*2+nz*s*(w+1.3);if(inb(ax,az)&&!at(rid,ax,az))signAt(ax,az,hAt(ax,az),p.tx*s,p.tz*s,o.rank>=4?'stop':'yield')}
       if(l.rank>=1&&l.w>=4&&built(X,Z)){const bx=X-p.tx*s*2.6,bz=Z-p.tz*s*2.6;for(let t=-w+.5;t<w-.3;t+=1)paint(bx+nx*t,bz+nz*t,p.tx,p.tz,1.5,.25,y,w)}}
     // Rule: in a built-up street the pavement stands a kerb above the road (finest quality only: a stone every few metres adds up).
     if(Q<1&&l.rank>=1&&l.rank<5&&!l.br&&(type===0||type===2))for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],L=Math.hypot(b.x-a.x,b.z-a.z);if(L<.5)continue;for(const g of[-1,1]){const Nx=-a.tz*g,Nz=a.tx*g,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,o=at(rid,mx+Nx*(w+1.4),mz+Nz*(w+1.4));if(o&&o!==l.id||!built(mx,mz))continue;{/* the kerb follows the slope in one line: a flat stone per stretch made a staircase on a hill */
@@ -524,7 +552,7 @@ async function build(tx,ty,hi,P){
   const rp=[];for(const l of roads)if(l.rank>=0){const w=l.w/2,o=l.rank>=5?-w+1.05+3.5*(Math.floor((2*w-3.3)/3.5+.001)-.5):l.ramp?0:l.one?w*.3:Math.min(1.9,w*.48);for(const q of l.q)if(inb(q.x,q.z,12))rp.push(q.x-x0,q.y+.12,q.z-z0,q.tx,q.tz,o,l.rank,l.one||l.rank>=5||l.ramp?1:0)}
   /* How built-up the ground is, 255 at a building down to 0 at 45 m from any: ground that is not green is a yard or a pavement there, and a field elsewhere. shortcut: a neighbour square's buildings are not counted, a line of 45 m at most may show at a square's edge. */
   const tw=new Uint8Array(V*V);for(const b of blds){const e=bounds(b.r[0]),i0=Math.max(0,Math.ceil((e[0]-45-x0)/cs)),i1=Math.min(n,Math.floor((e[2]+45-x0)/cs)),j0=Math.max(0,Math.ceil((e[1]-45-z0)/cs)),j1=Math.min(n,Math.floor((e[3]+45-z0)/cs));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=x0+i*cs,z=z0+j*cs,d=Math.hypot(Math.max(e[0]-x,0,x-e[2]),Math.max(e[1]-z,0,z-e[3])),t=255*Math.max(0,1-d/45);if(t>tw[j*V+i])tw[j*V+i]=t}}
-  return{lm:LM.filter(l=>inb(l.x,l.z)).map(l=>[l.id,l.x,hAt(l.x,l.z),l.z]),x0,z0,S,H,nr,tw,bmp,occ,crop,M,rp:new Float32Array(rp),animals:new Float32Array(animals),turb:new Float32Array(turb),lab,src:{ign:!!(I&&I.had),photo:!!photo},ro:new Float32Array(ro),mesh:m.out(),road:rm.out(),inst:new Float32Array(inst),nb,nt,nf,bd:new Float64Array(bd),wl:new Float32Array(wl),wb:new Uint32Array(wb),ri:new Uint32Array(idx),ry:new Float32Array(ys),rk:new Float32Array(rk)}}
+  return{lm:LM.filter(l=>inb(l.x,l.z)).map(l=>[l.id,l.x,hAt(l.x,l.z),l.z]),x0,z0,S,H,nr,tw,bmp,occ,crop,M,rp:new Float32Array(rp),animals:new Float32Array(animals),turb:new Float32Array(turb),lab,src:{ign:!!(I&&I.had),photo:!!photo,miss},ro:new Float32Array(ro),mesh:m.out(),road:rm.out(),inst:new Float32Array(inst),nb,nt,nf,bd:new Float64Array(bd),wl:new Float32Array(wl),wb:new Uint32Array(wb),ri:new Uint32Array(idx),ry:new Float32Array(ys),rk:new Float32Array(rk)}}
 
 async function far(cx,cz){const R=9600,n=96,cs=R*2/n,V=n+1,h=await elevation(cx-R,cz-R,R*2,4),H=new Float32Array(V*V);for(let j=0;j<V;j++)for(let i=0;i<V;i++)H[j*V+i]=h(cx-R+i*cs,cz-R+j*cs);return{H,cx,cz,R,n}}
 
