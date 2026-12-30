@@ -174,40 +174,68 @@ function gable(m,o,a,b,c,d,y,eave,pitch,wall,mat,roof,s,hip){ // rectangle in th
     else m.face([P(u,c,y+eave),P(u,d,y+eave),P(u,mid,top-.05)],[x*g,0,yy*g],wall,[[0,0],[2*hw,0],[hw,rh]],mat===1?6:7,s)}
   return{P,mid,a,b,top}}
 /** A building in the shape the laser measured, over squares some metre wide laid along its own length: roofs smooth, every drop an upright wall. [B.g]: heights above the ground (surveyed). */
-function measured(m,B,H,cx,cz,wall){const R=B.r,o=R[0],q=B.g,s=.5,y=H(cx,cz);let{x:ux,y:uz,a,b,c,d}=obb(o);
+function measured(m,B,H,cx,cz,wall){const R=B.r,o=R[0],q=B.g,s=.5,y=H(cx,cz);let ux,uz,a=1e9,b=-1e9,c=1e9,d=-1e9;
+  /* the way most of its walls run, square corners counted as one: the smallest box about a cathedral lies askew */
+  {let best=-1;const E=[];for(let i=1;i<o.length;i++){const dx=o[i][0]-o[i-1][0],dz=o[i][1]-o[i-1][1],l=Math.hypot(dx,dz);if(l>.3)E.push([Math.atan2(dz,dx),l])}
+    for(let k=0;k<90;k++){const t=k*Math.PI/180;let w=0;for(const[e,l]of E){const f=Math.abs(Math.sin((e-t)*2));if(f<.14)w+=l*(1-f*4)}if(w>best){best=w;ux=Math.cos(t);uz=Math.sin(t)}}
+    for(const p of o){const u=p[0]*ux+p[1]*uz,t=-p[0]*uz+p[1]*ux;a=Math.min(a,u);b=Math.max(b,u);c=Math.min(c,t);d=Math.max(d,t)}}
   const st=Math.max(1.1,Math.sqrt((b-a)*(d-c)/4200)),nx=Math.max(1,Math.round((b-a)/st)),nz=Math.max(1,Math.round((d-c)/st)),sx=(b-a)/nx,sz=(d-c)/nz,X=(u,t)=>[u*ux-t*uz,u*uz+t*ux];
   const at=(x,z)=>{const u=clamp(x-q.x-.5,0,q.w-1.001),v=clamp(z-q.z-.5,0,q.h-1.001),i=u|0,j=v|0,k=j*q.w+i,g=q.g;return mix(mix(g[k],g[k+1],u-i),mix(g[k+q.w],g[k+q.w+1],u-i),v-j)};
   let h=new Float32Array(nx*nz);const G=(i,j)=>i<0||j<0||i>=nx||j>=nz?0:h[j*nx+i];
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const p=X(a+(i+.5)*sx,c+(j+.5)*sz);h[j*nx+i]=inside(p[0],p[1],R)?Math.max(2.5,at(p[0],p[1])):0}
-  /* what is within 3 m of its neighbour is the same roof and is evened out with it; the rest is a wall and stays sharp */
-  const D=3;for(let r=0;r<4;r++){const f=h.slice();for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const e=h[j*nx+i];if(!e)continue;const n=[];let t=0,k=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const w=G(i+u,j+v);if(!w)continue;n.push(w);if(Math.abs(w-e)<D){t+=w;k++}}
-      n.sort((a,b)=>a-b);f[j*nx+i]=k<4?n[n.length>>1]:t/k}h=f}
+  /* The survey is read as a few clean volumes, not copied: squares within 2.6 m of their neighbour are one roof (R0 its number); a piece under 30 square metres (a pinnacle, a flying buttress) goes to what it touches most, edges are straightened by the majority about each square, and each roof is evened out by itself. */
+  const M=nx*nz,D=2.6,R0=new Int32Array(M),near=k=>{const i=k%nx,o=[];if(i)o.push(k-1);if(i<nx-1)o.push(k+1);if(k>=nx)o.push(k-nx);if(k<M-nx)o.push(k+nx);return o};
+  const raw=h.slice(),size=[0];const label=()=>{R0.fill(0);size.length=1;for(let k=0;k<M;k++)if(h[k]&&!R0[k]){const id=size.length,st=[k];R0[k]=id;let n=0;while(st.length){const e=st.pop();n++;for(const w of near(e))if(h[w]&&!R0[w]&&Math.abs(h[w]-h[e])<D){R0[w]=id;st.push(w)}}size.push(n)}};label();
+  // a square given to roof [id] takes the height of that roof's squares about it
+  const give=(k,id)=>{let t=0,n=0;const i=k%nx,j=k/nx|0;for(let v=-2;v<3;v++)for(let u=-2;u<3;u++)if(i+u>=0&&i+u<nx&&j+v>=0&&j+v<nz){const w=(j+v)*nx+i+u;if(R0[w]===id&&w!==k){t+=h[w];n++}}if(n){R0[k]=id;h[k]=t/n}};
+  {const min=30/(sx*sz);for(let r=0;r<14;r++){let c=0;const E=[];for(let k=0;k<M;k++)if(R0[k]&&size[R0[k]]<min){const n={};for(const w of near(k))if(R0[w]&&size[R0[w]]>=min)n[R0[w]]=(n[R0[w]]||0)+1;const id=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];if(id)E.push([k,+id])}for(const e of E){give(...e);c++}if(!c)break}
+    for(let r=0;r<6;r++){const E=[];for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i,n={};for(let v=-2;v<3;v++)for(let u=-2;u<3;u++){const w=i+u<0||j+v<0||i+u>=nx||j+v>=nz?0:R0[(j+v)*nx+i+u];n[w]=(n[w]||0)+1}const id=+Object.keys(n).sort((a,b)=>n[b]-n[a])[0];if(id!==R0[k]&&n[id]>13)E.push([k,id])}for(const[k,id]of E)if(id)give(k,id);else{R0[k]=0;h[k]=0}if(!E.length)break}
+    /* Each roof then is planes from its gutter up to its ridge, both at the heights measured: a square stands by its distance to the roof's free edge, one against something higher (an aisle by its nave) leans on it. */
+    const V=new Map();for(let k=0;k<M;k++)if(R0[k]){let q=V.get(R0[k]);if(!q)V.set(R0[k],q={c:[],e:[],l:[]});q.c.push(k);const i=k%nx,j=k/nx|0;let edge=0;for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+u,z=j+v,w=x<0||z<0||x>=nx||z>=nz?-1:z*nx+x;if(w<0||!R0[w]||R0[w]!==R0[k]&&h[w]<h[k]){q.e.push([i+u/2,j+v/2]);edge=1}}if(edge)q.l.push(h[k])}
+    const f=h.slice(),pct=(a,t)=>a[clamp(a.length*t|0,0,a.length-1)];
+    for(const{c,e,l}of V.values()){const hs=c.map(k=>h[k]).sort((a,b)=>a-b);if(!e.length){const v=pct(hs,.5);for(const k of c)f[k]=v;continue}
+      l.sort((a,b)=>a-b);const eave=pct(l,.4),top=pct(hs,.93),di=c.map(k=>{const i=k%nx,j=k/nx|0;let d=1e9;for(const[u,v]of e){const q=((i-u)*sx)**2+((j-v)*sz)**2;if(q<d)d=q}return Math.sqrt(d)}),dm=pct([...di].sort((a,b)=>a-b),.97)*.92||1,up=top-eave<1.5?0:top-eave;
+      c.forEach((k,n)=>f[k]=eave+up*Math.min(1,di[n]/dm))}
+    h=f}
+  const same=(i,j,p,r)=>i+p>=0&&j+r>=0&&i+p<nx&&j+r<nz&&R0[(j+r)*nx+i+p]===R0[j*nx+i];
   // a square's corner: the mean of the squares about it that are of its roof
-  const K=(i,j,u,v)=>{const e=G(i,j);let t=e,k=1;for(const[p,r]of[[u,0],[0,v],[u,v]]){const w=G(i+p,j+r);if(w&&Math.abs(w-e)<D){t+=w;k++}}return t/k};
-  const rc=B.roof||[98,102,110];let lo=y;for(const p of o)lo=Math.min(lo,H(p[0],p[1]));lo-=.6;
+  const K=(i,j,u,v)=>{const e=G(i,j);let t=e,k=1;for(const[p,r]of[[u,0],[0,v],[u,v]]){if(same(i,j,p,r)){t+=G(i+p,j+r);k++}}return t/k};
+  /* a church's roof: the photo's colour where it is plainly tile or copper, else slate; from above the photo is mostly shade */
+  const pr=B.roof,rc=!B.lancets?pr||[98,102,110]:pr&&pr[0]>pr[2]*1.35&&pr[0]>95?pr.map(v=>Math.min(200,v*1.15)):pr&&pr[1]>pr[0]*1.06&&pr[1]>pr[2]?[104,142,126]:[136,142,154];let lo=y;for(const p of o)lo=Math.min(lo,H(p[0],p[1]));lo-=.6;
   const P=(u,t,e)=>{const p=X(a+u*sx,c+t*sz);return[p[0],y+e,p[1]]};
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const e=G(i,j);if(!e)continue;const q=[K(i,j,-1,-1),K(i,j,1,-1),K(i,j,1,1),K(i,j,-1,1)],gu=(q[1]+q[2]-q[0]-q[3])/2/sx,gv=(q[2]+q[3]-q[0]-q[1])/2/sz,L=Math.hypot(gu,gv,1);
     const n=[-(gu*ux-gv*uz)/L,1/L,-(gu*uz+gv*ux)/L],along=Math.abs(gu)>Math.abs(gv);m.face([P(i,j,q[0]),P(i+1,j,q[1]),P(i+1,j+1,q[2]),P(i,j+1,q[3])],n,rc,[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([u,v])=>along?[v*sz,u*sx*1.5]:[u*sx,v*sz*1.5]),5,s);
     // the drop to each neighbour lower than this one
     for(const[du,dv,k0,k1,p0,p1]of[[1,0,1,2,[i+1,j],[i+1,j+1]],[-1,0,3,0,[i,j+1],[i,j]],[0,1,2,3,[i+1,j+1],[i,j+1]],[0,-1,0,1,[i,j],[i+1,j]]]){const w=G(i+du,j+dv);if(w>=e)continue;
-      const b0=w?w-.8:lo-y,t0=q[k0],t1=q[k1];if(w&&e-w<D)continue; /* same roof: their corners meet */
+      const b0=w?w-.8:lo-y,t0=q[k0],t1=q[k1];if(same(i,j,du,dv))continue;
       const g=[du*ux-dv*uz,du*uz+dv*ux],l=du?sz:sx,u0=du?j*sz:i*sx;m.face([P(...p0,b0),P(...p1,b0),P(...p1,t1),P(...p0,t0)],[g[0],0,g[1]],wall,[[u0,b0],[u0+l,b0],[u0+l,t1],[u0,t0]],4,s)}}
+  // Spires and slender towers, too steep to be a roof above: what stood 9 m or more over the volume kept and tops the whole building by 5 (a buttress does not), as an eight-sided shaft and its point
+  {const T=new Uint8Array(M),all=h.reduce((a,b)=>Math.max(a,b),0);for(let k=0;k<M;k++){if(T[k]||!(raw[k]-h[k]>9))continue;const st=[k],c=[];T[k]=1;while(st.length){const e=st.pop();c.push(e);for(const w of near(e))if(!T[w]&&raw[w]-h[w]>9){T[w]=1;st.push(w)}}
+    const A=c.length*sx*sz;if(A<5)continue;const v=c.map(e=>raw[e]).sort((a,b)=>a-b),top=v[v.length-1];if(top<all+5)continue;const lowest=Math.min(...c.map(e=>h[e]))||0,W=c.map(e=>raw[e]-h[e]),w=W.reduce((a,b)=>a+b),R1=clamp(Math.sqrt(A/2.83),1.2,9);
+    const cu=c.reduce((t,e,i)=>t+(e%nx+.5)*W[i],0)/w,cv=c.reduce((t,e,i)=>t+((e/nx|0)+.5)*W[i],0)/w,mid=Math.max(lowest+2,Math.min(v[v.length*.35|0],top-R1*2.2)),C=(q,r,e)=>P(cu+Math.cos(q)*r/sx,cv+Math.sin(q)*r/sz,e);
+    for(let q=0;q<8;q++){const a0=(q-.5)*Math.PI/4,a1=(q+.5)*Math.PI/4,g=[Math.cos(q*Math.PI/4),Math.sin(q*Math.PI/4)],n=[g[0]*ux-g[1]*uz,0,g[0]*uz+g[1]*ux],l=R1*.765;
+      m.face([C(a0,R1,lowest-1),C(a1,R1,lowest-1),C(a1,R1,mid),C(a0,R1,mid)],n,wall,[[0,0],[l,0],[l,mid-lowest],[0,mid-lowest]],4,s);m.face([C(a0,R1*1.06,mid),C(a1,R1*1.06,mid),C(q*Math.PI/4,.05,top+1)],[n[0]*.95,.3,n[2]*.95],top-mid>18?wall:rc,[[0,0],[l,0],[l/2,top-mid]],top-mid>18?4:5,s);
+      if(B.lancets&&R1>2){const p=C(a0,R1,0),e=C(a1,R1,0),L=Math.hypot(e[0]-p[0],e[2]-p[2]);if(L>=1.5)slit(m,p,e,L,n,y+lowest+(mid-lowest)*.45,y+lowest+(mid-lowest)*.88,s)}}}}
   // windows along each straight run of wall, the low ones and those above the side roofs
   if(B.lancets)for(const[du,dv]of[[1,0],[-1,0],[0,1],[0,-1]]){const A=du?nx:nz,N=du?nz:nx,l=du?sz:sx,g=[du*ux-dv*uz,du*uz+dv*ux];
     for(let r=0;r<A;r++){let from=-1,top=0,bot=0;const get=k=>du?[G(r,k),G(r+du,k)]:[G(k,r),G(k,r+dv)];
-      for(let k=0;k<=N;k++){const[e,w]=k<N?get(k):[0,0],ok=e-w>5;if(from>=0&&(!ok||Math.abs(e-top/(k-from))>D||Math.abs(w-bot/(k-from))>D)){const n=k-from,t=top/n,f=bot/n,side=(du||dv)>0?1:0,p=du?P(r+side,from,0):P(from,r+side,0),q=du?P(r+side,k,0):P(k,r+side,0),L=n*l;
-          lancets(m,[p[0],p[2]],(q[0]-p[0])/L,(q[2]-p[2])/L,L,g,y+f,()=>t-f,s);from=-1}
+      for(let k=0;k<=N;k++){const[e,w]=k<N?get(k):[0,0],ok=e-w>4;if(from>=0&&(!ok||Math.abs(e-top/(k-from))>D||Math.abs(w-bot/(k-from))>D)){const n=k-from,t=top/n,f=bot/n,side=(du||dv)>0?1:0,p=du?P(r+side,from,0):P(from,r+side,0),q=du?P(r+side,k,0):P(k,r+side,0),L=n*l;
+          lancets(m,[p[0],p[2]],(q[0]-p[0])/L,(q[2]-p[2])/L,L,g,y+f,()=>t-f,s,wall);from=-1}
         if(ok){if(from<0){from=k;top=bot=0}top+=e;bot+=w}}}}}
-/* Rule: a church's walls carry tall pointed windows, one every 6 m or so, never one on a wall too short for it. [top]: the wall's height at a place along it. */
-function lancets(m,a,dx,dz,l,n,y,top,s){if(l<3.6)return;const N=Math.max(1,Math.round(l/6));
-  for(let k=0;k<N;k++){const c=(k+.5)*l/N,hh=top(c);if(hh<5)continue;const w=Math.min(1.3,hh*.07+.25,l/N*.28),b0=y+hh*.28,b1=y+hh*.72,P=(o,v,e)=>[a[0]+dx*(c+o)+n[0]*e,v,a[1]+dz*(c+o)+n[1]*e],Z=[0,0];
-    for(const[g,e,q]of[[.28,.04,[186,176,154]],[0,.08,[48,56,68]]]){const W=w+g;m.face([P(-W,b0-g,e),P(W,b0-g,e),P(W,b1,e),P(-W,b1,e)],[n[0],0,n[1]],q,[Z,Z,Z,Z],0,s);m.face([P(-W,b1,e),P(W,b1,e),P(W*.62,b1+W*1.05,e),P(-W*.62,b1+W*1.05,e)],[n[0],0,n[1]],q,[Z,Z,Z,Z],0,s);m.face([P(-W*.62,b1+W*1.05,e),P(W*.62,b1+W*1.05,e),P(0,b1+W*1.75,e)],[n[0],0,n[1]],q,[Z,Z,Z],0,s)}}}
+/* Rule: a church's walls carry tall pointed windows, one every 6 m or so with a stone bar up its middle, and a stepped buttress between two; none on a wall too short for it. [top]: the wall's height. */
+function slit(m,p,e,L,n,b0,b1,s){if(b1-b0<2)return;const w=L*.2,X=(o,v)=>[mix(p[0],e[0],.5+o/L)+n[0]*.08,v,mix(p[2],e[2],.5+o/L)+n[2]*.08],Z=[0,0];m.face([X(-w,b0),X(w,b0),X(w,b1),X(0,b1+w*1.8),X(-w,b1)],n,[52,64,84],[Z,Z,Z,Z,Z],0,s)}
+function lancets(m,a,dx,dz,l,n,y,top,s,wall){if(l<3.6)return;const N=Math.max(1,Math.round(l/6)),hh=top(l/2),bay=l/N;if(hh<4)return;
+  const w=Math.min(1.7,hh*.09+.3,bay*.27),b0=y+hh*.2,b1=y+Math.min(hh*.84-w*1.9,hh*.74),Z=[0,0],J=[[.3,.05,[206,196,172]],[0,.1,[52,64,84]]];if(b1-b0<w)return;
+  for(let k=0;k<N;k++){const c=(k+.5)*bay,P=(o,v,e)=>[a[0]+dx*(c+o)+n[0]*e,v,a[1]+dz*(c+o)+n[1]*e],F=(p,q)=>m.face(p,[n[0],0,n[1]],q,p.map(()=>Z),0,s);
+    for(const[g,e,q]of J){const W=w+g;F([P(-W,b0-g,e),P(W,b0-g,e),P(W,b1,e),P(-W,b1,e)],q);F([P(-W,b1,e),P(W,b1,e),P(W*.62,b1+W*1.05,e),P(-W*.62,b1+W*1.05,e)],q);F([P(-W*.62,b1+W*1.05,e),P(W*.62,b1+W*1.05,e),P(0,b1+W*1.75,e)],q)}
+    if(w>.7)F([P(-.09,b0,.14),P(.09,b0,.14),P(.09,b1+w*1.6,.14),P(-.09,b1+w*1.6,.14)],J[0][2])}
+  if(wall&&hh>7)for(let k=0;k<=N;k++){const c=clamp(k*bay,.45,l-.45);for(const[d,t]of[[1.3,.55],[.7,.86]])m.box(a[0]+dx*c+n[0]*d/2,a[1]+dz*c+n[1]*d/2,dx,dz,.42,d/2,y-.5,y+hh*t,wall,4)}}
 function building(m,B,H,bound,wl,street){
   const R=B.r,o=R[0],A=Math.abs(area(o));if(A<5||o.length<4)return null;const bb=bounds(o),cx=(bb[0]+bb[2])/2,cz=(bb[1]+bb[3])/2;if(!bound(cx,cz))return null;
   const r=rng(Math.round(cx*7)*92821^Math.round(cz*7)*68917),s=r(),y=H(cx,cz),h0=B.h0,bx=obb(o);if(!bx)return null;
   let lo=y;for(const p of o)lo=Math.min(lo,H(p[0],p[1]));lo-=.6;
   const I=B.ign,small=I?(I.use==='Annexe'||A<24):A<30,known=!!I||Math.abs(B.h-5)>.01,relig=I&&(I.use==='Religieux'||/Eglise|Chapelle|Château/.test(I.nat)),shed=I?!relig&&((/Agricole|Industriel/.test(I.use)||/industriel|agricole/i.test(I.nat)||I.light)&&A>90||A>900&&B.h<14&&!relig&&I.fl<3&&I.use!=='Résidentiel'&&I.use2!=='Résidentiel' /* Rule: big and low is a shed, unless the record says housing, three floors or a church */):A>700&&B.h<13,mw=I&&I.wall,rg=B.gs?rng(B.gs):r /* houses in a row are built alike */,bk=B.brk??.42,brick=/[1-6]/.test(mw||'')?mw==='4'&&(bk>.3||rg()<.15):rg()<bk,W1=B.tc&&!relig&&!brick&&mw!=='6'?render(B.tc,rg()*6):relig||mw==='1'||mw==='2'?[[204,192,168],[194,184,160],[212,202,182]][rg()*3|0]:mw==='6'?[128,92,66]:brick?BRICK[rg()*4|0]:PLASTER[rg()*6|0],mat=shed?3:small||relig||mw==='6'?4:brick?1:2;
-  if(B.g){B.lancets=relig;measured(m,B,H,cx,cz,relig||!B.tc?[[204,192,168],[194,184,160],[212,202,182]][r()*3|0]:W1);return{bb,cx,cz,mat:4}}
+  if(B.g){B.lancets=relig;measured(m,B,H,cx,cz,relig||!B.tc?[[228,217,194],[220,208,184],[234,225,206]][r()*3|0]:W1);return{bb,cx,cz,mat:4}}
   let h=known?B.h:shed?7+r()*3:small?2.5:A>260?6.4+r()*2:4+(r()<.55?2.6:0)+r()*.6;
   const col=shed?[[206,210,212],[188,196,202],[214,206,190],[170,184,192]][r()*4|0]:W1,sg=area(o)>0?1:-1;
   const pitched=!h0&&(I?I.rise>.7:h<16&&!shed)&&bx.d-bx.c>2.2&&bx.b-bx.a>2.2,roof=B.roof||(I&&I.roof==='1'?TILE[r()*4|0]:I&&I.roof==='2'?SLATE[r()*3|0]:r()<.55?SLATE[r()*3|0]:TILE[r()*4|0]);
