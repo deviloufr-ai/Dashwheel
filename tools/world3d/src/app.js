@@ -16,7 +16,7 @@ const LIVE=location.hash==='#live';
 const TEST=/test/.test(location.hash);
 
 /* ---------- renderer and quality ---------- */
-const LV=[{n:'High',pr:1.6,sh:2048,near:170,far:1350,grass:1},{n:'Medium',pr:1.15,sh:1024,near:95,far:1000,grass:1},{n:'Low',pr:.8,sh:0,near:55,far:750,grass:0},
+const LV=[{n:'High',pr:1.6,sh:2048,near:170,far:1350,grass:0},{n:'Medium',pr:1.15,sh:1024,near:95,far:1000,grass:0},{n:'Low',pr:.8,sh:0,near:55,far:750,grass:0},
  // The last step down for a screen that still struggles: coarser, a shorter view, no sharp photo by the car, the country less far ahead.
  {n:'Lowest',pr:.55,sh:0,near:35,far:520,grass:0}];
 let lv=0,auto=true;
@@ -356,14 +356,16 @@ function fixAt(lat,lon,hd,v){if(!isFinite(lat+lon)||!tiles)return;const now=perf
  const[x,z]=toXZ(lon,lat),h=hd!=null&&isFinite(hd)?hd*rad:S.hd,jump=!L.fix||Math.hypot(x-pose.x,z-pose.z)>Math.max(90,v*5);L.fix={x,z,h,v:Math.max(0,v||0),t:now};if(jump){pose.x=x;pose.z=z;S.hd=h;camS=null;L.on=false}
  if(!rt.free){const p=project(x,z,!L.on),ok=p&&p.off<(L.on?38:26)&&Math.cos(hdAt(p.d)-h)>.2;if(ok&&!L.on)S.d=p.d;L.on=!!ok;if(ok)L.p={d:p.d,t:now}}need()}
 function liveMove(dt){const f=L.fix;if(!f)return;const age=Math.min(2.2,(performance.now()-f.t)/1e3);S.v+=(f.v-S.v)*(1-Math.exp(-dt*2.5));if(S.v<.25)S.v=0;
- if(L.on){const tgt=L.p.d+f.v*(Math.min(2.2,(performance.now()-L.p.t)/1e3)+.35),e=tgt-S.d;S.d=clamp(S.d+Math.max(0,S.v*dt+e*(1-Math.exp(-dt*1.4))*(S.v>0||Math.abs(e)>12?1:0)),0,rt.len);[pose.x,pose.z]=lane(S.d);let y=yAt(S.d);if(y===y)pose.y=y;return}
+ if(L.on){const tgt=L.p.d+f.v*(Math.min(2.2,(performance.now()-L.p.t)/1e3)+.35),e=tgt-S.d;S.d=clamp(S.d+Math.max(0,S.v*dt+e*(1-Math.exp(-dt*1.4))*(S.v>0||Math.abs(e)>12?1:0)),0,rt.len);[pose.x,pose.z]=lane(S.d);let y=yAt(S.d);if(y===y)pose.y=onGround(y);return}
  const fx=Math.sin(f.h),fz=-Math.cos(f.h),tx=f.x+fx*f.v*(age+.35),tz=f.z+fz*f.v*(age+.35);let k=1-Math.exp(-dt*1.5);if(S.v===0&&Math.hypot(tx-pose.x,tz-pose.z)<9)k=0;pose.x+=Math.sin(S.hd)*S.v*dt+(tx-pose.x-Math.sin(S.hd)*S.v*dt)*k;pose.z+=-Math.cos(S.hd)*S.v*dt+(tz-pose.z+Math.cos(S.hd)*S.v*dt)*k;
  const q=roadAt(pose.x,pose.z,fx,fz),c=chunkAt(pose.x,pose.z);if(q){const m=(q.o-q.side)*(1-Math.exp(-dt*2));pose.x+=-q.tz*m;pose.z+=q.tx*m;L.h=Math.atan2(q.tx,-q.tz)}else L.h=f.h;const y=q?q.y:c?groundY(c,pose.x,pose.z)+.25:pose.y;pose.y=camS?mix(pose.y,y,1-Math.exp(-dt*6)):y}
 const ahead=l=>LIVE&&!L.on?(L.h??S.hd):hdAt(S.d+l);
 function step(dt){if(!rt)return;if(LIVE)liveMove(dt);else drive1(dt);show(dt)}
+/* A route can cross ground that has no drawn road, a car park's lanes: the car stays on top of it instead of sinking in. Further under than 2.5 m is a tunnel, left alone. */
+const onGround=y=>{const c=chunkAt(pose.x,pose.z);if(!c||!c.H)return y;const g=groundY(c,pose.x,pose.z)+.05;return g>y&&g-y<2.5?g:y};
 function drive1(dt){const ready=chunkAt(pose.x,pose.z);
  if(S.playing&&!S.arrived&&ready){const v=target(),okAhead=!Number.isNaN(yAt(Math.min(rt.len,S.d+40)));S.v+=clamp((okAhead?v:0)-S.v,-6*dt*S.rate,3.2*dt*S.rate);S.v=Math.max(0,S.v);S.d=Math.min(rt.len,S.d+S.v*dt*S.rate);if(rt.len-S.d<1.5){S.arrived=true;S.playing=false;S.v=0;label()}}else if(!S.playing)S.v=0;
- const[x,z]=lane(S.d);let y=yAt(S.d);if(Number.isNaN(y))y=pose.y;pose.x=x;pose.z=z;pose.y=y}
+ const[x,z]=lane(S.d);let y=yAt(S.d);if(Number.isNaN(y))y=pose.y;pose.x=x;pose.z=z;pose.y=onGround(y)}
 function show(dt){const q=ahead(1.5),e=1-Math.exp(-dt*8*S.rate),dh=wrap(q-S.hd);S.hd=wrap(S.hd+dh*(camS?e:1));S.steer=mix(S.steer,clamp(wrap(ahead(7)-S.hd)*1.5,-.5,.5),.12);
  const free=LIVE&&!L.on,r2=o=>roadAt(pose.x+Math.sin(S.hd)*o,pose.z-Math.cos(S.hd)*o,Math.sin(S.hd),-Math.cos(S.hd))?.y??NaN,ya=free?r2(5):yAt(S.d+2),yb=free?r2(-5):yAt(Math.max(0,S.d-2));if(ya===ya&&yb===yb)S.pitch=mix(S.pitch,Math.atan2(ya-yb,free?10:4),.15);
  car.position.set(0,0,0);car.rotation.set(S.pitch,-S.hd,-S.steer*S.v*.004,'YXZ');car.userData.wheels.forEach((w,i)=>{w.rotation.order='YXZ';w.rotation.x-=S.v*dt*S.rate/.335;w.rotation.y=i%2===0?-S.steer:0});mine?.userData.wheels.forEach(p=>{p.rotation.z-=S.v*dt*S.rate/p.userData.r;if(p.userData.front)p.rotation.y=-S.steer});

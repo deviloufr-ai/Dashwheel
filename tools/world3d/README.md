@@ -80,3 +80,9 @@ A wood more than 55 m from a road is drawn as one block of canopy in 12 m cells 
 ## Nothing pops in
 
 A tree changes from its far picture to its near shape over a band of distance: `sow()` puts it in both lists there, and each pixel picks one by a fixed dot pattern (`FADEV`, `FADEF`, `uFd` in `app.js`). The band ends 20 m inside the near range because trees are sown again only every 18 m. Grass covers its whole 34 m disc and thins out the same way between 18 and 27 m. shortcut: when a kind's near list is full, the trees left over are far pictures only and vanish inside the band; raise `CAPN` if a dense wood shows holes near the car.
+
+## Small things
+
+- 3D grass tufts are off at every quality (`grass:0` in `LV`): the driver did not want them. The code is still there.
+- A car following a route stays on top of the ground where no road is drawn under it (`onGround`), a car park's lanes for one.
+- The materials are saved at JPEG quality 90 without colour subsampling: at 84 their 8 px blocks showed on a phone screen close to the car.
