@@ -380,7 +380,7 @@ const ahead=l=>LIVE&&!L.on?(L.h??S.hd):hdAt(S.d+l);
 /* In a narrow street the camera behind the car ended up inside a house and showed only its wall. It comes in to just short of the first wall between it and the car that is taller than its line of sight; it goes back out smoothly once clear. */
 function clearBack(bk,up,fx,fz){const c=chunkAt(pose.x,pose.z),w=c&&c.wl;if(!w)return bk;const px=pose.x-c.x0,pz=pose.z-c.z0,dx=-fx,dz=-fz;let best=bk;
  for(let i=0;i<w.length;i+=8){const mx=w[i+1]-px,mz=w[i+2]-pz,l=w[i+5];if(Math.abs(mx)>bk+l||Math.abs(mz)>bk+l)continue;const tx=-w[i+4],tz=w[i+3],den=dx*tz-dz*tx;if(Math.abs(den)<1e-4)continue;const t=(mx*tz-mz*tx)/den,u=(mx*dz-mz*dx)/den;if(t>.3&&t<best&&Math.abs(u)<=l/2+.3&&1+(up-1)*t/bk<w[i+6]+.5)best=t}
- return best<bk?Math.max(2.6,best-.7):bk}
+ return best<bk?Math.max(4,best-.7):bk}
 function step(dt){if(!rt)return;if(LIVE)liveMove(dt);else drive1(dt);show(dt)}
 /* A route can cross ground that has no drawn road, a car park's lanes: the car stays on top of it instead of sinking in. Further under than 2.5 m is a tunnel, left alone. */
 const onGround=y=>{const c=chunkAt(pose.x,pose.z);if(!c||!c.H)return y;const g=groundY(c,pose.x,pose.z)+.05;return g>y&&g-y<2.5?g:y};
@@ -395,7 +395,7 @@ function show(dt){if(document.body.dataset.v!==S.view)document.body.dataset.v=S.
  // camera
  const wide=innerWidth>innerHeight,V={close:[wide?8.4:9.6,3.1,wide?1.35:1.25,.045],high:[wide?19:24,wide?9:12,1.2,.3],bird:[70,120,0,.5]}[S.view],tgt=[V[0],V[1],V[2]];if(!camS)camS={a:S.hd,b:tgt.slice()};
  camS.a=wrap(camS.a+wrap(ahead(S.view==='close'?5:16)-camS.a)*(1-Math.exp(-dt*2.7*S.rate)));camS.b=camS.b.map((v,i)=>v+(tgt[i]-v)*(1-Math.exp(-dt*2.6)));const fx=Math.sin(camS.a),fz=-Math.cos(camS.a);if(S.view!=='bird')camS.b[0]=Math.min(camS.b[0],clearBack(camS.b[0],camS.b[1],fx,fz));const[bk,up,ty]=camS.b;
- let cy=up+(S.view==='close'?-Math.sin(S.pitch)*bk*.6:0);const cx=pose.x-fx*bk,cz=pose.z-fz*bk,cc=chunkAt(cx,cz);if(cc)cy=Math.max(cy,groundY(cc,cx,cz)-pose.y+1.1);
+ let cy=up+(S.view==='close'?-Math.sin(S.pitch)*bk*.6:0)+Math.max(0,V[0]-bk-.3)*.55; /* pulled in by a wall, the camera also rises: level with the car it showed only its roof */const cx=pose.x-fx*bk,cz=pose.z-fz*bk,cc=chunkAt(cx,cz);if(cc)cy=Math.max(cy,groundY(cc,cx,cz)-pose.y+1.1);
  cam.position.set(-fx*bk,cy,-fz*bk);const lk=S.view==='bird'?45:S.view==='high'?14:7;cam.lookAt(fx*lk,ty+(wide?-.1:-.5)+Math.sin(S.pitch)*lk*.7,fz*lk);cam.fov=wide?46:64;cam.updateProjectionMatrix();sky.position.copy(cam.position);centre();
  rain.position.copy(cam.position);place();
  // sun follows, snapped to whole shadow texels
