@@ -2660,9 +2660,9 @@ internal fun ConfirmDialog(title: String, body: String, action: String, onConfir
 
 private fun DashboardItem.isClock(): Boolean = this is DashboardItem.BuiltinWidget && kind == BuiltinKind.CLOCK
 
-/** A tile that takes every swipe over it: Maps inside, an app window, or Dashwheel's own map. */
+/** A tile that takes every swipe over it: Maps inside, an app window, Dashwheel's own map, or the World in 3D. */
 private fun DashboardItem.runsAnApp(): Boolean =
-    this is DashboardItem.AppWindow || (this is DashboardItem.BuiltinWidget && (kind == BuiltinKind.MAPS_INSIDE || kind == BuiltinKind.NAVMAP))
+    this is DashboardItem.AppWindow || (this is DashboardItem.BuiltinWidget && (kind == BuiltinKind.MAPS_INSIDE || kind == BuiltinKind.NAVMAP || kind == BuiltinKind.WORLD_3D))
 
 /**
  * Thin strips along the pages' edges that turn the page when swiped across:

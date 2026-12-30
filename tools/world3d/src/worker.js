@@ -109,6 +109,9 @@ const lenOf=p=>{let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][
 function chaikin(p,k=2){while(k--){const o=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];if(i)o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25]);if(i<p.length-2)o.push([a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}o.push(p[p.length-1]);p=o}return p}
 function resample(p,step){const L=lenOf(p),n=Math.max(1,Math.round(L/step)),o=[];let i=0,acc=0,sl=Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]);
   for(let k=0;k<=n;k++){const d=L*k/n;while(acc+sl<d-1e-6&&i<p.length-2){acc+=sl;i++;sl=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1])}const t=sl?clamp((d-acc)/sl,0,1):0;o.push([mix(p[i][0],p[i+1][0],t),mix(p[i][1],p[i+1][1],t),d])}return o}
+/* The cells of an n by n grid that lie inside a shape, as runs [a,b) of each row j: the same answer as inside() on every cell, but each side is met once a row. Asking every cell took 15 s for a river. */
+function rows(rs,x0,z0,g,n,run){for(let j=0;j<n;j++){const y=z0+j*g,c=[];for(const r of rs)for(let i=0,k=r.length-1;i<r.length;k=i++){const a=r[i],b=r[k];if((a[1]>y)!==(b[1]>y))c.push((b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])}
+  c.sort((a,b)=>a-b);for(let i=0;i+1<c.length;i+=2){const a=Math.max(0,Math.ceil((c[i]-x0)/g)),b=Math.min(n,Math.ceil((c[i+1]-x0)/g));if(b>a)run(j,a,b)}}}
 function inside(x,y,rs){let c=false;for(const r of rs)for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function bounds(r){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of r){if(p[0]<a)a=p[0];if(p[0]>b)b=p[0];if(p[1]<c)c=p[1];if(p[1]>d)d=p[1]}return[a,c,b,d]}
 const cross=(a,b,c,d)=>{const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]],k=r[0]*s[1]-r[1]*s[0];if(Math.abs(k)<1e-9)return false;const t=((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/k,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/k;return t>0&&t<1&&u>0&&u<1};
@@ -159,7 +162,7 @@ function building(m,B,H,bound,wl){
   const R=B.r,o=R[0],A=Math.abs(area(o));if(A<5||o.length<4)return null;const bb=bounds(o),cx=(bb[0]+bb[2])/2,cz=(bb[1]+bb[3])/2;if(!bound(cx,cz))return null;
   const r=rng(Math.round(cx*7)*92821^Math.round(cz*7)*68917),s=r(),y=H(cx,cz),h0=B.h0,bx=obb(o);if(!bx)return null;
   let lo=y;for(const p of o)lo=Math.min(lo,H(p[0],p[1]));lo-=.6;
-  const I=B.ign,small=I?(I.use==='Annexe'||A<24):A<30,known=!!I||Math.abs(B.h-5)>.01,relig=I&&(I.use==='Religieux'||/Eglise|Chapelle|Château/.test(I.nat)),shed=I?((/Agricole|Industriel/.test(I.use)||/industriel|agricole/i.test(I.nat)||I.light)&&A>90||A>900&&B.h<14):A>700&&B.h<13,mw=I&&I.wall,rg=B.gs?rng(B.gs):r /* houses in a row are built alike */,brick=mw?mw==='4':rg()<.42,W1=relig||mw==='1'||mw==='2'?[[204,192,168],[194,184,160],[212,202,182]][rg()*3|0]:mw==='6'?[128,92,66]:brick?BRICK[rg()*4|0]:PLASTER[rg()*6|0],mat=shed?3:small||relig||mw==='6'?4:brick?1:2;
+  const I=B.ign,small=I?(I.use==='Annexe'||A<24):A<30,known=!!I||Math.abs(B.h-5)>.01,relig=I&&(I.use==='Religieux'||/Eglise|Chapelle|Château/.test(I.nat)),shed=I?((/Agricole|Industriel/.test(I.use)||/industriel|agricole/i.test(I.nat)||I.light)&&A>90||A>900&&B.h<14):A>700&&B.h<13,mw=I&&I.wall,rg=B.gs?rng(B.gs):r /* houses in a row are built alike */,bk=B.brk??.42,brick=/[1-6]/.test(mw||'')?mw==='4'&&(bk>.3||rg()<.15):rg()<bk,W1=relig||mw==='1'||mw==='2'?[[204,192,168],[194,184,160],[212,202,182]][rg()*3|0]:mw==='6'?[128,92,66]:brick?BRICK[rg()*4|0]:PLASTER[rg()*6|0],mat=shed?3:small||relig||mw==='6'?4:brick?1:2;
   let h=known?B.h:shed?7+r()*3:small?2.5:A>260?6.4+r()*2:4+(r()<.55?2.6:0)+r()*.6;
   const col=shed?[[206,210,212],[188,196,202],[214,206,190],[170,184,192]][r()*4|0]:W1,sg=area(o)>0?1:-1;
   const pitched=!h0&&(I?I.rise>.7:h<16&&!shed)&&bx.d-bx.c>2.2&&bx.b-bx.a>2.2,roof=B.roof||(I&&I.roof==='1'?TILE[r()*4|0]:I&&I.roof==='2'?SLATE[r()*3|0]:r()<.55?SLATE[r()*3|0]:TILE[r()*4|0]);
@@ -180,7 +183,7 @@ function building(m,B,H,bound,wl){
   for(const ring of R){let u=0;const g=area(ring)>0?1:-1,f=ring===o?1:-1;for(let i=0;i<ring.length-1;i++){const a=ring[i],b=ring[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.05)continue;const n=[g*f*(b[1]-a[1])/l,-g*f*(b[0]-a[0])/l];
     if(wl&&f>0&&l>=3&&!small)wl.push(m.k,(a[0]+b[0])/2-m.ox,(a[1]+b[1])/2-m.oz,n[0],n[1],l,h,(b[0]-a[0])/l*n[1]-(b[1]-a[1])/l*n[0]>0?1:0);
     /* Rule: a wall carries a whole number of window bays, stretched a little to fit, so none is cut at its end; a wall too short for one has none. The bay's width is the shader's own (3 to 4 m by the seed). */
-    const gx=3+((s*7.3)%1),nb=Math.round(l/gx),y0=h0?y+h0:lo,y1=y+h;
+    const gx=3+((s*7.3)%1),nb=Math.round(l/gx/(h>=10?.8:1)), /* a town block's bays stand closer than a house's: 2.4 to 3.2 m on the street photos compared */y0=h0?y+h0:lo,y1=y+h;
     if((mat===1||mat===2)&&nb<1)m.wall(a,b,y0,y1,n,col,mat===1?6:7,sF,0,y);
     else if(mat===1||mat===2){const U=nb*gx;m.face([[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],[n[0],0,n[1]],col,[[0,y0-y],[U,y0-y],[U,y1-y],[0,y1-y]],mat,sF)}
     else m.wall(a,b,y0,y1,n,col,mat,sF,0,y);u+=l}}
@@ -230,6 +233,8 @@ async function build(tx,ty,hi,P){
     for(let j=c;j<=d;j++)for(let i=a;i<=b;i++){const e=Math.hypot(x0+i*cs-q.x,z0+j*cs-q.z)-l.w/2,k=j*V+i;if(e<near[k]){near[k]=e;ry[k]=q.y}}}}
   for(let k=0;k<H.length;k++)if(near[k]<8+BL)H[k]=mix(ry[k]-.22,H[k],smooth((near[k]-8)/BL));
   const hAt=(x,z)=>{const u=clamp((x-x0)/cs,0,n-1e-3),v=clamp((z-z0)/cs,0,n-1e-3),i=u|0,j=v|0,f=u-i,g=v-j,a=H[j*V+i],b=H[j*V+i+1],c=H[j*V+V+i],d=H[j*V+V+i+1];return f+g<1?a+(b-a)*f+(c-a)*g:d+(c-d)*(1-f)+(b-d)*(1-g)}; // same split as the triangles
+  /* The ground's points are 8 m apart, so on a slope or beside a higher road it still cut through a street and hid it. Wherever it stands above a road's surface, its corners there go down by as much. A gap of 4 m or more is a tunnel or a road under a bridge's ramp: left alone. */
+  for(let pass=0;pass<4;pass++)for(const l of roads){if(l.rank<-1.5||l.br)continue;const w=l.w/2+.4;for(const q of l.q)for(const s of[-w,0,w]){const x=q.x-q.tz*s,z=q.z+q.tx*s;if(!inb(x,z))continue;const e=hAt(x,z)-(q.y-.12);if(e<=0||e>4)continue;const i=Math.min(n-1,(x-x0)/cs|0),j=Math.min(n-1,(z-z0)/cs|0),k=j*V+i,low=(x-x0)/cs-i+(z-z0)/cs-j<1;H[k+1]-=e;H[k+V]-=e;H[low?k:k+V+1]-=e}}
 
   // occupancy, 2 m cells: 1 = keep plants off; roadId tells whose surface it is
   const G=2,M=Math.ceil(S/G),occ=new Uint8Array(M*M),rid=new Uint16Array(M*M),verge=new Uint8Array(M*M),front=new Uint8Array(M*M);
@@ -244,6 +249,8 @@ async function build(tx,ty,hi,P){
   let blds=me?me.builds:[];
   if(I&&I.bat&&I.bat.length){blds=[];for(const f of I.bat){const p=f.properties,lo=p.altitude_minimale_sol,hmin=+p.hauteur||(p.nombre_d_etages?p.nombre_d_etages*3:0),top=p.altitude_maximale_toit,low=p.altitude_minimale_toit;for(const R of polysOf(f.geometry)){if(R[0].length<4)continue;blds.push({r:R,h:clamp(hmin||4,2,160),h0:0,ign:{use:p.usage_1||'',nat:p.nature||'',light:p.construction_legere,wall:(p.materiaux_des_murs||'')[0],roof:(p.materiaux_de_la_toiture||'')[0],rise:top!=null&&low!=null?clamp(top-low,0,18):null}})}}
     I.had=true;I.bat=null;for(const b of blds)if(b.ign.rise==null)b.ign.rise=b.h<14&&!/Industriel|Commercial/.test(b.ign.use)?2.2:0}
+  /* Rule: the record says what a wall is built of, not what shows. Brick shows in the north of France, round Toulouse and beyond the borders; elsewhere it is nearly always rendered (Strasbourg came out all red, its street photos are cream and pink). brk: how often a wall not on record shows brick. */
+  {const[lo,la]=lonlat(x0+S/2,z0+S/2),brk=!blds.some(b=>b.ign)||la>49.2&&lo<4.6?.42:la>42.9&&la<44.3&&lo>.6&&lo<2.2?.35:.04;for(const b of blds)b.brk=brk}
   if(px)for(const b of blds){const o=b.r[0],bb=bounds(o),c=[];for(let i=1;i<5;i++)for(let j=1;j<5;j++){const x=mix(bb[0],bb[2],i/5),z=mix(bb[1],bb[3],j/5);if(inside(x,z,[o]))c.push(shot(x,z))}if(c.length>2){c.sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);const k=c.slice(c.length*.35|0,Math.ceil(c.length*.85)),m=[0,1,2].map(t=>k.reduce((s,q)=>s+q[t],0)/k.length);if(!(m[1]>m[0]*1.08&&m[1]>m[2]*1.1))b.roof=m.map(v=>clamp(v*1.02+4,34,226))}}
   // Rule: houses that touch are one row: the same material and colour, unless measured or seen otherwise.
   {const P=blds.map((_,i)=>i),find=i=>{while(P[i]!==i)i=P[i]=P[P[i]];return i},at0=new Map(),n=blds.map(()=>0);blds.forEach((b,i)=>{for(const v of b.r[0]){const k=Math.round(v[0]*2)+','+Math.round(v[1]*2);if(at0.has(k))P[find(i)]=find(at0.get(k));else at0.set(k,i)}});blds.forEach((b,i)=>n[find(i)]++);blds.forEach((b,i)=>{const f=find(i);if(n[f]>1)b.gs=Math.round(blds[f].r[0][0][0]*7)*92821^Math.round(blds[f].r[0][0][1]*7)*68917|1})}
@@ -305,7 +312,7 @@ async function build(tx,ty,hi,P){
 
   // woods, orchards, gardens
   const water=[];for(const t of all)for(const f of t.polys)if(f.c==='water')water.push(f.r);
-  for(const w of water)for(let z=z0;z<z0+S;z+=G)for(let x=x0;x<x0+S;x+=G)if(inside(x,z,w))occ[((z-z0)/G|0)*M+((x-x0)/G|0)]=1;
+  for(const w of water)rows(w,x0,z0,G,M,(j,a,b)=>occ.fill(1,j*M+a,j*M+b));
   const zones=[];if(I&&I.veg)for(const f of I.veg){const n=f.properties.nature||'',c=/Haie/.test(n)?'hedge':/conif/i.test(n)?'pine':/mixte/i.test(n)?'mixed':/Peupleraie/.test(n)?'poplar':/Verger|Vigne/.test(n)?'orchard':/ouverte|Lande/.test(n)?'open':'wood';for(const R of polysOf(f.geometry))zones.push({c,r:R})}
   const useIgn=zones.length>0,inZone=new Uint8Array(M*M);
   /* A wood away from the roads is one block of canopy, not its trees one by one: thousands of trees less to draw, and from afar a wood reads as a mass anyway. Trees stay within reach of the roads and on the block's rim, where they hide its sides. */
@@ -391,6 +398,8 @@ async function build(tx,ty,hi,P){
   const ord=['res','ind','grass','park','orchard','wood','sand','pitch','water'];
   for(const o of ord)for(const f of polys)if(f.c===o){path(f.r);c.fillStyle=COL[o];c.fill('evenodd')}
   for(const f of polys)if(f.c==='stream'){c.beginPath();f.l.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.lineWidth=f.w;c.strokeStyle=COL.water;c.stroke()}
+  /* Water is painted in one blue nothing else has, which the ground's shader turns into water (groundM): from the photo a river looks like a lawn. */
+  for(const w of water){path(w);c.fillStyle='#0a3ca0';c.fill('evenodd')}
   c.lineJoin=c.lineCap='round';
   const line=(l,w,s)=>{c.beginPath();l.q.forEach((p,i)=>i?c.lineTo(p.x,p.z):c.moveTo(p.x,p.z));c.lineWidth=w;c.strokeStyle=s;c.stroke()};
   for(const l of roads)if(!l.br&&l.rank>=0){if(photo){line(l,l.w+2.4,'rgba(128,124,96,.5)')}else{line(l,l.w+5,'rgba(126,134,78,.55)');line(l,l.w+2.2,l.rank>=5?'#9a9482':'#a2946f')}}
@@ -409,7 +418,9 @@ async function build(tx,ty,hi,P){
   for(let i=0;i<Rt.x.length;i++){const x=Rt.x[i],z=Rt.z[i];if(!inb(x,z))continue;let best=null,bs=1e9;const a=x/12|0,b=z/12|0;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(const[q,l]of hash.get((a+u)+','+(b+v))||[]){const s=Math.hypot(q.x-x,q.z-z)+(1-Math.abs(q.tx*Rt.dx[i]+q.tz*Rt.dz[i]))*26;if(s<bs){bs=s;best=[q,l]}}
     idx.push(i);ys.push(best&&bs<16?best[0].y+.12:hAt(x,z)+.2);rk.push(best&&bs<16?best[1].rank:1);{const b=best&&bs<16?best[1]:null,w=b?b.w/2:2.5;ro.push(!b?1.2:b.rank>=5?-w+1.05+3.5*(Math.floor((2*w-3.3)/3.5+.001)-.5):b.ramp?0:b.one?w*.3:Math.min(1.9,w*.48))}}
   const rp=[];for(const l of roads)if(l.rank>=0){const w=l.w/2,o=l.rank>=5?-w+1.05+3.5*(Math.floor((2*w-3.3)/3.5+.001)-.5):l.ramp?0:l.one?w*.3:Math.min(1.9,w*.48);for(const q of l.q)if(inb(q.x,q.z,12))rp.push(q.x-x0,q.y+.12,q.z-z0,q.tx,q.tz,o,l.rank,l.one||l.rank>=5||l.ramp?1:0)}
-  return{x0,z0,S,H,nr,bmp,occ,crop,M,rp:new Float32Array(rp),animals:new Float32Array(animals),turb:new Float32Array(turb),lab,src:{ign:!!(I&&I.had),photo:!!photo},ro:new Float32Array(ro),mesh:m.out(),road:rm.out(),inst:new Float32Array(inst),nb,nt,nf,bd:new Float64Array(bd),wl:new Float32Array(wl),wb:new Uint32Array(wb),ri:new Uint32Array(idx),ry:new Float32Array(ys),rk:new Float32Array(rk)}}
+  /* How built-up the ground is, 255 at a building down to 0 at 45 m from any: ground that is not green is a yard or a pavement there, and a field elsewhere. shortcut: a neighbour square's buildings are not counted, a line of 45 m at most may show at a square's edge. */
+  const tw=new Uint8Array(V*V);for(const b of blds){const e=bounds(b.r[0]),i0=Math.max(0,Math.ceil((e[0]-45-x0)/cs)),i1=Math.min(n,Math.floor((e[2]+45-x0)/cs)),j0=Math.max(0,Math.ceil((e[1]-45-z0)/cs)),j1=Math.min(n,Math.floor((e[3]+45-z0)/cs));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=x0+i*cs,z=z0+j*cs,d=Math.hypot(Math.max(e[0]-x,0,x-e[2]),Math.max(e[1]-z,0,z-e[3])),t=255*Math.max(0,1-d/45);if(t>tw[j*V+i])tw[j*V+i]=t}}
+  return{x0,z0,S,H,nr,tw,bmp,occ,crop,M,rp:new Float32Array(rp),animals:new Float32Array(animals),turb:new Float32Array(turb),lab,src:{ign:!!(I&&I.had),photo:!!photo},ro:new Float32Array(ro),mesh:m.out(),road:rm.out(),inst:new Float32Array(inst),nb,nt,nf,bd:new Float64Array(bd),wl:new Float32Array(wl),wb:new Uint32Array(wb),ri:new Uint32Array(idx),ry:new Float32Array(ys),rk:new Float32Array(rk)}}
 
 async function far(cx,cz){const R=9600,n=96,cs=R*2/n,V=n+1,h=await elevation(cx-R,cz-R,R*2,4),H=new Float32Array(V*V);for(let j=0;j<V;j++)for(let i=0;i<V;i++)H[j*V+i]=h(cx-R+i*cs,cz-R+j*cs);return{H,cx,cz,R,n}}
 
@@ -418,6 +429,6 @@ self.onmessage=async({data:d})=>{
   if(d.seen){SEEN=d.seen;return}
   const run=W;
   try{Q=d.lv??1;const o=d.far?await far(...d.far):await build(d.x,d.y,d.hi,d.hi?2048:1024);if(run!==W)return;
-    const t=[];for(const v of[o.wl,o.wb,o.bd,o.H,o.nr,o.occ,o.inst,o.ri,o.ry,o.rk,o.ro,o.rp,o.crop,o.animals,o.turb])if(v)t.push(v.buffer);if(o.bmp)t.push(o.bmp);for(const g of[o.mesh,o.road])if(g)for(const v of Object.values(g))t.push(v.buffer);
+    const t=[];for(const v of[o.wl,o.wb,o.bd,o.H,o.nr,o.tw,o.occ,o.inst,o.ri,o.ry,o.rk,o.ro,o.rp,o.crop,o.animals,o.turb])if(v)t.push(v.buffer);if(o.bmp)t.push(o.bmp);for(const g of[o.mesh,o.road])if(g)for(const v of Object.values(g))t.push(v.buffer);
     self.postMessage({key:d.key,far:!!d.far,run:W.run,...o},t)}
   catch(e){self.postMessage({key:d.key,run:run.run,error:String(e&&e.stack||e)})}};

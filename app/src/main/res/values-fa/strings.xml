@@ -4245,6 +4245,9 @@
     <string name="widgets_world3d_style_real">واقعی</string>
     <string name="widgets_world3d_style_cartoon">کارتونی</string>
     <string name="widgets_world3d_style_miniature">مینیاتوری</string>
+    <string name="widgets_world3d_ground">زمین</string>
+    <string name="widgets_world3d_ground_redrawn">بازسازی‌شده</string>
+    <string name="widgets_world3d_ground_photo">عکس هوایی</string>
     <string name="widgets_world3d_opt_walls">دیوارها و پرچین‌های باغ</string>
     <string name="widgets_world3d_opt_sharp">زمین واضح کنار خودرو</string>
     <string name="widgets_world3d_opt_shadows">سایه‌ها</string>

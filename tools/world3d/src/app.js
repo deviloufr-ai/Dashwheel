@@ -1,5 +1,5 @@
 import * as T from 'three';
-import texGrass from './tex/grass.jpg';import texGravel from './tex/gravel.jpg';import texAsphalt from './tex/asphalt.jpg';import texPlaster from './tex/plaster.jpg';import texBrick from './tex/brick.jpg';
+import texGrass from './tex/grass.jpg';import texGravel from './tex/gravel.jpg';import texAsphalt from './tex/asphalt.jpg';import texPlaster from './tex/plaster.jpg';import texBrick from './tex/brick.jpg';import texSoil from './tex/soil.jpg';import texSlabs from './tex/slabs.jpg';
 import demo from './route.json';
 import {makeCar} from './car.js';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -33,7 +33,7 @@ const SKIES={Day:{top:'#3f7fc4',hor:'#cfdfe8',sun:'#fff1da',si:3.5,az:215,el:44,
  Sunset:{top:'#4a6296',hor:'#f0b98c',sun:'#ffb070',si:2.9,az:262,el:11,sky:'#c3b4cf',gr:'#6b5a48',hi:1.05,fog:.0008,cloud:.55,exp:.92,n:.35,wet:0},
  Rain:{top:'#7c8790',hor:'#a9b2b8',sun:'#dfe6ec',si:.7,az:215,el:48,sky:'#c4ced6',gr:'#5d6150',hi:1.9,fog:.0015,cloud:1,exp:.84,n:.15,wet:1},
  Night:{top:'#060b18',hor:'#1c2740',sun:'#9db7ff',si:.55,az:150,el:46,sky:'#33476e',gr:'#141a20',hi:.75,fog:.001,cloud:.3,exp:1,n:1,wet:0}};
-let sk='Day',booted=false;const U={uCel:{value:0},uD:{value:null},uN:{value:0},uT:{value:0},uWet:{value:0},uSky:{value:new T.Color()},uSun:{value:new T.Vector3()},uLeaf:{value:new T.Vector3(1,1,1)}};
+let sk='Day',booted=false;const U={uSharp:{value:1},uPhoto:{value:0},uCel:{value:0},uD:{value:null},uN:{value:0},uT:{value:0},uWet:{value:0},uSky:{value:new T.Color()},uSun:{value:new T.Vector3()},uLeaf:{value:new T.Vector3(1,1,1)}};
 const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.27+vn(p*4.1+3.)*.15+vn(p*8.3)*.08;}`;
@@ -60,15 +60,15 @@ const near0=nearPhoto(R),wallPics=Walls.layer(R);
 const NEAR='uniform sampler2D uNear;uniform vec4 uNr;uniform vec2 uNo;vec4 nearAt(vec2 p){vec2 n=(p-uNr.xy)/uNr.z;vec2 e=min(n,1.-n);float a=uNr.w*smoothstep(0.,.05,min(e.x,e.y));vec3 c=textureGrad(uNear,n+uNo,dFdx(n),dFdy(n)).rgb;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.18)*1.28;return vec4(c,a)*step(.0001,a);}\n';
 const ML=24,layers=new T.DataArrayTexture(new Uint8Array(4*ML),1,1,ML);layers.needsUpdate=true;
 const pk={uL:{value:layers},uLs:{value:Array.from({length:ML},()=>new T.Vector4(8,5,1,1))},uField:{value:-1}};
-/* Free photographed materials (ambientCG, CC0), each brought to a mean of 128 so that it only adds its grain to whatever colour is under it: 0 grass, 1 gravel, 2 tarmac, 3 render, 4 brick. Grey until they are read. */
-{const n=512,srcs=[texGrass,texGravel,texAsphalt,texPlaster,texBrick],mk=(d,w)=>{const a=new T.DataArrayTexture(d,w,w,srcs.length);a.wrapS=a.wrapT=T.RepeatWrapping;a.generateMipmaps=true;a.minFilter=T.LinearMipmapLinearFilter;a.magFilter=T.LinearFilter;a.anisotropy=4;a.needsUpdate=true;return a};U.uD.value=mk(new Uint8Array(4*srcs.length).fill(128),1);
+/* Free photographed materials (ambientCG, CC0), each brought to a mean of 128 so that it only adds its grain to whatever colour is under it: 0 grass, 1 gravel, 2 tarmac, 3 render, 4 brick; and two of our own (make_ground.py): 5 worked soil, 6 paving slabs. Grey until they are read. */
+{const n=512,srcs=[texGrass,texGravel,texAsphalt,texPlaster,texBrick,texSoil,texSlabs],mk=(d,w)=>{const a=new T.DataArrayTexture(d,w,w,srcs.length);a.wrapS=a.wrapT=T.RepeatWrapping;a.generateMipmaps=true;a.minFilter=T.LinearMipmapLinearFilter;a.magFilter=T.LinearFilter;a.anisotropy=4;a.needsUpdate=true;return a};U.uD.value=mk(new Uint8Array(4*srcs.length).fill(128),1);
  Promise.all(srcs.map(async u=>{const i=new Image();i.src=u;await i.decode();return i})).then(im=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true}),d=new Uint8Array(n*n*4*im.length);im.forEach((i,k)=>{g.drawImage(i,0,0,n,n);d.set(g.getImageData(0,0,n,n).data,k*n*n*4)});const old=U.uD.value;U.uD.value=mk(d,n);old.dispose()}).catch(e=>console.warn('materials',e))}
 const DET='precision highp sampler2DArray;uniform sampler2DArray uD;vec3 det(vec2 p,float l){return mix(pow(textureGrad(uD,vec3(p,l),dFdx(p),dFdy(p)).rgb*2.,vec3(2.2)),vec3(1.),step(.5,uCel));}\n'; /* no ?: in det: Windows' shader translator refuses a texture lookup inside one, without a word */
 /* The cartoon style, on every drawn thing but the sky and the car: the grain of the drawn materials goes flat, the light falls in five steps and the colours are a little stronger. */
 const CEL='if(uCel>.5){vec3 k=gl_FragColor.rgb;float l=max(k.r,max(k.g,k.b))+1e-4,b=(floor(sqrt(min(l,1.))*5.)+.5)/5.;k*=b*b/l;gl_FragColor.rgb=mix(vec3(dot(k,vec3(.3,.59,.11))),k,1.3);}\n#include <tonemapping_fragment>';
 const patch=(m,v,f,extra={})=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,near0.u,wallPics.u,extra);s.vertexShader=v(s.vertexShader);s.fragmentShader=f(s.fragmentShader).replace('#include <common>','#include <common>\nuniform float uCel;').replace('float h21(vec2 p){','float h21(vec2 p){if(uCel>.5)return .5;').replace('#include <tonemapping_fragment>',CEL)};return m};
 /* The miniature style is laid over the picture by the page itself: the top and bottom of the view go soft and the colours strong, which is what makes a landscape read as a table-top model. No second drawing pass. */
-const setStyle=i=>{U.uCel.value=i===1?1:0;document.body.classList.toggle('toy',i===2)};{let k=0;const b=document.getElementById('look');if(b)b.onclick=()=>{k=(k+1)%3;setStyle(k);b.textContent=['Realistic','Cartoon','Miniature'][k]}}
+const setStyle=i=>{U.uCel.value=i===1?1:0;document.body.classList.toggle('toy',i===2)};
 const rep=(s,...k)=>{for(let i=0;i<k.length;i+=2){if(!s.includes(k[i]))throw Error('shader part missing: '+k[i]);s=s.replace(k[i],k[i+1])}return s};
 
 const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),
@@ -138,18 +138,29 @@ const roadM=patch(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:tru
  '#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gGlow;'));
 
 const groundM=(map,photo)=>patch(new T.MeshLambertMaterial({map}),
- s=>rep(s,'#include <common>','#include <common>\nvarying vec3 vP;varying float vD;varying vec2 vS;','#include <project_vertex>','#include <project_vertex>\nvP=position;vS=(modelMatrix*vec4(position,1.)).xz;vD=-mvPosition.z;'),
- s=>rep(s,'#include <common>','#include <common>\nprecision highp sampler2DArray;varying vec3 vP;varying float vD;varying vec2 vS;uniform float uN,uWet;uniform float uPh;uniform sampler2DArray uL;uniform vec4 uLs[24];uniform float uField;\n'+NEAR+NOISE+DET,
+ s=>rep(s,'#include <common>','#include <common>\nattribute float town;varying float vTw;varying vec3 vP;varying float vD;varying vec2 vS;','#include <project_vertex>','#include <project_vertex>\nvTw=town;vP=position;vS=(modelMatrix*vec4(position,1.)).xz;vD=-mvPosition.z;'),
+ s=>rep(s,'#include <common>','#include <common>\nprecision highp sampler2DArray;varying float vTw;varying vec3 vP;varying float vD;varying vec2 vS;uniform float uN,uWet,uSharp,uPhoto,uT;uniform float uPh;uniform sampler2DArray uL;uniform vec4 uLs[24];uniform float uField;\n'+NEAR+NOISE+DET,
  '#include <color_fragment>',`#include <color_fragment>
- vec2 q=vP.xz;float n=1.-smoothstep(30.,150.,vD),n2=1.-smoothstep(150.,900.,vD);float big=fbm(q*.021),mid=fbm(q*.19);vec3 c=diffuseColor.rgb;vec4 nr=uNr.w>0.?nearAt(vS):vec4(0.);c=mix(c,nr.rgb,nr.a);float ph=max(uPh,nr.a);
+ vec2 q=vP.xz;float n=1.-smoothstep(30.,150.,vD),n2=1.-smoothstep(150.,900.,vD);float big=fbm(q*.021),mid=fbm(q*.19);vec3 c=diffuseColor.rgb;float ph=uPh,raw=uPhoto*uPh;if(raw>.5&&uNr.w>0.){vec4 nr=nearAt(vS);c=mix(c,nr.rgb,nr.a);} /* raw: the driver chose the aerial photo itself as the ground */
  float hue=smoothstep(.98,1.1,c.r/max(c.g,.001)); // dry crops and earth
  c*=mix(.78+.44*big,1.,ph);c*=1.+(mid-.5)*mix(.5,.12,ph)*n2;c*=1.+(vn(q*3.1)-.5)*mix(.5,.2,ph)*n;c*=1.+(vn(q*vec2(17.,13.))-.5)*mix(.55,.34,ph)*n*n;float lv=dot(c,vec3(.3,.59,.11));c=mix(c,max(c,vec3(.02))*mix(1.,.05/max(lv,.012),.45),ph*(1.-smoothstep(.0,.05,lv)));
  c=mix(c,c*vec3(.86,1.08,.8),smoothstep(.5,.75,mid)*.5*(1.-hue)*(1.-ph));
- {float l2=dot(c,vec3(.3,.59,.11));vec3 t=c;t.b=min(t.b,t.g*.8);t.r=min(t.r,t.g*1.05);t*=mix(1.,.22/max(l2,.04),.5); /* the shade keeps its own colour, green on grass, less its blue and its purple */c=mix(c,t,ph*(1.-smoothstep(.08,.3,l2)));} /* the aerial photo carries its own shade, long and navy blue in winter, and the world casts shadows of its own: the photo's are lifted and lose their blue */
- /* Near the car the aerial photo is a hand's width a pixel: it keeps giving the colour, and a photographed material gives the detail, grass where it is green, gravel where it is not. */
- float nd=(1.-smoothstep(30.,120.,vD))*ph;
- if(nd>0.){float gr=smoothstep(1.02,1.14,c.g/max(c.r,.001))*step(c.b,c.g);c=mix(c,c*mix(mix(vec3(1.),det(q/2.,1.),.55),det(q/2.5,0.),gr),nd);}
+ {float l2=dot(c,vec3(.3,.59,.11));vec3 t=c*vec3(1.35,1.02,.74);t.b=min(t.b,t.g);t.r=min(t.r,t.g*1.05);t*=mix(1.,.22/max(l2,.04),.5); /* shade is lit by the blue sky: its white balance is set right, so paving is grey again and grass green */c=mix(c,t,ph*(1.-smoothstep(.08,.3,l2)));} /* the aerial photo carries its own shade, long and navy blue in winter, and the world casts shadows of its own: the photo's are lifted and lose their blue */
+ /* Seen from the street the photo itself looks dirty and cut up: glare, shade, parked cars and roof edges lie flat on the ground. So it only says what is there, averaged over some 6 m: green, paved or bare earth, and roughly its tint. The ground is then an even material of that kind, in a narrow range of brightness, with soft uneven edges between two kinds. */
+ float cw=(1.-smoothstep(260.,900.,vD))*(1.-raw),fld=0.,gr=smoothstep(1.02,1.14,c.g/max(c.r,.001))*step(c.b,c.g);
+ if(cw>0.){vec2 px=1.6/vec2(textureSize(map,0)),ux=dFdx(vMapUv)/px*1.6,uy=dFdy(vMapUv)/px*1.6;float lo=max(2.2,.5*log2(max(max(dot(ux,ux),dot(uy,uy)),1e-6))),st=exp2(lo-2.2);
+  vec2 w=vMapUv+(vec2(vn(q*.9),vn(q*.9+40.))-.5)*px*2.2;px*=1.7*st;
+  vec3 B=.25*(textureLod(map,w+px*vec2(1.,.4),lo).rgb+textureLod(map,w+px*vec2(-.4,1.),lo).rgb+textureLod(map,w+px*vec2(-1.,-.4),lo).rgb+textureLod(map,w+px*vec2(.4,-1.),lo).rgb);
+  float L=max(dot(B,vec3(.3,.59,.11)),.004);B*=mix(vec3(1.35,1.02,.74),vec3(1.),smoothstep(.04,.2,L));float rg=B.r/max(B.g,.001),bg=B.b/max(B.g,.001);
+  float gn=max(1.-smoothstep(.86,.98,rg),(1.-smoothstep(.5,.74,bg))*(1.-smoothstep(1.02,1.16,rg))),ea=smoothstep(1.1,1.3,rg)*(1.-smoothstep(.45,.75,bg));gn=smoothstep(.2,.8,gn+(mid-.5)*.5);fld=(1.-smoothstep(.1,.5,vTw+(mid-.5)*.2))*(1.-gn)*smoothstep(.98,1.08,B.r/max(B.b,.001)); /* open land that is not green: bare earth, stubble or dry grass, never paving */
+  float tg=mix(mix(.25,.19,ea),.1,gn),l3=dot(B,vec3(.3,.59,.11));vec3 k=B/max(l3,.004);k=mix(mix(vec3(1.04,1.,.92),k,mix(.25,.7,ea)),mix(vec3(.82,1.16,.42),k,.45),gn);float tf=clamp(l3*.62,.1,.26);gr=gn;k=mix(k,mix(vec3(1.12,1.,.62),B/max(l3,.004),.55),fld);tg=mix(tg,tf,fld);
+  k=clamp(k,vec3(.3),vec3(1.5));c=mix(c,k*tg*pow(clamp(l3/tg,.25,3.),.28)*(.93+.14*big),cw);}
+ /* The detail near the car is made up, from sharp seamless materials: grass, worked soil in the fields, slabs in the middle of a town, gravel round the houses. A second, larger reading of the same material hides that it repeats. */
+ float nd=(1.-smoothstep(40.,170.,vD))*uSharp;if(raw>.5){nd=1.-smoothstep(30.,120.,vD);c=mix(c,c*mix(mix(vec3(1.),det(q/2.,1.),.55),det(q/2.5,0.),gr),nd);nd=0.;}
+ if(nd>0.){float sl=smoothstep(.7,.95,vTw)*(1.-fld)*(1.-gr);vec2 q2=mat2(.8,.6,-.6,.8)*q/9.7;vec3 a=mix(vec3(1.),det(q/2.,1.)*mix(vec3(1.),det(q2,1.),.35),.42);
+  if(sl>0.)a=mix(a,mix(vec3(1.),det(q/2.,6.),.6),sl);if(fld>0.)a=mix(a,mix(vec3(1.),det(q/2.4,5.),.7)*mix(vec3(1.),det(q2,5.),.4),fld);if(gr>0.)a=mix(a,det(q/2.5,0.)*mix(vec3(1.),det(q2,0.),.45),gr);c*=mix(vec3(1.),a,nd);}
  if(uField>=0.){vec4 z=uLs[int(uField)];vec2 t=q/z.xy,m=abs(fract(t*.5)*2.-1.);vec3 f=textureGrad(uL,vec3(m,uField),dFdx(t),dFdy(t)).rgb;c=mix(c,mix(f,c*f/max(z.z,.05),.45),hue*.9);}
+ {vec3 m=texture2D(map,vMapUv).rgb;float wa=smoothstep(2.6,4.,m.b/max(m.g,.004));if(wa>0.){float r1=vn(q*vec2(.9,.6)+uT*.35)*.6+vn(q*vec2(2.7,3.4)-uT*.5)*.4,k=mix(.5,r1,n2);c=mix(c,mix(vec3(.03,.065,.065),vec3(.16,.23,.28),smoothstep(.2,.9,k)*.45+.2)*mix(1.,.93+.14*big,n2),wa);}} /* water, painted by the worker in a blue of its own */
  diffuseColor.rgb=c*(1.-.3*uWet);`),{...pk,uPh:{value:photo?1:0}});
 
 /* ---------- plants: leaf cards near, pictures of the same trees far away ---------- */
@@ -230,11 +241,12 @@ function setRoute(r){const ll=decode(r.geometry,r.p||1e5);setWorld(...ll[0]);tra
 function fresh(){const{x,z,dx,dz}=rt;near0.reset();
  for(const c of chunks.values())drop(c);chunks.clear();if(farM){scene.remove(farM);farM.geometry.dispose();farM=null}farAt=null;pend=0;
  worker.postMessage({init:{...W,tiles,dem:DEM,route:{x,z,dx,dz},tex:lv>1?1024:2048}});sendSeen();camS=null;origin=null}
-const smp=(A,d)=>{const u=clamp(d/rt.st,0,rt.n-1.001),i=u|0;return mix(A[i],A[i+1],u-i)};
+/* Reads the route as one smooth curve (cubic B-spline). Straight lines between its points, 4 m apart, turned the car and the camera one notch at every point of a bend. */
+const smp=(A,d)=>{const u=clamp(d/rt.st,0,rt.n-1.001),i=u|0,t=u-i,n=rt.n-1,b=A[i],c=A[i+1],a=i?A[i-1]:2*b-c,e=i+2>n?2*c-b:A[i+2],r=1-t;return(a*r*r*r+b*(4-6*t*t+3*t*t*t)+c*(4-6*r*r+3*r*r*r)+e*t*t*t)/6};
 const yAt=d=>{const c=clamp(d/rt.st,0,rt.n-1);let s=0,w=0;for(let k=-4;k<=4;k++){const i=clamp(Math.round(c)+k,0,rt.n-1),y=rt.y[i];if(y===y){const q=Math.max(0,4.5-Math.abs(i-c));s+=y*q;w+=q}}return w?s/w:NaN};
 const hdAt=d=>Math.atan2(smp(rt.dx,d),-smp(rt.dz,d)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* The lane's offset from the road's middle, averaged over 50 m and read between the route's points: read at the nearest point it stepped sideways every 4 m, a jerk in every bend. */
-const laneOff=d=>{const u=clamp(d/rt.st,0,rt.n-1),i=u|0,A=c=>{let s=0;for(let k=-6;k<=6;k++)s+=rt.ro[clamp(c+k,0,rt.n-1)];return s/13};return mix(A(i),A(Math.min(rt.n-1,i+1)),u-i)};
+const laneOff=d=>{const u=clamp(d/rt.st,0,rt.n-1),i=u|0,A=c=>{let s=0;for(let k=-6;k<=6;k++)s+=rt.ro[clamp(c+k,0,rt.n-1)];return s/13};const f=u-i;return mix(A(i),A(Math.min(rt.n-1,i+1)),f*f*(3-2*f))};
 function lane(d){const x=smp(rt.dx,d),z=smp(rt.dz,d),l=Math.hypot(x,z)||1,o=laneOff(d);return[smp(rt.x,d)-z/l*o,smp(rt.z,d)+x/l*o]}
 
 /* ---------- world streaming ---------- */
@@ -248,7 +260,7 @@ worker.onmessage=({data:m})=>{if(m.run!==run)return;
  if(m.error){console.warn('chunk',m.key,m.error);chunks.delete(m.key);c.dead=1;fails++;retry.set(m.key,performance.now()+5e3);if(![...chunks.values()].some(k=>k.g))trouble();return}
  const V=201,p=new Float32Array(V*V*3),uv=new Float32Array(V*V*2),cs=m.S/200;for(let j=0;j<V;j++)for(let i=0;i<V;i++){const k=j*V+i;p[k*3]=i*cs;p[k*3+1]=m.H[k];p[k*3+2]=j*cs;uv[k*2]=i/200;uv[k*2+1]=j/200}
  if(!gridIx){const a=[];for(let j=0;j<200;j++)for(let i=0;i<200;i++){const k=j*V+i;a.push(k,k+V,k+1,k+1,k+V,k+V+1)}gridIx=new T.BufferAttribute(new Uint32Array(a),1)}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(m.nr,4,true));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(gridIx);g.computeBoundingSphere();for(const k of['position','normal','uv'])g.attributes[k].onUpload(function(){this.array=new this.array.constructor(0)});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(m.nr,4,true));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('town',new T.BufferAttribute(m.tw,1,true));g.setIndex(gridIx);g.computeBoundingSphere();for(const k of['position','normal','uv'])g.attributes[k].onUpload(function(){this.array=new this.array.constructor(0)});
  const t=new T.Texture(m.bmp);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;t.onUpdate=()=>{const i=t.image;if(i.close){t.onUpdate=null;setTimeout(()=>{t.image={width:i.width,height:i.height};i.close()},0)}};
  const G=new T.Group(),ground=new T.Mesh(g,groundM(t,m.src.photo)),road=new T.Mesh(geo(m.road),roadM),bg=geo(m.mesh),bl=new T.Mesh(bg,wallM);bg.setAttribute('lay',new T.BufferAttribute(new Float32Array(m.mesh.p.length/3).fill(-1),1));
  ground.receiveShadow=road.receiveShadow=bl.receiveShadow=bl.castShadow=true;road.renderOrder=1;G.add(ground,road,bl);scene.add(G);
@@ -263,7 +275,9 @@ function need(){if(!rt||!tiles)return;const s=TSZ(),want=new Map(),bx=W.ox*2**14
  const now=performance.now();for(const[k]of[...want].sort((a,b)=>a[1]-b[1])){if(pend>=1)break;if(chunks.has(k)||(retry.get(k)||0)>now)continue;const[a,b]=k.split('/').map(Number);chunks.set(k,{});pend++;worker.postMessage({key:k,x:a,y:b,hi:lv===0&&want.get(k)<300,lv:OPT.walls?lv:Math.max(lv,2)})}
  for(const[k,c]of chunks)if(c.g&&!want.has(k)&&Math.max(Math.abs(c.x0+c.S/2-x),Math.abs(c.z0+c.S/2-z))>c.S*(chunks.size>5?.9:1.4)){drop(c);chunks.delete(k)}
  if(!farAt||Math.hypot(farAt[0]-x,farAt[1]-z)>1600){farAt=[x,z];worker.postMessage({far:[Math.round(x),Math.round(z)]})}}
-function farMesh(m){const V=m.n+1,p=new Float32Array(V*V*3),col=new Float32Array(V*V*3),cs=m.R*2/m.n,ix=[];for(let j=0;j<V;j++)for(let i=0;i<V;i++){const k=j*V+i;p.set([-m.R+i*cs,m.H[k]-7,-m.R+j*cs],k*3);const a=Math.sin((m.cx+i*cs)*.0043)*Math.sin((m.cz+j*cs)*.0051)>.25;col.set(a?[.08,.115,.04]:[.27,.27,.115],k*3)}
+function farMesh(m){const mo=new Date().getMonth(),snow=(here().lat<0?mo>4&&mo<10:mo<4||mo>10)?1500:2500;const V=m.n+1,p=new Float32Array(V*V*3),col=new Float32Array(V*V*3),cs=m.R*2/m.n,ix=[];for(let j=0;j<V;j++)for(let i=0;i<V;i++){const k=j*V+i;p.set([-m.R+i*cs,m.H[k]-7,-m.R+j*cs],k*3);const a=Math.sin((m.cx+i*cs)*.0043)*Math.sin((m.cz+j*cs)*.0051)>.25,h=m.H[k],g=Math.hypot(m.H[j*V+Math.min(V-1,i+1)]-m.H[j*V+Math.max(0,i-1)],m.H[Math.min(V-1,j+1)*V+i]-m.H[Math.max(0,j-1)*V+i])/(2*cs),st=(e0,e1,v)=>{const t=clamp((v-e0)/(e1-e0),0,1);return t*t*(3-2*t)};
+  /* A mountain is woods on its slopes, then rock, then snow: all one olive, it looked like a green sky at the end of a street. shortcut: heights for the Alps and Pyrenees, make them follow the latitude for mountains elsewhere. */
+  let q=a?[.08,.115,.04]:[.27,.27,.115];for(const[c,t]of[[[.055,.08,.035],st(.18,.4,g)],[[.25,.24,.22],Math.max(st(.75,1.1,g)*st(900,1500,h),st(1800,2200,h))],[[.8,.85,.93],st(snow,snow+500,h)*(1-.6*st(1.1,1.8,g))]])q=q.map((v,i)=>mix(v,c[i],t));col.set(q,k*3)}
  for(let j=0;j<m.n;j++)for(let i=0;i<m.n;i++){const k=j*V+i;ix.push(k,k+V,k+1,k+1,k+V,k+V+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();
  if(farM){scene.remove(farM);farM.geometry.dispose()}farM=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:3,polygonOffsetUnits:8}));farM.userData={x:m.cx,z:m.cz,h:Float32Array.from({length:V*V},(_,k)=>p[k*3+1]),cs,R:m.R,V};scene.add(farM);sink();place()}
 /* The far land is coarse, a point every 200 m: on a valley's side it stood metres above the real ground and hid the street. Under every built square, and one point around it, it drops below that square's lowest ground. */
@@ -296,13 +310,13 @@ function changed(items,added){pack=items;const n=512,D=new Uint8Array(n*n*4*Math
 /* ---------- plants around the camera ---------- */
 let origin=null,gAt=null;const MM=new T.Matrix4(),QQ=new T.Quaternion(),UP=new T.Vector3(0,1,0),PV=new T.Vector3(),SV=new T.Vector3();
 function place(){if(!rt)return;near0.place(W,pose.x,pose.z);for(const c of chunks.values())if(c.g)c.g.position.set(c.x0-pose.x,-pose.y,c.z0-pose.z);if(farM)farM.position.set(farM.userData.x-pose.x,-pose.y,farM.userData.z-pose.z);
- if(!origin||Math.hypot(origin[0]-pose.x,origin[1]-pose.z)>18||Math.abs(wrap(origin[3]-S.hd))>.5)sow();
+ if(!origin||Math.hypot(origin[0]-pose.x,origin[1]-pose.z)>18||Math.abs(wrap(origin[3]-S.hd-orb.a))>.5)sow();
  for(const m of[...near,...farT])m.position.set(origin[0]-pose.x,origin[2]-pose.y,origin[1]-pose.z);
  if(LV[lv].grass&&(!gAt||Math.hypot(gAt[0]-pose.x,gAt[1]-pose.z)>7))tufts();grass.visible=!!LV[lv].grass&&S.view==='close';if(gAt)grass.position.set(gAt[0]-pose.x,gAt[2]-pose.y,gAt[1]-pose.z)}
 // What the season does to leaves, the firs left alone: fresh in spring, yellow to red in autumn, brown in winter. The months turn round south of the equator.
 // shortcut: winter trees keep their leaves, browned (the leaves more than the trunks, through uLeaf); bare branches need their own tree shapes.
 const SE=q=>{const m=(new Date().getMonth()+(here().lat<0?6:0))%12,k=m<2||m>10?3:m<5?0:m<8?1:2;return k===0?[1.05,1.14,.9]:k===1?[1,1,1]:k===2?[1.7+1.1*q,1.05-.3*q,.45]:[1.02,.7,.56]};
-function sow(){const L=LV[lv],ox=pose.x,oz=pose.z,oy=Math.round(pose.y);origin=[ox,oz,oy,S.hd];const fx=Math.sin(S.hd),fz=-Math.cos(S.hd),nc=[0,0,0,0],fc=[0,0,0,0],f2=L.far**2,NT=[0,1,2,3].map(t=>t===3?L.near*.6:L.near),F1=NT.map(n=>n-20),F0=F1.map((f,t)=>f-Math.min(20,NT[t]*.2));NT.forEach((n,t)=>{fdN[t].value.set(F0[t],F1[t],1);fdF[t].value.set(F0[t],F1[t],-1)}); /* sown again every 18 m, so the band ends 20 m inside the near range and the far picture starts 20 m before the band */
+function sow(){const L=LV[lv],ox=pose.x,oz=pose.z,oy=Math.round(pose.y);const hd=S.hd+orb.a;origin=[ox,oz,oy,hd];const fx=Math.sin(hd),fz=-Math.cos(hd),nc=[0,0,0,0],fc=[0,0,0,0],f2=L.far**2,NT=[0,1,2,3].map(t=>t===3?L.near*.6:L.near),F1=NT.map(n=>n-20),F0=F1.map((f,t)=>f-Math.min(20,NT[t]*.2));NT.forEach((n,t)=>{fdN[t].value.set(F0[t],F1[t],1);fdF[t].value.set(F0[t],F1[t],-1)}); /* sown again every 18 m, so the band ends 20 m inside the near range and the far picture starts 20 m before the band */
  for(const c of chunks.values()){if(!c.g)continue;const I=c.inst,ax=c.x0-ox,az=c.z0-oz;for(let i=0;i<I.length;i+=7){const x=I[i]+ax,z=I[i+2]+az,d=x*x+z*z;if(d>f2)continue;if(d>4900&&x*fx+z*fz<-.25*Math.sqrt(d)&&S.view!=='bird')continue;const t=I[i+5];if(t===3&&d>160000)continue;
    const dd=Math.sqrt(d),isN=dd<NT[t]&&nc[t]<CAPN[t];for(const m of isN&&dd<F0[t]-20?[near[t]]:isN?[near[t],farT[t]]:[farT[t]]){const k=m===near[t]?nc[t]++:fc[t]<CAPF?fc[t]++:-1;if(k<0)continue;const r=I[i+4],s=I[i+3],a=r*6.283,A=m.instanceMatrix.array,o=k*16,cs=Math.cos(a)*s,sn=Math.sin(a)*s;
    A[o]=cs;A[o+1]=0;A[o+2]=-sn;A[o+3]=0;A[o+4]=0;A[o+5]=s*(.9+.25*(r*7%1));A[o+6]=0;A[o+7]=0;A[o+8]=sn;A[o+9]=0;A[o+10]=cs;A[o+11]=0;A[o+12]=x;A[o+13]=I[i+1]-oy;A[o+14]=z;A[o+15]=1;
@@ -340,14 +354,11 @@ function lively(now){for(const m of herd)if(m.userData.o)m.position.set(m.userDa
  const D=new T.Object3D(),t=now/1e3,cx=Math.sin(t*.05)*130,cz=Math.cos(t*.043)*130;for(let i=0;i<26;i++){D.position.set(cx+Math.sin(t*.31+i*2.4)*22+i*1.6,34+Math.sin(t*.4+i)*5+i%5*2,cz+Math.cos(t*.27+i*1.9)*22-60);D.rotation.y=-Math.atan2(Math.cos(t*.31+i*2.4)*7+6,Math.sin(t*.27+i*1.9)*6)-Math.PI/2;D.updateMatrix();bird.setMatrixAt(i,D.matrix)}bird.instanceMatrix.needsUpdate=true;bird.visible=sk==='Day'||sk==='Sunset'}
 
 /* ---------- guidance ---------- */
-const ICON={left:-90,right:90,'slight left':-45,'slight right':45,'sharp left':-135,'sharp right':135,uturn:180,straight:0};
 function text(s){const n=s.name?` onto ${s.name}`:'',side=/left/.test(s.mod)?'left':'right';switch(s.type){case'roundabout':case'rotary':return`Take exit ${s.exit||1}${n}`;case'arrive':return'Arrive at '+rt.dest;case'fork':return`Keep ${side}${n}`;case'off ramp':return`Take the exit on the ${side}${s.name?` for ${s.name}`:''}`;case'on ramp':return`Take the slip road${n}`;case'new name':return`Continue${n}`;case'merge':return`Merge${n}`;default:return s.mod==='straight'?`Continue${n}`:s.mod==='uturn'?'Make a U-turn':`${/slight/.test(s.mod)?'Bear':'Turn'} ${side}${n}`}}
 const fmt=m=>m>=9950?Math.round(m/1000)+' km':m>=950?(m/1000).toFixed(1)+' km':m>=100?Math.round(m/50)*50+' m':Math.max(10,Math.round(m/10)*10)+' m';
-function arrow(s){if(s.type==='arrive')return'<path d="M24 44S9 29 9 19a15 15 0 0 1 30 0c0 10-15 25-15 25Z" fill="currentColor"/><circle cx="24" cy="19" r="6" fill="#0b4ea2"/>';if(/^(round|rot)/.test(s.type))return`<circle cx="24" cy="24" r="14" fill="none" stroke="currentColor" stroke-width="5"/><text x="24" y="31" text-anchor="middle" font-size="19" font-weight="800" fill="currentColor">${+s.exit||1}</text>`;
- return`<path d="M24 45V25" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><g transform="rotate(${ICON[s.mod]??0} 24 25)"><path d="M24 25V10M14 17 24 6l10 11" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`}
 let last='';
-function hud(){if(!rt)return;const Q=rt.steps.filter((s,i)=>i&&!/^exit /.test(s.type)&&s.type!=='new name'),i=Q.findIndex(s=>s.at>S.d+4),s=Q[i]||rt.steps[rt.steps.length-1],n=Q[i+1],cur=[...rt.steps].reverse().find(x=>x.at<=S.d+1)||rt.steps[0];let sec=0;for(const x of rt.steps)if(x.end>S.d)sec+=x.du*(x.end-Math.max(x.at,S.d))/((x.end-x.at)||1);
- const key=run+'|'+s.at+s.type,nr=n&&n.at-s.at<160;if(key!==last){last=key;$('ico').innerHTML=arrow(s);$('what').textContent=text(s);$('then').hidden=!nr;if(nr)$('then').textContent='Then '+text(n).replace(/^./,c=>c.toLowerCase())}
+function hud(){if(!rt)return;const Q=rt.steps.filter((s,i)=>i&&!/^exit /.test(s.type)&&s.type!=='new name'),i=Q.findIndex(s=>s.at>S.d+4),s=Q[i]||rt.steps[rt.steps.length-1],cur=[...rt.steps].reverse().find(x=>x.at<=S.d+1)||rt.steps[0];let sec=0;for(const x of rt.steps)if(x.end>S.d)sec+=x.du*(x.end-Math.max(x.at,S.d))/((x.end-x.at)||1);
+ const key=run+'|'+s.at+s.type;if(key!==last){last=key;$('what').textContent=text(s)}
  $('dist').textContent=S.arrived?'You have arrived':fmt(s.at-S.d);$('road').textContent=cur.name||'Unnamed road';$('left').textContent=fmt(rt.len-S.d);const m=Math.max(1,Math.round(sec/60));$('mins').textContent=m>=60?`${m/60|0} h ${String(m%60).padStart(2,'0')}`:m+' min';$('eta').textContent=new Date(Date.now()+sec*1e3).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});$('kmh').textContent=Math.round(S.v*3.6);
  const k=rt.dest+fmt(rt.len-S.d),b=beacon.userData;if(k!==b.k){b.k=k;const g=b.c.getContext('2d');g.clearRect(0,0,512,150);g.textAlign='center';g.fillStyle='#fff';g.shadowColor='#0009';g.shadowBlur=9;g.font='700 54px system-ui,sans-serif';g.fillText(rt.dest.slice(0,18),256,62);g.font='500 44px system-ui,sans-serif';g.fillText(fmt(rt.len-S.d),256,120);b.t.needsUpdate=true}}
 
@@ -385,25 +396,30 @@ function step(dt){if(!rt)return;if(LIVE)liveMove(dt);else drive1(dt);show(dt)}
 /* A route can cross ground that has no drawn road, a car park's lanes: the car stays on top of it instead of sinking in. Further under than 2.5 m is a tunnel, left alone. */
 const onGround=y=>{const c=chunkAt(pose.x,pose.z);if(!c||!c.H)return y;const g=groundY(c,pose.x,pose.z)+.05;return g>y&&g-y<2.5?g:y};
 function drive1(dt){const ready=chunkAt(pose.x,pose.z);
- if(S.playing&&!S.arrived&&ready){const v=target(),okAhead=!Number.isNaN(yAt(Math.min(rt.len,S.d+40)));S.v+=clamp((okAhead?v:0)-S.v,-6*dt*S.rate,3.2*dt*S.rate);S.v=Math.max(0,S.v);S.d=Math.min(rt.len,S.d+S.v*dt*S.rate);if(rt.len-S.d<1.5){S.arrived=true;S.playing=false;S.v=0;label()}}else if(!S.playing)S.v=0;
+ if(S.playing&&!S.arrived&&ready){const v=target(),okAhead=!Number.isNaN(yAt(Math.min(rt.len,S.d+40)));S.acc=mix(S.acc||0,clamp(((okAhead?v:0)-S.v)*2,-6,3.2),1-Math.exp(-dt*5*S.rate));S.v=Math.max(0,S.v+S.acc*dt*S.rate);S.d=Math.min(rt.len,S.d+S.v*dt*S.rate);if(rt.len-S.d<1.5){S.arrived=true;S.playing=false;S.v=0;label()}}else if(!S.playing)S.v=S.acc=0;
  const[x,z]=lane(S.d);let y=yAt(S.d);if(Number.isNaN(y))y=pose.y;pose.x=x;pose.z=z;pose.y=onGround(y)}
+/* Turns an angle towards q like a damped spring: it starts and stops turning gradually. Exact for any frame time, so a slow frame does not throw it off. */
+function glide(o,k,w,q,r,dt){const e=wrap(o[k]-q),v=o[w]||0,c=v+r*e,x=Math.exp(-r*dt);o[w]=(v-r*c*dt)*x;return wrap(q+(e+c*dt)*x)}
+/* A swipe turns the world round the car, up and down tilts the view. Like the flat map, it comes back behind the car by itself, 5 s after the finger left, unless the car stands still. dx and dy are parts of the screen's width. */
+const orb={a:0,p:0,ta:0,tp:0,t:0,on:false};
+function swipe(dx,dy){orb.ta-=dx*Math.PI*1.2;orb.tp=clamp(orb.tp+dy*1.6,-.25,1);orb.t=performance.now();orb.on=true}
+function orbit(dt){if(orb.on&&S.v>.5&&performance.now()-orb.t>5e3){orb.on=false;orb.a=wrap(orb.a);orb.ta=orb.tp=0}const k=1-Math.exp(-dt*(orb.on?14:2.5));orb.a+=(orb.ta-orb.a)*k;orb.p+=(orb.tp-orb.p)*k}
 function show(dt){if(document.body.dataset.v!==S.view)document.body.dataset.v=S.view; /* the miniature blur is set per view in the page's CSS */
  /* On a route the car points from its back wheels to its front wheels, both on the lane: it turns as a car does. Pointing it at the road ahead, late, made it slide sideways through bends. */
- const onR=!(LIVE&&!L.on)&&rt&&!rt.free,ra=onR&&lane(Math.max(0,S.d-1.35)),rb=onR&&lane(Math.min(rt.len,S.d+1.35)),q=onR&&Math.hypot(rb[0]-ra[0],rb[1]-ra[1])>.5?Math.atan2(rb[0]-ra[0],-(rb[1]-ra[1])):ahead(1.5),e=1-Math.exp(-dt*(onR?24:8)*S.rate),dh=wrap(q-S.hd);S.hd=wrap(S.hd+dh*(camS?e:1));S.steer=mix(S.steer,clamp(wrap(ahead(7)-S.hd)*1.5,-.5,.5),.12);
+ const onR=!(LIVE&&!L.on)&&rt&&!rt.free,ra=onR&&lane(Math.max(0,S.d-1.35)),rb=onR&&lane(Math.min(rt.len,S.d+1.35)),q=onR&&Math.hypot(rb[0]-ra[0],rb[1]-ra[1])>.5?Math.atan2(rb[0]-ra[0],-(rb[1]-ra[1])):ahead(1.5),dh=wrap(q-S.hd);if(onR||!camS){S.hd=wrap(S.hd+dh*(camS?1-Math.exp(-dt*24*S.rate):1));S.hw=0}else S.hd=glide(S,'hd','hw',q,10,dt);S.steer=mix(S.steer,clamp(wrap(ahead(7)-S.hd)*1.5,-.5,.5),1-Math.exp(-dt*7.5));
  const free=LIVE&&!L.on,r2=o=>roadAt(pose.x+Math.sin(S.hd)*o,pose.z-Math.cos(S.hd)*o,Math.sin(S.hd),-Math.cos(S.hd))?.y??NaN,ya=free?r2(5):yAt(S.d+2),yb=free?r2(-5):yAt(Math.max(0,S.d-2));if(ya===ya&&yb===yb)S.pitch=mix(S.pitch,Math.atan2(ya-yb,free?10:4),.15);
  car.position.set(0,0,0);car.rotation.set(S.pitch,-S.hd,-S.steer*S.v*.004,'YXZ');car.userData.wheels.forEach((w,i)=>{w.rotation.order='YXZ';w.rotation.x-=S.v*dt*S.rate/.335;w.rotation.y=i%2===0?-S.steer:0});mine?.userData.wheels.forEach(p=>{p.rotation.z-=S.v*dt*S.rate/p.userData.r;if(p.userData.front)p.rotation.y=-S.steer});
  // camera
  const wide=innerWidth>innerHeight,V={close:[wide?8.4:9.6,3.1,wide?1.35:1.25,.045],high:[wide?19:24,wide?9:12,1.2,.3],bird:[70,120,0,.5]}[S.view],tgt=[V[0],V[1],V[2]];if(!camS)camS={a:S.hd,b:tgt.slice()};
- camS.a=wrap(camS.a+wrap(ahead(S.view==='close'?5:16)-camS.a)*(1-Math.exp(-dt*2.7*S.rate)));camS.b=camS.b.map((v,i)=>v+(tgt[i]-v)*(1-Math.exp(-dt*2.6)));const fx=Math.sin(camS.a),fz=-Math.cos(camS.a);if(S.view!=='bird')camS.b[0]=Math.min(camS.b[0],clearBack(camS.b[0],camS.b[1],fx,fz));const[bk,up,ty]=camS.b;
- let cy=up+(S.view==='close'?-Math.sin(S.pitch)*bk*.6:0)+Math.max(0,V[0]-bk-.3)*.55; /* pulled in by a wall, the camera also rises: level with the car it showed only its roof */const cx=pose.x-fx*bk,cz=pose.z-fz*bk,cc=chunkAt(cx,cz);if(cc)cy=Math.max(cy,groundY(cc,cx,cz)-pose.y+1.1);
- cam.position.set(-fx*bk,cy,-fz*bk);const lk=S.view==='bird'?45:S.view==='high'?14:7;cam.lookAt(fx*lk,ty+(wide?-.1:-.5)+Math.sin(S.pitch)*lk*.7,fz*lk);cam.fov=wide?46:64;cam.updateProjectionMatrix();sky.position.copy(cam.position);centre();
+ camS.a=glide(camS,'a','w',ahead(S.view==='close'?5:16),5.4*S.rate,dt);camS.b=camS.b.map((v,i)=>v+(tgt[i]-v)*(1-Math.exp(-dt*2.6)));orbit(dt);const fx=Math.sin(camS.a+orb.a),fz=-Math.cos(camS.a+orb.a);if(S.view!=='bird')camS.b[0]=Math.min(camS.b[0],clearBack(camS.b[0],camS.b[1],fx,fz));const[bk,up,ty]=camS.b;
+ let cy=up+(S.view==='close'?-Math.sin(S.pitch)*bk*.6:0)+Math.max(0,V[0]-bk-.3)*.55; /* pulled in by a wall, the camera also rises: level with the car it showed only its roof */cy+=orb.p*bk*1.3;const cx=pose.x-fx*bk,cz=pose.z-fz*bk,cc=chunkAt(cx,cz);if(cc)cy=Math.max(cy,groundY(cc,cx,cz)-pose.y+1.1);
+ cam.position.set(-fx*bk,cy,-fz*bk);const lk=S.view==='bird'?45:S.view==='high'?14:7;cam.lookAt(fx*lk,ty+(wide?-.1:-.5)+Math.sin(S.pitch)*Math.cos(orb.a)*lk*.7,fz*lk);cam.fov=wide?46:64;cam.updateProjectionMatrix();sky.position.copy(cam.position);
  rain.position.copy(cam.position);place();
  // sun follows, snapped to whole shadow texels
  const s=U.uSun.value,r=S.view==='bird'?170:S.view==='high'?80:58,tx=fx*r*.62,tz=fz*r*.62;sun.target.position.set(tx,0,tz);sun.position.set(tx+s.x*200,s.y*200,tz+s.z*200);const sc=sun.shadow.camera;if(sc.right!==r){sc.left=sc.bottom=-r;sc.right=sc.top=r;sc.updateProjectionMatrix()}
  if(head.intensity){const a=Math.sin(S.hd),b=-Math.cos(S.hd);head.position.set(a*1.9,.75,b*1.9);head.target.position.set(a*24,-.6,b*24)}
  rl.visible=!LIVE||L.on;if(rl.visible)line();if(LIVE){beacon.visible=beacon.userData.l.visible=false;return}const ex=smp(rt.x,rt.len)-pose.x,ez=smp(rt.z,rt.len)-pose.z,D=Math.hypot(ex,ez),k=Math.min(1,2600/D);const yy=(smp(rt.y,rt.len)||pose.y)-pose.y;beacon.position.set(ex*k,Math.max(yy*k,0)+cy+Math.min(D,2600)*.27,ez*k);beacon.userData.l.position.set(ex*k,beacon.position.y-452,ez*k);beacon.userData.l.scale.set(D*k/900,1,D*k/900);beacon.visible=beacon.userData.l.visible=D>25&&S.view!=='bird'}
 function line(){const JJ=rl.geometry.attributes.jam.array;const P=rl.geometry.attributes.position.array,Q=rl.geometry.attributes.uv.array;let ly=0;for(let i=0;i<RN;i++){const t=i/(RN-1),a=2+t*t*640*.7+t*200,d=Math.min(rt.len,S.d+a),[x,z]=lane(d);let y=yAt(d);if(y!==y)y=ly+pose.y;ly=y-pose.y;const dx=smp(rt.dx,d),dz=smp(rt.dz,d),w=S.view==='bird'?3:.78+a*.0016,o=i*6;P[o]=x+dz*w-pose.x;P[o+1]=P[o+4]=ly+.03+a*.0004;P[o+2]=z-dx*w-pose.z;P[o+3]=x-dz*w-pose.x;P[o+5]=z+dx*w-pose.z;const u=i*4,e=S.d+a>rt.len?999:a;Q[u]=-1;Q[u+1]=e;Q[u+2]=1;Q[u+3]=e;JJ[i*2]=JJ[i*2+1]=rt.jam?rt.jam[Math.min(rt.n-1,Math.round(d/rt.st))]:0}rl.geometry.attributes.jam.needsUpdate=true;rl.geometry.attributes.position.needsUpdate=rl.geometry.attributes.uv.needsUpdate=true}
-let vo=[0,0],phs=0;function centre(){if(LIVE)return;const w=innerWidth,h=innerHeight,p=$('panel').getBoundingClientRect(),s=$('sign').getBoundingClientRect(),wide=w>h,ph=Math.round(h-p.top);if(ph!==phs){phs=ph;document.documentElement.style.setProperty('--ph',ph+'px')}const t=wide?[-(p.right)*.42,0]:[0,(h-p.top-s.bottom)*(S.view==='bird'?.5:.34)];vo=vo.map((v,i)=>v+(t[i]-v)*.12);cam.setViewOffset(w,h,vo[0],vo[1],w,h)}
 function size(){R.setPixelRatio(Math.min(devicePixelRatio||1,LV[lv].pr));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);
 function quality(i){lv=i;try{localStorage.setItem('dw3d2',JSON.stringify({...JSON.parse(localStorage.getItem('dw3d2')||'{}'),lv:i}))}catch{}const L=LV[i];sun.castShadow=!!L.sh&&OPT.shadows;if(L.sh&&sun.shadow.mapSize.x!==L.sh){sun.shadow.mapSize.set(L.sh,L.sh);sun.shadow.map?.dispose();sun.shadow.map=null}near[0].castShadow=near[1].castShadow=near[2].castShadow=near[3].castShadow=i===0;size();origin=null}
 const MEM='dw3d2',mem=()=>{try{return JSON.parse(localStorage.getItem(MEM))||{}}catch{return{}}},keep=o=>{try{localStorage.setItem(MEM,JSON.stringify({...mem(),...o}))}catch{}};
@@ -429,9 +445,10 @@ function setMode(m){if(m===mode||!W)return;mode=m;for(const b of document.queryS
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
 /* ---------- controls ---------- */
 const label=()=>{$('play').textContent=S.arrived?'Restart':S.playing?'Pause':'Drive'};
+{const v=$('view');let at=null,far=0;v.onpointerdown=e=>{if(!e.isPrimary)return;at=[e.clientX,e.clientY];far=0;v.setPointerCapture(e.pointerId)};v.onpointermove=e=>{if(!at||!e.isPrimary)return;far+=Math.hypot(e.clientX-at[0],e.clientY-at[1]);if(far>8)swipe((e.clientX-at[0])/innerWidth,(e.clientY-at[1])/innerWidth);at=[e.clientX,e.clientY]};/* a tap changes the view, as in the car's tile */v.onpointerup=()=>{if(at&&far<=8)nextView();at=null};v.onpointercancel=()=>{at=null}}
 $('play').onclick=()=>{if(S.arrived){S.arrived=false;S.d=0;S.playing=true;camS=null}else S.playing=!S.playing;label()};
 $('rate').onclick=()=>{S.rate=S.rate===1?3:1;$('rate').textContent=S.rate+'×'};
-$('cam').onclick=()=>{const o=['close','high','bird'];S.view=o[(o.indexOf(S.view)+1)%3];origin=null;$('cam').textContent={close:'Close',high:'High',bird:'Bird'}[S.view]};
+const nextView=()=>{const o=['close','high','bird'];S.view=o[(o.indexOf(S.view)+1)%3];origin=null};
 /** What Gemini saw along the streets (the car's props.json, each [kind, lat, lon, heading, length, colour]), given to the worker in this world's metres. */
 let seenRaw=[];const sendSeen=()=>{if(W)worker.postMessage({seen:seenRaw.map(([k,lat,lon,t,l,c])=>[k,...toXZ(lon,lat),t,l,c])})};
 // shortcut: squares already built do not take what comes later, only those built after; build them again if a street just described must show at once.
@@ -448,12 +465,15 @@ function pullCar(){const drawn=()=>{if(mine){car.remove(mine);mine=null;for(cons
   // A wheel turns about its own middle, wherever the model put its origin.
   for(const w of W){const bx=new T.Box3().setFromObject(w),p=new T.Group();bx.getCenter(p.position);p.userData={r:Math.max(.15,(bx.max.y-bx.min.y)/2),front:/^Wheel_f/.test(w.name)};mine.add(p);p.attach(w);wheels.push(p)}
   mine.userData={wheels,lamps};mine.rotation.y=Math.PI/2;for(const c of car.children)c.visible=false;car.add(mine);glow()},null,drawn)}
+// q: the quality, 0 the best to 3, or -1 for the page to choose; the rest as OPT. Squares already built keep their walls until they are built again.
+function setOptions(o){setStyle(o.style);const car=OPT.car;Object.assign(OPT,{walls:!!o.walls,sharp:!!o.sharp,shadows:!!o.shadows,car:!!o.car});U.uSharp.value=OPT.sharp?1:0;U.uPhoto.value=o.ground===1?1:0;if(o.q>=0&&o.q<LV.length){auto=false;quality(o.q)}else{auto=true;quality(lv)}if(car!==OPT.car)pullCar()}
 if(LIVE){document.body.classList.add('live');window.dashwheel={car:pullCar,
- // q: the quality, 0 the best to 3, or -1 for the page to choose; the rest as OPT. Squares already built keep their walls until they are built again.
- options(o){setStyle(o.style);const car=OPT.car;Object.assign(OPT,{walls:!!o.walls,sharp:!!o.sharp,shadows:!!o.shadows,car:!!o.car});if(o.q>=0&&o.q<LV.length){auto=false;quality(o.q)}else{auto=true;quality(lv)}if(car!==OPT.car)pullCar()},fix:fixAt,route(g,s){wantJam=s||'';wantRoute=g?decode(g,1e6):null;if(wantRoute&&wantRoute.length<2)wantRoute=null;useRoute();if(L.fix&&W){const f=L.fix,p=rt.free?null:project(f.x,f.z,true);if(p&&p.off<26){S.d=p.d;L.on=true;L.p={d:p.d,t:f.t}}}},look(n){if(sk!==n&&SKIES[n])setSky(n)},view(n){S.view=n;origin=null},mode:setMode,walls:pullWalls,looks:pullLooks,props:pullProps,state:()=>[...chunks.values()].some(c=>c.g)?'ready':L.off?'offline':'loading'}}
+ options:setOptions,fix:fixAt,route(g,s){wantJam=s||'';wantRoute=g?decode(g,1e6):null;if(wantRoute&&wantRoute.length<2)wantRoute=null;useRoute();if(L.fix&&W){const f=L.fix,p=rt.free?null:project(f.x,f.z,true);if(p&&p.off<26){S.d=p.d;L.on=true;L.p={d:p.d,t:f.t}}}},look(n){if(sk!==n&&SKIES[n])setSky(n)},view(n){S.view=n;origin=null},swipe,mode:setMode,walls:pullWalls,looks:pullLooks,props:pullProps,state:()=>[...chunks.values()].some(c=>c.g)?'ready':L.off?'offline':'loading'}}
 $('sky').onclick=()=>{const o=Object.keys(SKIES);setSky(o[(o.indexOf(sk)+1)%o.length])};
-$('q').onclick=()=>{if(auto){auto=false;quality(0)}else if(lv<3)quality(lv+1);else{auto=true;quality(topLv)}};
-$('more').onclick=()=>{const o=$('extra').hidden;$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o)};
+{const o={q:-1,style:0,ground:0,walls:true,sharp:true,shadows:true},put=()=>{for(const[id,k]of[['oq','q'],['os','style'],['og','ground']])for(const b of $(id).children)b.setAttribute('aria-pressed',+b.dataset.v===o[k])},open=v=>{$('panel').hidden=!v;$('more').setAttribute('aria-expanded',v)};
+for(const[id,k]of[['oq','q'],['os','style'],['og','ground']])$(id).onclick=e=>{const v=e.target.dataset.v;if(v==null)return;o[k]=+v;put();setOptions({...o,car:OPT.car})};
+for(const k of['walls','sharp','shadows'])$('o'+k).onchange=e=>{o[k]=e.target.checked;setOptions({...o,car:OPT.car})};
+put();$('more').onclick=()=>open($('panel').hidden);$('done').onclick=()=>open(false)}
 $('go').onclick=()=>{$('dest').hidden=false;$('dmsg').textContent=''};$('dclose').onclick=()=>$('dest').hidden=true;
 const here=()=>{const x=pose.x/W.K+W.ox,y=pose.z/W.K+W.oy;return{lon:x*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*y)))/rad,hd:((S.hd/rad)%360+360)%360}};
 async function drive(a,b,name,hd){$('dmsg').textContent='Finding a route…';try{const u=`${OSRM}${a.map(v=>v.toFixed(5))};${b.map(v=>v.toFixed(5))}?overview=full&geometries=polyline6&steps=true${hd!=null?`&bearings=${Math.round(hd)%360},45;`:''}`,j=await(await fetch(u)).json(),r=j.routes?.[0];if(!r||r.distance<40)throw 0;

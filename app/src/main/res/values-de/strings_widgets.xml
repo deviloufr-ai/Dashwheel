@@ -197,6 +197,9 @@
     <string name="widgets_world3d_style_real">Realistisch</string>
     <string name="widgets_world3d_style_cartoon">Comic</string>
     <string name="widgets_world3d_style_miniature">Miniatur</string>
+    <string name="widgets_world3d_ground">Boden</string>
+    <string name="widgets_world3d_ground_redrawn">Neu gezeichnet</string>
+    <string name="widgets_world3d_ground_photo">Luftbild</string>
     <string name="widgets_world3d_opt_walls">Gartenmauern und Hecken</string>
     <string name="widgets_world3d_opt_sharp">Scharfer Boden am Auto</string>
     <string name="widgets_world3d_opt_shadows">Schatten</string>

@@ -67,7 +67,7 @@ Lamps: never two within 25 m from the rules, the default spacing is 40 m, and tw
 
 ## Photographed materials
 
-`src/tex/*.jpg` are five free materials from ambientCG (CC0, no credit needed): grass, gravel, tarmac, render, brick, 512 px, each brought to a mean of 128. The page multiplies them onto the colour the data gives (aerial photo, wall colour), so they add grain and never change a house's colour. They are inlined in the built page, about 0.5 MB. The cartoon style does not use them. In `det()` there is no `?:` around the lookup: Windows' shader translator fails on it without a message.
+`src/tex/*.jpg` are five free materials from ambientCG (CC0, no credit needed): grass, gravel, tarmac, render, brick, 512 px, each brought to a mean of 128. `soil.jpg` and `slabs.jpg` are our own, made once by `make_ground.py`. The page multiplies them onto the colour the data gives (aerial photo, wall colour), so they add grain and never change a house's colour. They are inlined in the built page, about 0.5 MB. The cartoon style does not use them. In `det()` there is no `?:` around the lookup: Windows' shader translator fails on it without a message.
 
 ## Woods as one block
 
@@ -97,3 +97,14 @@ A tree changes from its far picture to its near shape over a band of distance: `
 - The camera stays out of buildings (`clearBack`): it comes in to just short of the first tall wall between it and the car, and eases back out. It reads the square's wall list, so walls of the next square are not seen. shortcut: only the square under the car is tested; test the neighbour too if the camera clips at a square's edge.
 - Shops, cafés, banks and filling stations named on the map get a name board on the nearest wall (`signs`), at most 12 a square, shown within 160 m, off in Low. Names only, no brand logos.
 - No side slip in bends: the lane offset is read between the route's points (`laneOff`), the route's corners are rounded (`trace`), and the car points along its own wheels. Measured on two town routes with the harness's `drive.mjs`: 0 frames over 15 degrees of slip, 39 before.
+- The ground is redrawn (`groundM`): the aerial photo, averaged over some 6 m, only says what is there (green, paved, bare earth) and its tint; the ground is then a clean sharp material of that kind. `town` (worker) says how near a building is, so that bare land is a field in the country and a yard in a village. The option Ground: Aerial photo (`uPhoto`) lays the photo itself down instead.
+- Bends are smooth: the route is read as a cubic B-spline (`smp`), the camera and a car without a route turn like a damped spring (`glide`). Turning jolts of the car, 99th percentile over 60 s of a town route: 227 before, 27 after.
+- A swipe turns the world round the car, up and down tilts the view (`swipe`, `orbit`); it comes back 5 s after the finger left, once the car moves. A tap changes the view. In the tile the dashboard's pages then turn from their edges only.
+- Water is laid on the 2 m grid row by row (`rows`). Asking every cell took 15 s beside a wide river: a square of Bordeaux came in 35 s on a fast PC, 6 s now.
+- The ground never covers a street: its corners go down wherever it stands above a road (after `hAt`). In Chamonix 3.2 % of the road's surface was under it, 0.01 % now.
+- Far mountains are woods, rock and snow by slope and height (`farMesh`). shortcut: heights for the Alps and Pyrenees.
+- The test page's own controls look like the head unit's (`World3DTile.kt`): sign, Map and Drive switch, options button. Change both together.
+- `street-compare.mjs` puts the real street beside ours, from Panoramax's open photos, for public test routes only. Not Google Street View: its terms forbid it. The next three lines come from it.
+- Water (rivers, lakes, sea) is painted by the worker in one blue of its own and drawn as water by `groundM`: from the aerial photo a river became a lawn.
+- Brick shows only where it does in reality: `brk` in the worker, by region. The record gives what a wall is built of, and a brick wall is rendered nearly everywhere but in the north and round Toulouse.
+- Windows of blocks of 10 m and more stand a fifth closer than a house's.

@@ -34,6 +34,11 @@ class World3DTileTest {
     }
 
     @Test
+    fun aSwipeIsWrittenWithPointsWhateverTheLanguage() {
+        assertEquals("dashwheel.swipe(0.2500,-0.0313)", World3DScript.swipe(0.25f, -0.03130f))
+    }
+
+    @Test
     fun thePagesAnswerIsRead() {
         assertEquals(World3DState.READY, World3DScript.state("\"ready\""))
         assertEquals(World3DState.CANNOT, World3DScript.state("\"nogl\""))

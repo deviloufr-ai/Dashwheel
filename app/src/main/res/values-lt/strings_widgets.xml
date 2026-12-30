@@ -202,6 +202,9 @@
     <string name="widgets_world3d_style_real">Realistinis</string>
     <string name="widgets_world3d_style_cartoon">Animacinis</string>
     <string name="widgets_world3d_style_miniature">Miniatiūra</string>
+    <string name="widgets_world3d_ground">Žemė</string>
+    <string name="widgets_world3d_ground_redrawn">Perpiešta</string>
+    <string name="widgets_world3d_ground_photo">Nuotrauka iš oro</string>
     <string name="widgets_world3d_opt_walls">Sodų sienos ir gyvatvorės</string>
     <string name="widgets_world3d_opt_sharp">Ryški žemė prie automobilio</string>
     <string name="widgets_world3d_opt_shadows">Šešėliai</string>

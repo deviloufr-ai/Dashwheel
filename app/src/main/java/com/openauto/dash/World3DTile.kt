@@ -21,6 +21,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
@@ -117,7 +119,7 @@ internal object World3DScript {
     const val PROPS = "dashwheel.props()"
 
     /** What the driver chose in the tile's options. */
-    fun options(o: World3DOptions): String = "dashwheel.options({q:${o.quality},walls:${o.walls},sharp:${o.sharp},shadows:${o.shadows},car:${o.car},style:${o.style}})"
+    fun options(o: World3DOptions): String = "dashwheel.options({q:${o.quality},walls:${o.walls},sharp:${o.sharp},shadows:${o.shadows},car:${o.car},style:${o.style},ground:${o.ground}})"
 
     /** The driver's own car changed, came or went: the page asks for car.glb again. */
     const val CAR = "dashwheel.car()"
@@ -125,6 +127,9 @@ internal object World3DScript {
     fun look(light: Boolean): String = "dashwheel.look('${if (light) "Day" else "Night"}')"
 
     fun view(index: Int): String = "dashwheel.view('${VIEWS[index.mod(VIEWS.size)]}')"
+
+    /** A finger moved over the world, in parts of the tile's width: it turns round the car, and comes back by itself. */
+    fun swipe(dx: Float, dy: Float): String = String.format(Locale.US, "dashwheel.swipe(%.4f,%.4f)", dx, dy)
 
     const val STATE = "window.dashwheel?dashwheel.state():''"
 
@@ -240,8 +245,10 @@ private fun World3DPage(onGone: () -> Unit) {
                     (released as? WebView)?.destroy()
                 }
             )
-            // Over the page, not in it: a tap changes the view, and a swipe still turns the dashboard's page.
-            Box(Modifier.fillMaxSize().clickable(enabled = !flat, onClickLabel = stringResource(R.string.widgets_world3d_view)) { view = (view + 1) % World3DScript.VIEWS.size })
+            // Over the page, not in it: a tap changes the view, a swipe turns the world. The dashboard's pages turn from their edges (PageEdgeSwipes).
+            Box(Modifier.fillMaxSize().then(if (flat) Modifier else Modifier.pointerInput(web) {
+                detectDragGestures { change, drag -> change.consume(); web?.run(World3DScript.swipe(drag.x / size.width, drag.y / size.width)) }
+            }).clickable(enabled = !flat, onClickLabel = stringResource(R.string.widgets_world3d_view)) { view = (view + 1) % World3DScript.VIEWS.size })
             if (state == World3DState.READY) {
                 if (nav.active && nav.instruction.isNotBlank()) Turn(nav, Modifier.align(Alignment.TopCenter))
                 // Above the flat map's credits, which stand in that corner.
@@ -341,13 +348,16 @@ private fun Switch(flat: Boolean, modifier: Modifier, onPick: (Boolean) -> Unit)
 }
 
 /** What the driver chose for this tile: the quality ([AUTO] for the page to choose, else 0 the best to 2) and the heavy parts left on. */
-internal data class World3DOptions(val quality: Int = AUTO, val walls: Boolean = true, val sharp: Boolean = true, val shadows: Boolean = true, val car: Boolean = true, val style: Int = REAL) {
+internal data class World3DOptions(val quality: Int = AUTO, val walls: Boolean = true, val sharp: Boolean = true, val shadows: Boolean = true, val car: Boolean = true, val style: Int = REAL, val ground: Int = REDRAWN) {
     companion object {
         const val AUTO = -1
         /** How the world is drawn: as it looks, or as a cartoon (flat colours, light in steps). */
         const val REAL = 0
         const val CARTOON = 1
         const val MINIATURE = 2
+        /** What the ground is made of: clean materials laid where the aerial photo shows them, or that photo itself. */
+        const val REDRAWN = 0
+        const val PHOTO = 1
         private val FILE = PrefFile("world3d")
         private val QUALITY = FILE.int("quality", AUTO)
         private val WALLS = FILE.bool("walls", true)
@@ -355,11 +365,12 @@ internal data class World3DOptions(val quality: Int = AUTO, val walls: Boolean =
         private val SHADOWS = FILE.bool("shadows", true)
         private val CAR = FILE.bool("car", true)
         private val STYLE = FILE.int("style", REAL)
+        private val GROUND = FILE.int("ground", REDRAWN)
 
-        fun load(context: Context) = FILE.open(context).let { World3DOptions(it[QUALITY], it[WALLS], it[SHARP], it[SHADOWS], it[CAR], it[STYLE]) }
+        fun load(context: Context) = FILE.open(context).let { World3DOptions(it[QUALITY], it[WALLS], it[SHARP], it[SHADOWS], it[CAR], it[STYLE], it[GROUND]) }
 
         fun save(context: Context, o: World3DOptions) = FILE.edit(context) {
-            put(QUALITY, o.quality); put(WALLS, o.walls); put(SHARP, o.sharp); put(SHADOWS, o.shadows); put(CAR, o.car); put(STYLE, o.style)
+            put(QUALITY, o.quality); put(WALLS, o.walls); put(SHARP, o.sharp); put(SHADOWS, o.shadows); put(CAR, o.car); put(STYLE, o.style); put(GROUND, o.ground)
         }
     }
 }
@@ -384,6 +395,14 @@ private fun Options(o: World3DOptions, modifier: Modifier, onClose: () -> Unit, 
             for ((st, label) in listOf(World3DOptions.REAL to R.string.widgets_world3d_style_real, World3DOptions.CARTOON to R.string.widgets_world3d_style_cartoon, World3DOptions.MINIATURE to R.string.widgets_world3d_style_miniature)) Box(
                 Modifier.weight(1f).heightIn(min = DashSize.TouchPrimary).clip(DashShape.Medium)
                     .background(if (st == o.style) SIGN else androidx.compose.ui.graphics.Color.Transparent).clickable { onChange(o.copy(style = st)) },
+                contentAlignment = Alignment.Center
+            ) { Text(stringResource(label), color = SIGN_TEXT, style = MaterialTheme.typography.titleSmall, maxLines = 1) }
+        }
+        Text(stringResource(R.string.widgets_world3d_ground), color = SIGN_TEXT, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 8.dp))
+        Row {
+            for ((g, label) in listOf(World3DOptions.REDRAWN to R.string.widgets_world3d_ground_redrawn, World3DOptions.PHOTO to R.string.widgets_world3d_ground_photo)) Box(
+                Modifier.weight(1f).heightIn(min = DashSize.TouchPrimary).clip(DashShape.Medium)
+                    .background(if (g == o.ground) SIGN else androidx.compose.ui.graphics.Color.Transparent).clickable { onChange(o.copy(ground = g)) },
                 contentAlignment = Alignment.Center
             ) { Text(stringResource(label), color = SIGN_TEXT, style = MaterialTheme.typography.titleSmall, maxLines = 1) }
         }

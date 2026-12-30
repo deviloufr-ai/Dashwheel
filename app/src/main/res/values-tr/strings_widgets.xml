@@ -198,6 +198,9 @@
     <string name="widgets_world3d_style_real">Gerçekçi</string>
     <string name="widgets_world3d_style_cartoon">Çizgi film</string>
     <string name="widgets_world3d_style_miniature">Minyatür</string>
+    <string name="widgets_world3d_ground">Zemin</string>
+    <string name="widgets_world3d_ground_redrawn">Yeniden çizilmiş</string>
+    <string name="widgets_world3d_ground_photo">Hava fotoğrafı</string>
     <string name="widgets_world3d_opt_walls">Bahçe duvarları ve çitler</string>
     <string name="widgets_world3d_opt_sharp">Arabanın yanında net zemin</string>
     <string name="widgets_world3d_opt_shadows">Gölgeler</string>

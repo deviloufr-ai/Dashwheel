@@ -197,6 +197,9 @@
     <string name="widgets_world3d_style_real">Realistico</string>
     <string name="widgets_world3d_style_cartoon">Cartone</string>
     <string name="widgets_world3d_style_miniature">Miniatura</string>
+    <string name="widgets_world3d_ground">Suolo</string>
+    <string name="widgets_world3d_ground_redrawn">Ridisegnato</string>
+    <string name="widgets_world3d_ground_photo">Foto aerea</string>
     <string name="widgets_world3d_opt_walls">Muri e siepi dei giardini</string>
     <string name="widgets_world3d_opt_sharp">Terreno nitido vicino all\'auto</string>
     <string name="widgets_world3d_opt_shadows">Ombre</string>
