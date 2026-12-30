@@ -42,6 +42,7 @@ import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.EdgeInsets
 import com.mapbox.maps.MapInitOptions
 import com.mapbox.maps.MapView
+import com.mapbox.maps.SourceQueryOptions
 import com.mapbox.maps.Style
 import com.mapbox.maps.extension.style.expressions.generated.Expression
 import com.mapbox.maps.extension.style.layers.addLayer
@@ -86,7 +87,9 @@ import com.mapbox.maps.plugin.viewport.data.FollowPuckViewportStateOptions
 import com.mapbox.maps.plugin.viewport.data.ViewportStatusChangeReason
 import com.mapbox.maps.plugin.viewport.viewport
 import com.openauto.dash.vehicle.speedKmhFlow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.maplibre.navigation.core.models.DirectionsRoute
@@ -98,6 +101,7 @@ private const val ROUTE = "dw-route"
 private const val MARKS = "dw-marks"
 private const val RELIEF = "dw-relief"
 private const val TURNS = "dw-turns"
+private const val ROADS = "dw-roads"
 
 /** The speeds, km/h, where the camera changes its view of the car ([speedBand]). */
 private val SPEED_BOUNDS = intArrayOf(50, 90)
@@ -361,6 +365,32 @@ internal fun MapboxMap(
         push()
     }
 
+    // With no route to hold the car to, it is held on the road it drives: seen from 15 m, a GPS's few metres off put it on the pavement.
+    val roads = remember { RoadsNear() }
+    var raw by remember { mutableStateOf<Location?>(null) }
+    fun place(loc: Location): Location {
+        val heading = LocationFeed.headingDeg.value
+        val fix = shownFix(loc, guidedLineNow.value, heading)
+        val moved = fix.latitude != loc.latitude || fix.longitude != loc.longitude
+        val on = if (moved) null else roads.snap(loc.latitude, loc.longitude, fix.bearing.takeIf { fix.hasBearing() })
+        val shown = if (on == null) fix else Location(fix).apply { latitude = on.lat; longitude = on.lon; bearing = on.headingDeg }
+        fixes.put(shown)
+        return shown
+    }
+    fun readRoads(loc: Location) {
+        if (!roads.wantsReading(loc.latitude, loc.longitude)) return
+        roads.reading = true
+        map.querySourceFeatures(ROADS, SourceQueryOptions(listOf("road"), DRIVEN)) { answer ->
+            val found = answer.value.orEmpty().map { it.queriedFeature.feature }
+            scope.launch {
+                roads.lines = withContext(Dispatchers.Default) { roadsAround(found, loc.latitude, loc.longitude) }
+                roads.read(loc.latitude, loc.longitude)
+                // A parked car gets no new fix: the one it has is set right.
+                raw?.let(::place)
+            }
+        }
+    }
+
     // The arrow follows Dashwheel's own fixes ([LocationFeed]), as on MapLibre's map: no second GPS listener,
     // and none of a parked car's wander.
     val carModel = rememberCar3DModel()
@@ -376,9 +406,11 @@ internal fun MapboxMap(
         LocationFeed.location.collect { loc ->
             if (loc == null) return@collect
             val last = fixes.last
-            if (last != null && isWander(stillNow, loc.distanceTo(last), loc.accuracy)) return@collect
-            val shown = shownFix(loc, guidedLineNow.value, LocationFeed.headingDeg.value)
-            fixes.put(shown)
+            readRoads(loc)
+            // Against the GPS's own last place, not the one on the road.
+            if (raw?.let { isWander(stillNow, loc.distanceTo(it), loc.accuracy) } == true) return@collect
+            raw = loc
+            val shown = place(loc)
             // The guided line behind the car goes. Not with the car off the route, where the nearest place on it says little.
             guidedLineNow.value?.let { line ->
                 val at = line.locate(shown.latitude, shown.longitude)
@@ -404,6 +436,59 @@ internal fun MapboxMap(
 }
 
 /** What the panel has asked to see over the map: put back after each style load. */
+/** The roads a car drives on, of Mapbox Streets' classes: no path, no steps, no rail. */
+private val DRIVEN = Expression.fromRaw("""["match",["get","class"],["motorway","motorway_link","trunk","trunk_link","primary","primary_link","secondary","secondary_link","tertiary","tertiary_link","street","street_limited","service"],true,false]""")
+
+/** A road near the car, and whether it is driven only the way it is drawn. */
+internal class NearRoad(points: List<Pair<Double, Double>>, val oneWay: Boolean) { val line = RouteProgress(points) }
+
+/** The roads around the car, and where on them it is held when no route is guided. */
+internal class RoadsNear {
+    var lines: List<NearRoad> = emptyList()
+    var reading = false
+    private var at: Pair<Double, Double>? = null
+
+    /** The roads are read again every [READ_EVERY_M], and at each fix until some are found: their tiles may still be on the way. */
+    fun wantsReading(lat: Double, lon: Double): Boolean =
+        !reading && (lines.isEmpty() || at?.let { metres(it.first, it.second, lat, lon) > READ_EVERY_M } != false)
+
+    fun read(lat: Double, lon: Double) { at = lat to lon; reading = false }
+
+    /** The nearest road within [OFF_M] going the car's way; null with none, or with no [headingDeg] to tell the way by. */
+    fun snap(lat: Double, lon: Double, headingDeg: Float?): RouteProgress.Snapped? {
+        if (headingDeg == null) return null
+        return lines.flatMap { road ->
+            listOfNotNull(
+                road.line.snap(lat, lon, headingDeg),
+                if (road.oneWay) null else road.line.snap(lat, lon, (headingDeg + 180f).mod(360f))?.let { it.copy(headingDeg = (it.headingDeg + 180f).mod(360f)) }
+            )
+        }.map { it to metres(lat, lon, it.lat, it.lon) }.filter { it.second <= OFF_M }.minByOrNull { it.second }?.first
+    }
+
+    companion object {
+        /** A GPS's usual error. Further off, the car is in a yard or a field, and shows there. */
+        const val OFF_M = 15.0
+        const val READ_EVERY_M = 40.0
+        /** Kept around the car: more than [READ_EVERY_M], for a fix or two while the next ones are read. */
+        const val KEEP_M = 120.0
+
+        fun metres(aLat: Double, aLon: Double, bLat: Double, bLon: Double): Double =
+            Math.hypot((bLat - aLat) * 111_320.0, (bLon - aLon) * 111_320.0 * kotlin.math.cos(Math.toRadians(aLat)))
+    }
+}
+
+/** Of the map's [found] roads, those passing within [RoadsNear.KEEP_M] of the car. */
+private fun roadsAround(found: List<com.mapbox.geojson.Feature>, lat: Double, lon: Double): List<NearRoad> = found.flatMap { road ->
+    val lines = when (val g = road.geometry()) {
+        is LineString -> listOf(g.coordinates())
+        is com.mapbox.geojson.MultiLineString -> g.coordinates()
+        else -> emptyList()
+    }
+    val oneWay = road.hasProperty("oneway") && road.getStringProperty("oneway") == "true"
+    lines.filter { it.size > 1 }.map { line -> NearRoad(line.map { it.latitude() to it.longitude() }, oneWay) }
+        .filter { it.line.locate(lat, lon).offM <= RoadsNear.KEEP_M }
+}
+
 private class Drawn {
     var route: List<Point> = emptyList()
     /** How far along the guided route its line now starts, in metres. */
@@ -512,6 +597,16 @@ private class FeedFixes : LocationProvider {
  * of Mapbox Standard (over its roads, under its names), and lit by themselves, not by its night.
  */
 private fun addOwnLayers(style: Style) {
+    // The roads' lines, for the car to be held on ([RoadsNear]): Mapbox only reads a source some layer shows, hence one too faint to see.
+    runCatching {
+        style.addSource(vectorSource(ROADS) { url("mapbox://mapbox.mapbox-streets-v8") })
+        style.addLayer(lineLayer(ROADS, ROADS) {
+            sourceLayer("road")
+            slot("bottom")
+            lineWidth(1.0)
+            lineOpacity(0.01)
+        })
+    }
     runCatching {
         style.addSource(vectorSource(TRAFFIC) { url("mapbox://mapbox.mapbox-traffic-v1") })
         style.addLayer(lineLayer(TRAFFIC, TRAFFIC) {
