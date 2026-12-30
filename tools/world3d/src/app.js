@@ -272,11 +272,15 @@ worker.onmessage=({data:m})=>{if(m.run!==run)return;
  const t=new T.Texture(m.bmp);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;t.onUpdate=()=>{const i=t.image;if(i.close){t.onUpdate=null;setTimeout(()=>{t.image={width:i.width,height:i.height};i.close()},0)}};
  const G=new T.Group(),ground=new T.Mesh(g,groundM(t,m.src.photo)),road=new T.Mesh(geo(m.road),roadM),bg=geo(m.mesh),bl=new T.Mesh(bg,wallM);bg.setAttribute('lay',new T.BufferAttribute(new Float32Array(m.mesh.p.length/3).fill(-1),1));
  ground.receiveShadow=road.receiveShadow=bl.receiveShadow=bl.castShadow=true;road.renderOrder=1;G.add(ground,road,bl);scene.add(G);
- Object.assign(c,{g:G,tex:t,x0:m.x0,z0:m.z0,S:m.S,H:m.H,occ:m.occ,crop:m.crop,animals:m.animals,turb:m.turb,lab:m.lab,src:m.src,rp:m.rp,M:m.M,inst:m.inst,nb:m.nb,nt:m.nt,bd:m.bd,wl:m.wl,wb:m.wb,bl});wallPics.match(c,world);sink();signs(c);
+ Object.assign(c,{g:G,tex:t,x0:m.x0,z0:m.z0,S:m.S,H:m.H,occ:m.occ,crop:m.crop,animals:m.animals,turb:m.turb,lab:m.lab,src:m.src,rp:m.rp,M:m.M,inst:m.inst,nb:m.nb,nt:m.nt,bd:m.bd,wl:m.wl,wb:m.wb,bl});wallPics.match(c,world);sink();signs(c);landmarks(c,m.lm);
  for(let i=0;i<m.ri.length;i++){rt.y[m.ri[i]]=m.ry[i];rt.rk[m.ri[i]]=m.rk[i];rt.ro[m.ri[i]]=m.ro[i]}if(LIVE)index(c),fill(c);dress(c);origin=null;place();life(0);$('wait').hidden=true};
 worker.onerror=e=>{console.warn(e.message);trouble()};
 const retry=new Map();
-function drop(c){if(!c.g)return;scene.remove(c.g);c.g.traverse(m=>{if(!m.geometry)return;if(m.geometry.index===gridIx)m.geometry.setIndex(null);m.geometry.dispose()});c.g.children[0].material.dispose();c.tex.image?.close?.();c.tex.dispose();for(const g of c.signs||[]){g.material.map.dispose();g.material.dispose()}}
+// Landmarks with a model of their own (make_models.mjs), at the ground's height; each is read once and kept. A test page carries them inside itself (window.__models).
+const LMK=new Map();
+function landmarks(c,l){c.lm=[];for(const[id,x,y,z]of l||[]){let p=LMK.get(id);if(!p)LMK.set(id,p=new GLTFLoader().loadAsync(window.__models?.[id]||`models/${id}.glb`).then(g=>{g.scene.traverse(o=>{if(!o.isMesh)return;const a=o.material;o.material=new T.MeshLambertMaterial({map:a.map,color:a.color,vertexColors:a.vertexColors,side:a.side,transparent:a.transparent,opacity:a.opacity,alphaTest:a.alphaTest});if(a.map)a.map.anisotropy=4;o.castShadow=o.receiveShadow=true});return g.scene}));
+  p.then(o=>{if(![...chunks.values()].includes(c))return;const g=new T.Group();g.position.set(x,y,z);g.add(o);g.userData.at=[x,y,z];c.lm.push(g);scene.add(g);place()}).catch(e=>{LMK.delete(id);console.warn('landmark',id,e)})}}
+function drop(c){if(!c.g)return;for(const g of c.lm||[])scene.remove(g);c.lm=[];scene.remove(c.g);c.g.traverse(m=>{if(!m.geometry)return;if(m.geometry.index===gridIx)m.geometry.setIndex(null);m.geometry.dispose()});c.g.children[0].material.dispose();c.tex.image?.close?.();c.tex.dispose();for(const g of c.signs||[]){g.material.map.dispose();g.material.dispose()}}
 const trouble=()=>{if(LIVE){L.off=true;return}$('wait').hidden=false;$('wait').textContent='The live map did not load. Check the connection, and open this file in Chrome, not in a chat preview.'};
 function need(){if(!rt||!tiles)return;const s=TSZ(),want=new Map(),bx=W.ox*2**14,by=W.oy*2**14,add=(x,z,pr)=>{const k=(Math.floor(bx+x/s))+'/'+(Math.floor(by+z/s));if(!want.has(k)||want.get(k)>pr)want.set(k,pr)};
  const x=pose.x,z=pose.z,r=[420,330,240,160][lv];add(x,z,0);for(const d of(lv>2?[250]:lv>1?[250,700]:[250,700,1200]))if(rt.free)add(x+Math.sin(S.hd)*d,z-Math.cos(S.hd)*d,d);else if(S.d+d<rt.len+200)add(smp(rt.x,S.d+d),smp(rt.z,S.d+d),d);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]])add(x+a*r,z+b*r,900);
@@ -317,7 +321,7 @@ function changed(items,added){pack=items;const n=512,D=new Uint8Array(n*n*4*Math
 
 /* ---------- plants around the camera ---------- */
 let origin=null,gAt=null;const MM=new T.Matrix4(),QQ=new T.Quaternion(),UP=new T.Vector3(0,1,0),PV=new T.Vector3(),SV=new T.Vector3();
-function place(){if(!rt)return;near0.place(W,pose.x,pose.z);for(const c of chunks.values())if(c.g)c.g.position.set(c.x0-pose.x,-pose.y,c.z0-pose.z);if(farM)farM.position.set(farM.userData.x-pose.x,-pose.y,farM.userData.z-pose.z);
+function place(){if(!rt)return;near0.place(W,pose.x,pose.z);for(const c of chunks.values())if(c.g){c.g.position.set(c.x0-pose.x,-pose.y,c.z0-pose.z);for(const g of c.lm||[]){const p=g.userData.at;g.position.set(p[0]-pose.x,p[1]-pose.y,p[2]-pose.z)}}if(farM)farM.position.set(farM.userData.x-pose.x,-pose.y,farM.userData.z-pose.z);
  if(!origin||Math.hypot(origin[0]-pose.x,origin[1]-pose.z)>18||Math.abs(wrap(origin[3]-S.hd-orb.a))>.5)sow();
  for(const m of[...near,...farT])m.position.set(origin[0]-pose.x,origin[2]-pose.y,origin[1]-pose.z);
  if(LV[lv].grass&&(!gAt||Math.hypot(gAt[0]-pose.x,gAt[1]-pose.z)>7))tufts();grass.visible=!!LV[lv].grass&&S.view==='close';if(gAt)grass.position.set(gAt[0]-pose.x,gAt[2]-pose.y,gAt[1]-pose.z)}

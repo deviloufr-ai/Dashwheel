@@ -214,3 +214,10 @@ LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
 NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+== Landmark models (models/*.glb) ==
+From the 3D Model Repository, https://3dmr.eu (each file's name is its number there), under CC0 1.0, made lighter for this app.
+Made by their author from IGN's LiDAR HD, MNS and RGE ALTI (Licence Ouverte 2.0, November and December 2026) and OpenStreetMap
+footprints (© OpenStreetMap contributors, ODbL). Scripts: https://github.com/ysimonx/3dmr-landmarks
+
+== Wall colours by city ==
+Measured on Panoramax pictures under Licence Ouverte 2.0 (Etalab), by the cities, their contractors and IGN, December 2026.

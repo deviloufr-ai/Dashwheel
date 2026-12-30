@@ -81,6 +81,7 @@ private const val TAG = "World3D"
 
 /** The page is served from the app's own assets under this address: a real origin, which its worker and its map requests need. */
 private const val HOST = "appassets.androidplatform.net"
+private val LANDMARK = Regex("/world3d/models/(\\d{1,6})\\.glb")
 private const val PAGE = "https://$HOST/world3d/index.html#live"
 
 /** A fix older than this says where the car was, not how fast it goes. */
@@ -302,6 +303,10 @@ private fun worldView(context: Context, onGone: () -> Unit): WebView? = runCatch
                 // The driver's own car in 3D, when a car pack brought one.
                 if (request.url.path == "/world3d/car.glb") MyCarLook.shown.value?.model?.let { file ->
                     runCatching { file.inputStream() }.getOrNull()?.let { return WebResourceResponse("model/gltf-binary", null, it) }
+                }
+                // Landmarks with a model of their own (tools/world3d/make_models.mjs).
+                request.url.path?.let { LANDMARK.matchEntire(it) }?.let { m ->
+                    runCatching { context.assets.open("world3d/models/${m.groupValues[1]}.glb") }.getOrNull()?.let { return WebResourceResponse("model/gltf-binary", null, it) }
                 }
                 val page = if (request.url.path == "/world3d/index.html") runCatching { context.assets.open("world3d/index.html") }.getOrNull() else null
                 return if (page != null) WebResourceResponse("text/html", "utf-8", page) else WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), null)

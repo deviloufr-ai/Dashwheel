@@ -14,5 +14,9 @@ const script = `const __W=${JSON.stringify(worker)};\n${app}`.replace(/<\/script
 const lib = f => fs.readFileSync(new URL(`node_modules/maplibre-gl/dist/${f}`, here), 'utf8').replace(/<\/script/gi, '<\\/script').replace(/\/[/*]# sourceMappingURL.*$/gm, '')
 const page = fs.readFileSync(new URL('src/index.html', here), 'utf8').replace('/*APP*/', () => script)
   .replace('/*MLCSS*/', () => lib('maplibre-gl.css')).replace('/*ML*/', () => lib('maplibre-gl.js'))
+  // MODELS=1: a page to hand over on its own, with the landmarks' models inside
+  .replace('<script', () => { if (!process.env.MODELS) return '<script'
+    const dir = new URL('../../app/src/main/assets/world3d/models/', here)
+    return `<script>window.__models=${JSON.stringify(Object.fromEntries(fs.readdirSync(dir).map(f => [parseInt(f), 'data:model/gltf-binary;base64,' + fs.readFileSync(new URL(f, dir)).toString('base64')])))}</script>\n<script` })
 fs.writeFileSync(process.argv[2] ?? new URL('../../app/src/main/assets/world3d/index.html', here), page)
 console.log(`${(page.length / 1e6).toFixed(2)} MB`)

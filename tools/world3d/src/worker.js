@@ -3,6 +3,7 @@
 import Pbf from 'pbf';
 import {VectorTile, classifyRings} from '@mapbox/vector-tile';
 import earcut from 'earcut';
+import MODELS from './models.json';
 
 let W; // {ox,oy,K,S,tiles,dem,route}
 const N=2**14, DN=2**12*256;
@@ -23,15 +24,21 @@ async function get(url,kind){while(busy>=12)await new Promise(r=>waitQ.push(r));
 const lonlat=(x,z)=>{const a=x/W.K+W.ox,b=z/W.K+W.oy;return[a*360-180,Math.atan(Math.sinh(Math.PI*(1-2*b)))*180/Math.PI]};
 const toW=p=>{const a=(p[0]+180)/360,f=p[1]*Math.PI/180,b=(1-Math.log(Math.tan(f)+1/Math.cos(f))/Math.PI)/2;return[(a-W.ox)*W.K,(b-W.oy)*W.K,p[2]]};
 async function wfs(layer,props,x0,z0,x1,z1){const[w,n]=lonlat(x0,z0),[e,s]=lonlat(x1,z1);const j=await get(`${IGN}wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=${layer}&OUTPUTFORMAT=application/json&COUNT=5000&SRSNAME=EPSG:4326&PROPERTYNAME=${props}&BBOX=${w.toFixed(6)},${s.toFixed(6)},${e.toFixed(6)},${n.toFixed(6)},CRS:84`,'json');return j.features.filter(f=>f.geometry)}
+// Landmarks with a model of their own (make_models.mjs) that reach into a square: where each stands, and whether it covers a place.
+const landmarks=(x0,z0,S)=>MODELS.map(m=>{const[x,z]=toW([m.lon,m.lat]);if(x+m.x0>x0+S||z+m.z0>z0+S||x+m.x0+m.nx*m.c<x0||z+m.z0+m.nz*m.c<z0)return null;const b=m.bits||(m.bits=Uint8Array.from(atob(m.b),c=>c.charCodeAt(0)));
+  return{id:m.id,x,z,m,on(u,v){const i=Math.floor((u-x-m.x0)/m.c),j=Math.floor((v-z-m.z0)/m.c),k=j*m.nx+i;return i>=0&&j>=0&&i<m.nx&&j<m.nz&&!!(b[k>>3]&1<<(k&7))}}}).filter(Boolean);
 const polysOf=g=>(g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[]).map(p=>p.map(r=>r.map(toW)));
 const linesOf=g=>(g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[]).map(l=>l.map(toW));
 // The page's quality, 0 the best: at the lowest the plots and the laser survey are left out, so a slow screen loads and draws what it did before them.
 let Q=1;
 function ign(tx,ty,hi){const S=W.S,x0=(tx/N-W.ox)*W.K,z0=(ty/N-W.oy)*W.K,x1=x0+S,z1=z0+S,[lo,la]=lonlat(x0,z0);
-  return(async()=>{if(lo<-5.3||lo>9.7||la<41.2||la>51.2)return null;const f=(l,p,m=0)=>wfs(l,p,x0-m,z0-m,x1+m,z1+m).catch(e=>null),B='BDTOPO_V3:';
-    const[bat,veg,rpg,pts,pyl,wire,road,tank]=await Promise.all([f(B+'batiment','nature,usage_1,usage_2,construction_legere,nombre_d_etages,materiaux_des_murs,materiaux_de_la_toiture,hauteur,altitude_minimale_sol,altitude_maximale_toit,altitude_minimale_toit,geometrie'),f(B+'zone_de_vegetation','nature,geometrie'),f('RPG.LATEST:parcelles_graphiques','code_cultu,code_group,geom'),f(B+'construction_ponctuelle','nature,nature_detaillee,hauteur,geometrie'),f(B+'pylone','hauteur,geometrie'),f(B+'ligne_electrique','voltage,geometrie'),f(B+'troncon_de_route','nature,largeur_de_chaussee,nombre_de_voies,position_par_rapport_au_sol,geometrie',45),f(B+'reservoir','nature,hauteur,geometrie')]);
+  return(async()=>{if(lo<-5.3||lo>9.7||la<41.2||la>51.2)return null;const f=(l,p,m=0)=>wfs(l,p,x0-m,z0-m,x1+m,z1+m).catch(e=>null),B='BDTOPO_V3:',BAT='nature,usage_1,usage_2,construction_legere,nombre_d_etages,materiaux_des_murs,materiaux_de_la_toiture,hauteur,altitude_minimale_sol,altitude_maximale_toit,altitude_minimale_toit,geometrie';
+    let[bat,veg,rpg,pts,pyl,wire,road,tank]=await Promise.all([f(B+'batiment',BAT),f(B+'zone_de_vegetation','nature,geometrie'),f('RPG.LATEST:parcelles_graphiques','code_cultu,code_group,geom'),f(B+'construction_ponctuelle','nature,nature_detaillee,hauteur,geometrie'),f(B+'pylone','hauteur,geometrie'),f(B+'ligne_electrique','voltage,geometrie'),f(B+'troncon_de_route','nature,largeur_de_chaussee,nombre_de_voies,position_par_rapport_au_sol,geometrie',45),f(B+'reservoir','nature,hauteur,geometrie')]);
     // the land registry's plots, a quarter of the square at a time: a town's quarter stays under the 5000 a request gives
-    const h=S/2,par=Q>1?[]:(await Promise.all([[0,0],[h,0],[0,h],[h,h]].map(([i,j])=>wfs('CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle','geom',x0+i,z0+j,x0+i+h,z0+j+h).catch(()=>[])))).flat();
+    const h=S/2,Q4=[[0,0],[h,0],[0,h],[h,h]];
+    /* Rule: a request gives 5000 buildings at most, and the middle of Marseille has more in a square: most of its houses were missing. When it is full, ask by quarters; one on a line comes twice and is kept once. */
+    if(bat&&bat.length>4900){const P=await Promise.all(Q4.map(([i,j])=>wfs(B+'batiment',BAT,x0+i,z0+j,x0+i+h,z0+j+h).catch(()=>[])));bat=[...new Map([bat,...P].flat().map(f=>[f.id,f])).values()]}
+    const par=Q>1?[]:(await Promise.all(Q4.map(([i,j])=>wfs('CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle','geom',x0+i,z0+j,x0+i+h,z0+j+h).catch(()=>[])))).flat();
     if(bat&&Q<=1)await Promise.all(bat.filter(f=>LASER(f.properties)).map(f=>[f,polysOf(f.geometry).map(P=>P[0])]).filter(([,R])=>R.length===1&&Math.abs(area(R[0]))>=150).sort((a,b)=>Math.abs(area(b[1][0]))-Math.abs(area(a[1][0]))).slice(0,8).map(async([f,R])=>{f.properties.g=await surveyed(bounds(R[0])).catch(()=>null)}));
     return{bat,veg,rpg,pts,pyl,wire,road,tank,par}})()}
 // The buildings worth their measured shape: churches, castles, monuments, and large ones the record has no height for.
@@ -335,6 +342,10 @@ async function build(tx,ty,hi,P){
     I.had=true;I.bat=null;/* Rule: a town block whose roof was not measured (most of Strasbourg) has the pitched roof its recorded tiles or slates need; one with no record goes with most of the square's recorded blocks. It rises as much as the nearest measured block does: neighbours are built alike. */
     let up=0;for(const b of blds)if(b.h>=10&&b.ign.roof>'0')up+=/[12]/.test(b.ign.roof)?1:-1;const rs=blds.filter(b=>b.h>=10&&b.ign.rise>.7&&b.ign.rise<8),mid=b=>{let d=1e9,v=3;for(const q of rs){const e=Math.hypot(q.r[0][0][0]-b.r[0][0][0],q.r[0][0][1]-b.r[0][0][1]);if(e<d){d=e;v=q.ign.rise}}return v};
     for(const b of blds)if(b.ign.rise==null){const g=b.ign;g.rise=b.h>=10&&(/[12]/.test(g.roof)||!(g.roof>'0')&&up>0&&!/Industriel/.test(g.use))?mid(b):b.h<14&&!/Industriel|Commercial/.test(g.use)?2.2:0}}
+  /* Rule: a landmark with a model of its own takes the place of the buildings drawn there: those at least half under it. */
+  const LM=landmarks(x0,z0,S),under=(x,z)=>LM.some(l=>l.on(x,z));
+  if(LM.length)blds=blds.filter(b=>{const q=bounds(b.r[0]);let n=0,c=0;for(let i=0;i<9;i++)for(let j=0;j<9;j++){const x=mix(q[0],q[2],(i+.5)/9),z=mix(q[1],q[3],(j+.5)/9);if(inside(x,z,b.r)){n++;if(under(x,z))c++}}return!n||c<n/2});
+  for(const l of LM)for(let j=0;j<l.m.nz;j++)for(let i=0;i<l.m.nx;i++){const x=l.x+l.m.x0+(i+.5)*l.m.c,z=l.z+l.m.z0+(j+.5)*l.m.c;if(l.on(x,z))cells(x,z,1.5,k=>occ[k]=1)}
   /* Rule: the record says what a wall is built of, not what shows. Brick shows in the north of France, round Toulouse and beyond the borders; elsewhere it is nearly always rendered (Strasbourg came out all red, its street photos are cream and pink). brk: how often a wall not on record shows brick. */
   {const[lo,la]=lonlat(x0+S/2,z0+S/2),brk=!blds.some(b=>b.ign)||la>49.2&&lo<4.6?.42:la>42.9&&la<44.3&&lo>.6&&lo<2.2?.35:.04,tc=townColours(lo,la);for(const b of blds){b.brk=brk;b.tc=tc}}
   if(px)for(const b of blds){const o=b.r[0],bb=bounds(o),c=[];for(let i=1;i<5;i++)for(let j=1;j<5;j++){const x=mix(bb[0],bb[2],i/5),z=mix(bb[1],bb[3],j/5);if(inside(x,z,[o]))c.push(shot(x,z))}if(c.length>2){c.sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);const k=c.slice(c.length*.35|0,Math.ceil(c.length*.85)),m=[0,1,2].map(t=>k.reduce((s,q)=>s+q[t],0)/k.length);if(!(m[1]>m[0]*1.08&&m[1]>m[2]*1.1))b.roof=m.map(v=>clamp(v*1.02+4,34,226))}}
@@ -342,7 +353,7 @@ async function build(tx,ty,hi,P){
   {const P=blds.map((_,i)=>i),find=i=>{while(P[i]!==i)i=P[i]=P[P[i]];return i},at0=new Map(),n=blds.map(()=>0);blds.forEach((b,i)=>{for(const v of b.r[0]){const k=Math.round(v[0]*2)+','+Math.round(v[1]*2);if(at0.has(k))P[find(i)]=find(at0.get(k));else at0.set(k,i)}});blds.forEach((b,i)=>n[find(i)]++);blds.forEach((b,i)=>{const f=find(i);if(n[f]>1)b.gs=Math.round(blds[f].r[0][0][0]*7)*92821^Math.round(blds[f].r[0][0][1]*7)*68917|1})}
   for(const b of blds){const v0=m.k,w0=wl.length/8,f=building(m,b,hAt,inb,wl,(x,z)=>at(front,x,z));if(!f)continue;nb++;bd.push(v0,m.k,f.mat,f.cx,f.cz);for(let i=w0;i<wl.length/8;i++)wb.push(bd.length/5-1);foot.push(b.r[0]);const g=f.bb;for(let z=g[1]-1.5;z<=g[3]+2;z+=G)for(let x=g[0]-1.5;x<=g[2]+2;x+=G)cells(x,z,.6,k=>occ[k]=1)}
   // what the laser survey saw standing, where the plots are small: walls, hedges, bushes, and whether a tree is there
-  const LZ=I&&I.par&&I.par.length?await fences(I.par,x0,z0,inb,(x,z)=>at(front,x,z),7000).catch(()=>null)||{walls:[],sq:[],h:()=>null}:{walls:[],sq:[],h:()=>null};
+  const LZ=I&&I.par&&I.par.length?await fences(I.par,x0,z0,(x,z)=>inb(x,z)&&!under(x,z),(x,z)=>at(front,x,z),7000).catch(()=>null)||{walls:[],sq:[],h:()=>null}:{walls:[],sq:[],h:()=>null};
   const put=(x,z,t,s)=>{if(t!==3){const h=LZ.h(x,z);if(h!=null&&h<2.5)return}let c=0;if(px){const q=shot(x,z),l=q[0]+q[1]+q[2]||1;c=1+(clamp(q[0]/l*3,.55,1.35)*100|0)*256+(clamp(q[2]/l*3,.35,1.2)*100|0)}inst.push(x-x0,hAt(x,z),z-z0,s,rand(),t,c);nt++}; // t: 0 broadleaf 1 tall 2 conifer 3 bush
 
   const seen=Q>1?[]:SEEN.filter(p=>p[1]>=x0-5&&p[2]>=z0-5&&p[1]<x0+S+5&&p[2]<z0+S+5),seenLamps=seen.filter(p=>p[0]==='lamp');
@@ -506,7 +517,7 @@ async function build(tx,ty,hi,P){
   const rp=[];for(const l of roads)if(l.rank>=0){const w=l.w/2,o=l.rank>=5?-w+1.05+3.5*(Math.floor((2*w-3.3)/3.5+.001)-.5):l.ramp?0:l.one?w*.3:Math.min(1.9,w*.48);for(const q of l.q)if(inb(q.x,q.z,12))rp.push(q.x-x0,q.y+.12,q.z-z0,q.tx,q.tz,o,l.rank,l.one||l.rank>=5||l.ramp?1:0)}
   /* How built-up the ground is, 255 at a building down to 0 at 45 m from any: ground that is not green is a yard or a pavement there, and a field elsewhere. shortcut: a neighbour square's buildings are not counted, a line of 45 m at most may show at a square's edge. */
   const tw=new Uint8Array(V*V);for(const b of blds){const e=bounds(b.r[0]),i0=Math.max(0,Math.ceil((e[0]-45-x0)/cs)),i1=Math.min(n,Math.floor((e[2]+45-x0)/cs)),j0=Math.max(0,Math.ceil((e[1]-45-z0)/cs)),j1=Math.min(n,Math.floor((e[3]+45-z0)/cs));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=x0+i*cs,z=z0+j*cs,d=Math.hypot(Math.max(e[0]-x,0,x-e[2]),Math.max(e[1]-z,0,z-e[3])),t=255*Math.max(0,1-d/45);if(t>tw[j*V+i])tw[j*V+i]=t}}
-  return{x0,z0,S,H,nr,tw,bmp,occ,crop,M,rp:new Float32Array(rp),animals:new Float32Array(animals),turb:new Float32Array(turb),lab,src:{ign:!!(I&&I.had),photo:!!photo},ro:new Float32Array(ro),mesh:m.out(),road:rm.out(),inst:new Float32Array(inst),nb,nt,nf,bd:new Float64Array(bd),wl:new Float32Array(wl),wb:new Uint32Array(wb),ri:new Uint32Array(idx),ry:new Float32Array(ys),rk:new Float32Array(rk)}}
+  return{lm:LM.filter(l=>inb(l.x,l.z)).map(l=>[l.id,l.x,hAt(l.x,l.z),l.z]),x0,z0,S,H,nr,tw,bmp,occ,crop,M,rp:new Float32Array(rp),animals:new Float32Array(animals),turb:new Float32Array(turb),lab,src:{ign:!!(I&&I.had),photo:!!photo},ro:new Float32Array(ro),mesh:m.out(),road:rm.out(),inst:new Float32Array(inst),nb,nt,nf,bd:new Float64Array(bd),wl:new Float32Array(wl),wb:new Uint32Array(wb),ri:new Uint32Array(idx),ry:new Float32Array(ys),rk:new Float32Array(rk)}}
 
 async function far(cx,cz){const R=9600,n=96,cs=R*2/n,V=n+1,h=await elevation(cx-R,cz-R,R*2,4),H=new Float32Array(V*V);for(let j=0;j<V;j++)for(let i=0;i<V;i++)H[j*V+i]=h(cx-R+i*cs,cz-R+j*cs);return{H,cx,cz,R,n}}
 
