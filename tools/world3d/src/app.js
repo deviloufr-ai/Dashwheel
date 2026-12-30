@@ -108,9 +108,13 @@ const roadM=patch(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:tru
  s=>rep(s,'#include <common>','#include <common>\nvarying vec4 vA;varying vec3 vV;uniform float uN,uWet,uT;uniform vec3 uSky;vec3 gGlow;\n'+NOISE+'float ln(float x,float c,float h,float w){float v=max(h,w*.6);return (1.-smoothstep(v-w,v+w,abs(x-c)))*min(1.,h/v*1.15);}',
  '#include <color_fragment>',`#include <color_fragment>
  gGlow=vec3(0.);diffuseColor.rgb=pow(diffuseColor.rgb,vec3(1.75));float M=floor(vA.z+.5),hw=vA.w;vec2 q=vA.xy;float wx=fwidth(q.x)*.75+.002,wy=fwidth(q.y)+.01;vec3 c=diffuseColor.rgb;
- float g=vn(q*vec2(9.,9.)),n=fbm(q*vec2(.8,.13)+3.);float nr=clamp(1.-wy*3.,0.,1.);
- c*=.84+.3*n;c*=1.+(h21(floor(q*42.))-.5)*.16*nr;c*=1.+(g-.5)*.1;
- if(M<3.||M==5.){float lane=M==1.?abs(abs(q.x+.35)-1.8):abs(abs(q.x)-hw*.5);c*=1.-.1*(1.-smoothstep(.25,.95,abs(lane-.75)));
+ vec2 qn=vec2(q.x,mod(q.y,64.)); /* the noise loses its grain into streaks a kilometre along a road: started again every 64 m */
+ float g=vn(qn*9.),n=fbm(qn*.3+3.);float nr=clamp(1.-wy*3.,0.,1.);
+ c*=.7+.22*n;c*=1.+(h21(mod(floor(q*42.),97.))-.5)*.2*nr;c*=1.+(g-.5)*.12; /* tarmac: dark, in soft blotches with its grit, not in streaks */
+ if(M<3.||M==5.){
+   /* a road that has lived: a darker patch of new tarmac now and then, and a crack sealed with tar wandering along it */
+   vec2 pc=mod(floor(vec2((q.x+hw)/2.7,q.y/9.)),89.),pf=fract(vec2((q.x+hw)/2.7,q.y/9.));float pl=.3+.6*h21(pc+3.);c*=1.-.17*nr*step(.84,h21(pc+7.))*step(.07,pf.x)*step(pf.x,.93)*step(.06,pf.y)*step(pf.y,pl);
+   float cs=mod(floor(q.y/37.),50.),cr=abs(q.x-(h21(vec2(cs,1.))-.5)*hw*1.3-(vn(vec2(mod(q.y,592.)*.15,cs))-.5)*.5);c*=1.-.3*nr*step(.6,h21(vec2(cs,5.)))*(1.-smoothstep(.01,.03+wx,cr));float lane=M==1.?abs(abs(q.x+.35)-1.8):abs(abs(q.x)-hw*.5);c*=1.-.1*(1.-smoothstep(.25,.95,abs(lane-.75)));
    float edge=0.;
    if(M==1.){float le=-hw+1.05,nl=floor((2.*hw-3.3)/3.5+.001);edge=ln(q.x,le,.11,wx);float d=fract(q.y/13.),e=wy/13.;for(float k=1.;k<nl;k+=1.)edge+=ln(q.x,le+3.5*k,.075,wx)*mix(smoothstep(0.,e,d)*(1.-smoothstep(3./13.,3./13.+e,d)),3./13.,clamp(e*4.-.4,0.,1.));float r=fract(q.y/52.);edge+=ln(q.x,le+3.5*nl,.12,wx)*step(r,39./52.);}
    else if(M==0.){float d=fract(q.y/13.),e=wy/13.;edge=ln(q.x,0.,.065,wx)*max(smoothstep(.1,.3,vA.z-M),mix(smoothstep(0.,e,d)*(1.-smoothstep(3./13.,3./13.+e,d)),3./13.,clamp(e*4.-.4,0.,1.)));edge+=ln(abs(q.x),hw-.22,.07,wx)*step(fract(q.y/6.5),.47);}

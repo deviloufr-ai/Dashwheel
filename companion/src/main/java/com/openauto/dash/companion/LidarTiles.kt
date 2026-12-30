@@ -41,6 +41,7 @@ internal object LidarTiles {
     /** The squares about ([lat], [lon]): from the phone's own copy, or asked of IGN, one at a time. Bumps [StreetProps.version] when one comes. */
     fun need(context: Context, lat: Double, lon: Double) {
         load(context)
+        StreetProps.load(context)
         val (x, y) = tile(lat, lon)
         for (dy in -1..1) for (dx in -1..1) {
             val key = key(x + dx, y + dy)
@@ -100,6 +101,8 @@ internal object LidarTiles {
             asking -= key
             if (points == null) failedAt = SystemClock.elapsedRealtime() else { squares[key] = points; grid?.let { roofs[key] = it } }
         }
+        // The poles go on to the car's World in 3D with what Gemini saw: its own copy of the survey is too coarse to hold one.
+        points?.filter { it.kind == Props.UTILITY_POLE }?.takeIf { it.isNotEmpty() }?.let(StreetProps::seen)
         if (!points.isNullOrEmpty() || (points != null && grid != null)) StreetProps.changed()
     }
 

@@ -333,6 +333,7 @@ async function build(tx,ty,hi,P){
   // Gemini's own where the laser has nothing near (outside France, or a fence too thin for it): a usual height then. Its lamps, which nothing else knows of.
   for(const p of seen){const[k,x,z,t,l,c]=p;if(x<x0||z<z0||x>=x0+S||z>=z0+S||at(rid,x,z))continue;const y=hAt(x,z);
     if(k==='lamp'){lampAt(x,z,y,Math.sin(t*Math.PI/180),-Math.cos(t*Math.PI/180));continue}
+    if(k==='pole'){if(!at(occ,x,z)){m.box(x,z,1,0,.11,.11,y-.4,y+8,[92,78,62]);m.box(x,z,1,0,.6,.04,y+7.5,y+7.6,[92,78,62])}continue} /* a wooden power or phone pole the phone found in the laser survey, its crossarm on top; not one that falls on a house */
     if(!runs.includes(p)||by(x,z,mids))continue;const lh=LZ.h(x,z),h=lh>=.5&&lh<=3?lh:k==='wall'?1.2:k==='fence'?1.2:1.4,ux=Math.sin(t*Math.PI/180),uz=-Math.cos(t*Math.PI/180);
     // The phone places these to a few metres: one that would stand on the road or its edge, or a short one all alone, is a misplaced one, left out.
     let bad=l<5&&!runs.some(o=>o!==p&&Math.hypot(o[1]-x,o[2]-z)<l/2+6)&&!LZ.walls.some(w=>Math.hypot((w[0]+w[2])/2-x,(w[1]+w[3])/2-z)<l/2+6);for(let a=-1;a<=1&&!bad;a+=.5)for(const o of[-1.5,0,1.5])if(at(rid,x+ux*a*l/2-uz*o,z+uz*a*l/2+ux*o)){bad=true;break}if(bad)continue;

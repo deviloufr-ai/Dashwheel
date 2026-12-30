@@ -153,6 +153,7 @@ internal object StreetProps {
         val osm = (near.flatMap { it.points } + lined).filter { StreetGeo.metres(lat, lon, it.lat, it.lon) < radiusM }
         val mapped = osm.map { it.kind }.toSet()
         val ours = seen.filter { p ->
+            p.kind != Props.UTILITY_POLE && // the survey's own, kept here only for the car: the phone draws them from the survey
             StreetGeo.metres(lat, lon, p.lat, p.lon) < radiusM &&
                 (p.kind !in mapped || osm.none { it.kind == p.kind && StreetGeo.metres(it.lat, it.lon, p.lat, p.lon) < OSM_FIRST_M })
         }
