@@ -145,7 +145,7 @@ const groundM=(map,photo)=>patch(new T.MeshLambertMaterial({map}),
  float hue=smoothstep(.98,1.1,c.r/max(c.g,.001)); // dry crops and earth
  c*=mix(.78+.44*big,1.,ph);c*=1.+(mid-.5)*mix(.5,.12,ph)*n2;c*=1.+(vn(q*3.1)-.5)*mix(.5,.2,ph)*n;c*=1.+(vn(q*vec2(17.,13.))-.5)*mix(.55,.34,ph)*n*n;float lv=dot(c,vec3(.3,.59,.11));c=mix(c,max(c,vec3(.02))*mix(1.,.05/max(lv,.012),.45),ph*(1.-smoothstep(.0,.05,lv)));
  c=mix(c,c*vec3(.86,1.08,.8),smoothstep(.5,.75,mid)*.5*(1.-hue)*(1.-ph));
- {float l2=dot(c,vec3(.3,.59,.11));vec3 t=vec3(l2)*vec3(1.,1.03,.9)*mix(1.,.22/max(l2,.04),.6);c=mix(c,t,ph*(1.-smoothstep(.08,.3,l2)));} /* the aerial photo carries its own shade, long and navy blue in winter, and the world casts shadows of its own: the photo's are lifted and lose their blue */
+ {float l2=dot(c,vec3(.3,.59,.11));vec3 t=c;t.b=min(t.b,t.g*.8);t.r=min(t.r,t.g*1.05);t*=mix(1.,.22/max(l2,.04),.5); /* the shade keeps its own colour, green on grass, less its blue and its purple */c=mix(c,t,ph*(1.-smoothstep(.08,.3,l2)));} /* the aerial photo carries its own shade, long and navy blue in winter, and the world casts shadows of its own: the photo's are lifted and lose their blue */
  /* Near the car the aerial photo is a hand's width a pixel: it keeps giving the colour, and a photographed material gives the detail, grass where it is green, gravel where it is not. */
  float nd=(1.-smoothstep(30.,120.,vD))*ph;
  if(nd>0.){float gr=smoothstep(1.02,1.14,c.g/max(c.r,.001))*step(c.b,c.g);c=mix(c,c*mix(mix(vec3(1.),det(q/2.,1.),.55),det(q/2.5,0.),gr),nd);}
@@ -217,6 +217,8 @@ function trace(ll,r){
  for(let k=0;k<2;k++){const o=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];if(i)o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25]);if(i<p.length-2)o.push([a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}o.push(p[p.length-1]);p=o}
  const cum=[0];for(let i=1;i<p.length;i++)cum[i]=cum[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);const len=cum[cum.length-1],n=Math.max(2,Math.floor(len/4)+1),st=len/(n-1),x=new Float64Array(n),z=new Float64Array(n),dx=new Float32Array(n),dz=new Float32Array(n);
  let j=0;for(let i=0;i<n;i++){const d=Math.min(len,i*st);while(j<p.length-2&&cum[j+1]<d)j++;const t=(d-cum[j])/((cum[j+1]-cum[j])||1);x[i]=mix(p[j][0],p[j+1][0],t);z[i]=mix(p[j][1],p[j+1][1],t)}
+ /* A route's corners are rounded to what a car can turn: the router's line makes square corners at junctions, and the car spun on the spot there. */
+ for(let k=0;k<3;k++){let px=x[0],pz=z[0];for(let i=1;i<n-1;i++){const cx=x[i],cz=z[i];x[i]=(px+2*cx+x[i+1])/4;z[i]=(pz+2*cz+z[i+1])/4;px=cx;pz=cz}}
  for(let i=0;i<n;i++){const a=Math.max(0,i-2),b=Math.min(n-1,i+2),l=Math.hypot(x[b]-x[a],z[b]-z[a])||1;dx[i]=(x[b]-x[a])/l;dz[i]=(z[b]-z[a])/l}
  const k=len/(r.distance||len);let d=0;const steps=r.steps.map(([type,mod,exit,name,ref,ds,du])=>{const s={type,mod,exit,name:name||ref||'',ref,at:d,v:du?clamp(ds/du*1.12,5,36.2):8,du};d+=ds*k;s.end=d;return s});
  steps.forEach((s,i)=>{if(/^(roundabout|rotary)/.test(s.type)&&steps[i+1])s.name=steps[i+1].name||s.name});
@@ -231,7 +233,8 @@ function fresh(){const{x,z,dx,dz}=rt;near0.reset();
 const smp=(A,d)=>{const u=clamp(d/rt.st,0,rt.n-1.001),i=u|0;return mix(A[i],A[i+1],u-i)};
 const yAt=d=>{const c=clamp(d/rt.st,0,rt.n-1);let s=0,w=0;for(let k=-4;k<=4;k++){const i=clamp(Math.round(c)+k,0,rt.n-1),y=rt.y[i];if(y===y){const q=Math.max(0,4.5-Math.abs(i-c));s+=y*q;w+=q}}return w?s/w:NaN};
 const hdAt=d=>Math.atan2(smp(rt.dx,d),-smp(rt.dz,d)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-const laneOff=d=>{const c=clamp(Math.round(d/rt.st),0,rt.n-1);let s=0,w=0;for(let k=-6;k<=6;k++){const i=clamp(c+k,0,rt.n-1);s+=rt.ro[i];w++}return s/w};
+/* The lane's offset from the road's middle, averaged over 50 m and read between the route's points: read at the nearest point it stepped sideways every 4 m, a jerk in every bend. */
+const laneOff=d=>{const u=clamp(d/rt.st,0,rt.n-1),i=u|0,A=c=>{let s=0;for(let k=-6;k<=6;k++)s+=rt.ro[clamp(c+k,0,rt.n-1)];return s/13};return mix(A(i),A(Math.min(rt.n-1,i+1)),u-i)};
 function lane(d){const x=smp(rt.dx,d),z=smp(rt.dz,d),l=Math.hypot(x,z)||1,o=laneOff(d);return[smp(rt.x,d)-z/l*o,smp(rt.z,d)+x/l*o]}
 
 /* ---------- world streaming ---------- */
