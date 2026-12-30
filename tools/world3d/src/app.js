@@ -57,7 +57,7 @@ function setSky(n){sk=n;const s=SKIES[n];if(typeof flat!=='undefined'&&booted)fl
 
 /* ---------- materials ---------- */
 const near0=nearPhoto(R),wallPics=Walls.layer(R);
-const NEAR='uniform sampler2D uNear;uniform vec4 uNr;vec4 nearAt(vec2 p){vec2 n=(p-uNr.xy)/uNr.z;vec2 e=min(n,1.-n);float a=uNr.w*smoothstep(0.,.05,min(e.x,e.y));return a>0.?vec4(texture2D(uNear,n).rgb,a):vec4(0.);}\n';
+const NEAR='uniform sampler2D uNear;uniform vec4 uNr;uniform vec2 uNo;vec4 nearAt(vec2 p){vec2 n=(p-uNr.xy)/uNr.z;vec2 e=min(n,1.-n);float a=uNr.w*smoothstep(0.,.05,min(e.x,e.y));vec3 c=textureGrad(uNear,n+uNo,dFdx(n),dFdy(n)).rgb;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.18)*1.28;return vec4(c,a)*step(.0001,a);}\n';
 const ML=24,layers=new T.DataArrayTexture(new Uint8Array(4*ML),1,1,ML);layers.needsUpdate=true;
 const pk={uL:{value:layers},uLs:{value:Array.from({length:ML},()=>new T.Vector4(8,5,1,1))},uField:{value:-1}};
 /* Free photographed materials (ambientCG, CC0), each brought to a mean of 128 so that it only adds its grain to whatever colour is under it: 0 grass, 1 gravel, 2 tarmac, 3 render, 4 brick. Grey until they are read. */

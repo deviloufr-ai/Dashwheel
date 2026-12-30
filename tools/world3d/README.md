@@ -72,3 +72,7 @@ Lamps: never two within 25 m from the rules, the default spacing is 40 m, and tw
 ## Woods as one block
 
 A wood more than 55 m from a road is drawn as one block of canopy in 12 m cells (`can` in `worker.js`), in the season's leaf colour, and only its rim keeps trees. Near the roads trees are still planted one by one. Tree bark keeps its own brown, and the aerial photo's navy shade under trees is turned to dark ground.
+
+## The near photo is a ring
+
+`near.js` keeps the sharp aerial photo around the car in one texture read wrapped: tile (x, y) sits at (x mod n, y mod n). Moving on sends only the new tiles, two a frame, then the mipmaps. Sending the whole 2048 px picture at once froze the view for about 65 ms every second or two at High. The brightness and saturation lift is done in the shader, and the photo fades in when it first shows.
