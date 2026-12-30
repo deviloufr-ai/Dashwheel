@@ -10,6 +10,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 import java.util.concurrent.Executors
+import kotlin.math.abs
 import kotlin.math.floor
 
 /**
@@ -111,7 +112,7 @@ internal object StreetProps {
     /** What Gemini saw: kept, but not twice the same. */
     fun seen(points: List<Props.Point>) {
         val added = synchronized(this) {
-            points.filter { p -> seen.none { it.kind == p.kind && StreetGeo.metres(it.lat, it.lon, p.lat, p.lon) < SAME_M } }.also {
+            points.filter { p -> seen.none { it.kind == p.kind && abs(it.lat - p.lat) < SAME_DEG && StreetGeo.metres(it.lat, it.lon, p.lat, p.lon) < SAME_M } }.also {
                 if (it.isNotEmpty()) LinkServer.send(com.openauto.dash.link.StreetPropsPart(seen.size, it.map(::spot)))
                 seen += it
                 while (seen.size > MAX_SEEN) seen.removeAt(0)
@@ -153,6 +154,7 @@ internal object StreetProps {
         val osm = (near.flatMap { it.points } + lined).filter { StreetGeo.metres(lat, lon, it.lat, it.lon) < radiusM }
         val mapped = osm.map { it.kind }.toSet()
         val ours = seen.filter { p ->
+            abs(p.lat - lat) * 111_000 < radiusM && // most are far: told at once
             p.kind != Props.UTILITY_POLE && // the survey's own, kept here only for the car: the phone draws them from the survey
             StreetGeo.metres(lat, lon, p.lat, p.lon) < radiusM &&
                 (p.kind !in mapped || osm.none { it.kind == p.kind && StreetGeo.metres(it.lat, it.lon, p.lat, p.lon) < OSM_FIRST_M })
@@ -167,10 +169,13 @@ internal object StreetProps {
     private const val SQUARE_DEG = 0.005
     private const val KEEP_MS = 30L * 24 * 3600 * 1000
     private const val FAILED_WAIT_MS = 2 * 60_000L
-    private const val MAX_SEEN = 20_000
+    /** A drive on new roads adds some three thousand, the survey's poles most of them; the car keeps as many. */
+    private const val MAX_SEEN = 60_000
     private const val SEND_AT_ONCE = 300
     /** Two of Gemini's of a kind this close are one seen twice. */
     private const val SAME_M = 4.0
+    /** A little more than [SAME_M] in latitude, to pass over the far ones without measuring. */
+    private const val SAME_DEG = 0.00005
     /** Gemini's are left out where OpenStreetMap has one of the same kind this close. */
     private const val OSM_FIRST_M = 15.0
     private const val TREE_ROW_M = 8.0

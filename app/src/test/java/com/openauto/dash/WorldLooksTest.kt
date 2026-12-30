@@ -27,6 +27,27 @@ class WorldLooksTest {
     }
 
     @Test
+    fun `parts add up in the file, and a new list takes its place`() {
+        val f = java.io.File.createTempFile("props", ".txt")
+        PhoneList.keep(f, listOf("a", "b"), after = false)
+        PhoneList.keep(f, listOf("c"), after = true)
+        assertEquals(listOf("a", "b", "c"), f.readLines())
+        PhoneList.keep(f, listOf("d"), after = false)
+        assertEquals(listOf("d"), f.readLines())
+        f.delete()
+    }
+
+    @Test
+    fun `only the props about the car go to the page`() {
+        val p = "wall,49.40,2.10,0,5,0".split(',')
+        assertEquals(true, WorldProps.near(p, null))
+        assertEquals(true, WorldProps.near(p, 49.42 to 2.13))
+        assertEquals(false, WorldProps.near(p, 49.46 to 2.10))
+        assertEquals(false, WorldProps.near(p, 49.40 to 2.20))
+        assertEquals(false, WorldProps.near("wall,4".split(','), 49.4 to 2.1))
+    }
+
+    @Test
     fun `a part is taken after those held, starts again from the first, and is left otherwise`() {
         assertEquals(0, PhoneList.fits(40, 40))
         assertEquals(1, PhoneList.fits(0, 40))

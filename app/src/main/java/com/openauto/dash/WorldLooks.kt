@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import org.json.JSONArray
 import java.io.File
 import java.util.concurrent.Executors
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.floor
 
 /**
  * A list the phone holds and sends the car a part at a time, kept in the phone's order as lines of a file, so the car
@@ -49,8 +52,10 @@ internal class PhoneList(private val name: String, private val blank: String) {
                     if (how < 0 || part.isEmpty()) return@execute
                     // From its first: the phone's list is not the one held (another phone, or its own started again).
                     if (how > 0) lines.clear()
-                    lines += part.take(MAX - lines.size).map { it ?: blank }
-                    file?.writeText(lines.joinToString("\n"))
+                    val new = part.take(MAX - lines.size).map { it ?: blank }
+                    if (new.isEmpty()) return@execute
+                    file?.let { keep(it, new, after = lines.isNotEmpty()) }
+                    lines += new
                 }
                 _version.value++
             }.onFailure { Log.w(name, "not kept: ${it.message}") }
@@ -64,7 +69,12 @@ internal class PhoneList(private val name: String, private val blank: String) {
     }
 
     companion object {
-        private const val MAX = 20_000
+        /** As many as the phone keeps (StreetProps.MAX_SEEN there). */
+        private const val MAX = 60_000
+
+        /** Writes [new] after what [file] holds, or in its place: a part comes every few seconds, and the whole is over a megabyte. */
+        internal fun keep(file: File, new: List<String>, after: Boolean) =
+            if (after) file.appendText(new.joinToString("") { "\n$it" }) else file.writeText(new.joinToString("\n"))
 
         /** What to do with a part starting at the phone's place [from] when [held] are kept: 0 take it after them, 1 start again with it, -1 leave it. */
         internal fun fits(from: Int, held: Int): Int = if (from == held) 0 else if (from == 0) 1 else -1
@@ -112,8 +122,23 @@ internal object WorldProps {
         return "$kind,${p.lat},${p.lon},${p.turnDeg},${p.lenM.coerceIn(0.0, 60.0)},${p.colour and 0xFFFFFF}"
     }
 
-    /** The page's props.json: each as [kind, lat, lon, heading, length, colour]. */
-    fun open(context: Context): java.io.InputStream = JSONArray(list.all(context).mapNotNull { p ->
+    /** Whether a line's place is within some [NEAR_DEG] of the car's, [at]; all are when it is not known. */
+    internal fun near(p: List<String>, at: Pair<Double, Double>?): Boolean {
+        if (at == null) return true
+        val lat = p.getOrNull(1)?.toDoubleOrNull() ?: return false
+        val lon = p.getOrNull(2)?.toDoubleOrNull() ?: return false
+        return abs(lat - at.first) < NEAR_DEG && abs(lon - at.second) * cos(Math.toRadians(at.first)) < NEAR_DEG
+    }
+
+    /** Some 5 km: well past what the page draws, and past [CELL_DEG], after which it asks again. */
+    private const val NEAR_DEG = 0.045
+    private const val CELL_DEG = 0.02
+
+    /** The square of the map the car is in: the page asks for its props again in each. */
+    fun cell(lat: Double, lon: Double): Pair<Int, Int> = floor(lat / CELL_DEG).toInt() to floor(lon / CELL_DEG).toInt()
+
+    /** The page's props.json, those about the car ([at]): each as [kind, lat, lon, heading, length, colour]. */
+    fun open(context: Context, at: Pair<Double, Double>?): java.io.InputStream = JSONArray(list.all(context).filter { near(it, at) }.mapNotNull { p ->
         if (p.size != 6) null else JSONArray().put(p[0]).put(p[1].toDouble()).put(p[2].toDouble()).put(p[3].toDouble()).put(p[4].toDouble()).put(p[5].toInt())
     }).toString().byteInputStream()
 }

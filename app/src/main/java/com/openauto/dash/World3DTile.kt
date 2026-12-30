@@ -63,6 +63,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import org.maplibre.navigation.core.models.DirectionsRoute
 import java.util.Locale
@@ -228,7 +230,10 @@ private fun World3DPage(onGone: () -> Unit) {
     LaunchedEffect(web, up, guided) { if (up) web?.run(World3DScript.route(guided?.geometry, guided?.let(World3DScript::traffic).orEmpty())) }
     LaunchedEffect(web, up, walls) { if (up) web?.run(World3DScript.WALLS) }
     LaunchedEffect(web, up, looks) { if (up) web?.run(World3DScript.LOOKS) }
-    LaunchedEffect(web, up, props) { if (up) web?.run(World3DScript.PROPS) }
+    LaunchedEffect(web, up, props) {
+        val page = web ?: return@LaunchedEffect
+        if (up) LocationFeed.location.map { fix -> fix?.let { WorldProps.cell(it.latitude, it.longitude) } }.distinctUntilChanged().collect { page.run(World3DScript.PROPS) }
+    }
     LaunchedEffect(web, up, options) { if (up) web?.run(World3DScript.options(options)) }
     LaunchedEffect(web, up, carModel) { if (up) web?.run(World3DScript.CAR) }
     // The world is there before its flat map can be: the map centres on the car.
@@ -295,7 +300,7 @@ private fun worldView(context: Context, onGone: () -> Unit): WebView? = runCatch
         webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 if (request.url.host != HOST) return null
-                if (request.url.path == "/world3d/props.json") runCatching { WorldProps.open(context) }.getOrNull()?.let { return WebResourceResponse("application/json", "utf-8", it) }
+                if (request.url.path == "/world3d/props.json") runCatching { WorldProps.open(context, LocationFeed.location.value?.let { it.latitude to it.longitude }) }.getOrNull()?.let { return WebResourceResponse("application/json", "utf-8", it) }
                 if (request.url.path == "/world3d/looks.json") runCatching { WorldLooks.open(context) }.getOrNull()?.let { return WebResourceResponse("application/json", "utf-8", it) }
                 request.url.path?.removePrefix("/world3d/walls/")?.takeIf { it != request.url.path }?.let { name ->
                     runCatching { WorldWalls.open(context, name) }.getOrNull()?.let { (type, data) -> return WebResourceResponse(type, "utf-8", data) }
