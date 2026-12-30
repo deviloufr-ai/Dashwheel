@@ -225,6 +225,11 @@ internal object NavHandoff {
         _handedOff.value = Target(name, lat, lng, null, System.currentTimeMillis(), fromApp = true)
     }
 
+    /** The driver ended the trip: nothing leads there any more. */
+    fun ended() {
+        _handedOff.value = null
+    }
+
     private fun heading(to: String, lat: Double? = null, lng: Double? = null, query: String? = null) {
         if (to.isNotBlank()) destination = to to System.currentTimeMillis()
         _handedOff.value = Target(to.ifBlank { query.orEmpty() }, lat, lng, query, System.currentTimeMillis())

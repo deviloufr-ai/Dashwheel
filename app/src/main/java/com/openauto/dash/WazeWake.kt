@@ -164,7 +164,15 @@ object WazeWake {
         return location && online
     }
 
-    private suspend fun restart(context: Context) {
+    /** Ends Waze's trip by closing it, and opens it again where it was; false without the shell that takes. */
+    internal fun endTrip(context: Context): Boolean {
+        if (!PrivilegedShell.access.value.shell) return false
+        val app = context.applicationContext
+        scope.launch { restart(app, "to end its trip") }
+        return true
+    }
+
+    private suspend fun restart(context: Context, why: String = "after the wake-up") {
         val pkg = WazeScreen.PACKAGE
         if (!PrivilegedShell.access.value.shell) {
             Log.i(TAG, "no privileged shell: Waze can't be closed")
@@ -178,7 +186,7 @@ object WazeWake {
         }
         if (EmbeddedApp.restartInTile(pkg)) {
             Log.i(TAG, "Waze reopened on its tile")
-            DebugLog.note(context, "Waze restarted on its tile after the wake-up")
+            DebugLog.note(context, "Waze restarted on its tile $why")
             return
         }
         val stacks = runCatching { WindowListing.appStacks(DockShell.listStacks(context), pkg) }.getOrDefault(emptyList())
@@ -192,6 +200,6 @@ object WazeWake {
                 .onFailure { Log.w(TAG, "Waze not reopened", it) }
         }
         Log.i(TAG, "Waze ${if (inFront) "closed and reopened" else "closed, it ran behind"}")
-        DebugLog.note(context, "Waze restarted after the wake-up (${if (inFront) "in front" else "behind, closed only"})")
+        DebugLog.note(context, "Waze restarted $why (${if (inFront) "in front" else "behind, closed only"})")
     }
 }

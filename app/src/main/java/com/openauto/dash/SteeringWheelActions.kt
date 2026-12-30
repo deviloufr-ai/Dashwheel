@@ -209,11 +209,9 @@ internal enum class SteeringWheelAction(
         }
     }
 
-    /** Ends the guidance, the dashboard's own and Google Maps', and says which it was: stopped, or none to stop. */
+    /** Ends the guidance ([NavDirections.endNavigation]) and says which it was: stopped, or none to stop. */
     private fun stopGuidance(context: Context) {
-        val own = InAppNav.endNow()
-        val maps = NavDirections.exitNavigation()
-        HandsFree.say(context, if (own || maps) R.string.voice_guidance_stopped else R.string.voice_guidance_none)
+        HandsFree.say(context, if (NavDirections.endNavigation(context)) R.string.voice_guidance_stopped else R.string.voice_guidance_none)
     }
 
     /**

@@ -140,6 +140,20 @@ object NavDirections {
         return runCatching { intent.send() }.isSuccess
     }
 
+    /**
+     * Ends whatever guides: the dashboard's own guidance, Google Maps' by its notification's Exit, and Waze by
+     * closing it and opening it afresh, as it offers no way to end its trip. False when nothing could be stopped.
+     */
+    internal fun endNavigation(context: Context): Boolean {
+        val waze = wazeGuides() && WazeWake.endTrip(context)
+        val own = InAppNav.endNow()
+        val maps = exitNavigation()
+        if (waze) wazeTrip = false
+        // The route drawn to its destination goes with it.
+        NavHandoff.ended()
+        return own || maps || waze
+    }
+
     /** The real route, kept up to date while the demo shows its own, and put back when it ends. */
     @Volatile
     private var real = NavState()

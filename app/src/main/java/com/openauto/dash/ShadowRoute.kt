@@ -99,7 +99,9 @@ internal object ShadowRoute {
      * (the trip ended, and the next one may be typed into the app itself).
      */
     internal fun armed(current: NavHandoff.Target?, target: NavHandoff.Target?, running: Boolean, nowMs: Long): NavHandoff.Target? {
-        if (target != null && target != current && nowMs - target.at < HANDOFF_FRESH_MS) return target
+        // Ended by the driver ([NavHandoff.ended]).
+        if (target == null) return null
+        if (target != current && nowMs - target.at < HANDOFF_FRESH_MS) return target
         if (current != null && !running && nowMs - current.at > HANDOFF_FRESH_MS) return null
         return current
     }

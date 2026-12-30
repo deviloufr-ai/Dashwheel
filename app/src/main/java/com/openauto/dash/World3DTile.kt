@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -256,9 +257,14 @@ private fun World3DPage(onGone: () -> Unit) {
                 detectDragGestures { change, drag -> change.consume(); web?.run(World3DScript.swipe(drag.x / size.width, drag.y / size.width)) }
             }).clickable(enabled = !flat, onClickLabel = stringResource(R.string.widgets_world3d_view)) { view = (view + 1) % World3DScript.VIEWS.size })
             if (state == World3DState.READY) {
-                if (nav.active && nav.instruction.isNotBlank()) Turn(nav, Modifier.align(Alignment.TopCenter))
+                if (nav.active && nav.instruction.isNotBlank()) Turn(nav, Modifier.align(Alignment.TopCenter).padding(horizontal = DashSize.TouchPrimary))
                 // Above the flat map's credits, which stand in that corner.
                 Switch(flat, Modifier.align(Alignment.BottomStart).padding(bottom = 28.dp)) { flat = it }
+                if (guided != null || nav.active) Box(
+                    Modifier.align(Alignment.TopEnd).padding(8.dp).size(DashSize.TouchPrimary).clip(DashShape.Medium).background(PANEL)
+                        .clickable { InAppNav.askToStopAny() },
+                    contentAlignment = Alignment.Center
+                ) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.wheel_action_stop_guidance), tint = SIGN_TEXT) }
                 if (!flat) Box(
                     Modifier.align(Alignment.BottomEnd).padding(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 36.dp).size(DashSize.TouchPrimary).clip(DashShape.Medium).background(PANEL)
                         .clickable(onClickLabel = stringResource(R.string.widgets_world3d_options)) { choosing = !choosing },

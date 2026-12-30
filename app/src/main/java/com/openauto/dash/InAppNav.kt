@@ -101,9 +101,13 @@ object InAppNav {
         if (active) _askStop.value = true
     }
 
-    fun answerStop(stop: Boolean) {
+    /** The World in 3D's stop button: the same question, for Google Maps' and Waze's trips too. */
+    fun askToStopAny() {
+        _askStop.value = true
+    }
+
+    fun asked() {
         _askStop.value = false
-        if (stop) stop()
     }
 
     /** Stops the guidance if it runs; whether it did. Main thread. */

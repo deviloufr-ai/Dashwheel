@@ -58,6 +58,8 @@ class ShadowRouteTest {
         // A new one replaces the current.
         val work = NavHandoff.Target("Work", null, null, "Work street", t0 + 7_200_000)
         assertSame(work, ShadowRoute.armed(home, work, running = true, nowMs = t0 + 7_200_500))
+        // Ended by the driver while the app still runs.
+        assertNull(ShadowRoute.armed(home, null, running = true, nowMs = t0 + 1_000))
     }
 
     @Test

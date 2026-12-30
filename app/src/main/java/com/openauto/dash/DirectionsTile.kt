@@ -109,18 +109,23 @@ internal fun navAppName(pkg: String): String = if (pkg == NavHandoff.WAZE) "Waze
 
 /**
  * Asked after a tap on the dashboard's own guidance, on any tile or banner
- * ([InAppNav.askToStop]): the one way to stop it from a page without the map tile.
+ * ([InAppNav.askToStop]), or on the World in 3D's stop button, whichever app guides.
  */
 @Composable
 internal fun StopGuidancePrompt() {
     val asked by InAppNav.askStop.collectAsState()
     if (!asked) return
+    val context = LocalContext.current
     ConfirmDialog(
         title = stringResource(R.string.info_map_stop_title),
         body = stringResource(R.string.info_map_stop_body),
         action = stringResource(R.string.info_map_stop),
-        onConfirm = { InAppNav.answerStop(true) },
-        onDismiss = { InAppNav.answerStop(false) }
+        onConfirm = {
+            InAppNav.asked()
+            // Not to be stopped from here (Waze without root): the app itself, to stop it there.
+            if (!NavDirections.endNavigation(context)) openNavigationApp(context, NavDirections.state.value)
+        },
+        onDismiss = { InAppNav.asked() }
     )
 }
 
