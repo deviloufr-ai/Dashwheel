@@ -31,7 +31,7 @@ const landmarks=(x0,z0,S)=>MODELS.map(m=>{const[x,z]=toW([m.lon,m.lat]);if(x+m.x
 const polysOf=g=>(g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[]).map(p=>p.map(r=>r.map(toW)));
 const linesOf=g=>(g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[]).map(l=>l.map(toW));
 // The page's quality, 0 the best: at the lowest the plots and the laser survey are left out, so a slow screen loads and draws what it did before them.
-let Q=1;
+let Q=1,GW=true /* the driver's own choice: garden walls and hedges */;
 function ign(tx,ty,hi){const S=W.S,x0=(tx/N-W.ox)*W.K,z0=(ty/N-W.oy)*W.K,x1=x0+S,z1=z0+S,[lo,la]=lonlat(x0,z0);
   return(async()=>{if(lo<-5.3||lo>9.7||la<41.2||la>51.2)return null;const f=(l,p,m=0)=>wfs(l,p,x0-m,z0-m,x1+m,z1+m).catch(e=>null),B='BDTOPO_V3:',BAT='nature,usage_1,usage_2,construction_legere,nombre_d_etages,materiaux_des_murs,materiaux_de_la_toiture,hauteur,altitude_minimale_sol,altitude_maximale_toit,altitude_minimale_toit,geometrie';
     let[bat,veg,rpg,pts,pyl,wire,road,tank,park]=await Promise.all([f(B+'batiment',BAT),f(B+'zone_de_vegetation','nature,geometrie'),f('RPG.LATEST:parcelles_graphiques','code_cultu,code_group,geom'),f(B+'construction_ponctuelle','nature,nature_detaillee,hauteur,geometrie'),f(B+'pylone','hauteur,geometrie'),f(B+'ligne_electrique','voltage,geometrie'),f(B+'troncon_de_route','nature,largeur_de_chaussee,nombre_de_voies,position_par_rapport_au_sol,geometrie',45),f(B+'reservoir','nature,hauteur,geometrie'),Q>1?null:f(B+'equipement_de_transport','nature,geometrie')]);
@@ -39,8 +39,8 @@ function ign(tx,ty,hi){const S=W.S,x0=(tx/N-W.ox)*W.K,z0=(ty/N-W.oy)*W.K,x1=x0+S
     const h=S/2,Q4=[[0,0],[h,0],[0,h],[h,h]];
     /* Rule: a request gives 5000 buildings at most, and the middle of Marseille has more in a square: most of its houses were missing. When it is full, ask by quarters; one on a line comes twice and is kept once. */
     if(bat&&bat.length>4900){const P=await Promise.all(Q4.map(([i,j])=>wfs(B+'batiment',BAT,x0+i,z0+j,x0+i+h,z0+j+h).catch(()=>[])));bat=[...new Map([bat,...P].flat().map(f=>[f.id,f])).values()]}
-    const par=Q>1?[]:(await Promise.all(Q4.map(([i,j])=>wfs('CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle','geom',x0+i,z0+j,x0+i+h,z0+j+h).catch(()=>[])))).flat();
-    if(bat&&Q<=1)await Promise.all(bat.filter(f=>LASER(f.properties)).map(f=>[f,polysOf(f.geometry).map(P=>P[0])]).filter(([,R])=>R.length===1&&Math.abs(area(R[0]))>=150).sort((a,b)=>Math.abs(area(b[1][0]))-Math.abs(area(a[1][0]))).slice(0,8).map(async([f,R])=>{f.properties.g=await surveyed(bounds(R[0])).catch(()=>null)}));
+    const par=Q>1||!GW?[]:(await Promise.all(Q4.map(([i,j])=>wfs('CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle','geom',x0+i,z0+j,x0+i+h,z0+j+h).catch(()=>[])))).flat();
+    if(bat&&Q<=2)await Promise.all(bat.filter(f=>LASER(f.properties)).map(f=>[f,polysOf(f.geometry).map(P=>P[0])]).filter(([,R])=>R.length===1&&Math.abs(area(R[0]))>=150).sort((a,b)=>Math.abs(area(b[1][0]))-Math.abs(area(a[1][0]))).slice(0,8).map(async([f,R])=>{f.properties.g=await surveyed(bounds(R[0])).catch(()=>null)}));
     return{bat,veg,rpg,pts,pyl,wire,road,tank,par,park}})()}
 // The buildings worth their measured shape: churches, castles, monuments, and large ones the record has no height for.
 const LASER=p=>p.usage_1==='Religieux'||/Eglise|Chapelle|Ch.teau|Tour, donjon|Monument|Arc de triomphe/.test(p.nature||'')||!(+p.hauteur>=1.5||p.nombre_d_etages);
@@ -378,7 +378,7 @@ async function build(tx,ty,hi,P){
   const south=(([lo,la])=>la<44.3&&la>30&&(lo>2.6||la<42))(lonlat(x0+S/2,z0+S/2));
   const put=(x,z,t,s)=>{if(south&&t!==3){const y=hAt(x,z),v=rand();if(y<500){if(t===2){if(v<.7){t=5;s=clamp(s,.6,1.3)}}else if(y<90&&v<.2&&built(x,z)){t=4;s=clamp(s,.6,1.2)}else if(v>.8)t=5}}if(t!==3){const h=LZ.h(x,z);if(h!=null&&h<2.5)return}let c=0;if(px){const q=shot(x,z),l=q[0]+q[1]+q[2]||1;c=1+(clamp(q[0]/l*3,.55,1.35)*100|0)*256+(clamp(q[2]/l*3,.35,1.2)*100|0)}inst.push(x-x0,hAt(x,z),z-z0,s,rand(),t,c);nt++}; // t: 0 broadleaf 1 tall 2 conifer 3 bush
 
-  const seen=Q>1?[]:SEEN.filter(p=>p[1]>=x0-5&&p[2]>=z0-5&&p[1]<x0+S+5&&p[2]<z0+S+5),seenLamps=seen.filter(p=>p[0]==='lamp');
+  const seen=!GW?[]:SEEN.filter(p=>p[1]>=x0-5&&p[2]>=z0-5&&p[1]<x0+S+5&&p[2]<z0+S+5),seenLamps=seen.filter(p=>p[0]==='lamp');
   // A street lamp at (x, z), its arm reaching (ax, az) over the road.
   /* Rule: never two lamps within 25 m: those seen stand first, the rules' fill in around them. */
   const lamps=seenLamps.map(p=>[p[1],p[2]]),put1=[],lampAt=(x,z,y,ax,az,sure)=>{if(sure){if(put1.some(q=>Math.hypot(q[0]-x,q[1]-z)<15))return;put1.push([x,z])/* one lamp seen in two pictures lands a few metres apart */}else{if(lamps.some(q=>Math.hypot(q[0]-x,q[1]-z)<25))return;lamps.push([x,z])}const c=[96,102,110];m.box(x,z,1,0,.07,.07,y-.4,y+7.6,c);const hx=x+ax*1.5,hz=z+az*1.5;m.box((x+hx)/2,(z+hz)/2,ax,az,.8,.04,y+7.5,y+7.6,c);m.box(hx,hz,ax,az,.38,.14,y+7.38,y+7.5,[255,226,176],8)};
@@ -564,7 +564,10 @@ async function build(tx,ty,hi,P){
   const rp=[];for(const l of roads)if(l.rank>=0){const w=l.w/2,o=l.rank>=5?-w+1.05+3.5*(Math.floor((2*w-3.3)/3.5+.001)-.5):l.ramp?0:l.one?w*.3:Math.min(1.9,w*.48);for(const q of l.q)if(inb(q.x,q.z,12))rp.push(q.x-x0,q.y+.12,q.z-z0,q.tx,q.tz,o,l.rank,l.one||l.rank>=5||l.ramp?1:0)}
   /* How built-up the ground is, 255 at a building down to 0 at 45 m from any: ground that is not green is a yard or a pavement there, and a field elsewhere. shortcut: a neighbour square's buildings are not counted, a line of 45 m at most may show at a square's edge. */
   const tw=new Uint8Array(V*V);for(const b of blds){const e=bounds(b.r[0]),i0=Math.max(0,Math.ceil((e[0]-45-x0)/cs)),i1=Math.min(n,Math.floor((e[2]+45-x0)/cs)),j0=Math.max(0,Math.ceil((e[1]-45-z0)/cs)),j1=Math.min(n,Math.floor((e[3]+45-z0)/cs));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=x0+i*cs,z=z0+j*cs,d=Math.hypot(Math.max(e[0]-x,0,x-e[2]),Math.max(e[1]-z,0,z-e[3])),t=255*Math.max(0,1-d/45);if(t>tw[j*V+i])tw[j*V+i]=t}}
-  return{lm:LM.filter(l=>inb(l.x,l.z)).map(l=>[l.id,l.x,hAt(l.x,l.z),l.z]),x0,z0,S,H,nr,tw,bmp,occ,crop,M,rp:new Float32Array(rp),animals:new Float32Array(animals),turb:new Float32Array(turb),lab,src:{ign:!!(I&&I.had),photo:!!photo,miss},ro:new Float32Array(ro),mesh:m.out(),road:rm.out(),inst:new Float32Array(inst),nb,nt,nf,bd:new Float64Array(bd),wl:new Float32Array(wl),wb:new Uint32Array(wb),ri:new Uint32Array(idx),ry:new Float32Array(ys),rk:new Float32Array(rk)}}
+  /* The ball round each mesh, and the ground's own points: here, where nobody waits for them; on the page they stopped the picture for a tenth of a second and more. */
+  const ball=p=>{const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(let i=0;i<p.length;i+=3)for(let k=0;k<3;k++){const v=p[i+k];if(v<a[k])a[k]=v;if(v>b[k])b[k]=v}return p.length?[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/2]:[0,0,0,0]};
+  const gp=new Float32Array(V*V*3),mesh=m.out(),road=rm.out();for(let j=0;j<V;j++)for(let i=0;i<V;i++){const k=j*V+i;gp[k*3]=i*cs;gp[k*3+1]=H[k];gp[k*3+2]=j*cs}
+  return{gp,balls:[gp,road.p,mesh.p].map(ball),lo:H.reduce((a,b)=>Math.min(a,b),1e9)-5,lm:LM.filter(l=>inb(l.x,l.z)).map(l=>[l.id,l.x,hAt(l.x,l.z),l.z]),x0,z0,S,H,nr,tw,bmp,occ,crop,M,rp:new Float32Array(rp),animals:new Float32Array(animals),turb:new Float32Array(turb),lab,src:{ign:!!(I&&I.had),photo:!!photo,miss},ro:new Float32Array(ro),mesh,road,inst:new Float32Array(inst),nb,nt,nf,bd:new Float64Array(bd),wl:new Float32Array(wl),wb:new Uint32Array(wb),ri:new Uint32Array(idx),ry:new Float32Array(ys),rk:new Float32Array(rk)}}
 
 async function far(cx,cz){const R=9600,n=96,cs=R*2/n,V=n+1,h=await elevation(cx-R,cz-R,R*2,4),H=new Float32Array(V*V);for(let j=0;j<V;j++)for(let i=0;i<V;i++)H[j*V+i]=h(cx-R+i*cs,cz-R+j*cs);return{H,cx,cz,R,n}}
 
@@ -572,7 +575,7 @@ self.onmessage=async({data:d})=>{
   if(d.init){W=d.init;W.S=W.K/N;cache.clear();dems.clear();return}
   if(d.seen){SEEN=d.seen;return}
   const run=W;
-  try{Q=d.lv??1;const o=d.far?await far(...d.far):await build(d.x,d.y,d.hi,d.hi?2048:1024);if(run!==W)return;
-    const t=[];for(const v of[o.wl,o.wb,o.bd,o.H,o.nr,o.tw,o.occ,o.inst,o.ri,o.ry,o.rk,o.ro,o.rp,o.crop,o.animals,o.turb])if(v)t.push(v.buffer);if(o.bmp)t.push(o.bmp);for(const g of[o.mesh,o.road])if(g)for(const v of Object.values(g))t.push(v.buffer);
+  try{if(!d.far){Q=d.lv??1;GW=d.gw!==false} /* the country far off comes while a square is being built: it must not change that square's level */const o=d.far?await far(...d.far):await build(d.x,d.y,d.hi,d.hi?2048:1024);if(run!==W)return;
+    const t=[];for(const v of[o.gp,o.wl,o.wb,o.bd,o.H,o.nr,o.tw,o.occ,o.inst,o.ri,o.ry,o.rk,o.ro,o.rp,o.crop,o.animals,o.turb])if(v)t.push(v.buffer);if(o.bmp)t.push(o.bmp);for(const g of[o.mesh,o.road])if(g)for(const v of Object.values(g))t.push(v.buffer);
     self.postMessage({key:d.key,far:!!d.far,run:W.run,...o},t)}
   catch(e){self.postMessage({key:d.key,run:run.run,error:String(e&&e.stack||e)})}};

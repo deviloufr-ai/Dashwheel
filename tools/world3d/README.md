@@ -57,6 +57,8 @@ three.js (MIT), MapLibre GL JS (BSD-3-Clause), earcut (ISC), pbf and vector-tile
 
 The tarmac is drawn, not photographed: dark, in soft blotches with its grit, a darker patch of new tarmac now and then and a sealed crack wandering along. Its noise starts again every 64 m along a road: the hash loses its grain into streaks a kilometre from the road's start.
 
+The noise behind the ground, road, walls and sky is made once at the start (`NZ` in `app.js`) and read from two small textures: worked out per pixel it was over a third of a frame. A new square goes to the graphics chip one part a frame (`soon`), and in the car the page draws 30 frames a second, evenly.
+
 More rules, all in `worker.js` and each marked `Rule:` there: no centre line on a road under 4.5 m; where a smaller road meets a bigger one (tertiary or more) a broken white line across its own lane, a solid one before a main road, and in a built-up street a zebra crossing behind it (white patches laid on the road, type 7 in the road mesh); at the finest quality a kerb stone 12 cm high along built-up streets; where the survey found a pole by a road outside the built-up area the line of poles runs on, one every 40 m on that side; what Gemini saw of a fence or hedge with its colour holds for the rest of that frontage's line, 25 m either way; houses that touch are one row and share material and colour (the map's footprints share their corners). Not coded, for want of data: dropped kerbs and gates facing them (nothing says where a plot's entrance is) and ditches.
 
 Near the car the aerial photo is a hand's width a pixel: within 60 m it only gives the colour and a drawn grain gives the detail (blades where it is green, grit elsewhere; `groundM` in `app.js`).
