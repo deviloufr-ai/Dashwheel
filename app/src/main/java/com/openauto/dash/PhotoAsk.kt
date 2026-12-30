@@ -278,8 +278,7 @@ internal object PhotoAsk {
         val config = AiSettings.load(app).let { if (q.kind == PhotoQuestion.BUILDINGS) it.forStreets() else it }
         if (!config.textReady) return failed(res.getString(R.string.ai_note_no_key))
         if (q.kind == PhotoQuestion.BUILDINGS) {
-            // Read off the picture, not reasoned out, and asked every few seconds: little thinking.
-            val reply = AiClient.generate(config, PhotoPrompt.buildings(), PhotoPrompt.buildingsSchema(), budgetMs = BUDGET_MS, audio = jpeg, audioMime = "image/jpeg", claudeEffort = "low")
+            val reply = AiClient.generate(config, PhotoPrompt.buildings(), PhotoPrompt.buildingsSchema(), budgetMs = BUDGET_MS, audio = jpeg, audioMime = "image/jpeg", claudeModel = AiClient.CLAUDE_STREET_MODEL)
                 .getOrElse {
                     DebugLog.note(app, "street photo: ${config.provider.label} failed: ${it.message}")
                     return failed(AiMechanic.describe(app, it))

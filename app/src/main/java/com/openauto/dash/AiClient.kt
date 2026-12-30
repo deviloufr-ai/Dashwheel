@@ -27,6 +27,8 @@ enum class AiProvider(val label: String) {
 object AiClient {
 
     const val CLAUDE_MODEL = "claude-opus-5-5"
+    /** For the streets Road watch photographs: asked every few seconds, so the light one. */
+    const val CLAUDE_STREET_MODEL = "claude-haiku-5-5"
     private const val CLAUDE_URL = "https://api.anthropic.com/v1/messages"
     private val JSON_TYPE = "application/json".toMediaType()
 
@@ -37,15 +39,14 @@ object AiClient {
         budgetMs: Long = GeminiClient.BUDGET_MS,
         audio: ByteArray? = null,
         audioMime: String = "audio/aac",
-        /** How hard Claude thinks; null for its own default. The others have no such setting here. */
-        claudeEffort: String? = null
+        claudeModel: String = CLAUDE_MODEL
     ): Result<GeminiReply> {
         if (config.provider == AiProvider.GEMINI || (audio != null && !audioMime.startsWith("image/"))) {
             return GeminiClient.generate(config.apiKey, prompt, schema, budgetMs, audio, audioMime)
         }
         val image = audio?.let { audioMime to Base64.getEncoder().encodeToString(it) }
         val request = when (config.provider) {
-            AiProvider.CLAUDE -> claudeRequest(config.claudeKey, prompt, schema, image, claudeEffort)
+            AiProvider.CLAUDE -> claudeRequest(config.claudeKey, prompt, schema, image, claudeModel)
             else -> openAiRequest(config, prompt, schema, image)
         }
         return withTimeoutOrNull(budgetMs) {
@@ -62,26 +63,28 @@ object AiClient {
         } ?: Result.failure(InterruptedIOException("${config.provider.label} did not answer within ${budgetMs / 1000} s"))
     }
 
-    private fun claudeRequest(key: String, prompt: String, schema: JSONObject?, image: Pair<String, String>?, effort: String?): Request {
+    internal fun claudeRequest(key: String, prompt: String, schema: JSONObject?, image: Pair<String, String>?, model: String): Request {
         val content = JSONArray()
         image?.let { (mime, data) ->
             content.put(JSONObject().put("type", "image").put("source", JSONObject().put("type", "base64").put("media_type", mime).put("data", data)))
         }
         content.put(JSONObject().put("type", "text").put("text", prompt))
         val body = JSONObject()
-            .put("model", CLAUDE_MODEL)
+            .put("model", model)
             .put("max_tokens", 16_000)
-            // A policy decline is answered again by another model instead of failing.
-            .put("fallbacks", "default")
             .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", content)))
+        val light = model == CLAUDE_STREET_MODEL
+        // A policy decline is answered again by another model instead of failing; Haiku has no such stand-in.
+        if (!light) body.put("fallbacks", "default")
         val output = JSONObject()
         if (schema != null) output.put("format", JSONObject().put("type", "json_schema").put("schema", jsonSchema(schema)))
-        if (effort != null) output.put("effort", effort)
+        // Read off the picture, not reasoned out.
+        if (light) output.put("effort", "low")
         if (output.length() > 0) body.put("output_config", output)
         return Request.Builder().url(CLAUDE_URL)
             .header("x-api-key", key.trim())
             .header("anthropic-version", "2026-10-21")
-            .header("anthropic-beta", "server-side-fallback-2026-07-01")
+            .apply { if (!light) header("anthropic-beta", "server-side-fallback-2026-07-01") }
             .post(body.toString().toRequestBody(JSON_TYPE))
             .build()
     }

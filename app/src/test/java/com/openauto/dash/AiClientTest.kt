@@ -51,6 +51,22 @@ class AiClientTest {
     }
 
     @Test
+    fun streetsAskHaikuWithoutTheStandInItRefuses() {
+        fun sent(model: String) = AiClient.claudeRequest("k", "p", null, null, model).let { r ->
+            r.header("anthropic-beta") to JSONObject(okio.Buffer().also { r.body!!.writeTo(it) }.readUtf8())
+        }
+        val (beta, street) = sent(AiClient.CLAUDE_STREET_MODEL)
+        assertNull(beta)
+        assertFalse(street.has("fallbacks"))
+        assertEquals("claude-haiku-5-5", street.getString("model"))
+        assertEquals("low", street.getJSONObject("output_config").getString("effort"))
+        val (otherBeta, other) = sent(AiClient.CLAUDE_MODEL)
+        assertEquals("server-side-fallback-2026-07-01", otherBeta)
+        assertEquals("default", other.getString("fallbacks"))
+        assertFalse(other.has("output_config"))
+    }
+
+    @Test
     fun openAiTextReadsFirstChoice() {
         assertEquals("OK", AiClient.openAiText("""{"choices":[{"message":{"role":"assistant","content":"OK"}}]}"""))
         assertNull(AiClient.openAiText("""{"choices":[]}"""))

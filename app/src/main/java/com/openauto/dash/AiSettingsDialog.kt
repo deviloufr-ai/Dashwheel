@@ -86,7 +86,7 @@ internal fun AiSettingsDialog(onDismiss: () -> Unit) {
                     // The streets' own service has a key of its own to check.
                     val streets = config.forStreets()
                     if (first.isFailure || streets.provider == config.provider) first
-                    else AiClient.generate(streets, TEST_PROMPT, budgetMs = TEST_BUDGET_MS).map { first.getOrThrow().copy(model = "${first.getOrThrow().model}, ${it.model}") }
+                    else AiClient.generate(streets, TEST_PROMPT, budgetMs = TEST_BUDGET_MS, claudeModel = AiClient.CLAUDE_STREET_MODEL).map { first.getOrThrow().copy(model = "${first.getOrThrow().model}, ${it.model}") }
                 }
             testing = false
             // The voice is the launcher's, whatever language Gemini writes its answers in.
