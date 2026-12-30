@@ -34,6 +34,17 @@ import kotlin.math.sin
 internal object StreetLooks {
     private class Spot(val lat: Double, val lon: Double, val look: BuildingLook)
 
+    /** A photo sent at [at] from [place], with the map's buildings [seen] on it. */
+    private class Asked(
+        val at: Long,
+        val place: DoubleArray,
+        val seen: List<FacadeMatch.InView>,
+        /** The photo's middle line across it, and the tangent of half its angle across: where its props stand ([Props.onKerb]). */
+        val view: FloatArray,
+        /** The map about the car then: its road's width and bend, along which the props stand. */
+        val road: com.openauto.dash.roadwatch.Surroundings?
+    )
+
     private val spots = ArrayList<Spot>()
     /** [spots] by square of the map ([cell]), and each building's style once looked up: both made again at each answer. */
     private val grid = HashMap<Long, ArrayList<Spot>>()
@@ -42,14 +53,9 @@ internal object StreetLooks {
     /** The buildings Gemini described one by one, by their map id (RoadMap.buildingId), and where they are kept. */
     private val byId = HashMap<Long, BuildingLook>()
     private var idFile: File? = null
-    private var pendingSeen: List<FacadeMatch.InView> = emptyList()
-    /** The photo's middle line across it, and the tangent of half its angle across: where its props stand ([Props.onKerb]). */
-    private var pendingView = floatArrayOf(0.5f, 0.6f)
-    /** The map about the car when the photo was taken: its road's width and bend, along which the props stand. */
-    private var pendingRoad: com.openauto.dash.roadwatch.Surroundings? = null
     private val ids = AtomicLong(System.currentTimeMillis())
-    private var pending: Long? = null
-    private var pendingPlace: DoubleArray? = null
+    /** The photos the car has yet to answer, by their id: an answer may take longer than the next photo. */
+    private val asked = HashMap<Long, Asked>()
     private var askedAt = -ASK_EVERY_MS
     private var waitMs = ASK_EVERY_MS
 
@@ -90,7 +96,9 @@ internal object StreetLooks {
     fun due(place: DoubleArray, now: Long = SystemClock.elapsedRealtime()): Boolean {
         if (place[2].isNaN() || now - askedAt < waitMs) return false
         if (LinkServer.state.value !is LinkState.Connected) return false
-        if (pending != null) pending = null // never answered: the link dropped, or a car too old to know the question
+        // Never answered: the link dropped, or a car too old to know the question.
+        asked.values.removeAll { now - it.at > ANSWER_MS }
+        if (asked.size >= MAX_ASKED) return false
         val (lat, lon) = StreetGeo.offset(place[0], place[1], place[2], AHEAD_M, 0.0)
         return around(lat, lon).none { StreetGeo.metres(lat, lon, it.lat, it.lon) < KNOWN_M }
     }
@@ -105,26 +113,23 @@ internal object StreetLooks {
         val jpeg = runCatching { jpeg(rgba, w, h, rowStride, rotation) }.getOrNull()?.takeIf { it.size <= PhotoQuestion.MAX_BYTES } ?: return
         val id = ids.incrementAndGet()
         synchronized(this) {
-            pending = id
-            pendingPlace = place.copyOf()
-            pendingSeen = inView
-            pendingView = floatArrayOf(carX, half)
-            pendingRoad = road
             askedAt = SystemClock.elapsedRealtime()
+            asked[id] = Asked(askedAt, place.copyOf(), inView, floatArrayOf(carX, half), road)
         }
         LinkServer.send(PhotoQuestion(id, PhotoQuestion.BUILDINGS, Base64.getEncoder().encodeToString(jpeg)))
     }
 
+    /** After an answer: the usual pace; after a failure twice the wait, so one slow answer costs seconds and a missing key is not asked for nothing. */
+    internal fun nextWait(waitMs: Long, ok: Boolean): Long = if (ok) ASK_EVERY_MS else (waitMs * 2).coerceAtMost(FAILED_WAIT_MS)
+
     fun answered(answer: PhotoAnswer) {
         val added = synchronized(this) {
-            if (answer.id != pending) return
-            val place = pendingPlace ?: return
-            pending = null
-            // No key, or offline: ask much less often, rather than every few seconds for nothing.
-            waitMs = if (answer.ok) ASK_EVERY_MS else FAILED_WAIT_MS
+            val photo = asked.remove(answer.id) ?: return
+            val place = photo.place
+            waitMs = nextWait(waitMs, answer.ok)
             // Each map building Gemini described on its own: its own look.
             val placed = answer.buildings.filter { it.x0 >= 0f }
-            val matched = FacadeMatch.match(pendingSeen, placed.map { it.x0 to it.x1 }).mapValues { placed[it.value] }
+            val matched = FacadeMatch.match(photo.seen, placed.map { it.x0 to it.x1 }).mapValues { placed[it.value] }
             byId += matched
             // Each side's widest as the street's look about the spot: for those it did not name, or the map has not yet.
             val new = answer.buildings.groupBy { it.side }.mapNotNull { (_, side) -> side.maxByOrNull { if (it.x0 >= 0f) it.x1 - it.x0 else 1f } }.map { look ->
@@ -140,7 +145,7 @@ internal object StreetLooks {
             // The lamps, benches and plants it saw, on the pavement at the angle it saw them; walls, fences and hedges along it.
             // From the map's road where it is known, not the GPS's place: a few metres off across the road, and
             // heading as the car does rather than as the road runs.
-            val road = pendingRoad?.takeIf { !it.originLat.isNaN() && it.path.size >= 4 }
+            val road = photo.road?.takeIf { !it.originLat.isNaN() && it.path.size >= 4 }
             val heading = road?.frameDeg ?: place[2]
             fun world(x: Float, z: Float): Pair<Double, Double> =
                 if (road != null) StreetGeo.offset(road.originLat, road.originLon, road.frameDeg, z.toDouble(), (x + Props.fromMiddle(road)).toDouble())
@@ -149,7 +154,7 @@ internal object StreetLooks {
                 val side = when (p.side) { BuildingLook.SIDE_LEFT -> -1; BuildingLook.SIDE_RIGHT -> 1; else -> 0 }
                 if (p.kind in Props.LINES) {
                     val colour = runCatching { android.graphics.Color.parseColor(p.colour) and 0xFFFFFF }.getOrDefault(0)
-                    val line = Props.kerbLine(p.x0, p.x1, pendingView[0], pendingView[1], pendingRoad, side)?.map(Float::toDouble) ?: return@flatMap emptyList()
+                    val line = Props.kerbLine(p.x0, p.x1, photo.view[0], photo.view[1], photo.road, side)?.map(Float::toDouble) ?: return@flatMap emptyList()
                     // (In the car's frame: x right as east, z ahead as north; turned to the world's by the heading.)
                     return@flatMap Props.segments(line).map { s ->
                         val (lat, lon) = world(s.e.toFloat(), s.n.toFloat())
@@ -158,7 +163,7 @@ internal object StreetLooks {
                 }
                 (0 until p.count).mapNotNull { k ->
                     val u = p.x0 + (k + 0.5f) / p.count * (p.x1 - p.x0)
-                    Props.onKerb(u, pendingView[0], pendingView[1], pendingRoad, side)?.let { (x, z) ->
+                    Props.onKerb(u, photo.view[0], photo.view[1], photo.road, side)?.let { (x, z) ->
                         val (lat, lon) = world(x, z)
                         // Turned to face the road.
                         Props.Point(p.kind, lat, lon, heading + if ((if (side != 0) side.toFloat() else x) > 0) -90.0 else 90.0)
@@ -261,6 +266,10 @@ internal object StreetLooks {
      */
     private const val ASK_EVERY_MS = 6_000L
     private const val FAILED_WAIT_MS = 10 * 60_000L
+    /** The car gives the service a minute to answer (PhotoAsk.BUDGET_MS there): past this, none will come. */
+    private const val ANSWER_MS = 65_000L
+    /** Photos waiting at once, at most: a slow network is not sent ever more. */
+    private const val MAX_ASKED = 3
     /** The spot looked at, ahead of the car, and its two sides. */
     private const val AHEAD_M = 25.0
     private const val SIDE_M = 12.0
