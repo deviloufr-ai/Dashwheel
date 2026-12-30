@@ -159,7 +159,7 @@ function building(m,B,H,bound,wl){
   const R=B.r,o=R[0],A=Math.abs(area(o));if(A<5||o.length<4)return null;const bb=bounds(o),cx=(bb[0]+bb[2])/2,cz=(bb[1]+bb[3])/2;if(!bound(cx,cz))return null;
   const r=rng(Math.round(cx*7)*92821^Math.round(cz*7)*68917),s=r(),y=H(cx,cz),h0=B.h0,bx=obb(o);if(!bx)return null;
   let lo=y;for(const p of o)lo=Math.min(lo,H(p[0],p[1]));lo-=.6;
-  const I=B.ign,small=I?(I.use==='Annexe'||A<24):A<30,known=!!I||Math.abs(B.h-5)>.01,relig=I&&(I.use==='Religieux'||/Eglise|Chapelle|Château/.test(I.nat)),shed=I?((/Agricole|Industriel/.test(I.use)||/industriel|agricole/i.test(I.nat)||I.light)&&A>90||A>900&&B.h<14):A>700&&B.h<13,mw=I&&I.wall,brick=mw?mw==='4':r()<.42,W1=relig||mw==='1'||mw==='2'?[[204,192,168],[194,184,160],[212,202,182]][r()*3|0]:mw==='6'?[128,92,66]:brick?BRICK[r()*4|0]:PLASTER[r()*6|0],mat=shed?3:small||relig||mw==='6'?4:brick?1:2;
+  const I=B.ign,small=I?(I.use==='Annexe'||A<24):A<30,known=!!I||Math.abs(B.h-5)>.01,relig=I&&(I.use==='Religieux'||/Eglise|Chapelle|Château/.test(I.nat)),shed=I?((/Agricole|Industriel/.test(I.use)||/industriel|agricole/i.test(I.nat)||I.light)&&A>90||A>900&&B.h<14):A>700&&B.h<13,mw=I&&I.wall,rg=B.gs?rng(B.gs):r /* houses in a row are built alike */,brick=mw?mw==='4':rg()<.42,W1=relig||mw==='1'||mw==='2'?[[204,192,168],[194,184,160],[212,202,182]][rg()*3|0]:mw==='6'?[128,92,66]:brick?BRICK[rg()*4|0]:PLASTER[rg()*6|0],mat=shed?3:small||relig||mw==='6'?4:brick?1:2;
   let h=known?B.h:shed?7+r()*3:small?2.5:A>260?6.4+r()*2:4+(r()<.55?2.6:0)+r()*.6;
   const col=shed?[[206,210,212],[188,196,202],[214,206,190],[170,184,192]][r()*4|0]:W1,sg=area(o)>0?1:-1;
   const pitched=!h0&&(I?I.rise>.7:h<16&&!shed)&&bx.d-bx.c>2.2&&bx.b-bx.a>2.2,roof=B.roof||(I&&I.roof==='1'?TILE[r()*4|0]:I&&I.roof==='2'?SLATE[r()*3|0]:r()<.55?SLATE[r()*3|0]:TILE[r()*4|0]);
@@ -235,6 +235,8 @@ async function build(tx,ty,hi,P){
   if(I&&I.bat&&I.bat.length){blds=[];for(const f of I.bat){const p=f.properties,lo=p.altitude_minimale_sol,hmin=+p.hauteur||(p.nombre_d_etages?p.nombre_d_etages*3:0),top=p.altitude_maximale_toit,low=p.altitude_minimale_toit;for(const R of polysOf(f.geometry)){if(R[0].length<4)continue;blds.push({r:R,h:clamp(hmin||4,2,160),h0:0,ign:{use:p.usage_1||'',nat:p.nature||'',light:p.construction_legere,wall:(p.materiaux_des_murs||'')[0],roof:(p.materiaux_de_la_toiture||'')[0],rise:top!=null&&low!=null?clamp(top-low,0,18):null}})}}
     I.had=true;I.bat=null;for(const b of blds)if(b.ign.rise==null)b.ign.rise=b.h<14&&!/Industriel|Commercial/.test(b.ign.use)?2.2:0}
   if(px)for(const b of blds){const o=b.r[0],bb=bounds(o),c=[];for(let i=1;i<5;i++)for(let j=1;j<5;j++){const x=mix(bb[0],bb[2],i/5),z=mix(bb[1],bb[3],j/5);if(inside(x,z,[o]))c.push(shot(x,z))}if(c.length>2){c.sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);const k=c.slice(c.length*.35|0,Math.ceil(c.length*.85)),m=[0,1,2].map(t=>k.reduce((s,q)=>s+q[t],0)/k.length);if(!(m[1]>m[0]*1.08&&m[1]>m[2]*1.1))b.roof=m.map(v=>clamp(v*1.02+4,34,226))}}
+  // Rule: houses that touch are one row: the same material and colour, unless measured or seen otherwise.
+  {const P=blds.map((_,i)=>i),find=i=>{while(P[i]!==i)i=P[i]=P[P[i]];return i},at0=new Map(),n=blds.map(()=>0);blds.forEach((b,i)=>{for(const v of b.r[0]){const k=Math.round(v[0]*2)+','+Math.round(v[1]*2);if(at0.has(k))P[find(i)]=find(at0.get(k));else at0.set(k,i)}});blds.forEach((b,i)=>n[find(i)]++);blds.forEach((b,i)=>{const f=find(i);if(n[f]>1)b.gs=Math.round(blds[f].r[0][0][0]*7)*92821^Math.round(blds[f].r[0][0][1]*7)*68917|1})}
   for(const b of blds){const v0=m.k,w0=wl.length/8,f=building(m,b,hAt,inb,wl);if(!f)continue;nb++;bd.push(v0,m.k,f.mat,f.cx,f.cz);for(let i=w0;i<wl.length/8;i++)wb.push(bd.length/5-1);foot.push(b.r[0]);const g=f.bb;for(let z=g[1]-1.5;z<=g[3]+2;z+=G)for(let x=g[0]-1.5;x<=g[2]+2;x+=G)cells(x,z,.6,k=>occ[k]=1)}
   // what the laser survey saw standing, where the plots are small: walls, hedges, bushes, and whether a tree is there
   const LZ=I&&I.par&&I.par.length?await fences(I.par,x0,z0,inb,(x,z)=>at(front,x,z),7000).catch(()=>null)||{walls:[],sq:[],h:()=>null}:{walls:[],sq:[],h:()=>null};
@@ -243,9 +245,13 @@ async function build(tx,ty,hi,P){
   const seen=Q>1?[]:SEEN.filter(p=>p[1]>=x0-5&&p[2]>=z0-5&&p[1]<x0+S+5&&p[2]<z0+S+5),seenLamps=seen.filter(p=>p[0]==='lamp');
   // A street lamp at (x, z), its arm reaching (ax, az) over the road.
   const lampAt=(x,z,y,ax,az)=>{const c=[96,102,110];m.box(x,z,1,0,.07,.07,y-.4,y+7.6,c);const hx=x+ax*1.5,hz=z+az*1.5;m.box((x+hx)/2,(z+hz)/2,ax,az,.8,.04,y+7.5,y+7.6,c);m.box(hx,hz,ax,az,.38,.14,y+7.38,y+7.5,[255,226,176],8)};
+  const builtAt=new Map(),built=(x,z)=>{const k=Math.round(x/20)+','+Math.round(z/20);if(!builtAt.has(k))builtAt.set(k,all.some(t=>t.polys.some(f=>f.c==='res'&&inside(x,z,f.r))));return builtAt.get(k)}; // asked per stretch of wall: one answer per 20 m is enough
+  const poleAt=(x,z,y)=>{if(at(occ,x,z))return;m.box(x,z,1,0,.11,.11,y-.4,y+8,[92,78,62]);m.box(x,z,1,0,.6,.04,y+7.5,y+7.6,[92,78,62])},seenPoles=seen.filter(p=>p[0]==='pole'),byId=new Map(roads.map(r=>[r.id,r]));
+  /* A patch of white paint lying on a road: centre, the way the road runs, half its length along and half its width across. */
+  const paint=(cx,cz,ux,uz,hl,hv,y,w)=>{const c=[240,240,232],V=(a,b)=>rm.v(cx+ux*a-uz*b,y,cz+uz*a+ux*b,0,1,0,c,cx+b,cz+a,7,w),A0=V(-hl,-hv),B0=V(-hl,hv),A1=V(hl,-hv),B1=V(hl,hv);rm.i.push(A0,B0,B1,A0,B1,A1)};
   // road ribbons, bridges, rails
   const GREY=[150,148,142];
-  for(const l of roads){if(l.own!==own)continue;if(l.br&&l.z)l.up=Math.max(l.up,1.01*(l.q.some(p=>p.y-hAt(p.x,p.z)>2.4)));const q=l.q,w=l.w/2,type=l.c==='rail'?4:l.c==='path'||l.c==='track'?3:l.ramp?5:l.rank>=5?1:l.one||l.rank<2?2:0;
+  for(const l of roads){if(l.own!==own)continue;if(l.br&&l.z)l.up=Math.max(l.up,1.01*(l.q.some(p=>p.y-hAt(p.x,p.z)>2.4)));const q=l.q,w=l.w/2,type=l.c==='rail'?4:l.c==='path'||l.c==='track'?3:l.ramp?5:l.rank>=5?1:l.one||l.rank<2||l.w<4.5?2:0; /* Rule: no centre line on a road under 4.5 m or a residential street */
     const col=type===3?[150,136,108]:type===4?[128,120,110]:l.rank>=5?[104,104,106]:[112,112,114],lift=.03+Math.max(0,l.rank+2)*.014;
     // Rule: the centre line is solid where one cannot see far enough to overtake: in a bend (under some 150 m of radius), over a crest, by a junction, and 30 m either side.
     let sol=null;if(type===0){const hit=q.map((p,i)=>{let j=i;while(j<q.length-1&&q[j].d-p.d<30)j++;let a=i,b=i;while(a>0&&p.d-q[a].d<60)a--;while(b<q.length-1&&q[b].d-p.d<60)b++;
@@ -253,6 +259,16 @@ async function build(tx,ty,hi,P){
       sol=q.map(p=>hit.some((h,j)=>h&&Math.abs(q[j].d-p.d)<30))}
     let pa=-1,pb=-1;for(let i=0;i<q.length;i++){const p=q[i],nx=-p.tz,nz=p.tx,y=p.y+lift,ty=type+(sol&&sol[i]?.4:0);const a=rm.v(p.x-nx*w,y,p.z-nz*w,0,1,0,col,-w,p.d,ty,w),b=rm.v(p.x+nx*w,y,p.z+nz*w,0,1,0,col,w,p.d,ty,w);if(i&&!(type===4&&(at(rid,p.x,p.z)||at(rid,q[i-1].x,q[i-1].z))) /* a level crossing: the road covers the track */)rm.i.push(pa,pb,b,pa,b,a);pa=a;pb=b}
     if(l.rank>=0&&l.rank<5&&!l.br)for(const p of[q[0],q[q.length-1]]){const c=rm.v(p.x,p.y+lift-.012,p.z,0,1,0,col,0,0,6,w);let f=-1,g=-1;for(let k=0;k<=12;k++){const a=k/12*6.2832,v=rm.v(p.x+Math.cos(a)*w,p.y+lift-.012,p.z+Math.sin(a)*w,0,1,0,col,0,0,6,w);if(k)rm.i.push(c,f,v);f=v}}
+    // Rules: a smaller road gives way where it meets a bigger one: a broken white line across its own lane, a solid one before a main road; in a built-up street a zebra crossing behind it.
+    if(l.rank>=0&&l.rank<5&&!l.br&&type!==3&&type!==4&&q.length>1)for(const e of[0,1]){const p=q[e?q.length-1:0],s=e?1:-1,nx=-p.tz,nz=p.tx;let o=null;for(const[dx,dz]of[[p.tx*s*2,p.tz*s*2],[nx*(w+2),nz*(w+2)],[-nx*(w+2),-nz*(w+2)]]){const r=byId.get(at(rid,p.x+dx,p.z+dz));if(r&&r!==l&&r.rank>l.rank&&r.rank>=2&&!r.br)o=r}
+      if(!o||q[q.length-1].d<o.w+8)continue;const D=o.w/2+.5,X=p.x-p.tx*s*D,Z=p.z-p.tz*s*D,y=p.y+lift+.02,a0=l.one?-w:0;
+      if(o.rank>=4)paint(X+nx*s*(a0+w)/2,Z+nz*s*(a0+w)/2,p.tx,p.tz,.25,(w-a0)/2-.15,y,w);else for(let t=a0+.4;t<w-.3;t+=1)paint(X+nx*s*t,Z+nz*s*t,p.tx,p.tz,.25,.25,y,w);
+      if(l.rank>=1&&l.w>=4&&built(X,Z)){const bx=X-p.tx*s*2.6,bz=Z-p.tz*s*2.6;for(let t=-w+.5;t<w-.3;t+=1)paint(bx+nx*t,bz+nz*t,p.tx,p.tz,1.5,.25,y,w)}}
+    // Rule: in a built-up street the pavement stands a kerb above the road (finest quality only: a stone every few metres adds up).
+    if(Q<1&&l.rank>=1&&l.rank<5&&!l.br&&(type===0||type===2))for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],L=Math.hypot(b.x-a.x,b.z-a.z);if(L<.5)continue;for(const g of[-1,1]){const Nx=-a.tz*g,Nz=a.tx*g,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,o=at(rid,mx+Nx*(w+1.4),mz+Nz*(w+1.4));if(o&&o!==l.id||!built(mx,mz))continue;m.box(mx+Nx*(w+.1),mz+Nz*(w+.1),(b.x-a.x)/L,(b.z-a.z)/L,L/2,.08,(a.y+b.y)/2-.3,(a.y+b.y)/2+lift+.12,[168,166,160])}}
+    // Rule: where the survey found a pole by a country road, the line of poles runs on along it, one every 40 m on that side.
+    if(!l.br&&l.rank>=1&&!l.ramp&&seenPoles.length){const by=[];for(const s of seenPoles){let bd=1e9,bp=null;for(const p of q){const e=Math.hypot(p.x-s[1],p.z-s[2]);if(e<bd){bd=e;bp=p}}if(bd<w+10)by.push([bp.d,(s[1]-bp.x)*-bp.tz+(s[2]-bp.z)*bp.tx>0?1:-1])}
+      if(by.length){const g=by.reduce((a,b)=>a+b[1],0)<0?-1:1;let next=by[0][0]%40;for(const p of q){if(p.d<next)continue;while(next<=p.d)next+=40;const x=p.x-p.tz*g*(w+2),z=p.z+p.tx*g*(w+2);if(inb(x,z)&&!at(rid,x,z)&&!built(x,z)&&!by.some(b=>Math.abs(b[0]-p.d)<15))poleAt(x,z,hAt(x,z))}}}
     if(l.br&&l.up>1){const e=w+.7,span=q[q.length-1].d,np=Math.max(1,Math.round(span/19)-0);
       for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i];for(const g of[-1,1]){const A=[a.x-a.tz*g*e,a.z+a.tx*g*e],B=[b.x-b.tz*g*e,b.z+b.tx*g*e],nn=[-a.tz*g,a.tx*g],y=(a.y+b.y)/2;
           const f=(y0,y1,c)=>m.face([[A[0],a.y+y0,A[1]],[B[0],b.y+y0,B[1]],[B[0],b.y+y1,B[1]],[A[0],a.y+y1,A[1]]],[nn[0],0,nn[1]],c,[[0,0],[0,0],[0,0],[0,0]],0,0);f(-1.25,.28,GREY);f(1.02,1.1,[150,156,162]);f(.62,.67,[150,156,162]);
@@ -310,7 +326,6 @@ async function build(tx,ty,hi,P){
   {const G=new Map(),W0=LZ.walls,key=(x,z)=>Math.floor(x/3)+','+Math.floor(z/3),E=[];W0.forEach((s,i)=>{const L=Math.hypot(s[2]-s[0],s[3]-s[1])||1,ux=(s[2]-s[0])/L,uz=(s[3]-s[1])/L;for(const e of[[s[0],s[1],-ux,-uz],[s[2],s[3],ux,uz]]){e.push(i,s[4]);E.push(e);const k=key(e[0],e[1]);G.has(k)?G.get(k).push(e):G.set(k,[e])}});
     for(const e of E)for(let dj=-1;dj<2;dj++)for(let di=-1;di<2;di++)for(const f of G.get(key(e[0]+di*3,e[1]+dj*3))||[]){const dx=f[0]-e[0],dz=f[1]-e[1],d=Math.hypot(dx,dz);if(f[4]<=e[4]||d<.4||d>=3||(dx*e[2]+dz*e[3])/d<.85||e[2]*f[2]+e[3]*f[3]>-.85)continue;W0.push([e[0],e[1],f[0],f[1],(e[5]+f[5])/2])}}
   // A fence is seen through: posts every 2.5 m and wires, not a panel; from height y0 up when it tops a low wall.
-  const builtAt=new Map(),built=(x,z)=>{const k=Math.round(x/20)+','+Math.round(z/20);if(!builtAt.has(k))builtAt.set(k,all.some(t=>t.polys.some(f=>f.c==='res'&&inside(x,z,f.r))));return builtAt.get(k)}; // asked per stretch of wall: one answer per 20 m is enough
   const fence=(cx,cz,ux,uz,hl,y,h,c,y0=0)=>{for(let t=-hl;t<=hl+.01;t+=Math.max(.5,2*hl/Math.max(1,Math.round(2*hl/2.5))))m.box(cx+ux*t,cz+uz*t,ux,uz,.04,.04,y+y0-.3,y+h,c,4);for(let r=y0+(h-y0)/4;r<=h;r+=(h-y0)/4)m.box(cx,cz,ux,uz,hl,.02,y+r-.06,y+r-.03,c,4)};
   // Rules of a built-up street in France: a fence stands on a low wall, and a wall under 0.9 m carries a railing up to 1.5 m.
   const low=[186,180,168],street=(k,cx,cz,ux,uz,hl,y,h,c)=>{if(!built(cx,cz))return k==='fence'?fence(cx,cz,ux,uz,hl,y,h,c||[70,80,72]):m.box(cx,cz,ux,uz,hl,.11,y-.5,y+h,c||[196,188,172],4);
@@ -321,7 +336,7 @@ async function build(tx,ty,hi,P){
   for(const[ax,az,bx,bz,h]of LZ.walls){const cx=(ax+bx)/2,cz=(az+bz)/2;if(at(rid,cx,cz))continue; // a plot's edge that crosses a road: a hedge there would stand in the car's way and over the camera
    const L=Math.hypot(bx-ax,bz-az),y=hAt(cx,cz),q=px?shot(cx,cz):[0,0,0],k=Math.abs(Math.round(ax/9)*31+Math.round(az/9)*17)%5;
     // Taller than a garden wall is built: a tall hedge if the photo is green or in its own shade, else something unknown, left out.
-    const g=by(cx,cz,runs);if(g&&h<=2.6&&(g[0]!=='wall'||g[5])){ /* a wall seen without its colour says no more than the laser does */if(g[0]==='hedge')m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2+.2,.45,y-.5,y+h,g[5]?rgb(g[5]):[q[0]*.55+18,q[1]*.5+30,q[2]*.5+12],7);else street(g[0],cx,cz,(bx-ax)/L,(bz-az)/L,L/2,y,h,g[5]?rgb(g[5]):0);nf++;continue}
+    const ux0=(bx-ax)/L,uz0=(bz-az)/L,g=by(cx,cz,runs)||tinted.find(p=>{const dx=cx-p[1],dz=cz-p[2],sx=Math.sin(p[3]*Math.PI/180),sz=-Math.cos(p[3]*Math.PI/180);return dx*dx+dz*dz<625&&Math.abs(sx*ux0+sz*uz0)>.94&&Math.abs(dz*sx-dx*sz)<2}); /* Rule: one frontage, one fence: what was seen of a stretch holds for the rest of its line, 25 m either way */if(g&&h<=2.6&&(g[0]!=='wall'||g[5])){ /* a wall seen without its colour says no more than the laser does */if(g[0]==='hedge')m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2+.2,.45,y-.5,y+h,g[5]?rgb(g[5]):[q[0]*.55+18,q[1]*.5+30,q[2]*.5+12],7);else street(g[0],cx,cz,(bx-ax)/L,(bz-az)/L,L/2,y,h,g[5]?rgb(g[5]):0);nf++;continue}
     const tall=h>2.6;if(tall&&!(q[1]>=q[0]&&q[0]+q[1]+q[2]<420))continue;
     /* Rule: a hedge is thick and a wall is thin. The laser's 1 m squares beside the line are still high for a hedge, down at the ground for a wall; with that, green or the dark of its own shade in the photo is enough. */
     let thick=0;for(const t of[.25,.5,.75]){const x=ax+(bx-ax)*t,z=az+(bz-az)*t,nx=-(bz-az)/L,nz=(bx-ax)/L;if(Math.max(LZ.h(x+nx,z+nz)||0,LZ.h(x-nx,z-nz)||0)>h*.6)thick++}
@@ -333,7 +348,7 @@ async function build(tx,ty,hi,P){
   // Gemini's own where the laser has nothing near (outside France, or a fence too thin for it): a usual height then. Its lamps, which nothing else knows of.
   for(const p of seen){const[k,x,z,t,l,c]=p;if(x<x0||z<z0||x>=x0+S||z>=z0+S||at(rid,x,z))continue;const y=hAt(x,z);
     if(k==='lamp'){lampAt(x,z,y,Math.sin(t*Math.PI/180),-Math.cos(t*Math.PI/180));continue}
-    if(k==='pole'){if(!at(occ,x,z)){m.box(x,z,1,0,.11,.11,y-.4,y+8,[92,78,62]);m.box(x,z,1,0,.6,.04,y+7.5,y+7.6,[92,78,62])}continue} /* a wooden power or phone pole the phone found in the laser survey, its crossarm on top; not one that falls on a house */
+    if(k==='pole'){poleAt(x,z,y);continue} /* a wooden power or phone pole the phone found in the laser survey, its crossarm on top; not one that falls on a house */
     if(!runs.includes(p)||by(x,z,mids))continue;const lh=LZ.h(x,z),h=lh>=.5&&lh<=3?lh:k==='wall'?1.2:k==='fence'?1.2:1.4,ux=Math.sin(t*Math.PI/180),uz=-Math.cos(t*Math.PI/180);
     // The phone places these to a few metres: one that would stand on the road or its edge, or a short one all alone, is a misplaced one, left out.
     let bad=l<5&&!runs.some(o=>o!==p&&Math.hypot(o[1]-x,o[2]-z)<l/2+6)&&!LZ.walls.some(w=>Math.hypot((w[0]+w[2])/2-x,(w[1]+w[3])/2-z)<l/2+6);for(let a=-1;a<=1&&!bad;a+=.5)for(const o of[-1.5,0,1.5])if(at(rid,x+ux*a*l/2-uz*o,z+uz*a*l/2+ux*o)){bad=true;break}if(bad)continue;
