@@ -110,9 +110,12 @@ internal fun zoomAt(distM: Double, lat: Double, heightDp: Double): Double =
  * shortcut: the turn, and the car's height over the road (its origin is above its wheels), are from
  * Mapbox's papers, not yet seen on a unit. To set right from the first photo of it.
  */
+/** [file]'s address as Mapbox loads it: Java writes `file:/…`, Mapbox's file loader only takes `file:///…`. */
+internal fun mapboxFileUrl(file: java.io.File): String = file.toURI().toString().replaceFirst(Regex("^file:/(?!/)"), "file:///")
+
 @OptIn(com.mapbox.maps.MapboxExperimental::class)
 private fun carPuck(model: java.io.File) = com.mapbox.maps.plugin.LocationPuck3D(
-    modelUri = model.toURI().toString(),
+    modelUri = mapboxFileUrl(model),
     modelRotation = listOf(0f, 0f, -90f),
     modelScaleMode = com.mapbox.maps.plugin.ModelScaleMode.MAP,
     modelScaleExpression = "[\"interpolate\",[\"exponential\",0.5],[\"zoom\"],10,[\"literal\",[2048,2048,2048]],21,[\"literal\",[1,1,1]],22,[\"literal\",[1,1,1]]]"
