@@ -244,7 +244,8 @@ async function build(tx,ty,hi,P){
 
   const seen=Q>1?[]:SEEN.filter(p=>p[1]>=x0-5&&p[2]>=z0-5&&p[1]<x0+S+5&&p[2]<z0+S+5),seenLamps=seen.filter(p=>p[0]==='lamp');
   // A street lamp at (x, z), its arm reaching (ax, az) over the road.
-  const lampAt=(x,z,y,ax,az)=>{const c=[96,102,110];m.box(x,z,1,0,.07,.07,y-.4,y+7.6,c);const hx=x+ax*1.5,hz=z+az*1.5;m.box((x+hx)/2,(z+hz)/2,ax,az,.8,.04,y+7.5,y+7.6,c);m.box(hx,hz,ax,az,.38,.14,y+7.38,y+7.5,[255,226,176],8)};
+  /* Rule: never two lamps within 25 m: those seen stand first, the rules' fill in around them. */
+  const lamps=seenLamps.map(p=>[p[1],p[2]]),put1=[],lampAt=(x,z,y,ax,az,sure)=>{if(sure){if(put1.some(q=>Math.hypot(q[0]-x,q[1]-z)<15))return;put1.push([x,z])/* one lamp seen in two pictures lands a few metres apart */}else{if(lamps.some(q=>Math.hypot(q[0]-x,q[1]-z)<25))return;lamps.push([x,z])}const c=[96,102,110];m.box(x,z,1,0,.07,.07,y-.4,y+7.6,c);const hx=x+ax*1.5,hz=z+az*1.5;m.box((x+hx)/2,(z+hz)/2,ax,az,.8,.04,y+7.5,y+7.6,c);m.box(hx,hz,ax,az,.38,.14,y+7.38,y+7.5,[255,226,176],8)};
   const builtAt=new Map(),built=(x,z)=>{const k=Math.round(x/20)+','+Math.round(z/20);if(!builtAt.has(k))builtAt.set(k,all.some(t=>t.polys.some(f=>f.c==='res'&&inside(x,z,f.r))));return builtAt.get(k)}; // asked per stretch of wall: one answer per 20 m is enough
   const poleAt=(x,z,y)=>{if(at(occ,x,z))return;m.box(x,z,1,0,.11,.11,y-.4,y+8,[92,78,62]);m.box(x,z,1,0,.6,.04,y+7.5,y+7.6,[92,78,62])},seenPoles=seen.filter(p=>p[0]==='pole'),byId=new Map(roads.map(r=>[r.id,r]));
   /* A patch of white paint lying on a road: centre, the way the road runs, half its length along and half its width across. */
@@ -282,10 +283,10 @@ async function build(tx,ty,hi,P){
     if(!l.br&&l.rank>=1&&!l.ramp){let run=0,on=false;for(let i=0;i<q.length-1;i++){const p=q[i];for(const g of[-1,1]){const o=w+(l.rank>=5?9+rand()*9:3.4+rand()*2.5),x=p.x-p.tz*g*o,z=p.z+p.tx*g*o;if(!inb(x,z)||at(occ,x,z))continue;const v=rand();
           if(px){}else if(l.rank>=5){if(v<.5)put(x,z,v<.3?3:0,.8+rand()*.5)}else if(v<.1)put(x,z,v<.02?2:v<.05?1:0,.7+rand()*.45)}}
       if(l.rank<4)for(const g of[-1,1]){on=false;run=0;for(let i=0;i<q.length-1;i++){if(run--<=0){on=!px&&!(I&&I.veg)&&rand()<.3;run=4+rand()*8|0}if(!on)continue;const a=q[i],b=q[i+1];for(let t=0;t<1;t+=.25){const x=mix(a.x,b.x,t)-a.tz*g*(w+2.3),z=mix(a.z,b.z,t)+a.tx*g*(w+2.3);if(inb(x,z)&&!at(occ,x,z))put(x,z,3,.62+rand()*.12)}}}}
-    // Rules: where Gemini saw two lamps or more by this road, the row goes on at their spacing and on their side; else a built-up street gets one every 30 m, on alternate sides when wide.
+    // Rules: where Gemini saw two lamps or more by this road, the row goes on at their spacing and on their side; else a built-up street gets one every 40 m, on alternate sides when wide.
     if(!l.br&&l.rank>=1&&l.rank<5&&!l.ramp){const by=[];for(const s of seenLamps){let bd=1e9,bp=null;for(const p of q){const e=Math.hypot(p.x-s[1],p.z-s[2]);if(e<bd){bd=e;bp=p}}if(bd<w+8)by.push([bp.d,(s[1]-bp.x)*-bp.tz+(s[2]-bp.z)*bp.tx>0?1:-1])}
       by.sort((a,b)=>a[0]-b[0]);const row=by.length>1,gs=[];for(let i=1;i<by.length;i++)if(by[i][0]-by[i-1][0]>8)gs.push(by[i][0]-by[i-1][0]);gs.sort((a,b)=>a-b);
-      const gap=row&&gs.length?clamp(gs[gs.length>>1],15,60):30,sum=by.reduce((a,b)=>a+b[1],0),side=row?(Math.abs(sum)>by.length*.6?Math.sign(sum):0):l.w>8?0:1;
+      const gap=row&&gs.length?clamp(gs[gs.length>>1],25,60):40,sum=by.reduce((a,b)=>a+b[1],0),side=row?(Math.abs(sum)>by.length*.6?Math.sign(sum):0):l.w>8?0:1;
       let next=row?by[0][0]%gap:gap/2,k=0;for(const p of q){if(p.d<next)continue;while(next<=p.d)next+=gap;const g=side||(k++%2?1:-1),x=p.x-p.tz*g*(w+1.1),z=p.z+p.tx*g*(w+1.1);
         if(!inb(x,z)||at(rid,x,z)||by.some(b=>Math.abs(b[0]-p.d)<gap*.4)||!(row&&p.d>by[0][0]-2.5*gap&&p.d<by[by.length-1][0]+2.5*gap)&&!all.some(t=>t.polys.some(f=>f.c==='res'&&inside(x,z,f.r))))continue;lampAt(x,z,p.y,p.tz*g,-p.tx*g)}}}
 
@@ -347,7 +348,7 @@ async function build(tx,ty,hi,P){
     else m.box(cx,cz,(bx-ax)/L,(bz-az)/L,L/2,.11,y-.5,y+h,tint(cx,cz,'wall')||(k<2?[222,214,196]:k<4?[206,198,182]:[150,146,138]),4);nf++} // rendered or bare concrete: three drives through a brick village showed no brick garden wall
   // Gemini's own where the laser has nothing near (outside France, or a fence too thin for it): a usual height then. Its lamps, which nothing else knows of.
   for(const p of seen){const[k,x,z,t,l,c]=p;if(x<x0||z<z0||x>=x0+S||z>=z0+S||at(rid,x,z))continue;const y=hAt(x,z);
-    if(k==='lamp'){lampAt(x,z,y,Math.sin(t*Math.PI/180),-Math.cos(t*Math.PI/180));continue}
+    if(k==='lamp'){lampAt(x,z,y,Math.sin(t*Math.PI/180),-Math.cos(t*Math.PI/180),1);continue}
     if(k==='pole'){poleAt(x,z,y);continue} /* a wooden power or phone pole the phone found in the laser survey, its crossarm on top; not one that falls on a house */
     if(!runs.includes(p)||by(x,z,mids))continue;const lh=LZ.h(x,z),h=lh>=.5&&lh<=3?lh:k==='wall'?1.2:k==='fence'?1.2:1.4,ux=Math.sin(t*Math.PI/180),uz=-Math.cos(t*Math.PI/180);
     // The phone places these to a few metres: one that would stand on the road or its edge, or a short one all alone, is a misplaced one, left out.

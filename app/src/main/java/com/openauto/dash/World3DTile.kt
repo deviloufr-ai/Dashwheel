@@ -117,7 +117,7 @@ internal object World3DScript {
     const val PROPS = "dashwheel.props()"
 
     /** What the driver chose in the tile's options. */
-    fun options(o: World3DOptions): String = "dashwheel.options({q:${o.quality},walls:${o.walls},sharp:${o.sharp},shadows:${o.shadows},car:${o.car}})"
+    fun options(o: World3DOptions): String = "dashwheel.options({q:${o.quality},walls:${o.walls},sharp:${o.sharp},shadows:${o.shadows},car:${o.car},style:${o.style}})"
 
     /** The driver's own car changed, came or went: the page asks for car.glb again. */
     const val CAR = "dashwheel.car()"
@@ -341,20 +341,24 @@ private fun Switch(flat: Boolean, modifier: Modifier, onPick: (Boolean) -> Unit)
 }
 
 /** What the driver chose for this tile: the quality ([AUTO] for the page to choose, else 0 the best to 2) and the heavy parts left on. */
-internal data class World3DOptions(val quality: Int = AUTO, val walls: Boolean = true, val sharp: Boolean = true, val shadows: Boolean = true, val car: Boolean = true) {
+internal data class World3DOptions(val quality: Int = AUTO, val walls: Boolean = true, val sharp: Boolean = true, val shadows: Boolean = true, val car: Boolean = true, val style: Int = REAL) {
     companion object {
         const val AUTO = -1
+        /** How the world is drawn: as it looks, or as a cartoon (flat colours, light in steps). */
+        const val REAL = 0
+        const val CARTOON = 1
         private val FILE = PrefFile("world3d")
         private val QUALITY = FILE.int("quality", AUTO)
         private val WALLS = FILE.bool("walls", true)
         private val SHARP = FILE.bool("sharp", true)
         private val SHADOWS = FILE.bool("shadows", true)
         private val CAR = FILE.bool("car", true)
+        private val STYLE = FILE.int("style", REAL)
 
-        fun load(context: Context) = FILE.open(context).let { World3DOptions(it[QUALITY], it[WALLS], it[SHARP], it[SHADOWS], it[CAR]) }
+        fun load(context: Context) = FILE.open(context).let { World3DOptions(it[QUALITY], it[WALLS], it[SHARP], it[SHADOWS], it[CAR], it[STYLE]) }
 
         fun save(context: Context, o: World3DOptions) = FILE.edit(context) {
-            put(QUALITY, o.quality); put(WALLS, o.walls); put(SHARP, o.sharp); put(SHADOWS, o.shadows); put(CAR, o.car)
+            put(QUALITY, o.quality); put(WALLS, o.walls); put(SHARP, o.sharp); put(SHADOWS, o.shadows); put(CAR, o.car); put(STYLE, o.style)
         }
     }
 }
@@ -371,6 +375,14 @@ private fun Options(o: World3DOptions, modifier: Modifier, onClose: () -> Unit, 
             )) Box(
                 Modifier.weight(1f).heightIn(min = DashSize.TouchPrimary).clip(DashShape.Medium)
                     .background(if (q == o.quality) SIGN else androidx.compose.ui.graphics.Color.Transparent).clickable { onChange(o.copy(quality = q)) },
+                contentAlignment = Alignment.Center
+            ) { Text(stringResource(label), color = SIGN_TEXT, style = MaterialTheme.typography.titleSmall, maxLines = 1) }
+        }
+        Text(stringResource(R.string.widgets_world3d_style), color = SIGN_TEXT, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 8.dp))
+        Row {
+            for ((st, label) in listOf(World3DOptions.REAL to R.string.widgets_world3d_style_real, World3DOptions.CARTOON to R.string.widgets_world3d_style_cartoon)) Box(
+                Modifier.weight(1f).heightIn(min = DashSize.TouchPrimary).clip(DashShape.Medium)
+                    .background(if (st == o.style) SIGN else androidx.compose.ui.graphics.Color.Transparent).clickable { onChange(o.copy(style = st)) },
                 contentAlignment = Alignment.Center
             ) { Text(stringResource(label), color = SIGN_TEXT, style = MaterialTheme.typography.titleSmall, maxLines = 1) }
         }

@@ -198,6 +198,9 @@
     <string name="widgets_world3d_drive">Поездка</string>
     <string name="widgets_world3d_options">Параметры</string>
     <string name="widgets_world3d_quality">Качество</string>
+    <string name="widgets_world3d_style">Стиль</string>
+    <string name="widgets_world3d_style_real">Реалистичный</string>
+    <string name="widgets_world3d_style_cartoon">Мультяшный</string>
     <string name="widgets_world3d_opt_walls">Садовые стены и изгороди</string>
     <string name="widgets_world3d_opt_sharp">Чёткая земля у машины</string>
     <string name="widgets_world3d_opt_shadows">Тени</string>

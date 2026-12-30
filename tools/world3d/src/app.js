@@ -32,7 +32,7 @@ const SKIES={Day:{top:'#3f7fc4',hor:'#cfdfe8',sun:'#fff1da',si:3.5,az:215,el:44,
  Sunset:{top:'#4a6296',hor:'#f0b98c',sun:'#ffb070',si:2.9,az:262,el:11,sky:'#c3b4cf',gr:'#6b5a48',hi:1.05,fog:.0008,cloud:.55,exp:.92,n:.35,wet:0},
  Rain:{top:'#7c8790',hor:'#a9b2b8',sun:'#dfe6ec',si:.7,az:215,el:48,sky:'#c4ced6',gr:'#5d6150',hi:1.9,fog:.0015,cloud:1,exp:.84,n:.15,wet:1},
  Night:{top:'#060b18',hor:'#1c2740',sun:'#9db7ff',si:.55,az:150,el:46,sky:'#33476e',gr:'#141a20',hi:.75,fog:.001,cloud:.3,exp:1,n:1,wet:0}};
-let sk='Day',booted=false;const U={uN:{value:0},uT:{value:0},uWet:{value:0},uSky:{value:new T.Color()},uSun:{value:new T.Vector3()},uLeaf:{value:new T.Vector3(1,1,1)}};
+let sk='Day',booted=false;const U={uCel:{value:0},uN:{value:0},uT:{value:0},uWet:{value:0},uSky:{value:new T.Color()},uSun:{value:new T.Vector3()},uLeaf:{value:new T.Vector3(1,1,1)}};
 const NOISE=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.27+vn(p*4.1+3.)*.15+vn(p*8.3)*.08;}`;
@@ -59,7 +59,9 @@ const near0=nearPhoto(R),wallPics=Walls.layer(R);
 const NEAR='uniform sampler2D uNear;uniform vec4 uNr;vec4 nearAt(vec2 p){vec2 n=(p-uNr.xy)/uNr.z;vec2 e=min(n,1.-n);float a=uNr.w*smoothstep(0.,.05,min(e.x,e.y));return a>0.?vec4(texture2D(uNear,n).rgb,a):vec4(0.);}\n';
 const ML=24,layers=new T.DataArrayTexture(new Uint8Array(4*ML),1,1,ML);layers.needsUpdate=true;
 const pk={uL:{value:layers},uLs:{value:Array.from({length:ML},()=>new T.Vector4(8,5,1,1))},uField:{value:-1}};
-const patch=(m,v,f,extra={})=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,near0.u,wallPics.u,extra);s.vertexShader=v(s.vertexShader);s.fragmentShader=f(s.fragmentShader)};return m};
+/* The cartoon style, on every drawn thing but the sky and the car: the grain of the drawn materials goes flat, the light falls in five steps and the colours are a little stronger. */
+const CEL='if(uCel>.5){vec3 k=gl_FragColor.rgb;float l=max(k.r,max(k.g,k.b))+1e-4,b=(floor(sqrt(min(l,1.))*5.)+.5)/5.;k*=b*b/l;gl_FragColor.rgb=mix(vec3(dot(k,vec3(.3,.59,.11))),k,1.3);}\n#include <tonemapping_fragment>';
+const patch=(m,v,f,extra={})=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,near0.u,wallPics.u,extra);s.vertexShader=v(s.vertexShader);s.fragmentShader=f(s.fragmentShader).replace('#include <common>','#include <common>\nuniform float uCel;').replace('float h21(vec2 p){','float h21(vec2 p){if(uCel>.5)return .5;').replace('#include <tonemapping_fragment>',CEL)};return m};
 const rep=(s,...k)=>{for(let i=0;i<k.length;i+=2){if(!s.includes(k[i]))throw Error('shader part missing: '+k[i]);s=s.replace(k[i],k[i+1])}return s};
 
 const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),
@@ -135,6 +137,10 @@ const groundM=(map,photo)=>patch(new T.MeshLambertMaterial({map}),
  float hue=smoothstep(.98,1.1,c.r/max(c.g,.001)); // dry crops and earth
  c*=mix(.78+.44*big,1.,ph);c*=1.+(mid-.5)*mix(.5,.12,ph)*n2;c*=1.+(vn(q*3.1)-.5)*mix(.5,.2,ph)*n;c*=1.+(vn(q*vec2(17.,13.))-.5)*mix(.55,.34,ph)*n*n;float lv=dot(c,vec3(.3,.59,.11));c=mix(c,max(c,vec3(.02))*mix(1.,.05/max(lv,.012),.45),ph*(1.-smoothstep(.0,.05,lv)));
  c=mix(c,c*vec3(.86,1.08,.8),smoothstep(.5,.75,mid)*.5*(1.-hue)*(1.-ph));
+ /* Near the car the aerial photo is a hand's width a pixel: it keeps giving the colour, and a drawn grain gives the detail, blades where it is green, grit where it is not. */
+ float nd=(1.-smoothstep(8.,60.,vD))*ph*clamp(1.-fwidth(q.x)*7.,0.,1.);
+ if(nd>0.){vec2 qd=mod(q,16.);float gr=smoothstep(1.02,1.14,c.g/max(c.r,.001))*step(c.b,c.g),f1=vn(qd*vec2(55.,48.)),f2=max(vn(qd*vec2(140.,23.)+7.),vn(qd.yx*vec2(140.,23.)+3.));
+   vec3 grass=c*(.6+.5*f1+.4*f2)*mix(vec3(1.),vec3(1.14,1.05,.72),f1*f2),hard=c*(.62+.42*h21(mod(floor(q*38.),97.))+.3*vn(qd*21.)+.14*vn(qd*5.));c=mix(c,mix(hard,grass,gr),nd);}
  if(uField>=0.){vec4 z=uLs[int(uField)];vec2 t=q/z.xy,m=abs(fract(t*.5)*2.-1.);vec3 f=textureGrad(uL,vec3(m,uField),dFdx(t),dFdy(t)).rgb;c=mix(c,mix(f,c*f/max(z.z,.05),.45),hue*.9);}
  diffuseColor.rgb=c*(1.-.3*uWet);`),{...pk,uPh:{value:photo?1:0}});
 
@@ -409,7 +415,7 @@ function pullCar(){const drawn=()=>{if(mine){car.remove(mine);mine=null;for(cons
   mine.userData={wheels,lamps};mine.rotation.y=Math.PI/2;for(const c of car.children)c.visible=false;car.add(mine);glow()},null,drawn)}
 if(LIVE){document.body.classList.add('live');window.dashwheel={car:pullCar,
  // q: the quality, 0 the best to 3, or -1 for the page to choose; the rest as OPT. Squares already built keep their walls until they are built again.
- options(o){const car=OPT.car;Object.assign(OPT,{walls:!!o.walls,sharp:!!o.sharp,shadows:!!o.shadows,car:!!o.car});if(o.q>=0&&o.q<LV.length){auto=false;quality(o.q)}else{auto=true;quality(lv)}if(car!==OPT.car)pullCar()},fix:fixAt,route(g,s){wantJam=s||'';wantRoute=g?decode(g,1e6):null;if(wantRoute&&wantRoute.length<2)wantRoute=null;useRoute();if(L.fix&&W){const f=L.fix,p=rt.free?null:project(f.x,f.z,true);if(p&&p.off<26){S.d=p.d;L.on=true;L.p={d:p.d,t:f.t}}}},look(n){if(sk!==n&&SKIES[n])setSky(n)},view(n){S.view=n;origin=null},mode:setMode,walls:pullWalls,looks:pullLooks,props:pullProps,state:()=>[...chunks.values()].some(c=>c.g)?'ready':L.off?'offline':'loading'}}
+ options(o){U.uCel.value=o.style===1?1:0;const car=OPT.car;Object.assign(OPT,{walls:!!o.walls,sharp:!!o.sharp,shadows:!!o.shadows,car:!!o.car});if(o.q>=0&&o.q<LV.length){auto=false;quality(o.q)}else{auto=true;quality(lv)}if(car!==OPT.car)pullCar()},fix:fixAt,route(g,s){wantJam=s||'';wantRoute=g?decode(g,1e6):null;if(wantRoute&&wantRoute.length<2)wantRoute=null;useRoute();if(L.fix&&W){const f=L.fix,p=rt.free?null:project(f.x,f.z,true);if(p&&p.off<26){S.d=p.d;L.on=true;L.p={d:p.d,t:f.t}}}},look(n){if(sk!==n&&SKIES[n])setSky(n)},view(n){S.view=n;origin=null},mode:setMode,walls:pullWalls,looks:pullLooks,props:pullProps,state:()=>[...chunks.values()].some(c=>c.g)?'ready':L.off?'offline':'loading'}}
 $('sky').onclick=()=>{const o=Object.keys(SKIES);setSky(o[(o.indexOf(sk)+1)%o.length])};
 $('q').onclick=()=>{if(auto){auto=false;quality(0)}else if(lv<3)quality(lv+1);else{auto=true;quality(topLv)}};
 $('more').onclick=()=>{const o=$('extra').hidden;$('extra').hidden=!o;$('more').setAttribute('aria-expanded',o)};
