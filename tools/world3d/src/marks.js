@@ -38,7 +38,10 @@ export function bays(R,g,inside){
     const top=rows.map(r=>r.b).sort((a,b)=>b-a).slice(0,4).reduce((a,b)=>a+b/4,0)*(sk?.88:1);if(!best||top>best.top)best={top,rows,c,s,sk,u0,v0,nu,G}} // slanted must be clearly better
   if(!best||best.top<4)return[];const{rows,c,s,sk,u0,v0,nu,G}=best,took=[],out=[],lim=Math.max(4,best.top*.5),l=Math.hypot(sk,1),fx=(sk*c-s)/l,fz=(sk*s+c)/l;
   for(const r of rows.slice().sort((a,b)=>b.b-a.b)){if(r.b<lim)break;const next=(a,b)=>{const d=Math.abs(a.j-b.j)*E;return d>=DEEP-.6&&d<=DEEP+1.2};if(took.every(t=>next(t,r)||Math.abs(t.j-r.j)*E>=2*DEEP-.6)&&!took.some(t=>next(t,r)&&took.some(o=>o!==t&&next(o,t))))took.push(r)} // two rows back to back have an aisle on their other sides
-  for(const r of took){let P=0,F=0,bs=-1,all=0,na=0;for(const w of[2.3,2.4,2.5,2.6,2.7]){const p=w*l;for(let f=0;f<p;f+=E){let t=0,k=0;for(let u=f;u<nu*E-E;u+=p){const i=Math.round(u/E);if(i>1&&i<nu-2&&r.m[i-2]>=0&&r.m[i+2]>=0){t+=Math.abs(r.m[i]-(r.m[i-2]+r.m[i+2])/2);k++}}if(k>2){all+=t/k;na++;if(t/k>bs){bs=t/k;P=p;F=f}}}}
-    if(!na||bs<1.45*all/na)continue; // no steady pace: trees, or cars left anyhow
-    for(let u=F+P/2;u<nu*E;u+=P){const i=Math.round(u/E),w=Math.round(P*.24/E);let bad=0,k=0;for(let a=-w;a<=w;a++)for(let y=4;y<h-4;y+=2){const o=i+a<0||i+a>=nu?-1:G[(r.j+y)*nu+i+a];if(!(o>=0)){bad++;continue}k++}if(bad>k*.15||!k)continue;const vv=v0+r.j*E+DEEP/2,uu=u0+u+vv*sk;out.push({x:cx+uu*c-vv*s,z:cz+uu*s+vv*c,ux:fx,uz:fz,p:P/l})}}
+  // the pace and the start of the bays, over one row or several at once
+  const fit=L=>{let P=0,F=0,bs=-1,all=0,na=0;for(let w=2.3;w<2.71;w+=.05){const p=w*l;for(let f=0;f<p;f+=E/2){let t=0,k=0;for(const r of L)for(let u=f;u<nu*E-E;u+=p){const i=Math.round(u/E);if(i>1&&i<nu-2&&r.m[i-2]>=0&&r.m[i+2]>=0){t+=Math.abs(r.m[i]-(r.m[i-2]+r.m[i+2])/2);k++}}if(k>2){all+=t/k;na++;if(t/k>bs){bs=t/k;P=p;F=f}}}}return na&&bs>=1.45*all/na?[P,F]:null}; // null: no steady pace, trees or cars left anyhow
+  const good=took.filter(r=>fit([r])),near=(a,b)=>Math.abs(a.j-b.j)*E<=DEEP+1.2;
+  /* Rule: two rows back to back share the line between them, and their bays' lines run on from one into the other. */
+  for(const r of good){const o=good.find(q=>q!==r&&near(q,r)),[P,F]=o&&fit([r,o])||fit([o&&o.b>r.b?o:r]),at=o?(r.j+o.j)/2+Math.sign(r.j-o.j)*h/2:r.j;
+    for(let u=F+P/2;u<nu*E;u+=P){const i=Math.round(u/E),w=Math.round(P*.24/E);let bad=0,k=0;for(let a=-w;a<=w;a++)for(let y=4;y<h-4;y+=2){const o=i+a<0||i+a>=nu?-1:G[(r.j+y)*nu+i+a];if(!(o>=0)){bad++;continue}k++}if(bad>k*.15||!k)continue;const vv=v0+at*E+DEEP/2,uu=u0+u+vv*sk;out.push({x:cx+uu*c-vv*s,z:cz+uu*s+vv*c,ux:fx,uz:fz,p:P/l})}}
   return out}
