@@ -470,4 +470,9 @@
     <string name="lab_mirror_detail">Capovolge lo schermo per leggerlo nel riflesso del parabrezza di notte</string>
     <string name="mapbox_routes">Percorsi con traffico</string>
     <string name="mapbox_routes_detail">Mapbox calcola il percorso evitando le code. Disattivato, o se non risponde: il calcolo libero</string>
+    <string name="mapbox_camera">Telecamera</string>
+    <string name="mapbox_camera_near">Vicina</string>
+    <string name="mapbox_camera_middle">Media</string>
+    <string name="mapbox_camera_far">Lontana</string>
+    <string name="mapbox_recenter">Torna all\'auto</string>
 </resources>

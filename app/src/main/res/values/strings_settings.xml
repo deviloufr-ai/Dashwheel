@@ -470,4 +470,9 @@
     <string name="lab_mirror_detail">Flips the screen so it reads in the windscreen\'s reflection at night</string>
     <string name="mapbox_routes">Routes with traffic</string>
     <string name="mapbox_routes_detail">Mapbox works out the route around the jams. Off, or when it does not answer: the free router</string>
+    <string name="mapbox_camera">Camera</string>
+    <string name="mapbox_camera_near">Close</string>
+    <string name="mapbox_camera_middle">Medium</string>
+    <string name="mapbox_camera_far">Far</string>
+    <string name="mapbox_recenter">Back to the car</string>
 </resources>

@@ -2,7 +2,16 @@ package com.openauto.dash
 
 import android.graphics.Color
 import android.location.Location
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -14,10 +23,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.mapbox.android.gestures.StandardScaleGestureDetector
 import com.mapbox.bindgen.Value
 import com.mapbox.common.MapboxOptions
 import com.mapbox.geojson.FeatureCollection
@@ -58,6 +71,7 @@ import com.mapbox.maps.extension.style.sources.getSourceAs
 import com.mapbox.maps.plugin.PuckBearing
 import com.mapbox.maps.plugin.animation.flyTo
 import com.mapbox.maps.plugin.compass.compass
+import com.mapbox.maps.plugin.gestures.OnScaleListener
 import com.mapbox.maps.plugin.gestures.addOnMapLongClickListener
 import com.mapbox.maps.plugin.gestures.gestures
 import com.mapbox.maps.plugin.locationcomponent.LocationConsumer
@@ -89,12 +103,12 @@ private const val TURNS = "dw-turns"
 private val SPEED_BOUNDS = intArrayOf(50, 90)
 /** A change of view waits until the speed is this far past a bound: none at each wobble around it. */
 private const val SPEED_MARGIN = 5
+
 /**
- * How far the camera is from the car, in metres, and its tilt, for each band: up to town speeds it is
- * low and close behind the car, as near as Road watch's 3D road is (its MAP_DIST_M and LOW_PITCH_DEG),
- * the 3D buildings standing against the horizon; faster, it rises and backs off to show more road ahead.
+ * The zoom to follow the car at: the driver's own ([own], null when they never pinched), but never so far from
+ * the view's [auto] that the car is lost. A pinch over the whole world, before the map had found the car, used to stay.
  */
-private val SPEED_VIEWS = listOf(20.0 to 75.0, 150.0 to 64.0, 350.0 to 52.0)
+internal fun followZoom(own: Double?, auto: Double): Double = own?.coerceIn(auto - 5.0, auto + 2.0) ?: auto
 
 /**
  * The zoom at which Mapbox's camera stands [distM] metres from the car on a map [heightDp] tall: it
@@ -103,6 +117,9 @@ private val SPEED_VIEWS = listOf(20.0 to 75.0, 150.0 to 64.0, 350.0 to 52.0)
 internal fun zoomAt(distM: Double, lat: Double, heightDp: Double): Double =
     (kotlin.math.ln(40_075_016.686 * kotlin.math.cos(Math.toRadians(lat)) * 1.5 * heightDp / (512.0 * distM)) / kotlin.math.ln(2.0)).coerceIn(3.0, 22.0)
 
+/** [file]'s address as Mapbox loads it: Java writes `file:/…`, Mapbox's file loader only takes `file:///…`. */
+internal fun mapboxFileUrl(file: java.io.File): String = file.toURI().toString().replaceFirst(Regex("^file:/(?!/)"), "file:///")
+
 /**
  * The driver's own car ([MyCarLook]'s model) in place of the arrow. Its true size from zoom 21, about
  * the nearest view, then as many pixels at every zoom under it: true to scale it is a dot from further off.
@@ -110,9 +127,6 @@ internal fun zoomAt(distM: Double, lat: Double, heightDp: Double): Double =
  * shortcut: the turn, and the car's height over the road (its origin is above its wheels), are from
  * Mapbox's papers, not yet seen on a unit. To set right from the first photo of it.
  */
-/** [file]'s address as Mapbox loads it: Java writes `file:/…`, Mapbox's file loader only takes `file:///…`. */
-internal fun mapboxFileUrl(file: java.io.File): String = file.toURI().toString().replaceFirst(Regex("^file:/(?!/)"), "file:///")
-
 @OptIn(com.mapbox.maps.MapboxExperimental::class)
 private fun carPuck(model: java.io.File) = com.mapbox.maps.plugin.LocationPuck3D(
     modelUri = mapboxFileUrl(model),
@@ -121,7 +135,7 @@ private fun carPuck(model: java.io.File) = com.mapbox.maps.plugin.LocationPuck3D
     modelScaleExpression = "[\"interpolate\",[\"exponential\",0.5],[\"zoom\"],10,[\"literal\",[2048,2048,2048]],21,[\"literal\",[1,1,1]],22,[\"literal\",[1,1,1]]]"
 )
 
-/** The band of [SPEED_VIEWS] for [kmh], coming from band [was]. */
+/** The band of speed ([MapboxLook.Camera.views]) for [kmh], coming from band [was]. */
 internal fun speedBand(kmh: Int, was: Int): Int {
     var band = was.coerceIn(0, SPEED_BOUNDS.size)
     while (band < SPEED_BOUNDS.size && kmh >= SPEED_BOUNDS[band] + SPEED_MARGIN) band++
@@ -198,19 +212,21 @@ internal fun MapboxMap(
 
     // The zoom the driver last pinched to: following comes back at it.
     var userZoom by remember { mutableStateOf<Double?>(null) }
-    // The map is seen from nearer or further as the car goes slower or faster ([SPEED_VIEWS]).
+    // The map is seen from nearer or further as the car goes slower or faster ([MapboxLook.Camera]).
     // shortcut: always on. A switch when asked for.
     var band by remember { mutableIntStateOf(0) }
+    // The camera is off the car: the button to go back to it shows.
+    var away by remember { mutableStateOf(false) }
     fun followCar() {
         // Read here: the first composition's followCar is the one the map's listeners keep.
-        val view = SPEED_VIEWS[band]
+        val view = look.camera.views[band]
         val heightDp = mapView.height / context.resources.displayMetrics.density
         val zoom = if (heightDp > 0f) zoomAt(view.first, fixes.last?.latitude ?: map.cameraState.center.latitude(), heightDp.toDouble()) else 17.0
         val viewport = mapView.viewport
         viewport.transitionTo(
             viewport.makeFollowPuckViewportState(
                 FollowPuckViewportStateOptions.Builder()
-                    .zoom(userZoom ?: zoom)
+                    .zoom(followZoom(userZoom, zoom))
                     .pitch(if (MapboxLook.Flag.TILTED !in look) 0.0 else view.second)
                     .bearing(FollowPuckViewportStateBearing.SyncWithLocationPuck)
                     // A wallpaper's car sits in the lower part of the screen, between the panels.
@@ -224,16 +240,25 @@ internal fun MapboxMap(
         // A pan, a pinch or a camera move of ours (a search hit, a route found) stops the following:
         // in a car the map comes back to the vehicle by itself, a few seconds after.
         var resume: Job? = null
+        // Only a pinch sets the driver's own zoom: a pan or a tilt leaves it.
+        var pinched = false
+        mapView.gestures.addOnScaleListener(object : OnScaleListener {
+            override fun onScaleBegin(detector: StandardScaleGestureDetector) { pinched = true }
+            override fun onScale(detector: StandardScaleGestureDetector) {}
+            override fun onScaleEnd(detector: StandardScaleGestureDetector) {}
+        })
         fun backToCarLater(byHand: Boolean) {
             resume?.cancel()
             resume = scope.launch {
                 delay(TRACKING_RESUME_MS)
-                if (byHand) userZoom = map.cameraState.zoom
+                if (byHand && pinched) userZoom = map.cameraState.zoom
+                pinched = false
                 followCar()
             }
         }
         val observer = ViewportStatusObserver { _, to, reason ->
             resume?.cancel()
+            away = to is ViewportStatus.Idle
             if (to is ViewportStatus.Idle) backToCarLater(reason == ViewportStatusChangeReason.USER_INTERACTION)
         }
         mapView.viewport.addStatusObserver(observer)
@@ -314,7 +339,10 @@ internal fun MapboxMap(
         }
     }
     // Not under the driver's finger or over a place just shown: the camera takes the new view when it comes back to the car.
-    LaunchedEffect(tilted, band) { if (fixes.last != null && mapView.viewport.status != ViewportStatus.Idle) followCar() }
+    LaunchedEffect(tilted, band, look.camera) { if (fixes.last != null && mapView.viewport.status != ViewportStatus.Idle) followCar() }
+
+    // Back on this page: on the car, not where the map was left.
+    LaunchedEffect(pageActive) { if (pageActive && fixes.last != null) followCar() }
 
     var wasGuiding by remember { mutableStateOf(false) }
     LaunchedEffect(guidedRoute, styleLoads) {
@@ -322,6 +350,8 @@ internal fun MapboxMap(
             drawn.route = pointsOf(guidedRoute)
             drawn.cutM = 0.0
             drawn.turns = runCatching { turnsOf(guidedRoute) }.getOrDefault(emptyList())
+            // Guidance starts: on the car at once, whatever the map was showing.
+            if (!wasGuiding && fixes.last != null) { userZoom = null; followCar() }
             wasGuiding = true
         } else if (wasGuiding) {
             drawn.turns = emptyList()
@@ -364,7 +394,13 @@ internal fun MapboxMap(
     }
 
     // A layer of its own: each map frame re-records only this view, not the page over it.
-    AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize().graphicsLayer())
+    Box(Modifier.fillMaxSize()) {
+        AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize().graphicsLayer())
+        if (away && !wallpaper && fixes.last != null) IconButton(
+            onClick = { userZoom = null; followCar() },
+            modifier = Modifier.align(Alignment.CenterEnd).padding(10.dp).size(DashSize.TouchPrimary).background(OverlayBg, CircleShape)
+        ) { Icon(Icons.Filled.MyLocation, contentDescription = stringResource(R.string.mapbox_recenter), tint = androidx.compose.ui.graphics.Color.White) }
+    }
 }
 
 /** What the panel has asked to see over the map: put back after each style load. */

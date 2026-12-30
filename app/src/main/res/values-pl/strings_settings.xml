@@ -474,4 +474,9 @@
     <string name="lab_mirror_detail">Odwraca ekran, aby nocą dało się go czytać w odbiciu na szybie</string>
     <string name="mapbox_routes">Trasy z ruchem</string>
     <string name="mapbox_routes_detail">Mapbox wyznacza trasę omijającą korki. Wyłączone lub gdy nie odpowiada: darmowy planer tras</string>
+    <string name="mapbox_camera">Kamera</string>
+    <string name="mapbox_camera_near">Blisko</string>
+    <string name="mapbox_camera_middle">Średnio</string>
+    <string name="mapbox_camera_far">Daleko</string>
+    <string name="mapbox_recenter">Wróć do samochodu</string>
 </resources>

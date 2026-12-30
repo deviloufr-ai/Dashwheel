@@ -131,7 +131,7 @@ import java.util.Locale
 private const val USER_AGENT = OVERPASS_AGENT
 
 private val Accent = Color(0xFF8AB4F8)
-private val OverlayBg = Color(0xE6141518)
+internal val OverlayBg = Color(0xE6141518)
 
 /**
  * A free, open-source **GPS navigator** built on MapLibre GL:

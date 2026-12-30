@@ -470,4 +470,9 @@
     <string name="lab_mirror_detail">Inverte o ecrã para o ler no reflexo do para-brisas à noite</string>
     <string name="mapbox_routes">Rotas com trânsito</string>
     <string name="mapbox_routes_detail">A Mapbox calcula a rota evitando os engarrafamentos. Desativado, ou se não responder: o cálculo livre</string>
+    <string name="mapbox_camera">Câmara</string>
+    <string name="mapbox_camera_near">Perto</string>
+    <string name="mapbox_camera_middle">Média</string>
+    <string name="mapbox_camera_far">Longe</string>
+    <string name="mapbox_recenter">Voltar ao carro</string>
 </resources>

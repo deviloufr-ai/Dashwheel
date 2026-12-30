@@ -470,4 +470,9 @@
     <string name="lab_mirror_detail">Ekranı ters çevirir, böylece gece ön camdaki yansımada okunur</string>
     <string name="mapbox_routes">Trafikli rotalar</string>
     <string name="mapbox_routes_detail">Mapbox rotayı sıkışıklıklardan kaçınarak hesaplar. Kapalıyken veya yanıt vermezse: ücretsiz rota hesaplayıcı</string>
+    <string name="mapbox_camera">Kamera</string>
+    <string name="mapbox_camera_near">Yakın</string>
+    <string name="mapbox_camera_middle">Orta</string>
+    <string name="mapbox_camera_far">Uzak</string>
+    <string name="mapbox_recenter">Araca dön</string>
 </resources>

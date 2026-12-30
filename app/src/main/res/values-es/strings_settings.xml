@@ -470,4 +470,9 @@
     <string name="lab_mirror_detail">Voltea la pantalla para leerla en el reflejo del parabrisas de noche</string>
     <string name="mapbox_routes">Rutas con tráfico</string>
     <string name="mapbox_routes_detail">Mapbox calcula la ruta evitando los atascos. Desactivado, o si no responde: el cálculo libre</string>
+    <string name="mapbox_camera">Cámara</string>
+    <string name="mapbox_camera_near">Cerca</string>
+    <string name="mapbox_camera_middle">Media</string>
+    <string name="mapbox_camera_far">Lejos</string>
+    <string name="mapbox_recenter">Volver al coche</string>
 </resources>

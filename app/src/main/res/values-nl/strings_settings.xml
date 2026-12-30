@@ -466,4 +466,9 @@
     <string name="lab_mirror_detail">Keert het scherm om zodat het \'s nachts in de weerspiegeling van de voorruit leesbaar is</string>
     <string name="mapbox_routes">Routes met verkeer</string>
     <string name="mapbox_routes_detail">Mapbox berekent de route om de files heen. Uit, of als het niet antwoordt: de vrije routeplanner</string>
+    <string name="mapbox_camera">Camera</string>
+    <string name="mapbox_camera_near">Dichtbij</string>
+    <string name="mapbox_camera_middle">Gemiddeld</string>
+    <string name="mapbox_camera_far">Ver</string>
+    <string name="mapbox_recenter">Terug naar de auto</string>
 </resources>

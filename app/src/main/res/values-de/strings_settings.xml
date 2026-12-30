@@ -466,4 +466,9 @@
     <string name="lab_mirror_detail">Dreht den Bildschirm um, damit er nachts in der Spiegelung der Windschutzscheibe lesbar ist</string>
     <string name="mapbox_routes">Routen mit Verkehr</string>
     <string name="mapbox_routes_detail">Mapbox berechnet die Route um die Staus herum. Aus, oder wenn es nicht antwortet: der freie Routenplaner</string>
+    <string name="mapbox_camera">Kamera</string>
+    <string name="mapbox_camera_near">Nah</string>
+    <string name="mapbox_camera_middle">Mittel</string>
+    <string name="mapbox_camera_far">Weit</string>
+    <string name="mapbox_recenter">Zurück zum Auto</string>
 </resources>

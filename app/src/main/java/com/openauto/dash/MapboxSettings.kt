@@ -140,6 +140,16 @@ object MapboxLook {
         BOUNDARIES(R.string.mapbox_boundaries, "colorAdminBoundaries")
     }
 
+    /**
+     * How the map's camera stands behind the car: how far, in metres, and its tilt, for each band of speed ([speedBand]).
+     * Near is as low and close as Road watch's 3D road up to town speeds; each rises and backs off as the car goes faster.
+     */
+    enum class Camera(@StringRes val label: Int, val views: List<Pair<Double, Double>>) {
+        NEAR(R.string.mapbox_camera_near, listOf(20.0 to 75.0, 150.0 to 64.0, 350.0 to 52.0)),
+        MIDDLE(R.string.mapbox_camera_middle, listOf(70.0 to 64.0, 220.0 to 57.0, 450.0 to 48.0)),
+        FAR(R.string.mapbox_camera_far, listOf(180.0 to 52.0, 400.0 to 46.0, 700.0 to 40.0))
+    }
+
     /** What falls over the map. */
     enum class Weather(@StringRes val label: Int) {
         NONE(R.string.mapbox_weather_none), RAIN(R.string.mapbox_weather_rain), SNOW(R.string.mapbox_weather_snow)
@@ -154,6 +164,7 @@ object MapboxLook {
         val light: Light = Light.AUTO,
         val theme: Theme = Theme.ORIGINAL,
         val weather: Weather = Weather.NONE,
+        val camera: Camera = Camera.NEAR,
         val font: String = FONTS.first(),
         /** How many shops and places are named, 1 (few) to 5; Standard's own is 3. */
         val density: Int = 3,
@@ -181,6 +192,7 @@ object MapboxLook {
             light = Light.entries.firstOrNull { it.name == p.getString("light", null) } ?: d.light,
             theme = Theme.entries.firstOrNull { it.name == p.getString("theme", null) } ?: d.theme,
             weather = Weather.entries.firstOrNull { it.name == p.getString("weather", null) } ?: d.weather,
+            camera = Camera.entries.firstOrNull { it.name == p.getString("camera", null) } ?: d.camera,
             font = p.getString("font", null)?.takeIf { it in FONTS } ?: d.font,
             density = p.getInt("density", d.density).coerceIn(1, 5),
             colours = Tint.entries.filter { p.contains("colour_" + it.name) }.associateWith { p.getInt("colour_" + it.name, 0) }
@@ -193,7 +205,7 @@ object MapboxLook {
         Flag.entries.forEach { e.putBoolean(it.name, it in look) }
         Tint.entries.forEach { t -> look.colours[t]?.let { e.putInt("colour_" + t.name, it) } ?: e.remove("colour_" + t.name) }
         e.putBoolean("satellite", look.satellite)
-            .putString("light", look.light.name).putString("theme", look.theme.name).putString("weather", look.weather.name)
+            .putString("light", look.light.name).putString("theme", look.theme.name).putString("weather", look.weather.name).putString("camera", look.camera.name)
             .putString("font", look.font).putInt("density", look.density)
             .apply()
     }
@@ -224,6 +236,7 @@ internal fun MapboxSheet(onDismiss: () -> Unit) {
             listOf(false to stringResource(R.string.mapbox_view_standard), true to stringResource(R.string.mapbox_view_satellite)),
             look.satellite
         ) { set(look.copy(satellite = it)) }
+        Chips(stringResource(R.string.mapbox_camera), MapboxLook.Camera.entries.map { it to stringResource(it.label) }, look.camera) { set(look.copy(camera = it)) }
         Chips(stringResource(R.string.mapbox_light), MapboxLook.Light.entries.map { it to stringResource(it.label) }, look.light) { set(look.copy(light = it)) }
         if (!look.satellite) {
             Chips(stringResource(R.string.mapbox_theme), MapboxLook.Theme.entries.map { it to stringResource(it.label) }, look.theme) { set(look.copy(theme = it)) }

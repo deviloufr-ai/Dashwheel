@@ -4252,4 +4252,9 @@
     <string name="widgets_world3d_opt_sharp">زمین واضح کنار خودرو</string>
     <string name="widgets_world3d_opt_shadows">سایه‌ها</string>
     <string name="widgets_world3d_opt_car">خودروی من</string>
+    <string name="mapbox_camera">دوربین</string>
+    <string name="mapbox_camera_near">نزدیک</string>
+    <string name="mapbox_camera_middle">متوسط</string>
+    <string name="mapbox_camera_far">دور</string>
+    <string name="mapbox_recenter">بازگشت به خودرو</string>
 </resources>

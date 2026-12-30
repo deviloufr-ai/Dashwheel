@@ -470,4 +470,9 @@
     <string name="lab_mirror_detail">Retourne l\'écran pour le lire dans le reflet du pare-brise la nuit</string>
     <string name="mapbox_routes">Itinéraires avec trafic</string>
     <string name="mapbox_routes_detail">Mapbox calcule l\'itinéraire en évitant les bouchons. Désactivé, ou s\'il ne répond pas : le calcul libre</string>
+    <string name="mapbox_camera">Caméra</string>
+    <string name="mapbox_camera_near">Proche</string>
+    <string name="mapbox_camera_middle">Moyenne</string>
+    <string name="mapbox_camera_far">Loin</string>
+    <string name="mapbox_recenter">Revenir à la voiture</string>
 </resources>

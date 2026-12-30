@@ -475,4 +475,9 @@
     <string name="lab_mirror_detail">Переворачивает экран, чтобы ночью читать его в отражении на лобовом стекле</string>
     <string name="mapbox_routes">Маршруты с пробками</string>
     <string name="mapbox_routes_detail">Mapbox строит маршрут в объезд пробок. Выключено или если не отвечает: свободный маршрутизатор</string>
+    <string name="mapbox_camera">Камера</string>
+    <string name="mapbox_camera_near">Близко</string>
+    <string name="mapbox_camera_middle">Средне</string>
+    <string name="mapbox_camera_far">Далеко</string>
+    <string name="mapbox_recenter">Вернуться к машине</string>
 </resources>
