@@ -76,7 +76,7 @@ const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide
  s=>rep(s,'#include <common>','#include <common>\nprecision highp sampler2DArray;varying vec4 vA;varying float vLay;varying vec3 vV;varying vec3 vNw;uniform float uN,uWet;uniform vec3 uSky;uniform sampler2DArray uL;uniform vec4 uLs[24];uniform sampler2D uW;uniform vec3 uLeaf;vec3 gGlow;\n'+NEAR+NOISE+DET+`
  float bx(vec2 p,vec2 a,vec2 b,vec2 w){vec2 l=smoothstep(a-w,a+w,p)*(1.-smoothstep(b-w,b+w,p));return l.x*l.y;}`,
  '#include <color_fragment>',`#include <color_fragment>
- gGlow=vec3(0.);diffuseColor.rgb=pow(diffuseColor.rgb,vec3(2.1));float M=floor(vA.z+.5),sd=fract(vA.w),fhs=floor(vA.w)/10.;vec2 q=vA.xy;vec2 w=fwidth(q)*.7+.004;float lod=clamp(1.2-max(w.x,w.y)*2.6,0.,1.);
+ gGlow=vec3(0.);diffuseColor.rgb=pow(diffuseColor.rgb,vec3(2.1));float M=floor(vA.z+.5),sd=fract(vA.w),fhs=mod(floor(vA.w),100.)/10.,blk=floor(vA.w/100.);vec2 q=vA.xy;vec2 w=fwidth(q)*.7+.004;float lod=clamp(1.2-max(w.x,w.y)*2.6,0.,1.);
  float L=floor(vLay+.5);
  float kb=-1.,bay=0.,fh=0.;if(L>=100.){int sl=int(L-100.);vec4 k=texelFetch(uW,ivec2(sl,0),0),k2=texelFetch(uW,ivec2(sl,1),0);if(M==3.){if(k2.r+k2.g+k2.b>0.)diffuseColor.rgb=k2.rgb;}else{diffuseColor.rgb=k.rgb;float ka=floor(k.a*255.+.5);kb=step(128.,ka);fh=mod(ka,128.)/20.;bay=k2.a*255./32.;}L=-1.;} /* a photographed house: its photo's colour, brick or not */
  /* A pitched roof: tiles drawn one by one in the colour the aerial photo gave the roof (clay where it is red, slate otherwise), not the blurred photo itself. */
@@ -96,7 +96,15 @@ const wallM=patch(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide
    if(M<3.){
      diffuseColor.rgb*=1.-.22*(1.-smoothstep(0.,.55,q.y+vn(q*3.)*.25));
      float gx=bay>0.?clamp(bay,1.6,6.):3.+fract(sd*7.3),fl=fh>0.?fh:fhs>0.?fhs:2.75,ix=floor(q.x/gx),iy=floor((q.y)/fl);vec2 c=vec2(q.x-ix*gx-gx*.5,q.y-iy*fl);float r=h21(vec2(ix,iy)+floor(sd*91.));
-     bool door=iy<.5&&h21(vec2(ix,3.)+floor(sd*57.))<.2;bool on=q.y>-.1&&r>.3;
+     bool door=iy<.5&&h21(vec2(ix,3.)+floor(sd*57.))<.2;bool on=q.y>-.1&&(r>.3||blk>.5);
+     /* A town block's ground floor: shop windows under a coloured board, one a bay and two of a colour, or a stone base. Then a band of stone. */
+     if(blk>.5&&q.y<fl+.16){float hb=gx*.5,g0=smoothstep(fl-.12-w.y,fl-.12+w.y,q.y);
+       if(blk>1.5){float s1=h21(vec2(floor(ix*.5),7.)+floor(sd*71.));vec3 pc=s1<.25?vec3(.05,.06,.07):s1<.45?vec3(.03,.09,.07):s1<.62?vec3(.1,.028,.026):s1<.8?vec3(.5,.46,.38):vec3(.035,.055,.095);
+         float pn=bx(c,vec2(-hb+.2,-1.),vec2(hb-.2,fl-.3),w),gs=bx(c,vec2(-hb+.34,.45),vec2(hb-.34,fl-.95),w)*(1.-bx(c,vec2(-.04,0.),vec2(.04,fl),w)*lod);
+         vec3 V=normalize(vV);float F=pow(1.-abs(dot(V,normalize(vNw))),3.);vec3 gl=mix(vec3(.05,.055,.06),uSky*.5,.2+.6*F)*(1.-uN*.6);gl+=vec3(.16,.13,.09)*(vn(c*vec2(2.4,3.1)+r*40.)*smoothstep(1.9,.5,c.y))*(1.-uN);
+         diffuseColor.rgb=mix(mix(diffuseColor.rgb*.8,pc*(.85+.3*sd),pn),gl,gs);gGlow+=vec3(1.,.74,.42)*gs*uN*step(.35,s1);on=on&&q.y>fl;}
+       else{diffuseColor.rgb*=.74-.12*lod*smoothstep(.93,.97,fract(q.y/.42));}
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.56,.48),g0);}
      vec2 a=door?vec2(-.48,.02):vec2(-.5,.95),b=door?vec2(.48,2.12):vec2(.5,2.3);
      if(on){vec3 trim=br>.5?vec3(.80,.76,.68):vec3(.88,.86,.80);float o=bx(c,a-.14,b+.14,w);diffuseColor.rgb=mix(diffuseColor.rgb,trim*(.8+.2*sd),o*.8*lod);
        if(!door&&fract(sd*13.7)<.62){vec3 sc=fract(sd*5.1)<.3?vec3(.42,.50,.56):fract(sd*5.1)<.55?vec3(.86,.86,.82):fract(sd*5.1)<.8?vec3(.38,.46,.38):vec3(.45,.28,.2);float sh=bx(vec2(abs(c.x),c.y),vec2(.54,.95),vec2(1.0,2.3),w);sh*=step(1.05,gx*.5);diffuseColor.rgb=mix(diffuseColor.rgb,sc*sc*(.82+.18*step(.5,fract(c.y*9.))),sh*mix(.55,1.,lod));}

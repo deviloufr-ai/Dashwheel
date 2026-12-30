@@ -29,7 +29,7 @@ const linesOf=g=>(g.type==='LineString'?[g.coordinates]:g.type==='MultiLineStrin
 let Q=1;
 function ign(tx,ty,hi){const S=W.S,x0=(tx/N-W.ox)*W.K,z0=(ty/N-W.oy)*W.K,x1=x0+S,z1=z0+S,[lo,la]=lonlat(x0,z0);
   return(async()=>{if(lo<-5.3||lo>9.7||la<41.2||la>51.2)return null;const f=(l,p,m=0)=>wfs(l,p,x0-m,z0-m,x1+m,z1+m).catch(e=>null),B='BDTOPO_V3:';
-    const[bat,veg,rpg,pts,pyl,wire,road,tank]=await Promise.all([f(B+'batiment','nature,usage_1,construction_legere,nombre_d_etages,materiaux_des_murs,materiaux_de_la_toiture,hauteur,altitude_minimale_sol,altitude_maximale_toit,altitude_minimale_toit,geometrie'),f(B+'zone_de_vegetation','nature,geometrie'),f('RPG.LATEST:parcelles_graphiques','code_cultu,code_group,geom'),f(B+'construction_ponctuelle','nature,nature_detaillee,hauteur,geometrie'),f(B+'pylone','hauteur,geometrie'),f(B+'ligne_electrique','voltage,geometrie'),f(B+'troncon_de_route','nature,largeur_de_chaussee,nombre_de_voies,position_par_rapport_au_sol,geometrie',45),f(B+'reservoir','nature,hauteur,geometrie')]);
+    const[bat,veg,rpg,pts,pyl,wire,road,tank]=await Promise.all([f(B+'batiment','nature,usage_1,usage_2,construction_legere,nombre_d_etages,materiaux_des_murs,materiaux_de_la_toiture,hauteur,altitude_minimale_sol,altitude_maximale_toit,altitude_minimale_toit,geometrie'),f(B+'zone_de_vegetation','nature,geometrie'),f('RPG.LATEST:parcelles_graphiques','code_cultu,code_group,geom'),f(B+'construction_ponctuelle','nature,nature_detaillee,hauteur,geometrie'),f(B+'pylone','hauteur,geometrie'),f(B+'ligne_electrique','voltage,geometrie'),f(B+'troncon_de_route','nature,largeur_de_chaussee,nombre_de_voies,position_par_rapport_au_sol,geometrie',45),f(B+'reservoir','nature,hauteur,geometrie')]);
     // the land registry's plots, a quarter of the square at a time: a town's quarter stays under the 5000 a request gives
     const h=S/2,par=Q>1?[]:(await Promise.all([[0,0],[h,0],[0,h],[h,h]].map(([i,j])=>wfs('CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle','geom',x0+i,z0+j,x0+i+h,z0+j+h).catch(()=>[])))).flat();
     return{bat,veg,rpg,pts,pyl,wire,road,tank,par}})()}
@@ -158,7 +158,7 @@ function gable(m,o,a,b,c,d,y,eave,pitch,wall,mat,roof,s,hip){ // rectangle in th
   for(const g of[-1,1]){const u=g<0?a:b;if(hip){const q=[P(u+g*ov,mid-hw-e,y+eave-e*pitch),P(u+g*ov,mid+hw+e,y+eave-e*pitch),P(u+g*(ov-hp),mid,top)];m.face(q,[x*g*.7,.7,yy*g*.7],roof,[[0,0],[2*hw,0],[hw,hw]],5,s)}
     else m.face([P(u,c,y+eave),P(u,d,y+eave),P(u,mid,top-.05)],[x*g,0,yy*g],wall,[[0,0],[2*hw,0],[hw,rh]],mat===1?6:7,s)}
   return{P,mid,a,b,top}}
-function building(m,B,H,bound,wl){
+function building(m,B,H,bound,wl,street){
   const R=B.r,o=R[0],A=Math.abs(area(o));if(A<5||o.length<4)return null;const bb=bounds(o),cx=(bb[0]+bb[2])/2,cz=(bb[1]+bb[3])/2;if(!bound(cx,cz))return null;
   const r=rng(Math.round(cx*7)*92821^Math.round(cz*7)*68917),s=r(),y=H(cx,cz),h0=B.h0,bx=obb(o);if(!bx)return null;
   let lo=y;for(const p of o)lo=Math.min(lo,H(p[0],p[1]));lo-=.6;
@@ -179,13 +179,14 @@ function building(m,B,H,bound,wl){
   if(rects&&known&&!I)h=Math.max(2.6,h-Math.min(rise,h*.4));
   // Rule: a house's floors follow its height to the eaves (under 3.6 m one, under 6.6 m two, under 10 m three, then one every 3.2 m) and share it evenly, so no row of windows is cut at the top.
   // The floor's height rides in the whole part of the seed the walls carry (tenths of a metre): the page's shader reads it there.
-  const nfl=h<3.6?1:h<6.6?2:h<10?3:Math.round(h/3.2),sF=s+Math.round(clamp(h/nfl,2.4,4.2)*10);
+  /* Rule: a town block (10 m and more) has the floors the record counts, where they fit its height. Its wall on a street carries shops on the ground floor when the record says housing and trade share it, else a stone base; the seed's hundreds say which: 1 a block, 2 with shops. */
+  const nfl=h<3.6?1:h<6.6?2:h<10?3:I&&I.fl&&h/I.fl>2.5&&h/I.fl<4.2?I.fl:Math.round(h/3.2),trade=I&&[I.use,I.use2].sort().join()==='Commercial et services,Résidentiel',sF=s+Math.round(clamp(h/nfl,2.4,4.2)*10);
   for(const ring of R){let u=0;const g=area(ring)>0?1:-1,f=ring===o?1:-1;for(let i=0;i<ring.length-1;i++){const a=ring[i],b=ring[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.05)continue;const n=[g*f*(b[1]-a[1])/l,-g*f*(b[0]-a[0])/l];
     if(wl&&f>0&&l>=3&&!small)wl.push(m.k,(a[0]+b[0])/2-m.ox,(a[1]+b[1])/2-m.oz,n[0],n[1],l,h,(b[0]-a[0])/l*n[1]-(b[1]-a[1])/l*n[0]>0?1:0);
     /* Rule: a wall carries a whole number of window bays, stretched a little to fit, so none is cut at its end; a wall too short for one has none. The bay's width is the shader's own (3 to 4 m by the seed). */
-    const gx=3+((s*7.3)%1),nb=Math.round(l/gx/(h>=10?.8:1)), /* a town block's bays stand closer than a house's: 2.4 to 3.2 m on the street photos compared */y0=h0?y+h0:lo,y1=y+h;
+    const gx=3+((s*7.3)%1),fk=sF+(h<10||h0?0:trade&&f>0&&street((a[0]+b[0])/2+n[0]*3,(a[1]+b[1])/2+n[1]*3)&&Math.abs(H((a[0]+b[0])/2,(a[1]+b[1])/2)-y)<1?200:100),nb=Math.round(l/gx/(h>=10?.8:1)), /* a town block's bays stand closer than a house's: 2.4 to 3.2 m on the street photos compared */y0=h0?y+h0:lo,y1=y+h;
     if((mat===1||mat===2)&&nb<1)m.wall(a,b,y0,y1,n,col,mat===1?6:7,sF,0,y);
-    else if(mat===1||mat===2){const U=nb*gx;m.face([[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],[n[0],0,n[1]],col,[[0,y0-y],[U,y0-y],[U,y1-y],[0,y1-y]],mat,sF)}
+    else if(mat===1||mat===2){const U=nb*gx;m.face([[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],[n[0],0,n[1]],col,[[0,y0-y],[U,y0-y],[U,y1-y],[0,y1-y]],mat,fk)}
     else m.wall(a,b,y0,y1,n,col,mat,sF,0,y);u+=l}}
   if(rects&&rects.length){for(const q of rects){const g=gable(m,bx,...q,y,h,pitch,col,mat===4?4:mat,roof,sF,r()<.18&&!small&&!shed);
       if(!small&&!shed&&!relig&&r()<.75){const u=g.a+(g.b-g.a)*(.12+r()*.76),p=g.P(u,g.mid+.4,0);m.box(p[0],p[2],bx.x,bx.y,.42,.32,g.top-1.1,g.top+.95,[150,92,72],1)}}}
@@ -247,14 +248,14 @@ async function build(tx,ty,hi,P){
   let px=null;const PQ=768;if(photo){const o=new OffscreenCanvas(PQ,PQ),c=o.getContext('2d',{willReadFrequently:true});c.drawImage(photo,0,0,PQ,PQ);px=c.getImageData(0,0,PQ,PQ).data;o.width=o.height=1}
   const shot=(x,z)=>{const i=((clamp((z-z0)/S,0,.9999)*PQ|0)*PQ+(clamp((x-x0)/S,0,.9999)*PQ|0))*4;return[px[i],px[i+1],px[i+2]]};
   let blds=me?me.builds:[];
-  if(I&&I.bat&&I.bat.length){blds=[];for(const f of I.bat){const p=f.properties,lo=p.altitude_minimale_sol,hmin=+p.hauteur||(p.nombre_d_etages?p.nombre_d_etages*3:0),top=p.altitude_maximale_toit,low=p.altitude_minimale_toit;for(const R of polysOf(f.geometry)){if(R[0].length<4)continue;blds.push({r:R,h:clamp(hmin||4,2,160),h0:0,ign:{use:p.usage_1||'',nat:p.nature||'',light:p.construction_legere,wall:(p.materiaux_des_murs||'')[0],roof:(p.materiaux_de_la_toiture||'')[0],rise:top!=null&&low!=null?clamp(top-low,0,18):null}})}}
+  if(I&&I.bat&&I.bat.length){blds=[];for(const f of I.bat){const p=f.properties,lo=p.altitude_minimale_sol,hmin=+p.hauteur||(p.nombre_d_etages?p.nombre_d_etages*3:0),top=p.altitude_maximale_toit,low=p.altitude_minimale_toit;for(const R of polysOf(f.geometry)){if(R[0].length<4)continue;blds.push({r:R,h:clamp(hmin||4,2,160),h0:0,ign:{use:p.usage_1||'',use2:p.usage_2||'',fl:+p.nombre_d_etages||0,nat:p.nature||'',light:p.construction_legere,wall:(p.materiaux_des_murs||'')[0],roof:(p.materiaux_de_la_toiture||'')[0],rise:top!=null&&low!=null?clamp(top-low,0,18):null}})}}
     I.had=true;I.bat=null;for(const b of blds)if(b.ign.rise==null)b.ign.rise=b.h<14&&!/Industriel|Commercial/.test(b.ign.use)?2.2:0}
   /* Rule: the record says what a wall is built of, not what shows. Brick shows in the north of France, round Toulouse and beyond the borders; elsewhere it is nearly always rendered (Strasbourg came out all red, its street photos are cream and pink). brk: how often a wall not on record shows brick. */
   {const[lo,la]=lonlat(x0+S/2,z0+S/2),brk=!blds.some(b=>b.ign)||la>49.2&&lo<4.6?.42:la>42.9&&la<44.3&&lo>.6&&lo<2.2?.35:.04;for(const b of blds)b.brk=brk}
   if(px)for(const b of blds){const o=b.r[0],bb=bounds(o),c=[];for(let i=1;i<5;i++)for(let j=1;j<5;j++){const x=mix(bb[0],bb[2],i/5),z=mix(bb[1],bb[3],j/5);if(inside(x,z,[o]))c.push(shot(x,z))}if(c.length>2){c.sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);const k=c.slice(c.length*.35|0,Math.ceil(c.length*.85)),m=[0,1,2].map(t=>k.reduce((s,q)=>s+q[t],0)/k.length);if(!(m[1]>m[0]*1.08&&m[1]>m[2]*1.1))b.roof=m.map(v=>clamp(v*1.02+4,34,226))}}
   // Rule: houses that touch are one row: the same material and colour, unless measured or seen otherwise.
   {const P=blds.map((_,i)=>i),find=i=>{while(P[i]!==i)i=P[i]=P[P[i]];return i},at0=new Map(),n=blds.map(()=>0);blds.forEach((b,i)=>{for(const v of b.r[0]){const k=Math.round(v[0]*2)+','+Math.round(v[1]*2);if(at0.has(k))P[find(i)]=find(at0.get(k));else at0.set(k,i)}});blds.forEach((b,i)=>n[find(i)]++);blds.forEach((b,i)=>{const f=find(i);if(n[f]>1)b.gs=Math.round(blds[f].r[0][0][0]*7)*92821^Math.round(blds[f].r[0][0][1]*7)*68917|1})}
-  for(const b of blds){const v0=m.k,w0=wl.length/8,f=building(m,b,hAt,inb,wl);if(!f)continue;nb++;bd.push(v0,m.k,f.mat,f.cx,f.cz);for(let i=w0;i<wl.length/8;i++)wb.push(bd.length/5-1);foot.push(b.r[0]);const g=f.bb;for(let z=g[1]-1.5;z<=g[3]+2;z+=G)for(let x=g[0]-1.5;x<=g[2]+2;x+=G)cells(x,z,.6,k=>occ[k]=1)}
+  for(const b of blds){const v0=m.k,w0=wl.length/8,f=building(m,b,hAt,inb,wl,(x,z)=>at(front,x,z));if(!f)continue;nb++;bd.push(v0,m.k,f.mat,f.cx,f.cz);for(let i=w0;i<wl.length/8;i++)wb.push(bd.length/5-1);foot.push(b.r[0]);const g=f.bb;for(let z=g[1]-1.5;z<=g[3]+2;z+=G)for(let x=g[0]-1.5;x<=g[2]+2;x+=G)cells(x,z,.6,k=>occ[k]=1)}
   // what the laser survey saw standing, where the plots are small: walls, hedges, bushes, and whether a tree is there
   const LZ=I&&I.par&&I.par.length?await fences(I.par,x0,z0,inb,(x,z)=>at(front,x,z),7000).catch(()=>null)||{walls:[],sq:[],h:()=>null}:{walls:[],sq:[],h:()=>null};
   const put=(x,z,t,s)=>{if(t!==3){const h=LZ.h(x,z);if(h!=null&&h<2.5)return}let c=0;if(px){const q=shot(x,z),l=q[0]+q[1]+q[2]||1;c=1+(clamp(q[0]/l*3,.55,1.35)*100|0)*256+(clamp(q[2]/l*3,.35,1.2)*100|0)}inst.push(x-x0,hAt(x,z),z-z0,s,rand(),t,c);nt++}; // t: 0 broadleaf 1 tall 2 conifer 3 bush
