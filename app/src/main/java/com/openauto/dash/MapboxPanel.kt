@@ -126,7 +126,8 @@ internal fun mapboxFileUrl(file: java.io.File): String = file.toURI().toString()
 
 /**
  * The driver's own car ([MyCarLook]'s model) in place of the arrow. Its true size from zoom 21, about
- * the nearest view, then as many pixels at every zoom under it: true to scale it is a dot from further off.
+ * the nearest view, and a little more from further off, where true to scale it is a dot: one and a half times at
+ * 150 m, four at zoom 16, not to dwarf the houses. Under that, as many pixels at every zoom.
  * The model's nose is +x and Mapbox's north is -z, hence the quarter turn.
  * shortcut: the turn, and the car's height over the road (its origin is above its wheels), are from
  * Mapbox's papers, not yet seen on a unit. To set right from the first photo of it.
@@ -136,7 +137,7 @@ private fun carPuck(model: java.io.File) = com.mapbox.maps.plugin.LocationPuck3D
     modelUri = mapboxFileUrl(model),
     modelRotation = listOf(0f, 0f, -90f),
     modelScaleMode = com.mapbox.maps.plugin.ModelScaleMode.MAP,
-    modelScaleExpression = "[\"interpolate\",[\"exponential\",0.5],[\"zoom\"],10,[\"literal\",[2048,2048,2048]],21,[\"literal\",[1,1,1]],22,[\"literal\",[1,1,1]]]"
+    modelScaleExpression = "[\"interpolate\",[\"exponential\",0.5],[\"zoom\"],10,[\"literal\",[256,256,256]],16,[\"literal\",[4,4,4]],21,[\"literal\",[1,1,1]],22,[\"literal\",[1,1,1]]]"
 )
 
 /** The band of speed ([MapboxLook.Camera.views]) for [kmh], coming from band [was]. */
