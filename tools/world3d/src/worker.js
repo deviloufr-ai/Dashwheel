@@ -216,6 +216,12 @@ async function build(tx,ty,hi,P){
       const ok=Y.map((y,i)=>y===y?i:-1).filter(i=>i>=0);if(!ok.length)continue;l.z=true;for(let i=0,k=0;i<Y.length;i++){if(Y[i]===Y[i])continue;while(k<ok.length&&ok[k]<i)k++;const a=ok[k-1],b=ok[k];const g=j=>Y[j]-hb(l.q[j].x,l.q[j].z);let o=a==null?g(b)*smooth(1-(b-i)/8):b==null?g(a)*smooth(1-(i-a)/8):mix(g(a),g(b),(i-a)/(b-a));if(Math.abs(o)>12)o=0;Y[i]=hb(l.q[i].x,l.q[i].z)+o}
       for(let k=0;k<3;k++)for(let i=1;i<Y.length-1;i++)Y[i]=(Y[i-1]+2*Y[i]+Y[i+1])/4;l.q.forEach((q,i)=>q.y=Y[i])}I.road=null}
 
+  // Rule: where two roads meet they are at one height. The surveyed altitude of one and the laser ground of the other can be metres apart; the smaller road, a path most of all, bends to the bigger one over 40 m. Bridges and tunnels keep theirs, and so does a gap over 4 m: that is a crossing above, not a junction.
+  {const C=4,hs=new Map(),flat=l=>!l.br&&l.c!=='rail';for(const l of roads)if(flat(l))l.q.forEach((q,i)=>{const k=Math.floor(q.x/C)+','+Math.floor(q.z/C);if(!hs.has(k))hs.set(k,[]);hs.get(k).push([l,i])});
+   for(let pass=0;pass<4;pass++)for(const l of roads){if(!flat(l))continue;for(let i=0;i<l.q.length;i++){const q=l.q[i],cx=Math.floor(q.x/C),cz=Math.floor(q.z/C);let d=0,n=0;
+     for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(const[m,j]of hs.get((cx+u)+','+(cz+v))||[]){if(m===l||m.rank<l.rank||m.rank===l.rank&&m.id<l.id)continue;const o=m.q[j];if(Math.hypot(o.x-q.x,o.z-q.z)>3)continue;const e=o.y-q.y;if(Math.abs(e)<4){d+=e;n++}}
+     if(n&&Math.abs(d/=n)>.03)for(let j=Math.max(0,i-8);j<=Math.min(l.q.length-1,i+8);j++)l.q[j].y+=d*smooth(1-Math.abs(j-i)/8)}}}
+
   // terrain grid, shaped to meet the roads
   const n=200,cs=S/n,V=n+1,H=new Float32Array(V*V),near=new Float32Array(V*V).fill(1e9),ry=new Float32Array(V*V);
   for(let j=0;j<V;j++)for(let i=0;i<V;i++)H[j*V+i]=hb(x0+i*cs,z0+j*cs);
@@ -270,7 +276,10 @@ async function build(tx,ty,hi,P){
       if(o.rank>=4)paint(X+nx*s*(a0+w)/2,Z+nz*s*(a0+w)/2,p.tx,p.tz,.25,(w-a0)/2-.15,y,w);else for(let t=a0+.4;t<w-.3;t+=1)paint(X+nx*s*t,Z+nz*s*t,p.tx,p.tz,.25,.25,y,w);
       if(l.rank>=1&&l.w>=4&&built(X,Z)){const bx=X-p.tx*s*2.6,bz=Z-p.tz*s*2.6;for(let t=-w+.5;t<w-.3;t+=1)paint(bx+nx*t,bz+nz*t,p.tx,p.tz,1.5,.25,y,w)}}
     // Rule: in a built-up street the pavement stands a kerb above the road (finest quality only: a stone every few metres adds up).
-    if(Q<1&&l.rank>=1&&l.rank<5&&!l.br&&(type===0||type===2))for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],L=Math.hypot(b.x-a.x,b.z-a.z);if(L<.5)continue;for(const g of[-1,1]){const Nx=-a.tz*g,Nz=a.tx*g,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,o=at(rid,mx+Nx*(w+1.4),mz+Nz*(w+1.4));if(o&&o!==l.id||!built(mx,mz))continue;m.box(mx+Nx*(w+.1),mz+Nz*(w+.1),(b.x-a.x)/L,(b.z-a.z)/L,L/2,.08,(a.y+b.y)/2-.3,(a.y+b.y)/2+lift+.12,[168,166,160])}}
+    if(Q<1&&l.rank>=1&&l.rank<5&&!l.br&&(type===0||type===2))for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],L=Math.hypot(b.x-a.x,b.z-a.z);if(L<.5)continue;for(const g of[-1,1]){const Nx=-a.tz*g,Nz=a.tx*g,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,o=at(rid,mx+Nx*(w+1.4),mz+Nz*(w+1.4));if(o&&o!==l.id||!built(mx,mz))continue;{/* the kerb follows the slope in one line: a flat stone per stretch made a staircase on a hill */
+        const P=(p,o,h)=>[p.x+Nx*(w+o),p.y+h,p.z+Nz*(w+o)],t=lift+.12,K=[168,166,160],U=[[0,0],[0,0],[0,0],[0,0]];
+        m.face(g>0?[P(a,.02,t),P(b,.02,t),P(b,.18,t),P(a,.18,t)]:[P(a,.18,t),P(b,.18,t),P(b,.02,t),P(a,.02,t)],[0,1,0],K,U,0,0);
+        m.face(g>0?[P(a,.02,-.3),P(b,.02,-.3),P(b,.02,t),P(a,.02,t)]:[P(a,.02,t),P(b,.02,t),P(b,.02,-.3),P(a,.02,-.3)],[-Nx,0,-Nz],K,U,0,0)}}}
     // Rule: where the survey found a pole by a country road, the line of poles runs on along it, one every 40 m on that side.
     if(!l.br&&l.rank>=1&&!l.ramp&&seenPoles.length){const by=[];for(const s of seenPoles){let bd=1e9,bp=null;for(const p of q){const e=Math.hypot(p.x-s[1],p.z-s[2]);if(e<bd){bd=e;bp=p}}if(bd<w+10)by.push([bp.d,(s[1]-bp.x)*-bp.tz+(s[2]-bp.z)*bp.tx>0?1:-1])}
       if(by.length){const g=by.reduce((a,b)=>a+b[1],0)<0?-1:1;let next=by[0][0]%40;for(const p of q){if(p.d<next)continue;while(next<=p.d)next+=40;const x=p.x-p.tz*g*(w+2),z=p.z+p.tx*g*(w+2);if(inb(x,z)&&!at(rid,x,z)&&!built(x,z)&&!by.some(b=>Math.abs(b[0]-p.d)<15))poleAt(x,z,hAt(x,z))}}}

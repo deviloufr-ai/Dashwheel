@@ -87,3 +87,6 @@ A tree changes from its far picture to its near shape over a band of distance: `
 - A car following a route stays on top of the ground where no road is drawn under it (`onGround`), a car park's lanes for one.
 - The materials are saved at JPEG quality 90 without colour subsampling: at 84 their 8 px blocks showed on a phone screen close to the car.
 - Windows: bays are 3 to 4 m wide and three in ten are left blank. `building()` stretches each wall's bays to a whole number so none is cut at the wall's end, and a wall shorter than half a bay gets none. shortcut: a house whose bay width comes from a phone photo still starts its bays at the wall's corner and can cut the last one; fit those too when the slot's bay is known to the worker.
+- Roads meet at one height: a road's surveyed altitude and another's laser ground can be metres apart, which put a crossing road over the car. `build()` bends the smaller road to the bigger one over 40 m, four passes. shortcut: a few car-park aisles still disagree after four passes (4 of 172 crossings at the test place); solve all junctions together if it shows.
+- The far land (`farMesh`, a point every 200 m) drops below every built square (`sink`): on a valley side it stood above the street and hid it under a plain olive sheet.
+- Kerbs follow the slope as one line (two faces per stretch) instead of one flat stone per stretch.

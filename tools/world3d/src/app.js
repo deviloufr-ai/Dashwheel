@@ -247,7 +247,7 @@ worker.onmessage=({data:m})=>{if(m.run!==run)return;
  const t=new T.Texture(m.bmp);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());t.needsUpdate=true;t.onUpdate=()=>{const i=t.image;if(i.close){t.onUpdate=null;setTimeout(()=>{t.image={width:i.width,height:i.height};i.close()},0)}};
  const G=new T.Group(),ground=new T.Mesh(g,groundM(t,m.src.photo)),road=new T.Mesh(geo(m.road),roadM),bg=geo(m.mesh),bl=new T.Mesh(bg,wallM);bg.setAttribute('lay',new T.BufferAttribute(new Float32Array(m.mesh.p.length/3).fill(-1),1));
  ground.receiveShadow=road.receiveShadow=bl.receiveShadow=bl.castShadow=true;road.renderOrder=1;G.add(ground,road,bl);scene.add(G);
- Object.assign(c,{g:G,tex:t,x0:m.x0,z0:m.z0,S:m.S,H:m.H,occ:m.occ,crop:m.crop,animals:m.animals,turb:m.turb,lab:m.lab,src:m.src,rp:m.rp,M:m.M,inst:m.inst,nb:m.nb,nt:m.nt,bd:m.bd,wl:m.wl,wb:m.wb,bl});wallPics.match(c,world);
+ Object.assign(c,{g:G,tex:t,x0:m.x0,z0:m.z0,S:m.S,H:m.H,occ:m.occ,crop:m.crop,animals:m.animals,turb:m.turb,lab:m.lab,src:m.src,rp:m.rp,M:m.M,inst:m.inst,nb:m.nb,nt:m.nt,bd:m.bd,wl:m.wl,wb:m.wb,bl});wallPics.match(c,world);sink();
  for(let i=0;i<m.ri.length;i++){rt.y[m.ri[i]]=m.ry[i];rt.rk[m.ri[i]]=m.rk[i];rt.ro[m.ri[i]]=m.ro[i]}if(LIVE)index(c),fill(c);dress(c);origin=null;place();life(0);$('wait').hidden=true};
 worker.onerror=e=>{console.warn(e.message);trouble()};
 const retry=new Map();
@@ -260,7 +260,10 @@ function need(){if(!rt||!tiles)return;const s=TSZ(),want=new Map(),bx=W.ox*2**14
  if(!farAt||Math.hypot(farAt[0]-x,farAt[1]-z)>1600){farAt=[x,z];worker.postMessage({far:[Math.round(x),Math.round(z)]})}}
 function farMesh(m){const V=m.n+1,p=new Float32Array(V*V*3),col=new Float32Array(V*V*3),cs=m.R*2/m.n,ix=[];for(let j=0;j<V;j++)for(let i=0;i<V;i++){const k=j*V+i;p.set([-m.R+i*cs,m.H[k]-7,-m.R+j*cs],k*3);const a=Math.sin((m.cx+i*cs)*.0043)*Math.sin((m.cz+j*cs)*.0051)>.25;col.set(a?[.08,.115,.04]:[.27,.27,.115],k*3)}
  for(let j=0;j<m.n;j++)for(let i=0;i<m.n;i++){const k=j*V+i;ix.push(k,k+V,k+1,k+1,k+V,k+V+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();
- if(farM){scene.remove(farM);farM.geometry.dispose()}farM=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:3,polygonOffsetUnits:8}));farM.userData={x:m.cx,z:m.cz};scene.add(farM);place()}
+ if(farM){scene.remove(farM);farM.geometry.dispose()}farM=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:3,polygonOffsetUnits:8}));farM.userData={x:m.cx,z:m.cz,h:Float32Array.from({length:V*V},(_,k)=>p[k*3+1]),cs,R:m.R,V};scene.add(farM);sink();place()}
+/* The far land is coarse, a point every 200 m: on a valley's side it stood metres above the real ground and hid the street. Under every built square, and one point around it, it drops below that square's lowest ground. */
+function sink(){if(!farM)return;const{x,z,h,cs,R,V}=farM.userData,P=farM.geometry.attributes.position,cs_=[...chunks.values()].filter(c=>c.g);for(const c of cs_)if(c.lo==null){let l=1e9;for(const v of c.H)if(v<l)l=v;c.lo=l-5}
+ for(let j=0;j<V;j++)for(let i=0;i<V;i++){const k=j*V+i,wx=x-R+i*cs,wz=z-R+j*cs;let y=h[k];for(const c of cs_)if(wx>c.x0-cs&&wz>c.z0-cs&&wx<c.x0+c.S+cs&&wz<c.z0+c.S+cs&&c.lo<y)y=c.lo;P.setY(k,y)}P.needsUpdate=true}
 function chunkAt(x,z){for(const c of chunks.values())if(c.g&&x>=c.x0&&z>=c.z0&&x<c.x0+c.S&&z<c.z0+c.S)return c}
 function groundY(c,x,z){const cs=c.S/200,u=clamp((x-c.x0)/cs,0,199.99),v=clamp((z-c.z0)/cs,0,199.99),i=u|0,j=v|0,f=u-i,g=v-j,H=c.H,a=H[j*201+i],b=H[j*201+i+1],q=H[j*201+201+i],d=H[j*201+202+i];return f+g<1?a+(b-a)*f+(q-a)*g:d+(q-d)*(1-f)+(b-d)*(1-g)}
 
