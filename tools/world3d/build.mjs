@@ -9,7 +9,7 @@ const bundle = (file, extra = {}) => buildSync({
 }).outputFiles[0].text
 
 const worker = bundle('worker.js')
-const app = bundle('app.js', { define: { WORKER_SRC: '__W' }, loader: { '.jpg': 'dataurl' } })
+const app = bundle('app.js', { define: { WORKER_SRC: '__W', BUILD_AT: JSON.stringify(new Date().toISOString().slice(5, 16).replace('T', ' ') + ' UTC') }, loader: { '.jpg': 'dataurl' } })
 const script = `const __W=${JSON.stringify(worker)};\n${app}`.replace(/<\/script/gi, '<\\/script')
 const lib = f => fs.readFileSync(new URL(`node_modules/maplibre-gl/dist/${f}`, here), 'utf8').replace(/<\/script/gi, '<\\/script').replace(/\/[/*]# sourceMappingURL.*$/gm, '')
 const page = fs.readFileSync(new URL('src/index.html', here), 'utf8').replace('/*APP*/', () => script)

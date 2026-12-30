@@ -8,7 +8,7 @@ import * as Walls from './walls.js';
 import {nearPhoto} from './near.js';
 import {fromClip} from './clip.js';
 import {flatMap} from './map.js';
-/* global WORKER_SRC */
+/* global WORKER_SRC, BUILD_AT */
 const $=i=>document.getElementById(i),rad=Math.PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,C=40075016.686;
 const TILEJSON='https://tiles.openfreemap.org/planet',DEM='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',OSRM='https://router.project-osrm.org/route/v1/driving/',GEO='https://data.geopf.fr/geocodage/search';
 const merc=(lon,lat)=>[(lon+180)/360,(1-Math.log(Math.tan(lat*rad)+1/Math.cos(lat*rad))/Math.PI)/2];
@@ -394,7 +394,7 @@ let wAt=0,good=0;const inFrance=()=>{const h=here();return h.lat>41.2&&h.lat<51.
 let t0=performance.now(),fr=0,fAt=t0,hAt=0,bad=0,since=t0;
 function loop(now){if(window.__stop)return;requestAnimationFrame(loop);const dt=Math.min(.1,(now-t0)/1e3);t0=now;U.uT.value=now/1e3;fr++;if(!$('studio').hidden)return;step(dt);if(mode!=='map'){lively(now);R.render(scene,cam)}
  if(now-hAt>180){hAt=now;if(mode==='map')flat.car(here()); /* here, not on its own slower clock: this one was reset before the other ever came due, and the map's cursor never moved */if(!LIVE)hud();need();life(now);if(rt)near0.follow(W,pose.x,pose.z,S.hd,lv,lv<3&&OPT.sharp&&inFrance());if(rt&&now-wAt>900){wAt=now;wallPics.wear(chunks.values(),pose.x,pose.z)}}
- if(now-fAt>1000){const f=Math.round(fr*1e3/(now-fAt));fr=0;fAt=now;let b=0,t=0;for(const c of chunks.values()){b+=c.nb||0;t+=c.nt||0}$('fps').textContent=`${f} fps · ${LV[lv].n}${auto?' (auto)':''}`;$('cnt').textContent=`${wallPics.shown?wallPics.shown+' real walls · ':''}${b.toLocaleString('en')} buildings · ${t.toLocaleString('en')} plants${[...chunks.values()].some(c=>c.src?.ign)?' · IGN data':' · basic data'}`;
+ if(now-fAt>1000){const f=Math.round(fr*1e3/(now-fAt));fr=0;fAt=now;let b=0,t=0;for(const c of chunks.values()){b+=c.nb||0;t+=c.nt||0}$('fps').textContent=`${f} fps · ${LV[lv].n}${auto?' (auto)':''} · built ${BUILD_AT}` /* the build's time, to tell a stale saved page from the current one */;$('cnt').textContent=`${wallPics.shown?wallPics.shown+' real walls · ':''}${b.toLocaleString('en')} buildings · ${t.toLocaleString('en')} plants${[...chunks.values()].some(c=>c.src?.ign)?' · IGN data':' · basic data'}`;
   if(auto&&chunkAt(pose.x,pose.z)&&!document.hidden&&f<27&&!pend){if(++bad>3&&lv<3){quality(lv+1);topLv=lv;if(LIVE)keep({max:lv});bad=0;good=-1}}else bad=0;if(auto&&!LIVE&&lv===1&&good>=0&&f>=56&&(navigator.deviceMemory||4)>=6&&past.max==null&&!pend){if(++good>7){topLv=0;quality(0)}}else if(good>0)good=0}}
 Object.assign(window,{__app:{W:()=>W,lv:()=>lv,go(){requestAnimationFrame(loop)},film(X,Y,h,hf){const f=cam;if(S.film==null){S.film=1;car.visible=rl.visible=beacon.visible=beacon.userData.l.visible=false;for(const n of names)n.s.visible=false;f.clearViewOffset()}const o=TESTXY(X,Y);pose.x=o[0];pose.z=o[1];const c=chunkAt(o[0],o[1]);const q=roadY(o[0],o[1]);pose.y=q;S.hd=h;place();f.position.set(0,1.3,0);f.fov=2*Math.atan(Math.tan(hf/2*rad)/f.aspect)/rad;f.up.set(0,1,0);f.lookAt(Math.sin(h)*50,1.3,-Math.cos(h)*50);f.updateProjectionMatrix();sky.position.copy(f.position);R.render(scene,f)},unfilm(){car.visible=true;S.film=null},L,Walls,wallPics,near0,flat,setMode,rematch,fromClip,life,lively,S,step,hud,need,setSky,chunks,cam,R,scene,pose,quality,line,get rt(){return rt},render(){R.render(scene,cam)},setRoute,changed,world}});
 
