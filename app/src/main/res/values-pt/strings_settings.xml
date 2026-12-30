@@ -372,6 +372,8 @@
     <string name="settings_log_save_detail">Na pasta Download, Dashwheel, para copiar para uma pen USB</string>
     <string name="settings_log_saved">Guardado em Download, Dashwheel: %1$s</string>
     <string name="settings_log_save_failed">Não foi possível guardar o registo na unidade</string>
+    <string name="settings_waze_rest">Pôr o Waze em repouso quando está oculto</string>
+    <string name="settings_waze_rest_detail">Ecrã mais fluido. Não enquanto o Waze guia. Oculto, o Waze pode não avisar de radares e perigos.</string>
     <string name="settings_waze_wake">Reiniciar o Waze ao acordar</string>
     <string name="settings_waze_wake_detail">Quando a localização e os dados móveis voltarem, para não ficar offline</string>
     <string name="settings_waze_wake_delay">Espera após acordar</string>

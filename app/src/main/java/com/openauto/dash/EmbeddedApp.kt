@@ -1198,10 +1198,12 @@ internal object EmbeddedApp {
      * (2026-11-30). Never while it [playing] (music must go on with its tile off screen, and Android stops
      * an app whose display is off), never a navigation app (Google Maps wakes black, and guidance goes on),
      * never while its picture is [copied] to the second screen. The driver's own [mapApp] (Canvas's map,
-     * any navigation app) is a navigation app like the two known ones.
+     * any navigation app) is a navigation app like the two known ones. Waze alone does rest when [wazeFree]:
+     * it guides nowhere and the driver lets it. Hidden, it drew 30 frames a second and took over half a core
+     * while the 3D world beside a map fell under 20 (K706, 2026-12-30).
      */
-    fun restsHidden(packageName: String, playing: Boolean, copied: Boolean, mapApp: String? = null): Boolean =
-        !playing && !copied && packageName !in NavDirections.PACKAGES && packageName != mapApp
+    fun restsHidden(packageName: String, playing: Boolean, copied: Boolean, mapApp: String? = null, wazeFree: Boolean = false): Boolean =
+        !playing && !copied && if (packageName == NavHandoff.WAZE && wazeFree) true else packageName !in NavDirections.PACKAGES && packageName != mapApp
 
     /** Closes the displays of the apps not in [keep]; each app closes with its display. */
     fun releaseUnless(keep: Set<String>) {
@@ -1315,7 +1317,10 @@ internal object EmbeddedApp {
                     val vd = display ?: return@launch
                     if (retired) return@launch
                     if (shownSurface != null) return@launch
-                    val rest = restsHidden(packageName, playing(), relay != null, CanvasTabs.mapApp.value)
+                    val rest = restsHidden(
+                        packageName, playing(), relay != null, CanvasTabs.mapApp.value,
+                        wazeFree = Edition.full && WazeWake.setting.value.restsHidden && !NavDirections.wazeGuides()
+                    )
                     if (rest && vd.surface != null) vd.surface = null
                     else if (!rest && vd.surface == null) vd.surface = idlePicture(shownWidth, shownHeight)
                 }
@@ -1548,6 +1553,8 @@ internal object EmbeddedApp {
             runCatching { HiddenApi.invoke(ActivityOptions::class.java, options, "setLaunchWindowingMode", WINDOWING_MODE_FULLSCREEN) }
             openedAt = SystemClock.elapsedRealtime()
             handedAt = openedAt
+            // Resting ([restWhileHidden]), its display is off and it would sleep through what it is asked.
+            if (vd.surface == null) vd.surface = idlePicture(shownWidth, shownHeight)
             val ok = runCatching { context.startActivity(intent, options.toBundle()) }
                 .onFailure { Log.w(TAG, "$packageName refused the intent on display ${vd.displayId}", it) }
                 .isSuccess

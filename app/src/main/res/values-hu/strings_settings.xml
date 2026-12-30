@@ -369,6 +369,8 @@
     <string name="settings_log_save_detail">A Download, Dashwheel mappába, hogy USB-meghajtóra másolhassa</string>
     <string name="settings_log_saved">Mentve ide: Download, Dashwheel: %1$s</string>
     <string name="settings_log_save_failed">Nem sikerült menteni a naplót a fejegységre</string>
+    <string name="settings_waze_rest">Waze pihentetése, amikor nem látszik</string>
+    <string name="settings_waze_rest_detail">Simább megjelenítés. Nem, amíg a Waze navigál. Rejtve a Waze talán nem jelzi a traffipaxokat és a veszélyeket.</string>
     <string name="settings_waze_wake">Waze újraindítása ébredés után</string>
     <string name="settings_waze_wake_detail">Amint a helyadatok és a mobiladat visszatérnek, hogy ne maradjon offline</string>
     <string name="settings_waze_wake_delay">Várakozás ébredés után</string>

@@ -372,6 +372,8 @@
     <string name="settings_log_save_detail">Nella cartella Download, Dashwheel, da copiare su una chiavetta USB</string>
     <string name="settings_log_saved">Salvato in Download, Dashwheel: %1$s</string>
     <string name="settings_log_save_failed">Impossibile salvare il registro sull\'unità</string>
+    <string name="settings_waze_rest">Metti Waze a riposo quando è nascosto</string>
+    <string name="settings_waze_rest_detail">Schermo più fluido. Non mentre Waze guida. Nascosto, Waze potrebbe non segnalare autovelox e pericoli.</string>
     <string name="settings_waze_wake">Riavvia Waze al risveglio</string>
     <string name="settings_waze_wake_detail">Quando tornano posizione e dati mobili, così non resta offline</string>
     <string name="settings_waze_wake_delay">Attesa dopo il risveglio</string>

@@ -2855,6 +2855,8 @@
     <string name="settings_unit_bar_title">نوار بالای یونیت</string>
     <string name="settings_unit_tools">ابزارهای دستگاه</string>
     <string name="settings_unit_tools_detail">نشان آغاز به کار، Google Maps درون کاشی، برنامهٔ سیستمی</string>
+    <string name="settings_waze_rest">توقف Waze وقتی دیده نمی‌شود</string>
+    <string name="settings_waze_rest_detail">نمایش روان‌تر. نه هنگام مسیریابی با Waze. وقتی پنهان است، شاید Waze دوربین‌ها و خطرها را هشدار ندهد.</string>
     <string name="settings_waze_wake">پس از بیدارشدن، Waze را دوباره راه‌اندازی کن</string>
     <string name="settings_waze_wake_delay">پس از بیدارشدن صبر کن</string>
     <string name="settings_waze_wake_delay_detail">سپس تا یک دقیقه دیگر برای موقعیت مکانی و اینترنت صبر کن</string>

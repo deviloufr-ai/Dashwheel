@@ -376,6 +376,8 @@
     <string name="settings_log_save_detail">W folderze Download, Dashwheel, do skopiowania na pendrive</string>
     <string name="settings_log_saved">Zapisano w Download, Dashwheel: %1$s</string>
     <string name="settings_log_save_failed">Nie udało się zapisać dziennika</string>
+    <string name="settings_waze_rest">Usypiaj Waze, gdy go nie widać</string>
+    <string name="settings_waze_rest_detail">Płynniejszy obraz. Nie podczas nawigacji Waze. Ukryty Waze może nie ostrzegać o fotoradarach i zagrożeniach.</string>
     <string name="settings_waze_wake">Uruchom ponownie Waze po wybudzeniu</string>
     <string name="settings_waze_wake_detail">Gdy wrócą lokalizacja i dane mobilne, żeby nie został w trybie offline</string>
     <string name="settings_waze_wake_delay">Czekaj po wybudzeniu</string>

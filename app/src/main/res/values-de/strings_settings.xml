@@ -368,6 +368,8 @@
     <string name="settings_log_save_detail">Im Ordner Download, Dashwheel, zum Kopieren auf einen USB-Stick</string>
     <string name="settings_log_saved">Gespeichert in Download, Dashwheel: %1$s</string>
     <string name="settings_log_save_failed">Protokoll konnte nicht gespeichert werden</string>
+    <string name="settings_waze_rest">Waze ruhen lassen, wenn es verdeckt ist</string>
+    <string name="settings_waze_rest_detail">Flüssigere Anzeige. Nicht während Waze navigiert. Verdeckt warnt Waze eventuell nicht vor Blitzern und Gefahren.</string>
     <string name="settings_waze_wake">Waze nach dem Aufwachen neu starten</string>
     <string name="settings_waze_wake_detail">Sobald Standort und mobile Daten zurück sind, damit es nicht offline bleibt</string>
     <string name="settings_waze_wake_delay">Warten nach dem Aufwachen</string>

@@ -368,6 +368,8 @@
     <string name="settings_log_save_detail">In de map Download, Dashwheel, om naar een USB-stick te kopiëren</string>
     <string name="settings_log_saved">Bewaard in Download, Dashwheel: %1$s</string>
     <string name="settings_log_save_failed">Logboek kon niet worden bewaard</string>
+    <string name="settings_waze_rest">Waze laten rusten als het niet zichtbaar is</string>
+    <string name="settings_waze_rest_detail">Vloeiender beeld. Niet terwijl Waze navigeert. Verborgen waarschuwt Waze mogelijk niet voor flitsers en gevaren.</string>
     <string name="settings_waze_wake">Waze herstarten na het ontwaken</string>
     <string name="settings_waze_wake_detail">Zodra locatie en mobiele data terug zijn, zodat het niet offline blijft</string>
     <string name="settings_waze_wake_delay">Wachten na het ontwaken</string>

@@ -51,6 +51,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.VerticalAlignTop
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.AcUnit
@@ -1248,6 +1249,9 @@ private fun WazeWakeSetting() {
     LaunchedEffect(Unit) { WazeWake.load(context) }
     val setting by WazeWake.setting.collectAsState()
     val shell = shellAccess().shell
+    SettingsToggle(
+        Icons.Filled.VisibilityOff, stringResource(R.string.settings_waze_rest), stringResource(R.string.settings_waze_rest_detail), setting.restsHidden
+    ) { WazeWake.save(context, setting.copy(restsHidden = it)) }
     SettingsToggle(
         Icons.Filled.Autorenew, stringResource(R.string.settings_waze_wake),
         stringResource(if (shell) R.string.settings_waze_wake_detail else R.string.settings_waze_wake_locked),

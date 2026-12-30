@@ -378,6 +378,8 @@
     <string name="settings_log_save_detail">Aplanke Download, Dashwheel, kad nukopijuotumėte į USB atmintuką</string>
     <string name="settings_log_saved">Išsaugota Download, Dashwheel: %1$s</string>
     <string name="settings_log_save_failed">Nepavyko išsaugoti žurnalo magnetoloje</string>
+    <string name="settings_waze_rest">Sustabdyti Waze, kai jo nematyti</string>
+    <string name="settings_waze_rest_detail">Sklandesnis vaizdas. Ne tada, kai Waze veda maršrutu. Paslėptas Waze gali neįspėti apie greičio matuoklius ir pavojus.</string>
     <string name="settings_waze_wake">Paleisti Waze iš naujo pabudus</string>
     <string name="settings_waze_wake_detail">Kai grįžta vietovė ir mobilieji duomenys, kad neliktų neprisijungęs</string>
     <string name="settings_waze_wake_delay">Laukti pabudus</string>

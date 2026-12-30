@@ -85,6 +85,7 @@ internal object WazeDestination {
                 if (found != null && taken?.let { samePlace(found, it) } != true) {
                     taken = found
                     Log.i(TAG, "Waze is going to $found")
+                    NavDirections.wazeSent()
                     NavHandoff.fromApp(found.name, found.lat, found.lng)
                 }
             }

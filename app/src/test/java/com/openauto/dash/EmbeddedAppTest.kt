@@ -104,8 +104,22 @@ class EmbeddedAppTest {
         assertFalse(EmbeddedApp.restsHidden(music, playing = false, copied = true))
         assertFalse(EmbeddedApp.restsHidden(EmbeddedApp.MAPS_PACKAGE, playing = false, copied = false))
         assertFalse(EmbeddedApp.restsHidden("com.waze", playing = false, copied = false))
+        // Waze guiding nowhere rests, even as the driver's own map app; still not while copied. Maps never does: it wakes black.
+        assertTrue(EmbeddedApp.restsHidden("com.waze", playing = false, copied = false, mapApp = "com.waze", wazeFree = true))
+        assertFalse(EmbeddedApp.restsHidden("com.waze", playing = false, copied = true, wazeFree = true))
+        assertFalse(EmbeddedApp.restsHidden(EmbeddedApp.MAPS_PACKAGE, playing = false, copied = false, wazeFree = true))
         // The driver's own map app is navigation too, whatever it is.
         assertFalse(EmbeddedApp.restsHidden("net.osmand", playing = false, copied = false, mapApp = "net.osmand"))
         assertTrue(EmbeddedApp.restsHidden(music, playing = false, copied = false, mapApp = "net.osmand"))
+    }
+
+    @Test
+    fun wazeGuidesFromItsDestinationUntilItsScreenShowsNoTurn() {
+        NavDirections.publishScreen(null)
+        assertFalse(NavDirections.wazeGuides())
+        NavDirections.wazeSent()
+        assertTrue(NavDirections.wazeGuides())
+        NavDirections.publishScreen(null)
+        assertFalse(NavDirections.wazeGuides())
     }
 }

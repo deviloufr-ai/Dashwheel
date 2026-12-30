@@ -372,6 +372,8 @@
     <string name="settings_log_save_detail">Download, Dashwheel klasörüne, bir USB belleğe kopyalamak için</string>
     <string name="settings_log_saved">Download, Dashwheel klasörüne kaydedildi: %1$s</string>
     <string name="settings_log_save_failed">Günlük üniteye kaydedilemedi</string>
+    <string name="settings_waze_rest">Waze görünmezken dinlensin</string>
+    <string name="settings_waze_rest_detail">Daha akıcı görüntü. Waze yol tarifi verirken değil. Gizliyken Waze radarları ve tehlikeleri bildirmeyebilir.</string>
     <string name="settings_waze_wake">Uyandıktan sonra Waze\'i yeniden başlat</string>
     <string name="settings_waze_wake_detail">Konum ve mobil veri geri gelince, çevrimdışı kalmasın diye</string>
     <string name="settings_waze_wake_delay">Uyandıktan sonra bekle</string>

@@ -330,10 +330,12 @@ internal object NavHandoff {
      * Guidance [uri] in [app]: inside its dashboard tile when it runs in one,
      * so the map stays where the driver put it, else opened as usual.
      */
-    private fun open(context: Context, app: String, uri: String): Boolean =
-        EmbeddedApp.openInside(app, Intent(Intent.ACTION_VIEW, Uri.parse(uri))) ||
+    private fun open(context: Context, app: String, uri: String): Boolean {
+        if (app == WAZE) NavDirections.wazeSent()
+        return EmbeddedApp.openInside(app, Intent(Intent.ACTION_VIEW, Uri.parse(uri))) ||
             openInWindow(context, app, uri) ||
             context.launchSafely(Intent(Intent.ACTION_VIEW, Uri.parse(uri)).setPackage(app))
+    }
 
     /**
      * [app] docked in a window tile ([PipAnchor]): guidance goes to that
