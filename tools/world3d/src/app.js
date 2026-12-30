@@ -168,7 +168,8 @@ const groundM=(map,photo)=>patch(new T.MeshLambertMaterial({map}),
  if(nd>0.){float sl=smoothstep(.7,.95,vTw)*(1.-fld)*(1.-gr);vec2 q2=mat2(.8,.6,-.6,.8)*q/9.7;vec3 a=mix(vec3(1.),det(q/2.,1.)*mix(vec3(1.),det(q2,1.),.35),.42);
   if(sl>0.)a=mix(a,mix(vec3(1.),det(q/2.,6.),.6),sl);if(fld>0.)a=mix(a,mix(vec3(1.),det(q/2.4,5.),.7)*mix(vec3(1.),det(q2,5.),.4),fld);if(gr>0.)a=mix(a,det(q/2.5,0.)*mix(vec3(1.),det(q2,0.),.45),gr);c*=mix(vec3(1.),a,nd);}
  if(uField>=0.){vec4 z=uLs[int(uField)];vec2 t=q/z.xy,m=abs(fract(t*.5)*2.-1.);vec3 f=textureGrad(uL,vec3(m,uField),dFdx(t),dFdy(t)).rgb;c=mix(c,mix(f,c*f/max(z.z,.05),.45),hue*.9);}
- {vec3 m=texture2D(map,vMapUv).rgb;float wa=smoothstep(2.6,4.,m.b/max(m.g,.004));if(wa>0.){float r1=vn(q*vec2(.9,.6)+uT*.35)*.6+vn(q*vec2(2.7,3.4)-uT*.5)*.4,k=mix(.5,r1,n2);c=mix(c,mix(vec3(.03,.065,.065),vec3(.16,.23,.28),smoothstep(.2,.9,k)*.45+.2)*mix(1.,.93+.14*big,n2),wa);}} /* water, painted by the worker in a blue of its own */
+ {vec3 m=texture2D(map,vMapUv).rgb,fc=cross(dFdx(vP),dFdy(vP));float wa=smoothstep(2.6,4.,m.b/max(m.g,.004));if(wa>0.){float r1=vn(q*vec2(.9,.6)+uT*.35)*.6+vn(q*vec2(2.7,3.4)-uT*.5)*.4,k=mix(.5,r1,n2);c=mix(c,mix(vec3(.03,.065,.065),vec3(.16,.23,.28),smoothstep(.2,.9,k)*.45+.2)*mix(1.,.93+.14*big,n2),wa);
+  float bank=wa*(1.-smoothstep(.9,.97,abs(fc.y)/max(length(fc),1e-6)));vec3 wall=vec3(.33,.3,.25)*(.8+.4*mid)*(1.-.35*n*smoothstep(.42,.5,abs(fract(vP.y/.7)-.5)));c=mix(c,wall,bank);}} /* water does not climb: where it would, a stone quay */ /* water, painted by the worker in a blue of its own */
  diffuseColor.rgb=c*(1.-.3*uWet);`),{...pk,uPh:{value:photo?1:0}});
 
 /* ---------- plants: leaf cards near, pictures of the same trees far away ---------- */

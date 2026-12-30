@@ -291,7 +291,7 @@ async function build(tx,ty,hi,P){
   const roads=[];lines.forEach((l,id)=>{const b=bounds(l.p);if(b[0]>x0+S+40||b[2]<x0-40||b[1]>z0+S+40||b[3]<z0-40)return;
     l.id=id+1;l.w=l.c==='path'?1.5:l.c==='rail'?3:l.ramp?RAMP:ROAD[l.c][0];if(l.one&&!l.ramp&&ROAD[l.c]&&!/motorway|trunk/.test(l.c))l.w*=.72;l.rank=l.c==='path'?-2:l.c==='rail'?-1.5:ROAD[l.c][1]-(l.ramp?.5:0);
     const p=resample(l.p.length>2?chaikin(l.p):l.p,5),L=p[p.length-1][2]||1;
-    l.q=p.map(([x,z,d])=>({x,z,d,y:hb(x,z)+liftAt(l,d/L*l.len)}));
+    l.q=p.map(([x,z,d])=>({x,z,d,y:hb(x,z)+liftAt(l,d/L*l.len)}));if(l.br&&l.c==='path'){const a=l.q[0].y,b=l.q[l.q.length-1].y;for(const q of l.q)q.y=Math.max(q.y,mix(a,b,q.d/L))} /* a footbridge goes straight from bank to bank */
     l.q.forEach((q,i)=>{const a=l.q[Math.max(0,i-1)],b=l.q[Math.min(l.q.length-1,i+1)],k=Math.hypot(b.x-a.x,b.z-a.z)||1;q.tx=(b.x-a.x)/k;q.tz=(b.z-a.z)/k});roads.push(l)});
 
   // surveyed altitude and width of each road, bridges included
@@ -318,6 +318,13 @@ async function build(tx,ty,hi,P){
   const hAt=(x,z)=>{const u=clamp((x-x0)/cs,0,n-1e-3),v=clamp((z-z0)/cs,0,n-1e-3),i=u|0,j=v|0,f=u-i,g=v-j,a=H[j*V+i],b=H[j*V+i+1],c=H[j*V+V+i],d=H[j*V+V+i+1];return f+g<1?a+(b-a)*f+(c-a)*g:d+(c-d)*(1-f)+(b-d)*(1-g)}; // same split as the triangles
   /* The ground's points are 8 m apart, so on a slope or beside a higher road it still cut through a street and hid it. Wherever it stands above a road's surface, its corners there go down by as much. A gap of 4 m or more is a tunnel or a road under a bridge's ramp: left alone. */
   for(let pass=0;pass<4;pass++)for(const l of roads){if(l.rank<-1.5||l.br)continue;const w=l.w/2+.4;for(const q of l.q)for(const s of[-w,0,w]){const x=q.x-q.tz*s,z=q.z+q.tx*s;if(!inb(x,z))continue;const e=hAt(x,z)-(q.y-.12);if(e<=0||e>4)continue;const i=Math.min(n-1,(x-x0)/cs|0),j=Math.min(n-1,(z-z0)/cs|0),k=j*V+i,low=(x-x0)/cs-i+(z-z0)/cs-j<1;H[k+1]-=e;H[k+V]-=e;H[low?k:k+V+1]-=e}}
+
+  /* Rule: water lies flat. The ground's points 8 m apart and the quay roads pulled a river up its banks (the Seine looked like a valley of water): each point in the water takes the lowest water within 64 m, except under a road.
+     shortcut: a square looks only at its own water, so a steep river may step a little at a square's edge. */
+  {const wet=new Uint8Array(V*V),lv=new Float32Array(V*V).fill(1e9);for(const t of all)for(const f of t.polys)if(f.c==='water')rows(f.r,x0,z0,cs,V,(j,a,b)=>wet.fill(1,j*V+a,j*V+b));
+   for(let k=0;k<lv.length;k++)if(wet[k])lv[k]=hb(x0+k%V*cs,z0+(k/V|0)*cs);
+   for(const st of[1,V]){const o=lv.slice();for(let j=0;j<V;j++)for(let i=0;i<V;i++){const k=j*V+i,q=st===1?i:j;for(let e=Math.max(-8,-q);e<=Math.min(8,n-q);e++)if(o[k+e*st]<lv[k])lv[k]=o[k+e*st]}}
+   for(let j=0;j<V;j++)for(let i=0;i<V;i++){const k=j*V+i;if(near[k]<=(wet[k]?1:3))continue;let y=lv[k];if(!wet[k])for(let v=Math.max(0,j-1);v<=Math.min(n,j+1);v++)for(let u=Math.max(0,i-1);u<=Math.min(n,i+1);u++)if(wet[v*V+u]&&lv[v*V+u]<y)y=lv[v*V+u];if(y<H[k])H[k]=y}} // the first points ashore too, so the water's own outline is its edge, not the grid's teeth
 
   // occupancy, 2 m cells: 1 = keep plants off; roadId tells whose surface it is
   const G=2,M=Math.ceil(S/G),occ=new Uint8Array(M*M),rid=new Uint16Array(M*M),verge=new Uint8Array(M*M),front=new Uint8Array(M*M);
