@@ -93,3 +93,4 @@ A tree changes from its far picture to its near shape over a band of distance: `
 - The aerial photo's own shade (long and navy blue in winter, dark cars on a car park) is lifted and loses its blue in the ground shader: on a phone screen it read as dark blue ground.
 - Miniature style (`style:2`, `setStyle`): the page lays a blur over the top and bottom of the view and strengthens the colours with CSS, no second drawing pass. shortcut: the blur bands are fixed to the screen, not to depth; a real depth blur needs a second pass.
 - On a route the car's heading is the line from its back wheels to its front wheels on the lane (`show`), so it no longer slides sideways in bends.
+- The miniature blur is set per view (`body[data-v]`): in the close view only the far distance and the screen's bottom edge go soft, or the road ahead could not be read.
