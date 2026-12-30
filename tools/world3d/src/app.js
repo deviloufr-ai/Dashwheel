@@ -1,3 +1,5 @@
+import LOGOS from './logos.json';
+import {brandIn} from './brands.js';
 import * as T from 'three';
 import texGrass from './tex/grass.jpg';import texGravel from './tex/gravel.jpg';import texAsphalt from './tex/asphalt.jpg';import texPlaster from './tex/plaster.jpg';import texBrick from './tex/brick.jpg';import texSoil from './tex/soil.jpg';import texSlabs from './tex/slabs.jpg';
 import demo from './route.json';
@@ -302,15 +304,18 @@ function farMesh(m){const mo=new Date().getMonth(),snow=(here().lat<0?mo>4&&mo<1
 /* The far land is coarse, a point every 200 m: on a valley's side it stood metres above the real ground and hid the street. Under every built square, and one point around it, it drops below that square's lowest ground. */
 function sink(){if(!farM)return;const{x,z,h,cs,R,V}=farM.userData,P=farM.geometry.attributes.position,cs_=[...chunks.values()].filter(c=>c.g);for(const c of cs_)if(c.lo==null){let l=1e9;for(const v of c.H)if(v<l)l=v;c.lo=l-5}
  for(let j=0;j<V;j++)for(let i=0;i<V;i++){const k=j*V+i,wx=x-R+i*cs,wz=z-R+j*cs;let y=h[k];for(const c of cs_)if(wx>c.x0-cs&&wz>c.z0-cs&&wx<c.x0+c.S+cs&&wz<c.z0+c.S+cs&&c.lo<y)y=c.lo;P.setY(k,y)}P.needsUpdate=true}
-/* Rule: a shop, café, bank or filling station named on the map has its name over its door: a board on the nearest wall within 22 m. The name only, as the map writes it: a brand's logo belongs to the brand. At most 12 a square, shown within 160 m. */
+/* Rule: a shop, café, bank or filling station named on the map has its name over its door: a board on the nearest wall within 22 m. The name as the map writes it, or the brand's logo where Wikimedia Commons holds it as public domain (make_logos.mjs). At most 20 a square, shown within 160 m. */
+const LOGO=new Map(),logoOf=n=>{const b=brandIn(LOGOS,n);if(!b)return null;if(!LOGO.has(b))LOGO.set(b,new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/svg+xml;base64,'+LOGOS[b].svg}));return LOGO.get(b)};
 const SHOPK=/shop|bakery|restaurant|fast_food|cafe|bar|beer|fuel|bank|pharmacy|lodging|hotel|supermarket|post|butcher|clothing|grocery|hairdresser|laundry|cinema|theatre|library|ice_cream|alcohol/,SIGNC=k=>/fuel/.test(k)?'#12506b':/pharmacy/.test(k)?'#1b6e3a':/bank|post/.test(k)?'#263a6b':/restaurant|fast_food|cafe|bar|beer|bakery|ice_cream/.test(k)?'#7a2a1e':'#1f2a36';
 function signs(c){c.signs=[];if(!c.wl||!c.lab||lv>1)return;const w=c.wl,used=new Set();
- for(const l of c.lab){if(c.signs.length>=12)break;if(!l[3]||!SHOPK.test(l[4]))continue;let best=-1,bd=22;
+ const chain=l=>brandIn(LOGOS,l[3])?1:0;for(const l of c.lab.slice().sort((a,b)=>chain(b)-chain(a))){if(c.signs.length>=20)break;if(c.signs.length>=12&&chain(l))continue; /* chains first, they are the landmarks one looks for, but 8 places stay for the corner shops */if(!l[3]||!SHOPK.test(l[4]))continue;let best=-1,bd=22;
   for(let i=0;i<w.length;i+=8){if(w[i+5]<3.5||w[i+6]<2.6||used.has(i))continue;const tx=-w[i+4],tz=w[i+3],ex=l[0]-w[i+1],ez=l[2]-w[i+2],u=clamp(ex*tx+ez*tz,-w[i+5]/2,w[i+5]/2),d=Math.hypot(ex-tx*u,ez-tz*u);if(d<bd){bd=d;best=i}}
   if(best<0)continue;used.add(best);const name=l[3].length>26?l[3].slice(0,25)+'…':l[3],W=Math.min(w[best+5]*.85,Math.max(2.2,name.length*.3)),cv=document.createElement('canvas');cv.width=512;cv.height=Math.round(512*.62/W);
   const g=cv.getContext('2d');g.fillStyle=SIGNC(l[4]);g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';let fs=cv.height*.62;g.font=`700 ${fs}px "Roboto Condensed",Roboto,sans-serif`;const tw=g.measureText(name).width;if(tw>480){fs*=480/tw;g.font=`700 ${fs}px "Roboto Condensed",Roboto,sans-serif`}g.fillText(name,256,cv.height/2);
   const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;const b=new T.Mesh(new T.PlaneGeometry(W,.62),new T.MeshBasicMaterial({map:t})),nx=w[best+3],nz=w[best+4];
-  b.position.set(w[best+1]+nx*.12,groundY(c,c.x0+w[best+1],c.z0+w[best+2])+Math.min(w[best+6]-.5,3),w[best+2]+nz*.12);b.rotation.y=Math.atan2(nx,nz);b.visible=false;c.g.add(b);c.signs.push(b)}}
+  b.position.set(w[best+1]+nx*.12,groundY(c,c.x0+w[best+1],c.z0+w[best+2])+Math.min(w[best+6]-.5,3),w[best+2]+nz*.12);b.rotation.y=Math.atan2(nx,nz);b.visible=false;c.g.add(b);c.signs.push(b);
+  // the logo on a light board once it is read; the name stays if it cannot be. A chain's board is taller than a corner shop's
+  const L=logoOf(l[3]);if(L)L.then(i=>{if(!c.signs.includes(b))return;const r=i.width/i.height||1,h=w[best+6],H=Math.min(clamp(1.7/Math.sqrt(r),.8,1.5),h*.38),V=Math.min(w[best+5]*.85,H*r+.3),k=512/Math.max(V,H);cv.width=Math.round(V*k);cv.height=Math.round(H*k);g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);const q=Math.min((cv.width-.24*k)/r,cv.height-.2*k);g.drawImage(i,(cv.width-q*r)/2,(cv.height-q)/2,q*r,q);t.dispose();t.needsUpdate=true;b.geometry.dispose();b.geometry=new T.PlaneGeometry(V,H);b.position.y+=Math.min(h-H/2-.35,3)-Math.min(h-.5,3)}).catch(()=>{})}}
 function chunkAt(x,z){for(const c of chunks.values())if(c.g&&x>=c.x0&&z>=c.z0&&x<c.x0+c.S&&z<c.z0+c.S)return c}
 function groundY(c,x,z){const cs=c.S/200,u=clamp((x-c.x0)/cs,0,199.99),v=clamp((z-c.z0)/cs,0,199.99),i=u|0,j=v|0,f=u-i,g=v-j,H=c.H,a=H[j*201+i],b=H[j*201+i+1],q=H[j*201+201+i],d=H[j*201+202+i];return f+g<1?a+(b-a)*f+(q-a)*g:d+(q-d)*(1-f)+(b-d)*(1-g)}
 

@@ -222,3 +222,7 @@ footprints (© OpenStreetMap contributors, ODbL). Scripts: https://github.com/ys
 
 == Wall colours by city ==
 Measured on Panoramax pictures under Licence Ouverte 2.0 (Etalab), by the cities, their contractors and IGN, December 2026.
+
+== Shop logos ==
+From Wikimedia Commons, each marked public domain there: too simple to be under copyright. Files are named in tools/world3d/src/logos.json.
+They are trademarks of their owners, shown only to name the shop that stands there. Dashwheel is not affiliated with or endorsed by any of them.
