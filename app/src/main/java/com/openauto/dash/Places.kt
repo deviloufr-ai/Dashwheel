@@ -60,6 +60,8 @@ internal data class Places(val home: Place? = null, val work: Place? = null, val
 
     companion object {
         const val MAX_RECENT = 6
+        /** Of those, how many have a button over the map: more hid it. The assistant still knows them all. */
+        const val ON_MAP = 3
     }
 }
 
