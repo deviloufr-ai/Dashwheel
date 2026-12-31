@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
@@ -32,6 +33,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -49,8 +51,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,6 +60,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -66,6 +68,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -314,11 +317,15 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
     val look by MapboxLook.current.collectAsState()
     val mapboxStyle = MapServers.style(servers, lightMap, true).takeIf { MapboxLook.Flag.ENGINE in look && mapboxToken.isNotBlank() && it.startsWith("mapbox://") }
 
+    // How far down the search panel comes, in pixels: the map's compass goes under it, where it can be tapped.
+    var searchHeight by remember { mutableIntStateOf(0) }
+    val covered = if (wallpaper || guidance != null) 0 else searchHeight
+
     Box(modifier = modifier.fillMaxSize()) {
         if (mapboxStyle != null) {
-            MapboxMap(mapboxToken, mapboxStyle, lightMap, wallpaper, hasLocation, guidedRoute, guidedLine, { engine = it }, ::pick, ::clearRoute)
+            MapboxMap(mapboxToken, mapboxStyle, lightMap, wallpaper, covered, hasLocation, guidedRoute, guidedLine, { engine = it }, ::pick, ::clearRoute)
         } else {
-            MapLibreMap(wallpaper, hasLocation, guidedRoute, guidedLine, { engine = it }, ::pick, ::clearRoute)
+            MapLibreMap(wallpaper, covered, hasLocation, guidedRoute, guidedLine, { engine = it }, ::pick, ::clearRoute)
         }
         // The search and route panels belong to the map tile, not to a wallpaper.
         if (!wallpaper) {
@@ -336,21 +343,23 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
             LaunchedEffect(Unit) { PlacesStore.load(context) }
             // While guiding, the turn banner has the top of the map.
             if (guidance == null) Column(
-                modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { searchHeight = it.height }.fillMaxWidth().padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
             Surface(
                 color = OverlayBg,
                 shape = DashShape.Medium,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Row(modifier = Modifier.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
+                Row(modifier = Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // Not Material's own field: its frame made the panel half as tall again over the map.
+                    BasicTextField(
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = { Text(stringResource(if (moving) R.string.dash_drive_lock_notice else R.string.info_map_where_to), color = Color(0xFF9AA0A6)) },
                         enabled = !moving,
                         singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
+                        cursorBrush = SolidColor(Accent),
                         modifier = Modifier
                             .weight(1f)
                             .onPreviewKeyEvent { event ->
@@ -360,13 +369,6 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
                                     submitSearch(); true
                                 } else false
                             },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedBorderColor = Accent,
-                            unfocusedBorderColor = Color(0xFF2A2D33),
-                            cursorColor = Accent
-                        ),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         // Head-unit keyboards label the action key differently; accept them all.
                         keyboardActions = KeyboardActions(
@@ -374,7 +376,16 @@ fun MapLibrePanel(modifier: Modifier = Modifier, wallpaper: Boolean = false) {
                             onDone = { submitSearch() },
                             onGo = { submitSearch() },
                             onSend = { submitSearch() }
-                        )
+                        ),
+                        decorationBox = { field ->
+                            Box(Modifier.fillMaxWidth().heightIn(min = DashSize.Touch), contentAlignment = Alignment.CenterStart) {
+                                if (query.isEmpty()) Text(
+                                    stringResource(if (moving) R.string.dash_drive_lock_notice else R.string.info_map_where_to),
+                                    color = Color(0xFF9AA0A6), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis
+                                )
+                                field()
+                            }
+                        }
                     )
                     Spacer(Modifier.width(6.dp))
                     if (loading) {
@@ -474,6 +485,8 @@ internal interface MapEngine {
 @Composable
 private fun MapLibreMap(
     wallpaper: Boolean,
+    /** Pixels at the top of the map under the search panel: the compass goes below. */
+    covered: Int,
     hasLocation: Boolean,
     guidedRoute: DirectionsRoute?,
     guidedLine: RouteProgress?,
@@ -637,6 +650,12 @@ private fun MapLibreMap(
         val nav = navigation
         if (line != null && nav != null) runCatching { line.addProgressChangeListener(nav) }
         onDispose { if (line != null && nav != null) runCatching { line.removeProgressChangeListener(nav) } }
+    }
+
+    // MapLibre's own margin, below what covers the top of the map.
+    LaunchedEffect(mapRef, covered) {
+        val edge = (4 * context.resources.displayMetrics.density).roundToInt()
+        mapRef?.uiSettings?.setCompassMargins(edge, covered + edge, edge, edge)
     }
 
     // Location puck: enabled once the style is up, and again if the permission
@@ -1051,7 +1070,7 @@ private fun PlaceChips(places: Places, onPick: (Place) -> Unit) {
         listOfNotNull(
             places.home?.let { Triple(Icons.Filled.Home, home, it) },
             places.work?.let { Triple(Icons.Filled.Work, work, it) }
-        ) + places.recent.map { Triple(Icons.Filled.History, it.name, it) }
+        ) + places.recent.take(Places.ON_MAP).map { Triple(Icons.Filled.History, it.name, it) }
     }
     if (chips.isEmpty()) return
     Row(
@@ -1061,7 +1080,7 @@ private fun PlaceChips(places: Places, onPick: (Place) -> Unit) {
         chips.forEach { (icon, label, place) ->
             Surface(onClick = { onPick(place) }, color = OverlayBg, shape = DashShape.Pill) {
                 Row(
-                    modifier = Modifier.heightIn(min = DashSize.TouchPrimary).padding(horizontal = 18.dp),
+                    modifier = Modifier.heightIn(min = DashSize.Touch).padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(icon, contentDescription = null, tint = Accent, modifier = Modifier.size(22.dp))

@@ -166,6 +166,8 @@ internal fun MapboxMap(
     styleUri: String,
     light: Boolean,
     wallpaper: Boolean,
+    /** Pixels at the top of the map under the search panel: the compass goes below. */
+    covered: Int,
     hasLocation: Boolean,
     guidedRoute: DirectionsRoute?,
     guidedLine: RouteProgress?,
@@ -334,6 +336,9 @@ internal fun MapboxMap(
         }
         mapView.compass.enabled = MapboxLook.Flag.COMPASS in look
         mapView.scalebar.enabled = MapboxLook.Flag.SCALE in look
+    }
+    LaunchedEffect(covered) {
+        mapView.compass.updateSettings { marginTop = covered + 4f * context.resources.displayMetrics.density }
     }
     val tilted = MapboxLook.Flag.TILTED in look
     // No speed known (a tunnel, no source): the view stays as it was. A new band forgets the driver's own zoom.
