@@ -477,4 +477,11 @@
     <string name="mapbox_camera_middle">Media</string>
     <string name="mapbox_camera_far">Lontana</string>
     <string name="mapbox_recenter">Torna all\'auto</string>
+    <string name="mapbox_route_colour">Colore della linea del percorso</string>
+    <string name="mapbox_route_default">Colore predefinito</string>
+    <string name="mapbox_route_width">Spessore della linea del percorso</string>
+    <string name="mapbox_route_thin">Sottile</string>
+    <string name="mapbox_route_normal">Normale</string>
+    <string name="mapbox_route_wide">Spessa</string>
+    <string name="mapbox_route_outline">Contorno della linea del percorso</string>
 </resources>

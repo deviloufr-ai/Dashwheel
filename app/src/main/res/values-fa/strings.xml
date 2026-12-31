@@ -4262,4 +4262,11 @@
     <string name="mapbox_camera_middle">متوسط</string>
     <string name="mapbox_camera_far">دور</string>
     <string name="mapbox_recenter">بازگشت به خودرو</string>
+    <string name="mapbox_route_colour">رنگ خط مسیر</string>
+    <string name="mapbox_route_default">رنگ پیش‌فرض</string>
+    <string name="mapbox_route_width">ضخامت خط مسیر</string>
+    <string name="mapbox_route_thin">نازک</string>
+    <string name="mapbox_route_normal">معمولی</string>
+    <string name="mapbox_route_wide">ضخیم</string>
+    <string name="mapbox_route_outline">حاشیه دور خط مسیر</string>
 </resources>

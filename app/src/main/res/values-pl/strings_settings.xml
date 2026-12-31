@@ -481,4 +481,11 @@
     <string name="mapbox_camera_middle">Średnio</string>
     <string name="mapbox_camera_far">Daleko</string>
     <string name="mapbox_recenter">Wróć do samochodu</string>
+    <string name="mapbox_route_colour">Kolor linii trasy</string>
+    <string name="mapbox_route_default">Kolor domyślny</string>
+    <string name="mapbox_route_width">Szerokość linii trasy</string>
+    <string name="mapbox_route_thin">Cienka</string>
+    <string name="mapbox_route_normal">Normalna</string>
+    <string name="mapbox_route_wide">Szeroka</string>
+    <string name="mapbox_route_outline">Obrys linii trasy</string>
 </resources>

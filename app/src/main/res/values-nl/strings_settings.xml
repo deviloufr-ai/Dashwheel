@@ -473,4 +473,11 @@
     <string name="mapbox_camera_middle">Gemiddeld</string>
     <string name="mapbox_camera_far">Ver</string>
     <string name="mapbox_recenter">Terug naar de auto</string>
+    <string name="mapbox_route_colour">Kleur van de routelijn</string>
+    <string name="mapbox_route_default">Standaardkleur</string>
+    <string name="mapbox_route_width">Breedte van de routelijn</string>
+    <string name="mapbox_route_thin">Smal</string>
+    <string name="mapbox_route_normal">Normaal</string>
+    <string name="mapbox_route_wide">Breed</string>
+    <string name="mapbox_route_outline">Rand om de routelijn</string>
 </resources>

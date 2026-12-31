@@ -473,4 +473,11 @@
     <string name="mapbox_camera_middle">Mittel</string>
     <string name="mapbox_camera_far">Weit</string>
     <string name="mapbox_recenter">Zurück zum Auto</string>
+    <string name="mapbox_route_colour">Farbe der Routenlinie</string>
+    <string name="mapbox_route_default">Standardfarbe</string>
+    <string name="mapbox_route_width">Breite der Routenlinie</string>
+    <string name="mapbox_route_thin">Schmal</string>
+    <string name="mapbox_route_normal">Normal</string>
+    <string name="mapbox_route_wide">Breit</string>
+    <string name="mapbox_route_outline">Umrandung der Routenlinie</string>
 </resources>

@@ -477,4 +477,11 @@
     <string name="mapbox_camera_middle">Moyenne</string>
     <string name="mapbox_camera_far">Loin</string>
     <string name="mapbox_recenter">Revenir à la voiture</string>
+    <string name="mapbox_route_colour">Couleur de l\'itinéraire</string>
+    <string name="mapbox_route_default">Couleur par défaut</string>
+    <string name="mapbox_route_width">Épaisseur de l\'itinéraire</string>
+    <string name="mapbox_route_thin">Fine</string>
+    <string name="mapbox_route_normal">Normale</string>
+    <string name="mapbox_route_wide">Large</string>
+    <string name="mapbox_route_outline">Contour autour de l\'itinéraire</string>
 </resources>
