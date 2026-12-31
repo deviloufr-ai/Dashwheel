@@ -228,8 +228,10 @@ internal fun DashboardPage(
                             .height(h)
                             .tileFrame(item.frame)
                             .clip(DashShape.Large)
-                            .background(DashColors.Bar)
-                    ) { tileContent(index, item, null) }
+                            .then(if (item.frame.bare) Modifier else Modifier.background(DashColors.Bar))
+                    ) {
+                        CompositionLocalProvider(LocalTileBare provides item.frame.bare) { tileContent(index, item, null) }
+                    }
                 }
             }
         }
@@ -928,7 +930,11 @@ internal fun TileContent(
         } else Card(
             modifier = Modifier.fillMaxSize()
         ) {
-            HostedSystemWidget(appWidgetId = item.appWidgetId, modifier = Modifier.fillMaxSize())
+            HostedSystemWidget(
+                appWidgetId = item.appWidgetId,
+                modifier = Modifier.fillMaxSize(),
+                flush = item.frame.bare
+            )
         }
     }
 }

@@ -10,6 +10,9 @@
     <string name="frame_bare">Sin fondo</string>
     <string name="frame_bare_on">Transparente: solo quedan los textos y los indicadores, sobre lo que hay detrás.</string>
     <string name="frame_bare_off">Sobre su tarjeta o panel, como lo dibuja el estilo.</string>
+    <string name="frame_flush">Sin bordes</string>
+    <string name="frame_flush_on">El widget llena toda la casilla, sin marco ni margen.</string>
+    <string name="frame_flush_off">Con el marco y los márgenes habituales alrededor del widget.</string>
     <string name="frame_opacity">Opacidad</string>
     <string name="frame_fainter">Más transparente</string>
     <string name="frame_more_solid">Más opaca</string>

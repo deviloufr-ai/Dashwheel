@@ -10,6 +10,9 @@
     <string name="frame_bare">Sem fundo</string>
     <string name="frame_bare_on">Transparente: só ficam os textos e mostradores, sobre o que está por trás.</string>
     <string name="frame_bare_off">No seu cartão ou painel, como o estilo o desenha.</string>
+    <string name="frame_flush">Todo o espaço</string>
+    <string name="frame_flush_on">O widget preenche toda a célula, sem moldura nem margem.</string>
+    <string name="frame_flush_off">Com a moldura e as margens habituais à volta do widget.</string>
     <string name="frame_opacity">Opacidade</string>
     <string name="frame_fainter">Mais transparente</string>
     <string name="frame_more_solid">Mais opaco</string>

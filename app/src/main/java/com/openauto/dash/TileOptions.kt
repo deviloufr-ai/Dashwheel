@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.FormatColorReset
 import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Widgets
@@ -310,7 +311,11 @@ private fun LayerControls(
                 PanelButton(Icons.Filled.FlipToBack, stringResource(R.string.frame_to_back), Modifier.weight(1f)) { onLayer(false) }
             }
         }
-        BareSwitch(frame.bare) { onFrame(frame.copy(bare = it)) }
+        if (item is DashboardItem.SystemWidget) {
+            FlushSwitch(frame.bare) { onFrame(frame.copy(bare = it)) }
+        } else {
+            BareSwitch(frame.bare) { onFrame(frame.copy(bare = it)) }
+        }
         LabelledStepper(
             label = stringResource(R.string.frame_opacity),
             value = stringResource(R.string.zoom_percent, (frame.opacity * 100).roundToInt()),
@@ -384,6 +389,19 @@ private fun BareSwitch(bare: Boolean, onBare: (Boolean) -> Unit) = FrameSwitch(
     detail = stringResource(if (bare) R.string.frame_bare_on else R.string.frame_bare_off),
     on = bare,
     onChange = onBare
+)
+
+/**
+ * For a hosted system widget the same switch ([TileFrame.bare]) drops the
+ * host's frame and padding: the widget fills its tile edge to edge.
+ */
+@Composable
+private fun FlushSwitch(flush: Boolean, onFlush: (Boolean) -> Unit) = FrameSwitch(
+    icon = Icons.Filled.OpenInFull,
+    title = stringResource(R.string.frame_flush),
+    detail = stringResource(if (flush) R.string.frame_flush_on else R.string.frame_flush_off),
+    on = flush,
+    onChange = onFlush
 )
 
 /** One of the Layer tab's switches: its icon, its name and a line on what it means, then the switch. */

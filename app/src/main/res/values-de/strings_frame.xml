@@ -10,6 +10,9 @@
     <string name="frame_bare">Ohne Hintergrund</string>
     <string name="frame_bare_on">Durchsichtig: nur Texte und Anzeigen bleiben, über dem, was dahinter liegt.</string>
     <string name="frame_bare_off">Auf ihrer Karte oder Fläche, wie das Design sie zeichnet.</string>
+    <string name="frame_flush">Vollflächig</string>
+    <string name="frame_flush_on">Das Widget füllt die ganze Kachel, ohne Rahmen oder Rand.</string>
+    <string name="frame_flush_off">Mit dem üblichen Rahmen und Abstand um das Widget.</string>
     <string name="frame_opacity">Deckkraft</string>
     <string name="frame_fainter">Durchsichtiger</string>
     <string name="frame_more_solid">Deckender</string>

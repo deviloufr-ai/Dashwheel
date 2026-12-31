@@ -237,8 +237,9 @@ sealed interface DashboardItem {
  * the whole tile is drawn, [OPACITY_MIN]..1; [border] its edge's width in dp,
  * 0 for none, up to [BORDER_MAX], in [borderColor]. A [bare] tile drops its
  * card, panel or material: its content sits straight on what lies behind it,
- * as on a bare theme (LocalTileBare). Persisted; the defaults write nothing,
- * so a plain tile's layout reads as before.
+ * as on a bare theme (LocalTileBare); on a hosted system widget it also drops
+ * the host's padding so the widget fills its tile edge to edge. Persisted; the
+ * defaults write nothing, so a plain tile's layout reads as before.
  */
 data class TileFrame(
     val overlap: Boolean = false,

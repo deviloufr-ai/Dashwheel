@@ -10,6 +10,9 @@
     <string name="frame_bare">Zonder achtergrond</string>
     <string name="frame_bare_on">Doorzichtig: alleen teksten en meters blijven, over wat erachter ligt.</string>
     <string name="frame_bare_off">Op zijn kaart of paneel, zoals de stijl het tekent.</string>
+    <string name="frame_flush">Randloos</string>
+    <string name="frame_flush_on">De widget vult de hele tegel, zonder kader of marge.</string>
+    <string name="frame_flush_off">Met het gebruikelijke kader en de marge rond de widget.</string>
     <string name="frame_opacity">Dekking</string>
     <string name="frame_fainter">Doorzichtiger</string>
     <string name="frame_more_solid">Dekkender</string>

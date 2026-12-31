@@ -10,6 +10,9 @@
     <string name="frame_bare">Sans fond</string>
     <string name="frame_bare_on">Transparente : seuls les textes et cadrans restent, sur ce qui est derrière.</string>
     <string name="frame_bare_off">Sur sa carte ou son panneau, comme le dessine le style.</string>
+    <string name="frame_flush">Plein cadre</string>
+    <string name="frame_flush_on">Le widget remplit toute la tuile, sans cadre ni marge.</string>
+    <string name="frame_flush_off">Avec le cadre et les marges habituels autour du widget.</string>
     <string name="frame_opacity">Opacité</string>
     <string name="frame_fainter">Plus transparente</string>
     <string name="frame_more_solid">Plus opaque</string>

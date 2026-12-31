@@ -10,6 +10,9 @@
     <string name="frame_bare">Без фона</string>
     <string name="frame_bare_on">Прозрачная: остаются только надписи и шкалы, поверх того, что позади.</string>
     <string name="frame_bare_off">На своей карточке или панели, как её рисует стиль.</string>
+    <string name="frame_flush">Весь блок</string>
+    <string name="frame_flush_on">Виджет занимает весь блок, без рамки и полей.</string>
+    <string name="frame_flush_off">С обычной рамкой и полями вокруг виджета.</string>
     <string name="frame_opacity">Непрозрачность</string>
     <string name="frame_fainter">Прозрачнее</string>
     <string name="frame_more_solid">Плотнее</string>

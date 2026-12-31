@@ -11,6 +11,9 @@
     <string name="frame_bare">No background</string>
     <string name="frame_bare_on">See-through: only the words and dials show, over what lies behind.</string>
     <string name="frame_bare_off">On its card or panel, as the look draws it.</string>
+    <string name="frame_flush">Full tile</string>
+    <string name="frame_flush_on">The widget fills its tile, with no frame or padding.</string>
+    <string name="frame_flush_off">With the usual frame and padding around the widget.</string>
     <string name="frame_opacity">Opacity</string>
     <string name="frame_fainter">Fainter</string>
     <string name="frame_more_solid">More solid</string>

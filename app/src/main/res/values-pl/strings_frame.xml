@@ -10,6 +10,9 @@
     <string name="frame_bare">Bez tła</string>
     <string name="frame_bare_on">Przezroczysty: zostają tylko teksty i wskaźniki, na tym, co pod spodem.</string>
     <string name="frame_bare_off">Na swojej karcie lub panelu, tak jak rysuje go styl.</string>
+    <string name="frame_flush">Pełna kafelka</string>
+    <string name="frame_flush_on">Widget wypełnia całą kafelkę, bez ramki i marginesu.</string>
+    <string name="frame_flush_off">Ze zwykłą ramką i marginesem wokół widgetu.</string>
     <string name="frame_opacity">Krycie</string>
     <string name="frame_fainter">Bardziej przezroczysty</string>
     <string name="frame_more_solid">Bardziej kryjący</string>

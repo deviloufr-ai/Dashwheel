@@ -1556,6 +1556,9 @@
     <string name="expressive_talk">گفتگو</string>
     <string name="expressive_talk_cd">صحبت با دستیار</string>
     <string name="frame_bare">بدون پس‌زمینه</string>
+    <string name="frame_flush">بدون حاشیه</string>
+    <string name="frame_flush_on">ویجت تمام خانه را بدون قاب و حاشیه پر می‌کند.</string>
+    <string name="frame_flush_off">با قاب و حاشیه معمول دور ویجت.</string>
     <string name="frame_bare_off">روی کارت یا پنل خود، مطابق ظاهر انتخاب‌شده.</string>
     <string name="frame_bare_on">شفاف: فقط نوشته‌ها و صفحه‌ها روی محتوای پشتشان دیده می‌شوند.</string>
     <string name="frame_border">حاشیه</string>

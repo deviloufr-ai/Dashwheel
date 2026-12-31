@@ -10,6 +10,9 @@
     <string name="frame_bare">Be fono</string>
     <string name="frame_bare_on">Permatoma: lieka tik užrašai ir skalės, virš to, kas už jos.</string>
     <string name="frame_bare_off">Ant savo kortelės ar skydelio, kaip ją piešia stilius.</string>
+    <string name="frame_flush">Visas langelis</string>
+    <string name="frame_flush_on">Valdiklis užpildo visą langelį be rėmelio ir paraščių.</string>
+    <string name="frame_flush_off">Su įprastu rėmeliu ir paraštėmis aplink valdiklį.</string>
     <string name="frame_opacity">Nepermatomumas</string>
     <string name="frame_fainter">Permatomesnė</string>
     <string name="frame_more_solid">Sodresnė</string>

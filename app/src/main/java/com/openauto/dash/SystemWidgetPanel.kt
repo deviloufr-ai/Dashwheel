@@ -2,11 +2,13 @@ package com.openauto.dash
 
 import android.app.Activity
 import android.appwidget.AppWidgetHost
+import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Rect
 import android.os.Bundle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -53,6 +55,49 @@ import kotlin.math.roundToInt
 private const val HOST_ID = 1024
 
 /**
+ * The shared host returns [FlushAppWidgetHostView]s, so one tile can drop
+ * Android's own widget padding when its frame asks for an edge-to-edge widget.
+ */
+private class FlushAppWidgetHost(context: Context, hostId: Int) : AppWidgetHost(context, hostId) {
+    override fun onCreateView(context: Context, appWidgetId: Int, appWidgetInfo: AppWidgetProviderInfo?): AppWidgetHostView =
+        FlushAppWidgetHostView(context)
+}
+
+/**
+ * An [AppWidgetHostView] whose padding Android sets in [setAppWidget] can be
+ * dropped per tile. The padding is remembered so turning the option back off
+ * restores the usual margins without recreating the widget.
+ */
+private class FlushAppWidgetHostView(context: Context) : AppWidgetHostView(context) {
+    private var flush = false
+    private var restorePadding: Rect? = null
+
+    override fun setPadding(left: Int, top: Int, right: Int, bottom: Int) {
+        if (flush) {
+            restorePadding?.set(left, top, right, bottom)
+            super.setPadding(0, 0, 0, 0)
+        } else {
+            restorePadding?.set(left, top, right, bottom)
+            super.setPadding(left, top, right, bottom)
+        }
+    }
+
+    /** Drops the host padding so the widget fills the whole view, or puts it back. */
+    fun setFlush(enabled: Boolean) {
+        if (flush == enabled) return
+        if (enabled) {
+            restorePadding = Rect(paddingLeft, paddingTop, paddingRight, paddingBottom)
+            flush = true
+            super.setPadding(0, 0, 0, 0)
+        } else {
+            flush = false
+            val padding = restorePadding ?: Rect(0, 0, 0, 0)
+            super.setPadding(padding.left, padding.top, padding.right, padding.bottom)
+        }
+    }
+}
+
+/**
  * Process-wide [AppWidgetHost]. Every hosted widget shares ONE host (a single
  * host id): two hosts with the same id conflict, and hosting widgets in more
  * than one place at once requires the same host. Listening is ref-counted.
@@ -63,7 +108,7 @@ object WidgetHostHolder {
 
     /** The shared host, without starting it listening (see [acquire]). */
     fun host(context: Context): AppWidgetHost =
-        host ?: AppWidgetHost(context.applicationContext, HOST_ID).also { host = it }
+        host ?: FlushAppWidgetHost(context.applicationContext, HOST_ID).also { host = it }
 
     fun acquire(context: Context): AppWidgetHost {
         val h = host(context)
@@ -136,9 +181,10 @@ internal fun widgetsHostable(safeMode: Boolean, hasFeature: Boolean): Boolean = 
 
 /**
  * Renders a bound Android app-widget by its [appWidgetId] inside the shared host.
+ * [flush] drops the host's own padding so the widget fills its tile edge to edge.
  */
 @Composable
-fun HostedSystemWidget(appWidgetId: Int, modifier: Modifier = Modifier) {
+fun HostedSystemWidget(appWidgetId: Int, modifier: Modifier = Modifier, flush: Boolean = false) {
     val context = LocalContext.current
     val manager = remember { appWidgetManager(context) }
     val info = remember(appWidgetId) { runCatching { manager?.getAppWidgetInfo(appWidgetId) }.getOrNull() }
@@ -166,6 +212,7 @@ fun HostedSystemWidget(appWidgetId: Int, modifier: Modifier = Modifier) {
         AndroidView(
             factory = { ctx ->
                 host.createView(ctx, appWidgetId, info).apply {
+                    (this as? FlushAppWidgetHostView)?.setFlush(flush)
                     // Adaptive widgets size themselves from these options; without them they keep their XML size (#232).
                     addOnLayoutChangeListener { v, l, t, r, b, oldL, oldT, oldR, oldB ->
                         if (r - l == oldR - oldL && b - t == oldB - oldT) return@addOnLayoutChangeListener
@@ -179,8 +226,8 @@ fun HostedSystemWidget(appWidgetId: Int, modifier: Modifier = Modifier) {
                     }
                 }
             },
-            modifier = modifier.fillMaxSize().padding(8.dp),
-            update = { }
+            modifier = if (flush) modifier.fillMaxSize() else modifier.fillMaxSize().padding(8.dp),
+            update = { view -> (view as? FlushAppWidgetHostView)?.setFlush(flush) }
         )
     }
 }
