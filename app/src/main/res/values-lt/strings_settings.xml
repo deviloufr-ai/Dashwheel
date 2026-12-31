@@ -483,4 +483,11 @@
     <string name="mapbox_camera_middle">Vidutiniškai</string>
     <string name="mapbox_camera_far">Toli</string>
     <string name="mapbox_recenter">Grįžti prie automobilio</string>
+    <string name="mapbox_route_colour">Maršruto linijos spalva</string>
+    <string name="mapbox_route_default">Numatytoji spalva</string>
+    <string name="mapbox_route_width">Maršruto linijos storis</string>
+    <string name="mapbox_route_thin">Plona</string>
+    <string name="mapbox_route_normal">Įprasta</string>
+    <string name="mapbox_route_wide">Stora</string>
+    <string name="mapbox_route_outline">Maršruto linijos kontūras</string>
 </resources>

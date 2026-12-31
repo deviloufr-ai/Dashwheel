@@ -477,4 +477,11 @@
     <string name="mapbox_camera_middle">Medium</string>
     <string name="mapbox_camera_far">Far</string>
     <string name="mapbox_recenter">Back to the car</string>
+    <string name="mapbox_route_colour">Route line colour</string>
+    <string name="mapbox_route_default">Default colour</string>
+    <string name="mapbox_route_width">Route line width</string>
+    <string name="mapbox_route_thin">Thin</string>
+    <string name="mapbox_route_normal">Normal</string>
+    <string name="mapbox_route_wide">Wide</string>
+    <string name="mapbox_route_outline">Outline around the route line</string>
 </resources>

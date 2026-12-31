@@ -477,4 +477,11 @@
     <string name="mapbox_camera_middle">Média</string>
     <string name="mapbox_camera_far">Longe</string>
     <string name="mapbox_recenter">Voltar ao carro</string>
+    <string name="mapbox_route_colour">Cor da linha da rota</string>
+    <string name="mapbox_route_default">Cor predefinida</string>
+    <string name="mapbox_route_width">Largura da linha da rota</string>
+    <string name="mapbox_route_thin">Fina</string>
+    <string name="mapbox_route_normal">Normal</string>
+    <string name="mapbox_route_wide">Larga</string>
+    <string name="mapbox_route_outline">Contorno da linha da rota</string>
 </resources>

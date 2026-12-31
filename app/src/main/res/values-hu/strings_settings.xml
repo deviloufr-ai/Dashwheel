@@ -474,4 +474,11 @@
     <string name="mapbox_camera_middle">Közepes</string>
     <string name="mapbox_camera_far">Távol</string>
     <string name="mapbox_recenter">Vissza az autóhoz</string>
+    <string name="mapbox_route_colour">Az útvonal színe</string>
+    <string name="mapbox_route_default">Alapértelmezett szín</string>
+    <string name="mapbox_route_width">Az útvonal vastagsága</string>
+    <string name="mapbox_route_thin">Vékony</string>
+    <string name="mapbox_route_normal">Normál</string>
+    <string name="mapbox_route_wide">Vastag</string>
+    <string name="mapbox_route_outline">Körvonal az útvonal körül</string>
 </resources>

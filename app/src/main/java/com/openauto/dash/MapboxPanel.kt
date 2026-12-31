@@ -46,9 +46,11 @@ import com.mapbox.maps.SourceQueryOptions
 import com.mapbox.maps.Style
 import com.mapbox.maps.extension.style.expressions.generated.Expression
 import com.mapbox.maps.extension.style.layers.addLayer
+import com.mapbox.maps.extension.style.layers.generated.LineLayer
 import com.mapbox.maps.extension.style.layers.generated.circleLayer
 import com.mapbox.maps.extension.style.layers.generated.fillExtrusionLayer
 import com.mapbox.maps.extension.style.layers.generated.lineLayer
+import com.mapbox.maps.extension.style.layers.getLayerAs
 import com.mapbox.maps.extension.style.layers.properties.generated.LineCap
 import com.mapbox.maps.extension.style.layers.properties.generated.LineJoin
 import com.mapbox.maps.extension.style.layers.properties.generated.ProjectionName
@@ -98,6 +100,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 
 private const val TRAFFIC = "dw-traffic"
 private const val ROUTE = "dw-route"
+private const val ROUTE_EDGE = "dw-route-edge"
 private const val MARKS = "dw-marks"
 private const val RELIEF = "dw-relief"
 private const val TURNS = "dw-turns"
@@ -139,6 +142,21 @@ private fun carPuck(model: java.io.File) = com.mapbox.maps.plugin.LocationPuck3D
     modelScaleMode = com.mapbox.maps.plugin.ModelScaleMode.MAP,
     modelScaleExpression = "[\"interpolate\",[\"exponential\",0.5],[\"zoom\"],10,[\"literal\",[256,256,256]],16,[\"literal\",[4,4,4]],21,[\"literal\",[1,1,1]],22,[\"literal\",[1,1,1]]]"
 )
+
+/**
+ * How wide the route's line is drawn at each zoom, as Mapbox reads it: [scale] times its usual width, and
+ * [edge] pixels more on each side, for the outline under it.
+ */
+internal fun routeWidth(scale: Double, edge: Double = 0.0): String {
+    fun at(width: Double) = width * scale + 2 * edge
+    return """["interpolate",["exponential",1.5],["zoom"],8,${at(3.0)},14,${at(6.0)},18,${at(14.0)}]"""
+}
+
+/** The outline that stands out around a line of [argb]: near black around a light colour, white around a dark one. */
+internal fun routeEdge(argb: Int): Int {
+    val brightness = 0.299 * (argb shr 16 and 0xFF) + 0.587 * (argb shr 8 and 0xFF) + 0.114 * (argb and 0xFF)
+    return if (brightness > 140) 0xFF14171C.toInt() else 0xFFFFFFFF.toInt()
+}
 
 /** The band of speed ([MapboxLook.Camera.views]) for [kmh], coming from band [was]. */
 internal fun speedBand(kmh: Int, was: Int): Int {
@@ -319,6 +337,12 @@ internal fun MapboxMap(
             look.colours.forEach { (tint, argb) -> set(tint.config, Value.valueOf(String.format("#%06X", argb and 0xFFFFFF))) }
         }
         style.setStyleLayerProperty(TRAFFIC, "visibility", Value.valueOf(if (MapboxLook.Flag.TRAFFIC in look) "visible" else "none"))
+        // The route's line as the driver wants it, over any style.
+        val colour = look.routeColour ?: MapboxLook.ROUTE_COLOUR
+        style.getLayerAs<LineLayer>(ROUTE)?.lineColor(colour)?.lineWidth(Expression.fromRaw(routeWidth(look.routeWidth.scale)))
+        style.getLayerAs<LineLayer>(ROUTE_EDGE)?.lineColor(routeEdge(colour))
+            ?.lineWidth(Expression.fromRaw(routeWidth(look.routeWidth.scale, ROUTE_EDGE_PX)))
+            ?.lineOpacity(if (look.routeOutline) 1.0 else 0.0)
         style.setProjection(projection(if (MapboxLook.Flag.GLOBE in look) ProjectionName.GLOBE else ProjectionName.MERCATOR))
         // The ground's hills and valleys, from Mapbox's own heights of the world.
         runCatching {
@@ -561,6 +585,9 @@ internal fun turnArrow(line: List<Pair<Double, Double>>, lat: Double, lon: Doubl
 /** The guided line is cut again once the car is this much further: a long route is not written out at every fix. */
 private const val TRIM_STEP_M = 10.0
 
+/** How far the route's outline goes past its line, on each side. */
+private const val ROUTE_EDGE_PX = 2.0
+
 private const val ARROW_BEFORE_M = 22.0
 private const val ARROW_AFTER_M = 10.0
 private const val ARROW_HEAD_M = 5.0
@@ -622,10 +649,19 @@ private fun addOwnLayers(style: Style) {
     }
     runCatching {
         style.addSource(geoJsonSource(ROUTE))
+        // Its outline, under it: seen only when asked for (Settings, Driving, Mapbox map).
+        style.addLayer(lineLayer(ROUTE_EDGE, ROUTE) {
+            slot("middle")
+            lineWidth(Expression.fromRaw(routeWidth(1.0, ROUTE_EDGE_PX)))
+            lineOpacity(0.0)
+            lineCap(LineCap.ROUND)
+            lineJoin(LineJoin.ROUND)
+            lineEmissiveStrength(1.0)
+        })
         style.addLayer(lineLayer(ROUTE, ROUTE) {
             slot("middle")
-            lineColor(Color.parseColor("#8AB4F8"))
-            lineWidth(Expression.fromRaw("""["interpolate",["exponential",1.5],["zoom"],8,3,14,6,18,14]"""))
+            lineColor(MapboxLook.ROUTE_COLOUR)
+            lineWidth(Expression.fromRaw(routeWidth(1.0)))
             lineCap(LineCap.ROUND)
             lineJoin(LineJoin.ROUND)
             lineEmissiveStrength(1.0)

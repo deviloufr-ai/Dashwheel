@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.AltRoute
 import androidx.compose.material.icons.filled.Apartment
+import androidx.compose.material.icons.filled.BorderColor
 import androidx.compose.material.icons.filled.Directions
 import androidx.compose.material.icons.filled.DirectionsBus
 import androidx.compose.material.icons.filled.DirectionsWalk
@@ -150,6 +151,14 @@ object MapboxLook {
         FAR(R.string.mapbox_camera_far, listOf(180.0 to 52.0, 400.0 to 46.0, 700.0 to 40.0))
     }
 
+    /** How wide the route's line is, against its usual width. */
+    enum class RouteWidth(@StringRes val label: Int, val scale: Double) {
+        THIN(R.string.mapbox_route_thin, 0.6), NORMAL(R.string.mapbox_route_normal, 1.0), WIDE(R.string.mapbox_route_wide, 1.6)
+    }
+
+    /** The route's line where the driver gave it no colour of their own. */
+    const val ROUTE_COLOUR = 0xFF8AB4F8.toInt()
+
     /** What falls over the map. */
     enum class Weather(@StringRes val label: Int) {
         NONE(R.string.mapbox_weather_none), RAIN(R.string.mapbox_weather_rain), SNOW(R.string.mapbox_weather_snow)
@@ -169,7 +178,11 @@ object MapboxLook {
         /** How many shops and places are named, 1 (few) to 5; Standard's own is 3. */
         val density: Int = 3,
         /** The parts given a colour of the driver's own (ARGB); the others keep Mapbox's. */
-        val colours: Map<Tint, Int> = emptyMap()
+        val colours: Map<Tint, Int> = emptyMap(),
+        /** The route's line: a colour of the driver's own (ARGB) or null for [ROUTE_COLOUR], its width, an outline around it. */
+        val routeColour: Int? = null,
+        val routeWidth: RouteWidth = RouteWidth.NORMAL,
+        val routeOutline: Boolean = false
     ) {
         operator fun contains(flag: Flag) = flag in flags
         fun with(flag: Flag, on: Boolean) = copy(flags = if (on) flags + flag else flags - flag)
@@ -195,7 +208,10 @@ object MapboxLook {
             camera = Camera.entries.firstOrNull { it.name == p.getString("camera", null) } ?: d.camera,
             font = p.getString("font", null)?.takeIf { it in FONTS } ?: d.font,
             density = p.getInt("density", d.density).coerceIn(1, 5),
-            colours = Tint.entries.filter { p.contains("colour_" + it.name) }.associateWith { p.getInt("colour_" + it.name, 0) }
+            colours = Tint.entries.filter { p.contains("colour_" + it.name) }.associateWith { p.getInt("colour_" + it.name, 0) },
+            routeColour = if (p.contains("route_colour")) p.getInt("route_colour", ROUTE_COLOUR) else null,
+            routeWidth = RouteWidth.entries.firstOrNull { it.name == p.getString("route_width", null) } ?: d.routeWidth,
+            routeOutline = p.getBoolean("route_outline", d.routeOutline)
         )
     }
 
@@ -204,6 +220,8 @@ object MapboxLook {
         val e = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
         Flag.entries.forEach { e.putBoolean(it.name, it in look) }
         Tint.entries.forEach { t -> look.colours[t]?.let { e.putInt("colour_" + t.name, it) } ?: e.remove("colour_" + t.name) }
+        look.routeColour?.let { e.putInt("route_colour", it) } ?: e.remove("route_colour")
+        e.putString("route_width", look.routeWidth.name).putBoolean("route_outline", look.routeOutline)
         e.putBoolean("satellite", look.satellite)
             .putString("light", look.light.name).putString("theme", look.theme.name).putString("weather", look.weather.name).putString("camera", look.camera.name)
             .putString("font", look.font).putInt("density", look.density)
@@ -237,6 +255,15 @@ internal fun MapboxSheet(onDismiss: () -> Unit) {
             look.satellite
         ) { set(look.copy(satellite = it)) }
         Chips(stringResource(R.string.mapbox_camera), MapboxLook.Camera.entries.map { it to stringResource(it.label) }, look.camera) { set(look.copy(camera = it)) }
+        var routeOpen by remember { mutableStateOf(false) }
+        val routeDefault = stringResource(R.string.mapbox_route_default)
+        TintRow(
+            stringResource(R.string.mapbox_route_colour), look.routeColour, MapboxLook.ROUTE_COLOUR, routeDefault, routeDefault, routeOpen,
+            onOpen = { routeOpen = !routeOpen },
+            onPick = { set(look.copy(routeColour = it)) }
+        )
+        Chips(stringResource(R.string.mapbox_route_width), MapboxLook.RouteWidth.entries.map { it to stringResource(it.label) }, look.routeWidth) { set(look.copy(routeWidth = it)) }
+        SettingsToggle(Icons.Filled.BorderColor, stringResource(R.string.mapbox_route_outline), "", look.routeOutline) { set(look.copy(routeOutline = it)) }
         Chips(stringResource(R.string.mapbox_light), MapboxLook.Light.entries.map { it to stringResource(it.label) }, look.light) { set(look.copy(light = it)) }
         if (!look.satellite) {
             Chips(stringResource(R.string.mapbox_theme), MapboxLook.Theme.entries.map { it to stringResource(it.label) }, look.theme) { set(look.copy(theme = it)) }
@@ -258,7 +285,8 @@ internal fun MapboxSheet(onDismiss: () -> Unit) {
             var open by remember { mutableStateOf<MapboxLook.Tint?>(null) }
             MapboxLook.Tint.entries.forEach { tint ->
                 TintRow(
-                    tint, look.colours[tint], open == tint,
+                    stringResource(tint.label), look.colours[tint], 0xFF4A7FB5.toInt(),
+                    stringResource(R.string.mapbox_colour_own), stringResource(R.string.mapbox_colour_reset), open == tint,
                     onOpen = { open = if (open == tint) null else tint },
                     onPick = { c -> set(look.copy(colours = if (c == null) look.colours - tint else look.colours + (tint to c))) }
                 )
@@ -268,12 +296,12 @@ internal fun MapboxSheet(onDismiss: () -> Unit) {
 }
 
 /**
- * One part of the map and its colour: a swatch (empty for Mapbox's own), and when [open] the selector under
- * it, a slider each for the hue, how strong and how bright, and Mapbox's own colour back.
+ * One part of the map ([name]) and its [colour]: a swatch (empty with none of the driver's own, said by [unset]),
+ * and when [open] the selector under it, a slider each for the hue, how strong and how bright, set off from
+ * [start], and the button [reset] to have the map's own colour back.
  */
 @Composable
-private fun TintRow(tint: MapboxLook.Tint, colour: Int?, open: Boolean, onOpen: () -> Unit, onPick: (Int?) -> Unit) {
-    val name = stringResource(tint.label)
+private fun TintRow(name: String, colour: Int?, start: Int, unset: String, reset: String, open: Boolean, onOpen: () -> Unit, onPick: (Int?) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = DashSize.Touch).clip(DashShape.Medium).clickable(onClickLabel = name, onClick = onOpen).padding(horizontal = 12.dp),
@@ -285,14 +313,14 @@ private fun TintRow(tint: MapboxLook.Tint, colour: Int?, open: Boolean, onOpen: 
             )
             Spacer(Modifier.width(14.dp))
             Text(name, color = DashColors.TextPrimary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            if (colour == null) Text(stringResource(R.string.mapbox_colour_own), color = DashColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
+            if (colour == null) Text(unset, color = DashColors.TextSecondary, style = MaterialTheme.typography.bodySmall)
         }
         if (!open) return@Column
-        // Hue 0 to 360, the two others 0 to 1; a part with Mapbox's own colour starts from a plain blue.
-        val hsv = remember(tint) { FloatArray(3).also { android.graphics.Color.colorToHSV(colour ?: 0xFF4A7FB5.toInt(), it) } }
+        // Hue 0 to 360, the two others 0 to 1.
+        val hsv = remember(name) { FloatArray(3).also { android.graphics.Color.colorToHSV(colour ?: start, it) } }
         listOf(R.string.mapbox_colour_hue to 360f, R.string.mapbox_colour_strength to 1f, R.string.mapbox_colour_brightness to 1f).forEachIndexed { i, (label, max) ->
             val what = stringResource(label)
-            var value by remember(tint) { mutableFloatStateOf(hsv[i]) }
+            var value by remember(name) { mutableFloatStateOf(hsv[i]) }
             Row(Modifier.padding(start = 54.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(what, color = DashColors.TextSecondary, style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(96.dp))
                 Slider(
@@ -304,7 +332,7 @@ private fun TintRow(tint: MapboxLook.Tint, colour: Int?, open: Boolean, onOpen: 
             }
         }
         if (colour != null) Row(Modifier.fillMaxWidth().padding(end = 12.dp), horizontalArrangement = Arrangement.End) {
-            SheetButton(stringResource(R.string.mapbox_colour_reset), primary = false) { onPick(null) }
+            SheetButton(reset, primary = false) { onPick(null) }
         }
     }
 }

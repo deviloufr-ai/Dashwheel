@@ -482,4 +482,11 @@
     <string name="mapbox_camera_middle">Средне</string>
     <string name="mapbox_camera_far">Далеко</string>
     <string name="mapbox_recenter">Вернуться к машине</string>
+    <string name="mapbox_route_colour">Цвет линии маршрута</string>
+    <string name="mapbox_route_default">Цвет по умолчанию</string>
+    <string name="mapbox_route_width">Толщина линии маршрута</string>
+    <string name="mapbox_route_thin">Тонкая</string>
+    <string name="mapbox_route_normal">Обычная</string>
+    <string name="mapbox_route_wide">Толстая</string>
+    <string name="mapbox_route_outline">Контур линии маршрута</string>
 </resources>
