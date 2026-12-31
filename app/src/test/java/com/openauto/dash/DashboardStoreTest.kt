@@ -493,6 +493,18 @@ class DashboardStoreTest {
     }
 
     @Test
+    fun aSystemWidgetEdgeToEdgeRoundTrips() {
+        val flush = DashboardItem.SystemWidget(42, 0, 0, 5, 3).withFrame(TileFrame(bare = true))
+        val plain = DashboardItem.SystemWidget(43, 5, 0, 5, 3)
+        val pages = listOf(listOf(flush, plain), emptyList(), emptyList())
+        val saved = DashboardStore.serializePages(pages)
+        assertEquals(pages, DashboardStore.parsePages(saved))
+        val tiles = JSONObject(saved).getJSONArray("pages").getJSONArray(0)
+        assertTrue(tiles.getJSONObject(0).getBoolean("nb"))
+        assertFalse(tiles.getJSONObject(1).has("nb"))
+    }
+
+    @Test
     fun opacityStepsOnTenthsAndStopsAtTheEnds() {
         assertEquals(0.9f, opacityStep(1f, -1), 0.0001f)
         assertEquals(0.5f, opacityStep(0.6f, -1), 0.0001f)

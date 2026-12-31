@@ -10,6 +10,9 @@
     <string name="frame_bare">Senza sfondo</string>
     <string name="frame_bare_on">Trasparente: restano solo testi e quadranti, sopra ciò che sta dietro.</string>
     <string name="frame_bare_off">Sulla sua scheda o pannello, come lo disegna lo stile.</string>
+    <string name="frame_flush">A pieno riquadro</string>
+    <string name="frame_flush_on">Il widget riempie tutta la casella, senza cornice né margini.</string>
+    <string name="frame_flush_off">Con la cornice e i margini abituali attorno al widget.</string>
     <string name="frame_opacity">Opacità</string>
     <string name="frame_fainter">Più trasparente</string>
     <string name="frame_more_solid">Più opaco</string>

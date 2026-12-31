@@ -10,6 +10,9 @@
     <string name="frame_bare">Háttér nélkül</string>
     <string name="frame_bare_on">Átlátszó: csak a feliratok és mérők maradnak, a mögötte lévő fölött.</string>
     <string name="frame_bare_off">A saját kártyáján vagy paneljén, ahogy a stílus rajzolja.</string>
+    <string name="frame_flush">Teljes csempe</string>
+    <string name="frame_flush_on">A widget kitölti a teljes csempét, keret és margó nélkül.</string>
+    <string name="frame_flush_off">A szokásos kerettel és margóval a widget körül.</string>
     <string name="frame_opacity">Átlátszatlanság</string>
     <string name="frame_fainter">Átlátszóbb</string>
     <string name="frame_more_solid">Tömörebb</string>
