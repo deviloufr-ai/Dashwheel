@@ -87,6 +87,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -272,7 +273,9 @@ private fun ClockReadout(numSize: Int) {
             date.replaceFirstChar { it.uppercase() },
             color = DashColors.TextSecondary,
             style = MaterialTheme.typography.titleSmall,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
+            // A long month goes under the day in a narrow tile; with no height for it, one line as before.
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
     }
@@ -289,6 +292,19 @@ internal fun weatherIcon(code: Int): ImageVector = when (code) {
     in 71..77, 85, 86 -> Icons.Filled.AcUnit
     95, 96, 99 -> Icons.Filled.FlashOn
     else -> Icons.Filled.Cloud
+}
+
+/** What a weather tile has the height for. */
+internal enum class WeatherRoom { FULL, NO_HEADER, ONE_LINE }
+
+/**
+ * What fits in [roomDp], the height inside the tile's inset: the header is
+ * 48 dp (its button), the reading 86 sp (temperature, condition, details).
+ */
+internal fun weatherRoom(roomDp: Float, fontScale: Float): WeatherRoom = when {
+    roomDp >= 48f + 86f * fontScale -> WeatherRoom.FULL
+    roomDp >= 86f * fontScale -> WeatherRoom.NO_HEADER
+    else -> WeatherRoom.ONE_LINE
 }
 
 /** Current conditions at the car's position (Open-Meteo, refreshed every 15 min). */
@@ -309,78 +325,93 @@ internal fun WeatherCard(modifier: Modifier = Modifier) {
     }
 
     Card(modifier = modifier) {
-        Column(modifier = Modifier.fillMaxSize().padding(DashSpace.Lg)) {
-            TileHeader(stringResource(R.string.info_weather_title)) {
-                val l = location
-                if (l != null) {
-                    var busy by remember { mutableStateOf(false) }
-                    val scope = androidx.compose.runtime.rememberCoroutineScope()
-                    val refreshLabel = stringResource(R.string.info_weather_refresh)
-                    IconButton(
-                        onClick = {
-                            // Asked for where the car is now, not where it entered its cell.
-                            val here = LocationFeed.location.value ?: l
-                            scope.launch { busy = true; WeatherRepo.refresh(here.latitude, here.longitude, force = true); busy = false }
-                        },
-                        modifier = Modifier.size(DashSize.Touch)
-                    ) {
-                        Icon(Icons.Filled.Refresh, contentDescription = refreshLabel, tint = if (busy) DashColors.Accent else DashColors.Muted, modifier = Modifier.size(20.dp))
+        BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(DashSpace.Lg)) {
+            val fontScale = LocalDensity.current.fontScale
+            val roomDp = maxHeight.value
+            val room = weatherRoom(roomDp, fontScale)
+            Column(modifier = Modifier.fillMaxSize()) {
+                if (room == WeatherRoom.FULL) TileHeader(stringResource(R.string.info_weather_title)) {
+                    val l = location
+                    if (l != null) {
+                        var busy by remember { mutableStateOf(false) }
+                        val scope = androidx.compose.runtime.rememberCoroutineScope()
+                        val refreshLabel = stringResource(R.string.info_weather_refresh)
+                        IconButton(
+                            onClick = {
+                                // Asked for where the car is now, not where it entered its cell.
+                                val here = LocationFeed.location.value ?: l
+                                scope.launch { busy = true; WeatherRepo.refresh(here.latitude, here.longitude, force = true); busy = false }
+                            },
+                            modifier = Modifier.size(DashSize.Touch)
+                        ) {
+                            Icon(Icons.Filled.Refresh, contentDescription = refreshLabel, tint = if (busy) DashColors.Accent else DashColors.Muted, modifier = Modifier.size(20.dp))
+                        }
                     }
                 }
-            }
-            val w = weather
-            val u = LocalUnits.current
-            when {
-                w != null -> Row(modifier = Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(weatherIcon(w.code), contentDescription = null, tint = DashColors.Accent, modifier = Modifier.size(48.dp))
-                    Spacer(Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.Bottom) {
-                            HeroNumber(text = u.temp(w.tempC).toString(), size = 44)
-                            Spacer(Modifier.width(4.dp))
-                            Text(u.tempUnit, color = DashColors.TextSecondary, fontWeight = FontWeight.SemiBold,
-                                style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
+                val w = weather
+                val u = LocalUnits.current
+                when {
+                    // Too low for the words: the icon and the temperature, greyed when they are old.
+                    w != null && room == WeatherRoom.ONE_LINE -> Row(modifier = Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        val size = (roomDp / fontScale).coerceIn(20f, 36f)
+                        val old = !DemoMode.isOn && showsAge(w.fetchedAt, now.time, WeatherRepo.REFRESH_MS, failed = error != null)
+                        Icon(weatherIcon(w.code), contentDescription = w.condition, tint = if (old) DashColors.Muted else DashColors.Accent, modifier = Modifier.size(size.dp))
+                        Spacer(Modifier.width(DashSpace.Sm))
+                        HeroNumber(text = u.temp(w.tempC).toString(), size = size.roundToInt(), dimmed = old)
+                        Spacer(Modifier.width(4.dp))
+                        Text(u.tempUnit, color = DashColors.TextSecondary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                    }
+                    w != null -> Row(modifier = Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(weatherIcon(w.code), contentDescription = null, tint = DashColors.Accent, modifier = Modifier.size(48.dp))
+                        Spacer(Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.Bottom) {
+                                HeroNumber(text = u.temp(w.tempC).toString(), size = 44)
+                                Spacer(Modifier.width(4.dp))
+                                Text(u.tempUnit, color = DashColors.TextSecondary, fontWeight = FontWeight.SemiBold,
+                                    style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
+                            }
+                            Text(w.condition, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+                            // An old answer, or a refresh that failed (the button's included): its time
+                            // and the reason take the detail line. Not in the demo, whose weather is made up once.
+                            val err = error
+                            if (!DemoMode.isOn && showsAge(w.fetchedAt, now.time, WeatherRepo.REFRESH_MS, failed = err != null)) AsOfLine(
+                                w.fetchedAt,
+                                when {
+                                    err == null -> null
+                                    err.isBlank() -> stringResource(R.string.info_weather_unavailable)
+                                    else -> stringResource(R.string.info_weather_unavailable_detail, err)
+                                }
+                            ) else Text(
+                                if (!w.hiC.isNaN()) {
+                                    stringResource(
+                                        if (u.imperial) R.string.units_weather_details_range_mph else R.string.info_weather_details_range,
+                                        u.temp(w.feelsC), u.speed(w.windKmh), u.temp(w.loC), u.temp(w.hiC)
+                                    )
+                                } else {
+                                    stringResource(
+                                        if (u.imperial) R.string.units_weather_details_mph else R.string.info_weather_details,
+                                        u.temp(w.feelsC), u.speed(w.windKmh)
+                                    )
+                                },
+                                color = DashColors.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis
+                            )
                         }
-                        Text(w.condition, color = DashColors.TextPrimary, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
-                        // An old answer, or a refresh that failed (the button's included): its time
-                        // and the reason take the detail line. Not in the demo, whose weather is made up once.
+                    }
+                    location == null -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.info_waiting_gps), color = DashColors.Muted)
+                    }
+                    else -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         val err = error
-                        if (!DemoMode.isOn && showsAge(w.fetchedAt, now.time, WeatherRepo.REFRESH_MS, failed = err != null)) AsOfLine(
-                            w.fetchedAt,
+                        Text(
                             when {
-                                err == null -> null
+                                err == null -> stringResource(R.string.info_weather_loading)
                                 err.isBlank() -> stringResource(R.string.info_weather_unavailable)
                                 else -> stringResource(R.string.info_weather_unavailable_detail, err)
-                            }
-                        ) else Text(
-                            if (!w.hiC.isNaN()) {
-                                stringResource(
-                                    if (u.imperial) R.string.units_weather_details_range_mph else R.string.info_weather_details_range,
-                                    u.temp(w.feelsC), u.speed(w.windKmh), u.temp(w.loC), u.temp(w.hiC)
-                                )
-                            } else {
-                                stringResource(
-                                    if (u.imperial) R.string.units_weather_details_mph else R.string.info_weather_details,
-                                    u.temp(w.feelsC), u.speed(w.windKmh)
-                                )
                             },
-                            color = DashColors.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis
+                            color = DashColors.Muted, textAlign = TextAlign.Center
                         )
                     }
-                }
-                location == null -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.info_waiting_gps), color = DashColors.Muted)
-                }
-                else -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    val err = error
-                    Text(
-                        when {
-                            err == null -> stringResource(R.string.info_weather_loading)
-                            err.isBlank() -> stringResource(R.string.info_weather_unavailable)
-                            else -> stringResource(R.string.info_weather_unavailable_detail, err)
-                        },
-                        color = DashColors.Muted, textAlign = TextAlign.Center
-                    )
                 }
             }
         }
