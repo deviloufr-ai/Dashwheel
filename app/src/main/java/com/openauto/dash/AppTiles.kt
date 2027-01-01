@@ -260,12 +260,20 @@ internal fun <T> List<T>.swap(a: Int, b: Int): List<T> {
     return toMutableList().also { val t = it[a]; it[a] = it[b]; it[b] = t }
 }
 
+/**
+ * How much of its usual size a shortcut's icon keeps in a tile [roomDp] high,
+ * so the name under it is not cut: the icon is 64 dp, its paddings 18 dp and
+ * the name one 20 sp line.
+ */
+internal fun shortcutScale(roomDp: Float, fontScale: Float): Float =
+    ((roomDp - 18f - 20f * fontScale) / 64f).coerceIn(0.4f, 1f)
+
 @Composable
 internal fun AppShortcutTile(
     app: AppEntry?,
     packageName: String,
     editing: Boolean = false,
-    /** Bigger than usual, in the drawer when the driver asked for it ([DrawerIconSize]). */
+    /** Bigger than usual, in the drawer when the driver asked for it ([DrawerIconSize]); smaller in a low tile ([shortcutScale]). */
     scale: Float = 1f,
     onClick: () -> Unit
 ) {
@@ -311,6 +319,8 @@ internal fun SplitPairTile(
     primaryPackage: String,
     secondaryPackage: String,
     editing: Boolean = false,
+    /** Smaller in a low tile ([shortcutScale]). */
+    scale: Float = 1f,
     onClick: () -> Unit
 ) {
     Column(
@@ -323,7 +333,7 @@ internal fun SplitPairTile(
     ) {
         Box(
             modifier = Modifier
-                .height(64.dp)
+                .height(64.dp * scale)
                 .clip(DashShape.Medium)
                 .itemFill(DashColors.CardHi, DashShape.Medium, rim = null)
                 .padding(horizontal = 8.dp),
@@ -333,14 +343,14 @@ internal fun SplitPairTile(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                PairIcon(primaryApp)
+                PairIcon(primaryApp, scale)
                 Icon(
                     Icons.Filled.Splitscreen,
                     contentDescription = null,
                     tint = DashColors.Accent,
                     modifier = Modifier.size(16.dp)
                 )
-                PairIcon(secondaryApp)
+                PairIcon(secondaryApp, scale)
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -357,16 +367,16 @@ internal fun SplitPairTile(
 }
 
 @Composable
-internal fun PairIcon(app: AppEntry?) {
+internal fun PairIcon(app: AppEntry?, scale: Float = 1f) {
     Box(
         modifier = Modifier
-            .size(34.dp)
+            .size(34.dp * scale)
             .clip(CircleShape)
             .itemFill(DashColors.Card, CircleShape, rim = null),
         contentAlignment = Alignment.Center
     ) {
         if (app != null) {
-            AppIcon(icon = app.icon, size = 26.dp)
+            AppIcon(icon = app.icon, size = 26.dp * scale)
         } else {
             Icon(
                 Icons.Filled.Apps,

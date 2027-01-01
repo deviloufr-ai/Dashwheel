@@ -796,7 +796,7 @@ internal fun TileContent(
             }
         }
 
-        is DashboardItem.SplitPair -> Box(
+        is DashboardItem.SplitPair -> BoxWithConstraints(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
@@ -806,6 +806,7 @@ internal fun TileContent(
                 primaryPackage = item.primaryPackage,
                 secondaryPackage = item.secondaryPackage,
                 editing = editing,
+                scale = shortcutScale(maxHeight.value, LocalDensity.current.fontScale),
                 onClick = { onLaunchSplitPair(item.primaryPackage, item.secondaryPackage) }
             )
         }
